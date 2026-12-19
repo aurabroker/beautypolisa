@@ -24,7 +24,8 @@ const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
   await p.goto(URL, { waitUntil: 'load' });
   await p.evaluate(() => {
     ['r-kosmetologiczny', 'o-1-5', 's-200000'].forEach((id) => { document.getElementById(id).checked = true; });
-    document.getElementById('t-r3').checked = true; document.getElementById('t-s2').checked = true;
+    // Tax Protect bez wartości domyślnych od 19.12.2026 (00 D46 d – zmiana celowa): trzy odpowiedzi, także liczba sporów
+    document.getElementById('t-r3').checked = true; document.getElementById('t-s2').checked = true; document.getElementById('t-d1').checked = true;
     document.getElementById('l-produkt').value = 'tax-protect';
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false }));
   });

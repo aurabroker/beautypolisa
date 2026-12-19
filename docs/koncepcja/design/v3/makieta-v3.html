@@ -944,12 +944,12 @@ html:has(.klauzula[open]){overflow:hidden}
      miejsce paska zostaje (bez przesunięcia układu po wyborze sumy), a pasek akcji (gen:wspolne-js) dalej widzi .calc-peek
      i nie pojawia się nad kalkulatorem */
   .calc-peek[data-state="individual"] strong{font-size:1.15rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #calc .calc-peek[data-state="empty"]{visibility:hidden}
-  #calc .calc-peek[data-state="empty"] strong{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  /* przewodnik: dopóki brakuje kroku, pasek pokazuje wskazówkę („Krok N z 3 · Teraz” + „Zaznacz …”) – także w stanie „empty”;
-     dwie krótkie linie, wysokość ≤ 72 px (jak wyżej) */
-  #calc .calc-peek[data-krok]{visibility:visible;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
-  #calc .calc-peek[data-krok] strong{max-width:100%;font-size:1.1rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .calc .calc-peek[data-state="empty"]{visibility:hidden}
+  .calc .calc-peek[data-state="empty"] strong{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  /* przewodnik (OC i Tax Protect – 00 D46 c, d): dopóki brakuje kroku, pasek pokazuje wskazówkę („Krok N z 3 · Teraz” + „Zaznacz …”)
+     – także w stanie „empty”; dwie krótkie linie, wysokość ≤ 72 px (jak wyżej) */
+  .calc .calc-peek[data-krok]{visibility:visible;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+  .calc .calc-peek[data-krok] strong{max-width:100%;font-size:1.1rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ledger{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pros{grid-template-columns:repeat(2,minmax(0,1fr))}
   .steps{grid-template-columns:minmax(0,1fr)}
@@ -1835,43 +1835,53 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       </div>
 
       <!-- Tax Protect: stała taryfa (źródło: tax-protect.html, tabela tax_warianty – 8 wariantów); składka roczna za 1 spór w roku.
-           Serwer przelicza składkę sam z aktualnej taryfy – nigdy nie ufa kwocie z przeglądarki. -->
+           Serwer przelicza składkę sam z aktualnej taryfy – nigdy nie ufa kwocie z przeglądarki.
+           Przewodnik jak w OC (decyzja zleceniodawcy 18.11.2026, wariant A – 00 D46 d): pola bez wartości domyślnych, kroki 1 przychody
+           firmy → 2 suma ubezpieczenia → 3 liczba sporów w roku (wspólny kod przewodnikKrokow, klasy .krok / .kroki-on); kwota albo wycena
+           indywidualna (przychody powyżej 3 mln zł albo 2–4 spory) dopiero po trzech odpowiedziach – wcześniej komunikat braku, przycisk
+           nieaktywny (TaxCalcInput w 02 wymaga wszystkich trzech pól). Wartość startowa bez JS: bez kwoty wybranej za klienta. -->
       <div class="calc-panel" id="kalkulator-tax">
       <h3 class="calc-panel-title" id="tax-title">Tax Protect</h3>
       <form class="calc calc--tax glass frame" id="calc-tax" aria-labelledby="tax-title" aria-describedby="tax-note" novalidate>
         <div class="calc-form">
-          <fieldset>
+          <fieldset id="tax-przychody">
             <legend>Przychody firmy<small>Za ostatni zamknięty rok obrotowy</small></legend>
             <div class="opt-grid opt-grid--rev">
-              <div class="opt opt--center"><input type="radio" id="t-r1" name="przychody" value="r250" checked><label for="t-r1">do 250&nbsp;tys.&nbsp;zł</label></div>
+              <div class="opt opt--center"><input type="radio" id="t-r1" name="przychody" value="r250"><label for="t-r1">do 250&nbsp;tys.&nbsp;zł</label></div>
               <div class="opt opt--center"><input type="radio" id="t-r2" name="przychody" value="r500"><label for="t-r2">do 500&nbsp;tys.&nbsp;zł</label></div>
               <div class="opt opt--center"><input type="radio" id="t-r3" name="przychody" value="r1m"><label for="t-r3">do 1&nbsp;mln&nbsp;zł</label></div>
               <div class="opt opt--center"><input type="radio" id="t-r4" name="przychody" value="r3m"><label for="t-r4">do 3&nbsp;mln&nbsp;zł</label></div>
               <div class="opt opt--center"><input type="radio" id="t-r5" name="przychody" value="ind"><label for="t-r5">powyżej 3&nbsp;mln&nbsp;zł</label></div>
             </div>
           </fieldset>
-          <fieldset>
+          <fieldset id="tax-suma">
             <legend>Suma ubezpieczenia</legend>
             <div class="opt-grid opt-grid--2">
-              <div class="opt opt--center"><input type="radio" id="t-s1" name="sumaTax" value="t50" checked><label for="t-s1">50&nbsp;000&nbsp;zł</label></div>
+              <div class="opt opt--center"><input type="radio" id="t-s1" name="sumaTax" value="t50"><label for="t-s1">50&nbsp;000&nbsp;zł</label></div>
               <div class="opt opt--center"><input type="radio" id="t-s2" name="sumaTax" value="t100"><label for="t-s2">100&nbsp;000&nbsp;zł</label></div>
             </div>
           </fieldset>
-          <fieldset>
+          <fieldset id="tax-spory">
             <legend>Ile sporów w&nbsp;roku chcesz ubezpieczyć?<small>Taryfa obejmuje jeden pełny spór podatkowy w&nbsp;roku</small></legend>
             <div class="opt-grid opt-grid--2">
-              <div class="opt opt--center"><input type="radio" id="t-d1" name="spory" value="1" checked><label for="t-d1">1&nbsp;spór</label></div>
+              <div class="opt opt--center"><input type="radio" id="t-d1" name="spory" value="1"><label for="t-d1">1&nbsp;spór</label></div>
               <div class="opt opt--center"><input type="radio" id="t-d2" name="spory" value="2-4"><label for="t-d2">2–4&nbsp;spory</label></div>
             </div>
           </fieldset>
-          <a class="calc-peek" href="#tax-wynik" tabindex="-1" aria-hidden="true" data-state="price"><span>Tax Protect rocznie</span><strong id="tax-peek-cena">1&nbsp;532&nbsp;zł</strong></a>
+          <a class="calc-peek" href="#tax-wynik" tabindex="-1" aria-hidden="true" data-state="empty"><span>Tax Protect rocznie</span><strong id="tax-peek-cena">Zaznacz przychody firmy.</strong></a>
         </div>
-        <div class="result" id="tax-wynik" data-state="price">
-          <p class="label">Wariant taryfy</p>
-          <p class="tariff" id="tax-taryfa">Przychody do 250&nbsp;tys.&nbsp;zł <small>suma ubezpieczenia 50&nbsp;000&nbsp;zł · 1&nbsp;spór w&nbsp;roku</small></p>
+        <!-- Panel wyniku: stany jak w OC – brak (komunikat pierwszego brakującego pola, przycisk nieaktywny z etykietą braku), kwota
+             („rocznie”), indywidualna (przychody powyżej 3 mln zł albo 2–4 spory w roku). Wariant taryfy – po trzech odpowiedziach. -->
+        <div class="result" id="tax-wynik" data-state="empty">
+          <div class="result-row" id="tax-taryfa-blok" hidden>
+            <p class="label">Wariant taryfy</p>
+            <p class="tariff" id="tax-taryfa"></p>
+          </div>
           <hr class="rule">
           <p class="label">Składka roczna</p>
-          <p class="price"><strong id="tax-cena">1&nbsp;532&nbsp;zł</strong><span id="tax-cena-dop">rocznie</span></p>
+          <p class="price"><strong id="tax-cena">Zaznacz przychody firmy.</strong><span id="tax-cena-dop"></span></p>
+          <!-- przewodnik po krokach: „Krok N z 3: …” pod polem wyniku, dopóki brakuje kroku (wypełnia skrypt; bez JS ukryte) -->
+          <p class="result-krok" id="tax-wynik-krok" hidden></p>
           <noscript><p class="note">Bez JavaScriptu kalkulator nie przelicza wyboru&nbsp;– składki znajdziesz w&nbsp;tabeli „Pełna taryfa Tax Protect”.</p></noscript>
           <a class="btn btn-ivory" href="#kontakt" id="tax-cta" data-produkt="tax-protect">Poproś o&nbsp;polisę Tax Protect</a>
           <div class="next">
@@ -2013,7 +2023,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       <div class="how glass glass--dark">
         <span class="how-line" aria-hidden="true"></span>
         <ol class="steps">
-          <li class="step rv-rise"><span class="numeral" aria-hidden="true">1</span><h3>Oblicz składkę</h3><p>Wybierz ubezpieczenie: OC&nbsp;– rodzaj działalności, liczbę osób i&nbsp;<a class="bp-termin" href="slownik.html#haslo-suma-gwarancyjna" data-termin="suma-gwarancyjna">sumę gwarancyjną</a>, Tax Protect&nbsp;– przychody i&nbsp;sumę. Składkę z&nbsp;<a class="bp-termin" href="slownik.html#haslo-stala-taryfa" data-termin="stala-taryfa">taryfy</a> widzisz od razu, bez logowania.</p></li>
+          <li class="step rv-rise"><span class="numeral" aria-hidden="true">1</span><h3>Oblicz składkę</h3><p>Wybierz ubezpieczenie: OC&nbsp;– rodzaj działalności, liczbę osób i&nbsp;<a class="bp-termin" href="slownik.html#haslo-suma-gwarancyjna" data-termin="suma-gwarancyjna">sumę gwarancyjną</a>, Tax Protect&nbsp;– przychody, sumę i&nbsp;liczbę sporów w&nbsp;roku. Składkę z&nbsp;<a class="bp-termin" href="slownik.html#haslo-stala-taryfa" data-termin="stala-taryfa">taryfy</a> widzisz od razu, bez logowania.</p></li>
           <li class="step rv-rise"><span class="numeral" aria-hidden="true">2</span><h3>Zostaw kontakt</h3><p>Wynik kalkulatora trafi do doradcy razem ze zgłoszeniem. Przy OC doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. Przy utracie dochodu doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą. NNW dla dzieci kupisz także online na platformie Colonnade. Grupowe ERGO: wniosek dla salonu na ergo.auraexpert.pl albo kalkulator ERGO&nbsp;Razem na ergo.beautypolisa.eu. Przy pozostałych ubezpieczeniach doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek.</p></li>
           <li class="step rv-rise"><span class="numeral" aria-hidden="true">3</span><h3>Podpisz i&nbsp;odbierz polisę</h3><p>Przy OC pod linkiem wypełniasz analizę potrzeb i&nbsp;wniosek, a&nbsp;potem je podpisujesz. Link zawsze prowadzi do portal.beautypolisa.eu, jest osobisty i&nbsp;ma datę ważności&nbsp;– nie przekazuj go innym. Z&nbsp;polisą masz konto w&nbsp;Strefie Klienta&nbsp;– polisy i&nbsp;dokumenty, „Dam&nbsp;pracę” i&nbsp;Szkolenia.</p></li>
         </ol>
@@ -2654,82 +2664,56 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
 </script>
 <!-- /gen:oc-skladka -->
 <script>
-/* Kalkulator OC – wycena jak w CRM: OcSkladka.skladkaOc (blok gen:oc-skladka = snippets/oc-skladka.js) na taryfie z bloku gen:taryfa-data
-   (= snippets/taryfa-oc-beauty.json). Pola bez wartości domyślnych; kwota zawsze z groszami (OcSkladka.formatKwota). */
-(function(){
-  var form=document.getElementById('calc'), src=document.getElementById('taryfa-data'), O=window.OcSkladka;
-  if(!form||!src||!O) return;
-  var T;try{T=JSON.parse(src.textContent)}catch(err){return}
-  var NB=' ', EASE='cubic-bezier(.2,.7,.1,1)';
+/* Przewodnik po krokach kalkulatora – wspólny dla OC (uwaga zleceniodawcy 16.11.2026: „podświetlanie (jakiś przewodnik) tego, co
+   teraz należałoby zaznaczyć”; 00 D46 c) i Tax Protect (decyzja zleceniodawcy 18.11.2026, wariant A – 00 D46 d). Kroki = pola
+   (fieldset z legendą) w kolejności; bieżący krok = pierwszy brakujący (kolejność dowolna, nic nie jest blokowane). Skrypt dodaje
+   .kroki-on na .calc-form, na polach .krok i data-krok-stan (teraz / gotowe / dalej), aria-current="step" na bieżącym, numer w kółku
+   (.krok-nr, aria-hidden) i wiersz stanu „Krok N z 3 · Teraz: zaznacz …” (.krok-stan – opis grupy przez aria-describedby, przed
+   opisem z HTML); wykonane – „✓” i „Gotowe”, dalsze – przygaszone. Ta sama wskazówka pod polem wyniku (pasek trzech kroków
+   i „Krok N z 3: …”) i na pasku ceny na telefonie („Krok N z 3 · Teraz” + „Zaznacz …”, href do kroku). Jednorazowy puls obwódki
+   przy zmianie kroku (bez niego przy ograniczonym ruchu); bez przewijania i bez przenoszenia fokusu. Komunikat role=status (opóźnienie
+   450 ms) tylko przy zmianie kroku albo treści wyniku, z numerem kroku przy zmianie kroku. Bez JS nic z tego nie działa – pola bez
+   podświetlenia, jak dotąd.
+   cfg: form, status (element role=status), kroki [{fs, nazwa, teraz, jest(odp)}], idStanu (prefiks id wiersza stanu), wynikKrok (id
+   akapitu pod polem wyniku), peekCena (id kwoty na pasku ceny). */
+function przewodnikKrokow(cfg){
+  var NB=' ', form=cfg.form, KROKI=cfg.kroki, status=cfg.status;
   function el(id){return document.getElementById(id)}
-  var cta=el('cta-oferta'), status=el('calc-status'), peekEl=form.querySelector('.calc-peek'), timer, prevPrice=null, wynik=null;
-  var ank=el('ankieta'), ankPoz=el('ankieta-pozycje'), ankBrak=el('ankieta-brak'), ankInfo=el('ankieta-info'), podEl=el('zab-podpowiedz');
-  var RODZAJ={}, OSOBY={};
-  T.rodzaje_gabinetu.forEach(function(r){RODZAJ[r.klucz]=r.nazwa});
-  T.liczba_osob.forEach(function(o){OSOBY[o.klucz]=o.nazwa});
-  var CTA_BRAK={rodzaje:'Najpierw zaznacz rodzaj działalności',osoby:'Najpierw podaj liczbę osób',suma:'Najpierw wybierz sumę gwarancyjną',
-    ankieta:'Najpierw zaznacz zabiegi wymagające ankiety'};
-  /* komunikat braku przy polu (raport 16, 3.3): po kliknięciu nieaktywnego przycisku akapit .pole-brak w fieldsecie z brakiem –
-     powiązany z pierwszym polem grupy (aria-describedby, jak #ankieta-brak); znika, gdy pole jest uzupełnione */
-  var POLE_BRAK={rodzaje:['kalk-rodzaje','Zaznacz rodzaj działalności – co najmniej jeden.'],osoby:['kalk-osoby','Zaznacz liczbę osób wykonujących zabiegi.'],
-    suma:['kalk-sumy','Wybierz sumę gwarancyjną.']};
-  function brakPrzyPolu(pole,pokaz){
-    var d=POLE_BRAK[pole];if(!d)return;
-    var f=el(d[0]), id=d[0]+'-brak', b=el(id);if(!f)return;
-    if(!b){if(!pokaz)return;b=document.createElement('p');b.className='pole-brak';b.id=id;b.textContent=d[1];
-      var lg=f.querySelector('.krok-stan')||f.querySelector('legend');lg.insertAdjacentElement('afterend',b)}
-    b.hidden=!pokaz;
-    [].forEach.call(f.querySelectorAll('input'),function(i){
-      var ids=(i.getAttribute('aria-describedby')||'').split(/\s+/).filter(function(x){return x&&x!==id});
-      if(pokaz)ids.push(id);if(ids.length)i.setAttribute('aria-describedby',ids.join(' '));else i.removeAttribute('aria-describedby');
-    });
-  }
-  /* Przewodnik po krokach (uwaga zleceniodawcy 16.11.2026): 1 rodzaj działalności → 2 liczba osób → 3 suma gwarancyjna (zakres dodatkowy
-     – opcjonalnie, bez kroku). Bieżący krok = pierwszy brakujący (kolejność dowolna, nic nie jest blokowane): aria-current="step",
-     złota obwódka i jasne tło, numer w kółku, wiersz „Krok N z 3 · Teraz: zaznacz …” (opis grupy – aria-describedby); wykonane – „✓”
-     i „Gotowe”; dalsze – przygaszone. Ta sama wskazówka pod polem wyniku (#wynik-krok) i na pasku ceny na telefonie. Jednorazowy puls
-     obwódki przy zmianie kroku (bez niego przy ograniczonym ruchu). Komunikat #calc-status z numerem kroku – tylko przy zmianie kroku;
-     bez przewijania i bez przenoszenia fokusu. Kroki odpowiadają brakom z OcSkladka (rodzaje → osoby → suma; CRM wymaga wszystkich trzech
-     także przy wycenie indywidualnej). Bez JS nic z tego nie działa – pola bez podświetlenia, jak dotąd. */
-  var KROKI=[
-    {fs:'kalk-rodzaje',nazwa:'rodzaj działalności',teraz:'zaznacz rodzaj działalności',jest:function(o){return o.rodzaje.length>0}},
-    {fs:'kalk-osoby',nazwa:'liczba osób',teraz:'zaznacz liczbę osób',jest:function(o){return !!o.osoby}},
-    {fs:'kalk-sumy',nazwa:'suma gwarancyjna',teraz:'wybierz sumę gwarancyjną',jest:function(o){return !!o.suma}}];
-  var krokTeraz=null, ostatniKlucz=null, krokOgl=null, mqRuch=window.matchMedia('(prefers-reduced-motion: reduce)');
-  var peekEtyk=peekEl&&peekEl.querySelector('span'), PEEK_ETYK=peekEtyk?peekEtyk.textContent:'';
+  var teraz=null, krokOgl=null, ostatniKlucz=null, timer, mqRuch=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var peekEl=form.querySelector('.calc-peek'), peekEtyk=peekEl&&peekEl.querySelector('span'), PEEK_ETYK=peekEtyk?peekEtyk.textContent:'';
   function krokNz(n){return 'Krok '+n+' z'+NB+KROKI.length}
   function wielka(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-  var przewodnik=KROKI.every(function(k){var f=el(k.fs);return f&&f.querySelector('legend')});
-  if(przewodnik){
+  var aktywny=KROKI.every(function(k){var f=el(k.fs);return f&&f.querySelector('legend')});
+  if(aktywny){
     KROKI.forEach(function(k,i){
       var f=el(k.fs), lg=f.querySelector('legend'), nr=document.createElement('span'), st=document.createElement('p'), d=f.getAttribute('aria-describedby');
       nr.className='krok-nr';nr.setAttribute('aria-hidden','true');lg.insertBefore(nr,lg.firstChild);
-      st.className='krok-stan';st.id='krok-stan-'+(i+1);lg.insertAdjacentElement('afterend',st);
+      st.className='krok-stan';st.id=cfg.idStanu+(i+1);lg.insertAdjacentElement('afterend',st);
       f.classList.add('krok');f.setAttribute('aria-describedby',st.id+(d?' '+d:''));
       k.el=f;k.nr=nr;k.st=st;
     });
     form.querySelector('.calc-form').classList.add('kroki-on');
   }
-  /* stan kroków z odpowiedzi; zwraca numer bieżącego kroku (0 – wszystkie trzy zaznaczone) i to, czy się zmienił */
-  function kroki(odp){
+  /* stan kroków z odpowiedzi; zwraca numer bieżącego kroku (0 – wszystkie kroki wykonane) i to, czy się zmienił */
+  function stan(odp){
     var n=0;
-    if(!przewodnik)return {nr:0,zmiana:false};
+    if(!aktywny)return {nr:0,zmiana:false};
     KROKI.forEach(function(k,i){if(!n&&!k.jest(odp))n=i+1});
     KROKI.forEach(function(k,i){
-      var stan=k.jest(odp)?'gotowe':i+1===n?'teraz':'dalej';
-      k.el.dataset.krokStan=stan;
-      if(stan==='teraz')k.el.setAttribute('aria-current','step');else k.el.removeAttribute('aria-current');
-      k.nr.textContent=stan==='gotowe'?'✓':String(i+1);
-      k.st.textContent=krokNz(i+1)+(stan==='gotowe'?' · Gotowe':stan==='teraz'?' · Teraz':'');
-      if(stan==='teraz'){var w=document.createElement('span');w.className='krok-wiecej';w.textContent=': '+k.teraz;k.st.appendChild(w)}
+      var s=k.jest(odp)?'gotowe':i+1===n?'teraz':'dalej';
+      k.el.dataset.krokStan=s;
+      if(s==='teraz')k.el.setAttribute('aria-current','step');else k.el.removeAttribute('aria-current');
+      k.nr.textContent=s==='gotowe'?'✓':String(i+1);
+      k.st.textContent=krokNz(i+1)+(s==='gotowe'?' · Gotowe':s==='teraz'?' · Teraz':'');
+      if(s==='teraz'){var w=document.createElement('span');w.className='krok-wiecej';w.textContent=': '+k.teraz;k.st.appendChild(w)}
     });
-    var zmiana=krokTeraz!==null&&n!==krokTeraz;krokTeraz=n;
+    var zmiana=teraz!==null&&n!==teraz;teraz=n;
     /* jednorazowy puls obwódki nowego bieżącego kroku – bez przewijania i bez fokusu */
     if(zmiana&&n&&!mqRuch.matches){
       var f=KROKI[n-1].el;f.classList.remove('krok-puls');void f.offsetWidth;f.classList.add('krok-puls');
       setTimeout(function(){f.classList.remove('krok-puls')},1400);
     }
-    var wk=el('wynik-krok');
+    var wk=el(cfg.wynikKrok);
     if(wk){
       wk.hidden=!n;wk.textContent='';
       if(n){
@@ -2741,23 +2725,87 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     }
     return {nr:n,zmiana:zmiana};
   }
-  /* komunikat #calc-status: tylko gdy zmienia się krok albo treść wyniku (kwota, powód, braki) – ponowny klik bez zmiany nic nie ogłasza;
-     numer kroku, gdy bieżący krok różni się od ostatnio OGŁOSZONEGO (krokOgl ustawia say() dopiero po wpisaniu komunikatu) – szybka
-     zmiana wyniku po zmianie kroku (np. Spacja na „do 5 osób”, potem strzałki) nie gubi „Krok 3 z 3…” w kasowanym komunikacie */
-  function ogloszenie(k,silent){
-    var s=summary(), klucz=k.nr+'|'+s;
-    if(silent){ostatniKlucz=klucz;clearTimeout(timer);krokOgl=k.nr;return}
+  /* pasek ceny na telefonie (aria-hidden): dopóki brakuje kroku – „Krok N z 3 · Teraz” i „Zaznacz …”, dotknięcie paska prowadzi do
+     tego kroku; po komplecie – tekst i cel z kalkulatora (kwota albo krótki tekst wyceny indywidualnej, href do wyniku) */
+  function peek(n,poKomplecie){
+    if(!peekEl)return;
+    if(n&&aktywny){
+      peekEl.dataset.krok=n;if(peekEtyk)peekEtyk.textContent=krokNz(n)+' · Teraz';
+      el(cfg.peekCena).textContent=wielka(KROKI[n-1].teraz);peekEl.setAttribute('href','#'+KROKI[n-1].fs);
+    }else{
+      delete peekEl.dataset.krok;if(peekEtyk)peekEtyk.textContent=PEEK_ETYK;
+      el(cfg.peekCena).textContent=poKomplecie.tekst;peekEl.setAttribute('href',poKomplecie.href);
+    }
+  }
+  /* komunikat braku przy polu (raport 16, 3.3): po kliknięciu nieaktywnego przycisku akapit .pole-brak w polu z brakiem – powiązany
+     z polami grupy (aria-describedby); znika, gdy pole jest uzupełnione (wywołanie z pokaz=false) */
+  function brakPrzyPolu(fs,tekst,pokaz){
+    var f=el(fs), id=fs+'-brak', b=el(id);if(!f)return;
+    if(!b){if(!pokaz)return;b=document.createElement('p');b.className='pole-brak';b.id=id;b.textContent=tekst;
+      var lg=f.querySelector('.krok-stan')||f.querySelector('legend');lg.insertAdjacentElement('afterend',b)}
+    b.hidden=!pokaz;
+    [].forEach.call(f.querySelectorAll('input'),function(i){
+      var ids=(i.getAttribute('aria-describedby')||'').split(/\s+/).filter(function(x){return x&&x!==id});
+      if(pokaz)ids.push(id);if(ids.length)i.setAttribute('aria-describedby',ids.join(' '));else i.removeAttribute('aria-describedby');
+    });
+  }
+  function say(msg,nr){clearTimeout(timer);timer=setTimeout(function(){status.textContent=msg;if(nr!==undefined)krokOgl=nr},450)}
+  /* komunikat role=status: tylko gdy zmienia się krok albo treść wyniku – ponowny klik bez zmiany nic nie ogłasza; numer kroku, gdy
+     bieżący krok różni się od ostatnio OGŁOSZONEGO (krokOgl ustawia say() dopiero po wpisaniu komunikatu) – szybka zmiana wyniku po
+     zmianie kroku (np. Spacja, potem strzałki) nie gubi „Krok N z 3…” w kasowanym komunikacie. brak – wynik to komunikat braku
+     (numer kroku przed nim); inaczej wynik (np. wycena indywidualna przed krokami) i „Krok N z 3: zaznacz …” po nim. */
+  function ogloszenie(nr,tekst,brak,silent){
+    var klucz=nr+'|'+tekst;
+    if(silent){ostatniKlucz=klucz;clearTimeout(timer);krokOgl=nr;return}
     if(klucz===ostatniKlucz)return;
     ostatniKlucz=klucz;
-    if(k.nr&&k.nr!==krokOgl)s=wynik.stan==='brak'?krokNz(k.nr)+'. '+s:s+' '+krokNz(k.nr)+': '+KROKI[k.nr-1].teraz+'.';
-    say(s,k.nr);
+    if(nr&&nr!==krokOgl)tekst=brak?krokNz(nr)+'. '+tekst:tekst+' '+krokNz(nr)+': '+KROKI[nr-1].teraz+'.';
+    say(tekst,nr);
   }
+  return {aktywny:aktywny,krokNz:krokNz,stan:stan,peek:peek,brakPrzyPolu:brakPrzyPolu,say:say,ogloszenie:ogloszenie,
+    teraz:function(){return teraz},krokOgl:function(){return krokOgl}};
+}
+
+/* Kalkulator OC – wycena jak w CRM: OcSkladka.skladkaOc (blok gen:oc-skladka = snippets/oc-skladka.js) na taryfie z bloku gen:taryfa-data
+   (= snippets/taryfa-oc-beauty.json). Pola bez wartości domyślnych; kwota zawsze z groszami (OcSkladka.formatKwota). */
+(function(){
+  var form=document.getElementById('calc'), src=document.getElementById('taryfa-data'), O=window.OcSkladka;
+  if(!form||!src||!O) return;
+  var T;try{T=JSON.parse(src.textContent)}catch(err){return}
+  var NB=' ', EASE='cubic-bezier(.2,.7,.1,1)';
+  function el(id){return document.getElementById(id)}
+  var cta=el('cta-oferta'), status=el('calc-status'), peekEl=form.querySelector('.calc-peek'), prevPrice=null, wynik=null;
+  var ank=el('ankieta'), ankPoz=el('ankieta-pozycje'), ankBrak=el('ankieta-brak'), ankInfo=el('ankieta-info'), podEl=el('zab-podpowiedz');
+  var RODZAJ={}, OSOBY={};
+  T.rodzaje_gabinetu.forEach(function(r){RODZAJ[r.klucz]=r.nazwa});
+  T.liczba_osob.forEach(function(o){OSOBY[o.klucz]=o.nazwa});
+  var CTA_BRAK={rodzaje:'Najpierw zaznacz rodzaj działalności',osoby:'Najpierw podaj liczbę osób',suma:'Najpierw wybierz sumę gwarancyjną',
+    ankieta:'Najpierw zaznacz zabiegi wymagające ankiety'};
+  /* komunikat braku przy polu (raport 16, 3.3; przewodnikKrokow.brakPrzyPolu): po kliknięciu nieaktywnego przycisku akapit .pole-brak
+     w fieldsecie z brakiem – powiązany z polami grupy (aria-describedby, jak #ankieta-brak); znika, gdy pole jest uzupełnione */
+  var POLE_BRAK={rodzaje:['kalk-rodzaje','Zaznacz rodzaj działalności – co najmniej jeden.'],osoby:['kalk-osoby','Zaznacz liczbę osób wykonujących zabiegi.'],
+    suma:['kalk-sumy','Wybierz sumę gwarancyjną.']};
+  function brakPrzyPolu(pole,pokaz){var d=POLE_BRAK[pole];if(d)P.brakPrzyPolu(d[0],d[1],pokaz)}
+  /* Przewodnik po krokach (uwaga zleceniodawcy 16.11.2026; wspólny kod – przewodnikKrokow wyżej): 1 rodzaj działalności → 2 liczba osób
+     → 3 suma gwarancyjna (zakres dodatkowy – opcjonalnie, bez kroku). Bieżący krok = pierwszy brakujący (kolejność dowolna, nic nie
+     jest blokowane). Wskazówka pod polem wyniku (#wynik-krok) i na pasku ceny na telefonie. Komunikat #calc-status z numerem kroku –
+     tylko przy zmianie kroku. Kroki odpowiadają brakom z OcSkladka (rodzaje → osoby → suma; CRM wymaga wszystkich trzech także przy
+     wycenie indywidualnej). */
+  var KROKI=[
+    {fs:'kalk-rodzaje',nazwa:'rodzaj działalności',teraz:'zaznacz rodzaj działalności',jest:function(o){return o.rodzaje.length>0}},
+    {fs:'kalk-osoby',nazwa:'liczba osób',teraz:'zaznacz liczbę osób',jest:function(o){return !!o.osoby}},
+    {fs:'kalk-sumy',nazwa:'suma gwarancyjna',teraz:'wybierz sumę gwarancyjną',jest:function(o){return !!o.suma}}];
+  var P=przewodnikKrokow({form:form,status:status,kroki:KROKI,idStanu:'krok-stan-',wynikKrok:'wynik-krok',peekCena:'calc-peek-cena'});
+  var krokNz=P.krokNz;
+  /* komunikat #calc-status (przewodnikKrokow.ogloszenie): tylko gdy zmienia się krok albo treść wyniku (kwota, powód, braki) – ponowny
+     klik bez zmiany nic nie ogłasza; numer kroku przy zmianie kroku (np. „Krok 2 z 3. Podaj liczbę osób…”) */
+  function ogloszenie(k,silent){P.ogloszenie(k.nr,summary(),wynik.stan==='brak',silent)}
   /* twarde spacje: po jednoliterowych wyrazach (dwa przebiegi – także kilka z rzędu, np. „i w”) i między liczbą a „osób”/„zł”;
      także nazwy zabiegów w wynikach i chipach wyszukiwarki (runda 3 weryfikacji – dane #zabiegi-data zostają 1:1 z Aneksem nr 5) */
   var TW1=/(^|[\s(„])([aiouwzAIOUWZ]) /g;
   function tw(s){return String(s).replace(TW1,'$1$2'+NB).replace(TW1,'$1$2'+NB).replace(/(\d) (osób|zł)/g,'$1'+NB+'$2')}
   function zdanie(s){return s.charAt(0).toUpperCase()+s.slice(1)+'.'}
-  function say(msg,nr){clearTimeout(timer);timer=setTimeout(function(){status.textContent=msg;if(nr!==undefined)krokOgl=nr},450)}
+  function say(msg,nr){P.say(msg,nr)}
   function zaznaczone(name){return [].slice.call(form.querySelectorAll('input[name="'+name+'"]:checked')).map(function(i){return i.value})}
   function wartosc(name){var i=form.querySelector('input[name="'+name+'"]:checked');return i?i.value:null}
   /* odpowiedzi jak we wniosku w CRM: pozycje a–h liczą się tylko przy zaznaczonym „Wykonuję zabiegi wymagające ankiety…” */
@@ -2777,18 +2825,12 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     if(ank&&ank.checked&&ankBrak&&!zaznaczone('ankieta').length)t+=' '+ankBrak.textContent;
     return t;
   }
-  /* pasek ceny na telefonie (aria-hidden): kwota albo krótkie „do wyceny” – jedna linia; bez kwoty pasek jest ukryty (CSS) */
+  /* pasek ceny na telefonie (aria-hidden): kwota albo krótkie „do wyceny” – jedna linia; bez kwoty pasek jest ukryty (CSS); dopóki
+     brakuje kroku – wskazówka przewodnika (przewodnikKrokow.peek) */
   function peek(n){
     if(!peekEl)return;
     var st=el('wynik').dataset.state;
-    if(n){
-      /* przewodnik: dopóki brakuje kroku – „Krok N z 3 · Teraz” i „Zaznacz …”; dotknięcie paska prowadzi do tego kroku */
-      peekEl.dataset.krok=n;if(peekEtyk)peekEtyk.textContent=krokNz(n)+' · Teraz';
-      el('calc-peek-cena').textContent=wielka(KROKI[n-1].teraz);peekEl.setAttribute('href','#'+KROKI[n-1].fs);
-    }else{
-      delete peekEl.dataset.krok;if(peekEtyk)peekEtyk.textContent=PEEK_ETYK;
-      el('calc-peek-cena').textContent=st==='individual'?'do wyceny':el('cena').textContent;peekEl.setAttribute('href','#wynik');
-    }
+    P.peek(n,{tekst:st==='individual'?'do wyceny':el('cena').textContent,href:'#wynik'});
     peekEl.dataset.state=st;
   }
   /* „tyknięcie” ceny: tylko opacity i transform, pomijane przy pierwszym liczeniu i ograniczonym ruchu */
@@ -2852,7 +2894,7 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     if(r.stan!=='brak'&&ankietaBezPozycji()){cta.setAttribute('aria-disabled','true');cta.textContent=CTA_BRAK.ankieta}
     var o=el('cena-opis');o.textContent=opis;o.hidden=!opis;
     el('calc-ankieta').hidden=r.powodKlucz!=='ankieta';
-    var k=kroki(odp);
+    var k=P.stan(odp);
     peek(k.nr);
     var now=el('cena').textContent;if(prevPrice!==null&&now!==prevPrice)tick();prevPrice=now;
     odswiezFormularz();
@@ -2946,10 +2988,10 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
   [].forEach.call(document.querySelectorAll('.pro[data-rodzaj]'),function(a){
     a.addEventListener('click',function(){
       var k=a.getAttribute('data-rodzaj'), cb=el('r-'+k);if(!cb)return;
-      var przed=krokOgl, bylo=cb.checked;cb.checked=true;licz(true);zapiszAdres();
+      var przed=P.krokOgl(), bylo=cb.checked;cb.checked=true;licz(true);zapiszAdres();
       /* zmiana kroku przewodnika – numer kroku na początku komunikatu, jak w ogloszenie() przy brakach (dok. 10 §19.3, D46 c;
          runda 2 weryfikacji: „Wybrano profil…” bez „Krok 2 z 3”, a następne ogłoszenie mówiło już „Krok 3 z 3”) */
-      var nr=krokTeraz||0, krok=nr&&nr!==przed?krokNz(nr)+'. ':'';
+      var nr=P.teraz()||0, krok=nr&&nr!==przed?krokNz(nr)+'. ':'';
       say(krok+'Wybrano profil: '+a.querySelector('strong').textContent+'. '+(bylo?'Rodzaj działalności „'+RODZAJ[k]+'” był już zaznaczony. ':'Zaznaczono rodzaj działalności: '+RODZAJ[k]+'. ')+summary(),nr);
       setTimeout(function(){cb.focus({preventScroll:true})},0);
     });
@@ -3099,23 +3141,45 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
   window.addEventListener('pageshow',function(){licz(true)});
 })();
 
-/* Kalkulator Tax Protect – stała taryfa: 4 progi przychodów × 2 sumy ubezpieczenia (8 wariantów), składka roczna za 1 spór w roku */
+/* Kalkulator Tax Protect – stała taryfa: 4 progi przychodów × 2 sumy ubezpieczenia (8 wariantów), składka roczna za 1 spór w roku.
+   Przewodnik jak w OC (decyzja zleceniodawcy 18.11.2026, wariant A – 00 D46 d; wspólny kod przewodnikKrokow): pola bez wartości
+   domyślnych, kroki 1 przychody firmy → 2 suma ubezpieczenia → 3 liczba sporów w roku, bieżący = pierwszy brakujący (kolejność dowolna).
+   Kwota (albo wycena indywidualna – przychody powyżej 3 mln zł lub 2–4 spory w roku, jak dotąd) i pasek ceny dopiero po trzech
+   odpowiedziach; wcześniej komunikat pierwszego braku, przycisk nieaktywny z etykietą braku, a jego kliknięcie – komunikat przy polu
+   i fokus na nim (jak w OC). Lead: TaxCalcInput (02) wymaga wszystkich trzech pól. */
 (function(){
   var form=document.getElementById('calc-tax'); if(!form) return;
   var NB=' ', EASE='cubic-bezier(.2,.7,.1,1)';
   var TAX={r250:{t50:1532,t100:2501},r500:{t50:1612,t100:2581},r1m:{t50:1732,t100:2701},r3m:{t50:1932,t100:2901}};
-  var REV_TXT={r250:'do 250 tys. zł',r500:'do 500 tys. zł',r1m:'do 1 mln zł',r3m:'do 3 mln zł',ind:'powyżej 3 mln zł'};
+  /* teksty z twardymi spacjami (po jednoliterowych wyrazach, w kwotach i progach – jak tw() w kalkulatorze OC) */
+  var REV_TXT={r250:'do 250\u00a0tys.\u00a0zł',r500:'do 500\u00a0tys.\u00a0zł',r1m:'do 1\u00a0mln\u00a0zł',r3m:'do 3\u00a0mln\u00a0zł',ind:'powyżej 3\u00a0mln\u00a0zł'};
   var REV_VAL={r250:'250000',r500:'500000',r1m:'1000000',r3m:'3000000',ind:'powyzej-3000000'};
-  var SUMA_TXT={t50:'50 000 zł',t100:'100 000 zł'}, SUMA_VAL={t50:'50000',t100:'100000'};
-  var SPORY_TXT={'1':'1 spór w roku','2-4':'2–4 spory w roku'};
+  var SUMA_TXT={t50:'50\u00a0000\u00a0zł',t100:'100\u00a0000\u00a0zł'}, SUMA_VAL={t50:'50000',t100:'100000'};
+  var SPORY_TXT={'1':'1\u00a0spór w\u00a0roku','2-4':'2–4\u00a0spory w\u00a0roku'};
   function el(id){return document.getElementById(id)}
   /* jeden formater kwot na stronie: OcSkladka.formatKwotaCalkowita (blok gen:oc-skladka = snippets/oc-skladka.js; spacje twarde) */
   function zl(n){var O=window.OcSkladka;return O?O.formatKwotaCalkowita(n):String(n).replace(/\B(?=(\d{3})+(?!\d))/g,NB)+NB+'zł'}
-  function val(name,def){return (form.querySelector('input[name='+name+']:checked')||{}).value||def}
-  var w=el('tax-wynik'), cta=el('tax-cta'), status=el('tax-status'), peekEl=form.querySelector('.calc-peek'), timer, prev=null;
-  function say(msg){clearTimeout(timer);timer=setTimeout(function(){status.textContent=msg},450)}
-  function state(){var rev=val('przychody','r250'),suma=val('sumaTax','t50'),spory=val('spory','1');return {rev:rev,suma:suma,spory:spory,ind:rev==='ind'||spory!=='1'}}
-  function describe(s){return 'przychody '+REV_TXT[s.rev]+', suma ubezpieczenia '+SUMA_TXT[s.suma]+', '+SPORY_TXT[s.spory]}
+  function val(name){var i=form.querySelector('input[name="'+name+'"]:checked');return i?i.value:null}
+  var w=el('tax-wynik'), cta=el('tax-cta'), status=el('tax-status'), peekEl=form.querySelector('.calc-peek'), prev=null, s=null;
+  /* kroki przewodnika; komunikat braku = treść pola wyniku i akapitu przy polu (po kliknięciu nieaktywnego przycisku), cta – etykieta
+     nieaktywnego przycisku; „teraz” krótko (pasek ceny przy 320 px mieści „Zaznacz liczbę sporów” w jednej linii) */
+  var KROKI=[
+    {fs:'tax-przychody',nazwa:'przychody firmy',teraz:'zaznacz przychody firmy',brak:'Zaznacz przychody firmy.',
+      cta:'Najpierw zaznacz przychody firmy',jest:function(o){return !!o.rev}},
+    {fs:'tax-suma',nazwa:'suma ubezpieczenia',teraz:'wybierz sumę ubezpieczenia',brak:'Wybierz sumę ubezpieczenia.',
+      cta:'Najpierw wybierz sumę ubezpieczenia',jest:function(o){return !!o.suma}},
+    {fs:'tax-spory',nazwa:'liczba sporów w\u00a0roku',teraz:'zaznacz liczbę sporów',brak:'Zaznacz liczbę sporów w\u00a0roku.',
+      cta:'Najpierw zaznacz liczbę sporów',jest:function(o){return !!o.spory}}];
+  var P=przewodnikKrokow({form:form,status:status,kroki:KROKI,idStanu:'tax-krok-stan-',wynikKrok:'tax-wynik-krok',peekCena:'tax-peek-cena'});
+  /* odpowiedzi; brak – pierwszy brakujący krok (null przy komplecie); ind – wycena indywidualna (tylko przy komplecie) */
+  function state(){
+    var o={rev:val('przychody'),suma:val('sumaTax'),spory:val('spory')}, i;
+    o.brak=null;for(i=0;i<KROKI.length;i++)if(!KROKI[i].jest(o)){o.brak=KROKI[i];break}
+    o.ind=!o.brak&&(o.rev==='ind'||o.spory!=='1');
+    return o;
+  }
+  function describe(o){return 'przychody '+REV_TXT[o.rev]+', suma ubezpieczenia '+SUMA_TXT[o.suma]+', '+SPORY_TXT[o.spory]}
+  function summary(o){return o.brak?o.brak.brak:'Tax Protect: '+describe(o)+'. '+(o.ind?'Wycena indywidualna.':'Składka roczna: '+zl(TAX[o.rev][o.suma])+'.')}
   function tick(){
     var c=el('tax-cena');
     if(!c.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -3125,34 +3189,56 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     var r=w.querySelector('.rule');if(r)r.animate([{transform:'scaleX(.15)'},{transform:'scaleX(1)'}],{duration:600,easing:EASE});
   }
   function licz(silent){
-    var s=state(), t=el('tax-taryfa'), sub=document.createElement('small');
-    t.textContent='Przychody '+REV_TXT[s.rev]+' ';
-    sub.textContent='suma ubezpieczenia '+SUMA_TXT[s.suma]+' · '+SPORY_TXT[s.spory];t.appendChild(sub);
-    if(s.ind){
-      w.dataset.state='individual';el('tax-cena').textContent='Wycena indywidualna';el('tax-cena-dop').textContent='';
-      cta.textContent='Poproś o'+NB+'wycenę indywidualną';
+    s=state();
+    var t=el('tax-taryfa'), sub=document.createElement('small');
+    el('tax-taryfa-blok').hidden=!!s.brak;t.textContent='';
+    KROKI.forEach(function(k){if(k!==s.brak)P.brakPrzyPolu(k.fs,k.brak,false)});
+    if(s.brak){
+      w.dataset.state='empty';el('tax-cena').textContent=s.brak.brak;el('tax-cena-dop').textContent='';
+      cta.setAttribute('aria-disabled','true');cta.textContent=s.brak.cta;
     }else{
-      w.dataset.state='price';el('tax-cena').textContent=zl(TAX[s.rev][s.suma]);el('tax-cena-dop').textContent='rocznie';
-      cta.textContent='Poproś o'+NB+'polisę Tax Protect';
+      t.textContent='Przychody '+REV_TXT[s.rev]+' ';
+      sub.textContent='suma ubezpieczenia '+SUMA_TXT[s.suma]+' · '+SPORY_TXT[s.spory];t.appendChild(sub);
+      cta.removeAttribute('aria-disabled');
+      if(s.ind){
+        w.dataset.state='individual';el('tax-cena').textContent='Wycena indywidualna';el('tax-cena-dop').textContent='';
+        cta.textContent='Poproś o'+NB+'wycenę indywidualną';
+      }else{
+        w.dataset.state='price';el('tax-cena').textContent=zl(TAX[s.rev][s.suma]);el('tax-cena-dop').textContent='rocznie';
+        cta.textContent='Poproś o'+NB+'polisę Tax Protect';
+      }
     }
-    if(peekEl){el('tax-peek-cena').textContent=el('tax-cena').textContent;peekEl.dataset.state=w.dataset.state}
+    var k=P.stan(s);
+    /* pasek ceny na telefonie: wskazówka kroku, po komplecie kwota albo „Wycena indywidualna” (jak dotąd); bez kwoty – ukryty (CSS) */
+    if(peekEl){P.peek(k.nr,{tekst:el('tax-cena').textContent,href:'#tax-wynik'});peekEl.dataset.state=w.dataset.state}
     var now=el('tax-cena').textContent;if(prev!==null&&now!==prev)tick();prev=now;
-    if(!silent)say('Tax Protect: '+describe(s)+'. '+(s.ind?'Wycena indywidualna.':'Składka roczna: '+now+'.'));
+    odswiezFormularz();
+    P.ogloszenie(k.nr,summary(s),!!s.brak,silent);
   }
-  /* wynik trafia do formularza kontaktu jako pola strukturalne; serwer przelicza składkę sam */
-  function doFormularza(){
-    var lead=el('lead');if(!lead)return;
-    var s=state(), out=el('kontakt-wynik');
-    lead.elements.przychody.value=REV_VAL[s.rev];lead.elements.sumaTax.value=SUMA_VAL[s.suma];lead.elements.spory.value=s.spory;
-    out.textContent='Wynik kalkulatora Tax Protect: '+describe(s)+' – '+(s.ind?'wycena indywidualna.':el('tax-cena').textContent+' rocznie.');
-    out.dataset.produkt='tax-protect';out.hidden=false;
+  /* wynik trafia do formularza kontaktu jako pola strukturalne (TaxCalcInput w 02 – trzy pola wymagane); serwer przelicza składkę sam.
+     Jak w OC: po kliknięciu przycisku pola leada idą za kalkulatorem (data-powiazany="tax-protect"); przycisk OC przejmuje formularz. */
+  var POLA_LEAD=['przychody','sumaTax','spory'];
+  function doFormularza(odswiez){
+    var lead=el('lead');if(!lead||!s||s.brak)return;
+    var f=lead.elements, out=el('kontakt-wynik');
+    f.przychody.value=REV_VAL[s.rev];f.sumaTax.value=SUMA_VAL[s.suma];f.spory.value=s.spory;
+    out.textContent='Wynik kalkulatora Tax Protect: '+describe(s)+' – '+(s.ind?'wycena indywidualna.':zl(TAX[s.rev][s.suma])+' rocznie.');
+    out.dataset.produkt='tax-protect';
+    if(odswiez){var inny=f.product.value!=='tax-protect';out.hidden=inny;POLA_LEAD.forEach(function(n){if(f[n])f[n].disabled=inny})}
+    else out.hidden=false;
   }
-  /* odpowiedzi w adresie: ?przychody=…&sumaTax=…&spory=… (jak w kalkulatorze OC) */
+  function odswiezFormularz(){
+    var lead=el('lead'), out=el('kontakt-wynik');if(!lead||!out||out.dataset.powiazany!=='tax-protect')return;
+    if(out.dataset.produkt&&out.dataset.produkt!=='tax-protect')return;
+    if(s.brak){POLA_LEAD.forEach(function(n){var i=lead.elements[n];if(i){i.value='';i.disabled=true}});out.textContent='';out.hidden=true;delete out.dataset.produkt}
+    else doFormularza(true);
+  }
+  /* odpowiedzi w adresie: ?przychody=…&sumaTax=…&spory=… (jak w kalkulatorze OC); przy starcie tylko wartości z formularza */
   var URL_TAX=['przychody','sumaTax','spory'];
   function zapiszAdres(){
     try{
       var q=new URLSearchParams(location.search);
-      URL_TAX.forEach(function(k){var i=form.querySelector('input[name="'+k+'"]:checked');if(i)q.set(k,i.value)});
+      URL_TAX.forEach(function(k){var v=val(k);if(v)q.set(k,v);else q.delete(k)});
       var t=q.toString(), u=location.pathname+(t?'?'+t:'')+location.hash;
       if(u!==location.pathname+location.search+location.hash)history.replaceState(history.state,'',u);
     }catch(err){}
@@ -3161,8 +3247,17 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     [].forEach.call(form.querySelectorAll('input[name="'+k+'"]'),function(i){if(i.value===v)i.checked=true})})}catch(err){}
   form.addEventListener('change',function(){licz();zapiszAdres()});
   form.addEventListener('submit',function(e){e.preventDefault()});
-  cta.addEventListener('click',doFormularza);
+  /* stan „brak”: przycisk nie prowadzi dalej – komunikat przy pierwszym brakującym polu i fokus na jego pierwszej opcji */
+  cta.addEventListener('click',function(e){
+    if(cta.getAttribute('aria-disabled')==='true'){
+      e.preventDefault();if(!s||!s.brak)return;
+      P.brakPrzyPolu(s.brak.fs,s.brak.brak,true);var i=el(s.brak.fs).querySelector('input');if(i)i.focus();return;
+    }
+    var out=el('kontakt-wynik');if(out)out.dataset.powiazany='tax-protect';
+    doFormularza(false);
+  });
   licz(true);
+  /* powrót „wstecz” bez bfcache: zaznaczenia przywrócone bez zdarzenia change – przeliczenie (jak w OC) */
   window.addEventListener('pageshow',function(){licz(true)});
 })();
 

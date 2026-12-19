@@ -360,7 +360,9 @@ async function poPrzycisku(b) {
     [KOLEJNOSC_A_H[0], 'oc-beauty', true]);
   await p.uncheck('#ankieta'); await p.waitForTimeout(50);
   // przycisk Tax Protect przejmuje formularz – zmiany w kalkulatorze OC go nie nadpisują; przycisk OC wraca do OC
-  await p.click('#tab-tax'); await p.click('#tax-cta'); await p.waitForTimeout(50);
+  // Tax Protect bez wartości domyślnych od 19.12.2026 (00 D46 d – zmiana celowa): przycisk aktywny dopiero po trzech odpowiedziach
+  await p.click('#tab-tax'); for (const id of ['t-r1', 't-s1', 't-d1']) await p.check('#' + id);
+  await p.click('#tax-cta'); await p.waitForTimeout(50);
   await p.click('#tab-oc'); await p.check('#s-200000'); await p.waitForTimeout(50);
   l = await lead();
   rowne('po przycisku Tax Protect zmiana OC nie nadpisuje formularza', [l.produkt, l.temat, sp(l.wynik).startsWith('Wynik kalkulatora Tax Protect'), l.wyl.every((x) => x)], ['tax-protect', 'tax-protect', true, true]);

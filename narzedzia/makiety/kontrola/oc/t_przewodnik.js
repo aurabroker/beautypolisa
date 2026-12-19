@@ -270,8 +270,9 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     ok(pr.kol === kol && pr.kol * pr.wier === 8, `${w}: sekcja IV – ${kol} kolumny, pełne wiersze: ${pr.kol} × ${pr.wier}`);
     ok(pr.poza === 0 && pr.przelew === 0, `${w}: sekcja IV – karty w tafli, tekst bez przelewania: ` + JSON.stringify(pr));
     ok(pr.ikony.every((i) => i.sym && i.w >= 48 && i.w <= 54), `${w}: sekcja IV – ikony lux-trycholog i lux-masazysta w sprite'cie, 48–54 px: ` + JSON.stringify(pr.ikony));
-    // wiersz stanu w jednej linii we wszystkich stanach; pasek ceny z tą samą wskazówką
-    const linie = async () => p.evaluate(() => [...document.querySelectorAll('.krok-stan')].map((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))));
+    // wiersz stanu w jednej linii we wszystkich stanach; pasek ceny z tą samą wskazówką. Tylko kalkulator OC (#calc) – od 19.12.2026
+    // przewodnik ma też kalkulator Tax Protect (00 D46 d; zmiana celowa), a jego panel jest wtedy ukryty (zakładka OC); Tax – t_przewodnik_tax.js
+    const linie = async () => p.evaluate(() => [...document.querySelectorAll('#calc .krok-stan')].map((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))));
     const l0 = await linie();
     const peek0 = await p.evaluate(() => { const a = document.querySelector('#calc .calc-peek'); return { k: a.dataset.krok, vis: getComputedStyle(a).visibility, lab: a.querySelector('span').textContent, txt: a.querySelector('strong').textContent, href: a.getAttribute('href'), cut: a.querySelector('strong').scrollWidth > a.querySelector('strong').clientWidth + 1 }; });
     await klik(p, 'r-kosmetyczny');
