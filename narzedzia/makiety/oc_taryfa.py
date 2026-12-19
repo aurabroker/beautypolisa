@@ -56,6 +56,16 @@ WARUNEK = {
 }
 
 
+# Zasada jednej listy – decyzja zleceniodawcy D47 z 18.11.2026 (00): jedno brzmienie dla kalkulatora (opis pola rodzajów działalności),
+# zasad pod listami i FAQ strony OC, FAQ strony głównej, hasła słownika „Rodzaj działalności” i llms.txt; brzmienie pilnuje
+# kontrola/check_oc_spojnosc.py. Listy → rodzaje działalności: regula_kategorii.listy (Q2, wariant A); podpowiedź w kalkulatorze –
+# OcSkladka.podpowiedzList (snippets/oc-skladka.js).
+ZASADA_JEDNEJ_LISTY = ('Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z tej listy – składka jest '
+                       'wtedy z tej listy. Rodzaje z obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr 1, a część '
+                       'wyłącznie na liście nr 2 – wtedy obowiązuje taryfa pełna.')
+LISTY_ZABIEGOW = REGULA['listy']   # [{lista, numer, grupa}] – lista zabiegów → grupa rodzajów działalności
+
+
 def kategoria(rodzaje):
     """Reguła D45 = OcSkladka.kategoria (snippets/oc-skladka.js); grupy z taryfa-oc-beauty.json (regula_kategorii)."""
     r = set(rodzaje)
@@ -198,6 +208,17 @@ def kontrola():
     grupy = REGULA['lista_1'] + REGULA['lista_2'] + REGULA['zawsze_pelna']
     if sorted(grupy) != sorted(RODZAJE):
         e.append('regula_kategorii: rodzaj działalności poza grupami albo w kilku grupach (%s)' % sorted(grupy))
+    # D47: listy zabiegów → grupy rodzajów; zasada jednej listy mówi o listach nr 1 i 2 i taryfie pełnej przy obu (D45)
+    if [(l['lista'], l['numer']) for l in LISTY_ZABIEGOW][:2] != [('lista-1', 1), ('lista-2', 2)]:
+        e.append('regula_kategorii.listy: pierwsze dwie listy ≠ lista nr 1 i lista nr 2 (%s)' % LISTY_ZABIEGOW)
+    for l in LISTY_ZABIEGOW:
+        if l['grupa'] not in ('lista_1', 'lista_2', 'zawsze_pelna'):
+            e.append('regula_kategorii.listy: %s → nieznana grupa %s' % (l['lista'], l['grupa']))
+    g1, g2 = (REGULA[l['grupa']] for l in LISTY_ZABIEGOW[:2])
+    if kategoria(g1) == kategoria(g2) or kategoria(g1 + g2) != 'pelny':
+        e.append('zasada jednej listy: listy nr 1 i 2 muszą mieć różne taryfy, a razem – pełną (D45)')
+    if '  ' in ZASADA_JEDNEJ_LISTY or NB in ZASADA_JEDNEJ_LISTY:
+        e.append('ZASADA_JEDNEJ_LISTY: podwójna albo twarda spacja (typografię dodaje typografia.py)')
     return e
 
 

@@ -11,13 +11,18 @@
   <!-- gen:klauzula -->       tytuł + <ol> 12 punktów (wyliczenia jako <ul>) z snippets/klauzula-ochrona-prawna.json
 Pola kalkulatora (krok 4 planu „OC beauty po Aneksie nr 5”, rozdz. 2) – generowane, gdy w makiecie są ich znaczniki:
   <!-- gen:kalk-rodzaje -->   legenda (pytanie APK z CRM) i 6 pól checkbox name="rodzaj" (klucze i etykiety z taryfy = CRM, id r-<klucz>),
-                             bez zaznaczenia domyślnego
+                             bez zaznaczenia domyślnego; pod nimi p#rodzaje-zasada – zasada jednej listy (D47, oc_taryfa.ZASADA_JEDNEJ_LISTY),
+                             opis grupy (fieldset aria-describedby="rodzaje-zasada" – asercja)
   <!-- gen:kalk-osoby -->     legenda (pytanie APK z CRM, decyzja Q10) i 3 pola radio name="osoby" (1-5, 6-8, 9+), bez zaznaczenia domyślnego
   <!-- gen:kalk-sumy -->      3 pola radio name="suma" (100000, 200000, 300000; etykiety „100 tys. zł” – Q9), druga linia kafelka span#kw-<suma>
                              (kwotę wpisuje skrypt), bez zaznaczenia domyślnego i bez plakietek (P9)
   <!-- gen:kalk-ankieta -->   8 pól checkbox name="ankieta" (value = id g4-xx, litery a)–h), brzmienie Aneksu nr 5 z JSON)
   <!-- gen:kalk-ankieta-info --> zdanie o ankiecie i wymagane dokumenty – dosłownie z CRM (teksty_crm, uwaga K16, oc_taryfa.teksty_crm)
   <!-- gen:faq-ankieta-dokumenty --> te same dokumenty w FAQ strony głównej
+  <!-- gen:faq-zasada-listy --> zasada jednej listy (D47) w FAQ „Jak sprawdzić, czy mój zabieg jest na liście programu?”
+Podpowiedź list pod chipami „Wybrane zabiegi” (p#zab-podpowiedz, aria-live) wypełnia skrypt kalkulatora z OcSkladka.podpowiedzList –
+generator sprawdza, że pusty akapit stoi pod chipami; lead „Dla kogo” – zdanie zgodne z zasadą (bez „kolejne rodzaje możesz dodać
+samodzielnie”).
 Liczby pozycji list w tekstach ręcznych: <span data-gen="liczba-lista-1|liczba-lista-2|liczba-ankieta">N</span> – z JSON.
 Tryb przejściowy: dopóki w makiecie nie ma znacznika gen:kalk-rodzaje (stary układ kalkulatora z kafelkami grup), bloki pól są
 pomijane, a teksty ręczne sprawdzane są według starego układu; od kroku 4 obowiązują wszystkie znaczniki i nowe teksty
@@ -43,7 +48,7 @@ NB = ' '
 # ikony rodzajów działalności (plan 2.1); „Gabinet kosmetyczny” i „Salon masażu” – do dorysowania w kroku 4
 IKONY = {'kosmetyczny': 'lux-gabinet-kosmetyczny', 'fryzjerski': 'lux-fryzjer', 'kosmetologiczny': 'lux-kosmetolog',
          'podologiczny': 'lux-podolog', 'masaz': 'lux-salon-masazu', 'tatuaz': 'lux-tatuazysta'}
-BLOKI_POL = ('kalk-rodzaje', 'kalk-osoby', 'kalk-sumy', 'kalk-ankieta', 'kalk-ankieta-info', 'faq-ankieta-dokumenty')
+BLOKI_POL = ('kalk-rodzaje', 'kalk-osoby', 'kalk-sumy', 'kalk-ankieta', 'kalk-ankieta-info', 'faq-ankieta-dokumenty', 'faq-zasada-listy')
 # „Dla kogo” (decyzja zleceniodawcy 14.11.2026; trycholog i masażysta – uwagi zleceniodawcy 16.11.2026, 00 D46 e):
 # ikona profilu → rodzaj działalności, który zaznacza kliknięcie kafelka
 DLA_KOGO = {'lux-kosmetolog': 'kosmetologiczny', 'lux-fryzjer': 'fryzjerski', 'lux-podolog': 'podologiczny',
@@ -153,7 +158,14 @@ def rodzaje_block(page):
         out.append('  <div class="opt opt--check"><input type="checkbox" id="r-%s" name="rodzaj" value="%s"><label for="r-%s">%s<span>%s</span></label></div>'
                    % (k, k, k, svg, sierotki(eh(r['nazwa']))))
     out.append('</div>')
+    # D47: zasada jednej listy – opis pola rodzajów (fieldset#kalk-rodzaje aria-describedby="rodzaje-zasada"; jedno brzmienie: oc_taryfa)
+    out.append('<p class="rodzaje-zasada" id="rodzaje-zasada">%s</p>' % sierotki(eh(ot.ZASADA_JEDNEJ_LISTY)))
     return wcinaj(out, 12)
+
+
+def faq_zasada_block():
+    """D47: zasada jednej listy w FAQ strony głównej „Jak sprawdzić, czy mój zabieg jest na liście programu?” (blok w akapicie)."""
+    return sierotki(eh(ot.ZASADA_JEDNEJ_LISTY))
 
 
 def osoby_block():
@@ -260,7 +272,7 @@ def main():
     if nowy:
         for name, block in (('kalk-rodzaje', rodzaje_block(new)), ('kalk-osoby', osoby_block()), ('kalk-sumy', sumy_block()),
                             ('kalk-ankieta', ankieta_block(J)), ('kalk-ankieta-info', ankieta_info_block()),
-                            ('faq-ankieta-dokumenty', faq_dokumenty_block())):
+                            ('faq-ankieta-dokumenty', faq_dokumenty_block()), ('faq-zasada-listy', faq_zasada_block())):
             new = put(new, name, block)
         new = liczby(new, J)
         brak_ikon = [IKONY[r] for r in IKONY if ('<symbol id="%s"' % IKONY[r]) not in new]
@@ -298,6 +310,16 @@ def main():
             else:
                 assert rozbij_przyklady(t, nazwy_list), 'Dla kogo (%s): przykład spoza list nr 1 i 2 (nazwy 1:1): %s' % (ik, t)
         assert 'data-grupa' not in new, 'Dla kogo: dawny atrybut data-grupa'
+        # D47 (zasada jednej listy, 18.11.2026): opis pola rodzajów, podpowiedź list pod chipami „Wybrane zabiegi”, FAQ, lead „Dla kogo”
+        assert '<fieldset id="kalk-rodzaje" aria-describedby="rodzaje-zasada">' in new, 'D47: fieldset rodzajów bez aria-describedby="rodzaje-zasada"'
+        assert re.search(r'<p class="zab-podpowiedz" id="zab-podpowiedz" aria-live="polite" aria-atomic="true"></p>', strefa_kalkulatora(new)), \
+            'D47: brak pustego p#zab-podpowiedz (aria-live="polite", aria-atomic="true") w wyszukiwarce zabiegów'
+        assert new.index('id="zab-wybrane"') < new.index('id="zab-podpowiedz"') < new.index('id="kalk-osoby"'), 'D47: podpowiedź pod chipami'
+        faq_zab = re.search(r'<summary>Jak sprawdzić, czy mój zabieg jest na liście programu\?</summary>(.*?)</details>', new, re.S)
+        assert faq_zab and '<!-- gen:faq-zasada-listy -->' in faq_zab.group(1), 'D47: zasada jednej listy w FAQ „Jak sprawdzić…”'
+        dla = re.search(r'<section[^>]* id="dla-kogo".*?<p class="lead[^"]*">(.*?)</p>', new, re.S).group(1)
+        assert 'kolejne rodzaje możesz dodać samodzielnie' not in dla and 'tylko wtedy, gdy część Twoich zabiegów' in html.unescape(dla).replace(NB, ' '), \
+            'D47: lead „Dla kogo” bez zdania zgodnego z zasadą jednej listy'
     else:
         assert 'Dodaj ochronę prawną: +%d&nbsp;zł rocznie' % doplata in new, 'dopłata przy checkboxie'
 

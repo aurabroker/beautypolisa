@@ -9,6 +9,7 @@
 
 Bloki: jsonld, zabiegi-skok, zabiegi, zabiegi-reguly, taryfa, klauzula, faq; poza blokami – liczby pozycji list w elementach
 data-gen="liczba-lista-1", "liczba-lista-2", "liczba-ankieta" oraz słowo „pozycja” uzgodnione z liczbą w data-gen="pozycje-<lista>".
+Zasada jednej listy (D47, oc_taryfa.ZASADA_JEDNEJ_LISTY) – w GEN:zabiegi-reguly i w FAQ (pole {zasada_jednej_listy}); asercja dosłownego brzmienia.
 Źródła (docs/koncepcja/snippets/): zabiegi-oc-beauty.json (wersja 2: listy nr 1 i 2 z PDF Aneksu nr 5, ankieta a–h, podologia –
 dokument) i zabiegi-oc-beauty-wycofane.json (aliasy kotwic), taryfa-oc-beauty.json (stawki, dopłata, ochrona prawna, zdania CRM),
 faq-oc-beauty.json (pytania), klauzula-ochrona-prawna.json, schema-produkt-oc-beauty.json, schema-home.json.
@@ -97,6 +98,8 @@ def pole(k):
         return ot.zl(T['ochrona_prawna']['skladka'])
     if k == 'reguly_kategorii':
         return ot.reguly_kategorii()
+    if k == 'zasada_jednej_listy':
+        return ot.ZASADA_JEDNEJ_LISTY
     if p[0] in L and len(p) == 2:
         if p[1] == 'liczba':
             return str(LICZBY[p[0]])
@@ -248,6 +251,7 @@ def block_listy():
 def block_rules():
     zdania = [
         eh(ot.reguly_kategorii()),
+        eh(ot.ZASADA_JEDNEJ_LISTY),   # D47 (18.11.2026) – jedno brzmienie zasady jednej listy (oc_taryfa)
         '6–8&nbsp;osób wykonujących zabiegi – składka z&nbsp;taryfy wyższa o&nbsp;%s (ochrona prawna +%d&nbsp;zł bez tej dopłaty).'
         % (ot.doplata_proc(), T['ochrona_prawna']['skladka']),
         'Więcej niż 8&nbsp;osób wykonujących zabiegi – wycena indywidualna.',
@@ -424,6 +428,10 @@ def check(src):
     # K12 (rozstrzygnięcie): pierwsze zdanie komunikatu CRM o zabiegach z innej listy – dosłownie w sekcji list zabiegów
     tekst = html.unescape(re.sub(r'<[^>]+>', '', src)).replace('\u00a0', ' ')
     assert ot.zdanie_z_innej_listy() in tekst, 'K12: brak zdania CRM o zabiegach z innej listy'
+    # D47: zasada jednej listy dosłownie w zasadach pod listami i w FAQ (widoczne pytania i FAQPage)
+    for blok_ in ('zabiegi-reguly', 'faq'):
+        assert ot.ZASADA_JEDNEJ_LISTY in html.unescape(re.sub(r'<[^>]+>', '', B[blok_])).replace('\u00a0', ' '), 'D47: brak zasady jednej listy w GEN:%s' % blok_
+    assert any(ot.ZASADA_JEDNEJ_LISTY in t for _, _, t in FAQ), 'D47: brak zasady jednej listy w FAQPage'
     # FAQ: widoczne pytania = FAQPage
     assert len(re.findall(r'<details id="pytanie-\d+">', B['faq'])) == len(F['pytania'])
 

@@ -1,0 +1,204 @@
+#!/usr/bin/env node
+// Kalkulator OC na makieta-v3.html – podpowiedź list pod chipami „Wybrane zabiegi” (decyzja zleceniodawcy D47 z 18.11.2026, wariant B:
+// zasada jednej listy; 00). Treść = OcSkladka.podpowiedzList (snippets/oc-skladka.js) z wybranych zabiegów i zaznaczonych rodzajów.
+//   * scenariusz trychologa: karta „Trycholog” (gabinet kosmetyczny) → „Kosmetyczny zabieg trychologiczny” (obie listy) → „Mezoterapia
+//     igłowa” (tylko lista nr 2): zaznacz rodzaj z listy nr 2; + gabinet kosmetologiczny: „wystarczy” lista nr 2 (cena – taryfa pełna);
+//     po odznaczeniu gabinetu kosmetycznego cena = taryfa „Gabinety kosmetologiczne” (= skladkaOc); + „Diagnoza skóry głowy i USG włosa”
+//     (tylko lista nr 1) → rodzaje z obu list, taryfa pełna; ankieta (pozycja h) – wycena indywidualna, bez taryfy w podpowiedzi;
+//     gabinet podologiczny – taryfa pełna bez „wystarczy”; usuwanie chipów (podpowiedź się odświeża, bez zabiegów – pusta);
+//   * podpowiedź nigdy nie zmienia zaznaczeń (rodzaje, liczba osób, suma, ankieta) i jest równa wynikowi funkcji w Node;
+//   * region aria-live="polite" + aria-atomic="true", pod chipami; pusty – ukryty wizualnie (bez wysokości i bez odstępu siatki);
+//     jedno ogłoszenie na zmianę (najwyżej jeden wpis na akcję, żaden, gdy treść się nie zmienia); #calc-status go nie powtarza;
+//   * zasada jednej listy w opisie grupy rodzajów (fieldset aria-describedby, p#rodzaje-zasada = oc_taryfa.ZASADA_JEDNEJ_LISTY);
+//   * 320, 390 i 1440 px: bez przewijania w poziomie, notka w obrębie wyszukiwarki; axe-core (WCAG 2.2 AA) na kalkulatorze z podpowiedzią;
+//     bez błędów JS; bez JS – brak podpowiedzi (wyszukiwarka ukryta), zasada w opisie pola widoczna.
+// Uruchom: node narzedzia/makiety/kontrola/oc/t_podpowiedz_list.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const REPO = path.resolve(__dirname, '../../../..');
+const SN = path.join(REPO, 'docs/koncepcja/snippets');
+const PAGE = 'file://' + path.join(REPO, 'docs/koncepcja/design/v3/makieta-v3.html');
+const AXE = require.resolve('axe-core/axe.min.js');
+const T = JSON.parse(fs.readFileSync(path.join(SN, 'taryfa-oc-beauty.json'), 'utf8'));
+const Z = JSON.parse(fs.readFileSync(path.join(SN, 'zabiegi-oc-beauty.json'), 'utf8'));
+const O = require(path.join(SN, 'oc-skladka.js'));
+const NB = '\u00a0';
+const sp = (t) => String(t).replace(/\u00a0/g, ' ');
+// brzmienie zasady – z oc_taryfa.py (jedno źródło; tu odczyt stałej z pliku, bez uruchamiania Pythona)
+const ZASADA = (() => {
+  const src = fs.readFileSync(path.join(REPO, 'narzedzia/makiety/oc_taryfa.py'), 'utf8');
+  const m = src.match(/ZASADA_JEDNEJ_LISTY = \(((?:'[^']*'\s*)+)\)/);
+  return m[1].match(/'([^']*)'/g).map((x) => x.slice(1, -1)).join('');
+})();
+const zab = (nazwa) => Z.zabiegi.find((x) => x.nazwa === nazwa);
+const ZT = zab('Kosmetyczny zabieg trychologiczny'), MI = zab('Mezoterapia igłowa'), DG = zab('Diagnoza skóry głowy i USG włosa');
+const NAZWY_TARYF = T.kategorie.map((k) => k.nazwa);
+
+const bledy = [];
+let asercje = 0;
+const ok = (war, opis) => { asercje++; if (!war) bledy.push(opis); };
+
+// stan formularza i podpowiedzi z DOM
+const stan = (p) => p.evaluate(() => {
+  const f = document.getElementById('calc'), q = (n) => [...f.querySelectorAll(`input[name="${n}"]:checked`)].map((i) => i.value);
+  const pod = document.getElementById('zab-podpowiedz'), r = pod.getBoundingClientRect();
+  return { rodzaje: q('rodzaj'), osoby: q('osoby'), suma: q('suma'), ankieta: q('ankieta'), ankTak: document.getElementById('ankieta').checked,
+    tekst: pod.textContent, h: r.height, pos: getComputedStyle(pod).position, wariant: pod.dataset.wariant || null,
+    chipy: [...document.querySelectorAll('.zab-chip')].map((c) => c.dataset.id), cena: document.getElementById('cena').textContent };
+});
+// rejestr wpisów: podpowiedź (każdy rekord MutationObserver = jedno ogłoszenie regionu aria-live) i #calc-status
+const nasluch = (p) => p.evaluate(() => {
+  window.__pod = []; window.__st = [];
+  const a = document.getElementById('zab-podpowiedz'), s = document.getElementById('calc-status');
+  new MutationObserver((m) => m.forEach(() => window.__pod.push(a.textContent))).observe(a, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(() => window.__st.push(s.textContent)).observe(s, { childList: true, characterData: true, subtree: true });
+});
+const wpisy = async (p) => { await p.waitForTimeout(650); return p.evaluate(() => ({ pod: window.__pod.splice(0), st: window.__st.splice(0) })); };
+const klik = (p, id) => p.evaluate((i) => document.getElementById(i).click(), id);
+const wybierz = async (p, fraza, id) => {
+  await p.fill('#zab-q', ''); await p.type('#zab-q', fraza); await p.waitForTimeout(80);
+  await p.click('#zab-opt-' + id);
+};
+// oczekiwana podpowiedź z funkcji w Node (te same wejścia co strona)
+const oczek = (s) => O.podpowiedzList({ zabiegi: s.chipy.map((id) => Z.zabiegi.find((z) => z.id === id)), rodzaje: s.rodzaje,
+  zabiegiAnkieta: s.ankTak ? s.ankieta : [] }, T);
+const cenaOcz = (s) => {
+  const r = O.skladkaOc({ rodzaje: s.rodzaje, osoby: s.osoby[0] || null, suma: s.suma[0] || null, ochronaPrawna: false, zabiegiAnkieta: s.ankTak ? s.ankieta : [] }, T);
+  return r.stan === 'kwota' ? O.formatKwota(r.kwota) : r.stan === 'indywidualna' ? 'Składka do indywidualnej wyceny' : r.komunikat;
+};
+// jedna akcja: najwyżej jeden wpis w podpowiedzi (dokładnie jeden, gdy treść się zmieniła), #calc-status bez treści podpowiedzi
+async function krok(p, opis, akcja, oczekiwane) {
+  const przed = await stan(p);
+  await akcja();
+  const w = await wpisy(p);
+  const s = await stan(p);
+  const f = oczek(s);
+  ok(s.tekst === f.tekst, `${opis}: podpowiedź ≠ OcSkladka.podpowiedzList: ${JSON.stringify(s.tekst)} ≠ ${JSON.stringify(f.tekst)}`);
+  const zmiana = przed.tekst !== s.tekst;
+  ok(w.pod.length === (zmiana ? 1 : 0), `${opis}: wpisy w podpowiedzi ${w.pod.length}, oczekiwane ${zmiana ? 1 : 0} (jedno ogłoszenie na zmianę)`);
+  ok(!s.tekst || w.st.every((t) => !sp(t).includes(sp(s.tekst).slice(0, 40))), `${opis}: #calc-status powtarza podpowiedź: ${JSON.stringify(w.st)}`);
+  ok(s.cena === cenaOcz(s), `${opis}: cena ${s.cena} ≠ skladkaOc ${cenaOcz(s)}`);
+  if (oczekiwane) {
+    if (oczekiwane.rodzaje) ok(JSON.stringify(s.rodzaje) === JSON.stringify(oczekiwane.rodzaje), `${opis}: rodzaje ${s.rodzaje} ≠ ${oczekiwane.rodzaje} (podpowiedź nie zmienia zaznaczeń)`);
+    if (oczekiwane.wariant !== undefined) ok(s.wariant === oczekiwane.wariant && f.wariant === oczekiwane.wariant, `${opis}: wariant ${s.wariant} ≠ ${oczekiwane.wariant}`);
+    if (oczekiwane.stan) ok(f.stan === oczekiwane.stan, `${opis}: stan ${f.stan} ≠ ${oczekiwane.stan}`);
+    for (const t of oczekiwane.zawiera || []) ok(sp(s.tekst).includes(t), `${opis}: tekst bez „${t}”: ${sp(s.tekst)}`);
+    for (const t of oczekiwane.bez || []) ok(!sp(s.tekst).includes(t), `${opis}: tekst z „${t}”: ${sp(s.tekst)}`);
+    if (oczekiwane.cena) ok(s.cena === oczekiwane.cena, `${opis}: cena ${s.cena} ≠ ${oczekiwane.cena}`);
+  }
+  // pusta – ukryta wizualnie, bez wysokości; z treścią – widoczna notka
+  ok(s.tekst ? s.h > 20 && s.pos !== 'absolute' : s.h <= 1 && s.pos === 'absolute', `${opis}: widoczność notki (h ${s.h}, ${s.pos})`);
+  return s;
+}
+
+(async () => {
+  const b = await chromium.launch();
+
+  // ---------- 1. scenariusze (1440 px)
+  {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+    const p = await ctx.newPage();
+    const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    await p.goto(PAGE); await p.waitForTimeout(400);
+    const a = await p.evaluate(() => {
+      const pod = document.getElementById('zab-podpowiedz'), fs_ = document.getElementById('kalk-rodzaje');
+      const kol = [...document.getElementById('zab-search').children].map((x) => x.id || x.className);
+      return { live: pod.getAttribute('aria-live'), atomic: pod.getAttribute('aria-atomic'), role: pod.getAttribute('role'), kol,
+        opis: fs_.getAttribute('aria-describedby'), zasada: document.getElementById('rodzaje-zasada').textContent,
+        zasadaW: fs_.contains(document.getElementById('rodzaje-zasada')) };
+    });
+    ok(a.live === 'polite' && a.atomic === 'true', 'p#zab-podpowiedz: aria-live="polite" i aria-atomic="true": ' + JSON.stringify(a));
+    ok(a.kol.indexOf('zab-podpowiedz') === a.kol.indexOf('zab-wybrane') + 1, 'podpowiedź tuż pod chipami „Wybrane zabiegi”: ' + a.kol);
+    ok(a.opis.split(' ').includes('rodzaje-zasada') && a.zasadaW, 'fieldset rodzajów: aria-describedby z p#rodzaje-zasada: ' + a.opis);
+    ok(sp(a.zasada) === ZASADA, 'p#rodzaje-zasada = oc_taryfa.ZASADA_JEDNEJ_LISTY: ' + sp(a.zasada));
+    ok(a.zasada.includes(`z${NB}tej listy`) && a.zasada.includes(`nr${NB}1`), 'zasada w polskiej typografii (twarde spacje)');
+    let s = await stan(p);
+    ok(s.tekst === '' && s.h <= 1 && s.pos === 'absolute', 'start: podpowiedź pusta i ukryta wizualnie: ' + JSON.stringify(s));
+    const wysWyszukiwarki = () => p.evaluate(() => document.getElementById('zab-search').getBoundingClientRect().height);
+    const h0 = await wysWyszukiwarki();
+    await nasluch(p);
+
+    await krok(p, 'karta „Trycholog”', () => p.click('.pro:has(use[href="#lux-trycholog"])'), { rodzaje: ['kosmetyczny'], wariant: null });
+    await krok(p, 'trycholog + „Kosmetyczny zabieg trychologiczny”', () => wybierz(p, 'kosmetyczny zabieg tryc', ZT.id),
+      { rodzaje: ['kosmetyczny'], stan: 'dowolna', wariant: 'zgodny', zawiera: ['na obu listach', '„Gabinety kosmetyczne i fryzjerskie”'] });
+    await krok(p, '+ „Mezoterapia igłowa” (tylko lista nr 2)', () => wybierz(p, 'mezoterapia igl', MI.id),
+      { rodzaje: ['kosmetyczny'], stan: 'jedna', wariant: 'inna_lista', zawiera: ['na liście nr 2', 'Zaznacz rodzaj z listy nr 2'], bez: ['wystarczy'] });
+    await krok(p, '+ gabinet kosmetologiczny', () => klik(p, 'r-kosmetologiczny'),
+      { rodzaje: ['kosmetyczny', 'kosmetologiczny'], wariant: 'obie_listy', zawiera: ['wystarczy rodzaj działalności z tej listy', 'na liście nr 2', '„Gabinety kosmetologiczne”', 'taryfa pełna'] });
+    await krok(p, 'liczba osób (treść bez zmian – bez ogłoszenia)', () => klik(p, 'o-1-5'), { wariant: 'obie_listy' });
+    await krok(p, 'suma 200 tys. zł', () => klik(p, 's-200000'), { cena: `980,00${NB}zł` });
+    await krok(p, 'odznaczenie gabinetu kosmetycznego → taryfa kosmetologiczna', () => klik(p, 'r-kosmetyczny'),
+      { rodzaje: ['kosmetologiczny'], wariant: 'zgodny', zawiera: ['„Gabinety kosmetologiczne”'], cena: `790,00${NB}zł` });
+    await krok(p, '+ „Diagnoza skóry głowy i USG włosa” (tylko lista nr 1) → obie listy', () => wybierz(p, 'diagnoza skory', DG.id),
+      { rodzaje: ['kosmetologiczny'], stan: 'kilka', wariant: 'brak_listy', zawiera: ['tylko na liście nr 1', 'tylko na liście nr 2', 'listy nr 1', 'taryfa pełna'], bez: ['wystarczy'], cena: `790,00${NB}zł` });
+    await krok(p, '+ gabinet kosmetyczny → rodzaje z obu list', () => klik(p, 'r-kosmetyczny'),
+      { rodzaje: ['kosmetyczny', 'kosmetologiczny'], stan: 'kilka', wariant: 'zgodny', zawiera: ['taryfa pełna'], cena: `980,00${NB}zł` });
+    // ankieta: pierwszeństwo wyceny indywidualnej – podpowiedź bez taryfy
+    await krok(p, '„Wykonuję zabiegi wymagające ankiety…”', () => klik(p, 'ankieta'), { wariant: 'zgodny' });
+    s = await krok(p, 'pozycja h) ankiety', () => klik(p, 'g4-02'), { zawiera: ['indywidualnie'], cena: 'Składka do indywidualnej wyceny' });
+    ok(NAZWY_TARYF.every((n) => !sp(s.tekst).includes(n)), 'ankieta: podpowiedź bez nazwy taryfy: ' + sp(s.tekst));
+    await krok(p, 'odznaczenie pozycji h)', () => klik(p, 'g4-02'), { zawiera: ['taryfa pełna'] });
+    await krok(p, 'odznaczenie „Wykonuję…”', () => klik(p, 'ankieta'), { wariant: 'zgodny' });
+    // usuwanie chipów: przycisk „×” (mysz) – podpowiedź się odświeża, fokus jak dotąd
+    await krok(p, 'usunięcie chipa „Diagnoza skóry głowy…”', () => p.click(`.zab-chip[data-id="${DG.id}"] .zab-chip-x`),
+      { stan: 'jedna', wariant: 'obie_listy', zawiera: ['wystarczy'] });
+    // gabinet podologiczny – taryfa pełna niezależnie od list, bez „wystarczy”
+    await krok(p, '+ gabinet podologiczny', () => klik(p, 'r-podologiczny'),
+      { wariant: 'zawsze_pelna', zawiera: ['„Gabinet podologiczny”', 'taryfa pełna', 'niezależnie od list zabiegów'], bez: ['wystarczy'] });
+    await krok(p, 'odznaczenie gabinetu podologicznego', () => klik(p, 'r-podologiczny'), { wariant: 'obie_listy' });
+    await krok(p, 'usunięcie chipa „Mezoterapia igłowa”', () => p.click(`.zab-chip[data-id="${MI.id}"] .zab-chip-x`), { stan: 'dowolna', wariant: 'obie_listy' });
+    s = await krok(p, 'usunięcie ostatniego chipa', () => p.click(`.zab-chip[data-id="${ZT.id}"] .zab-chip-x`), { wariant: null, rodzaje: ['kosmetyczny', 'kosmetologiczny'] });
+    ok(s.tekst === '' && s.chipy.length === 0, 'bez zabiegów: podpowiedź pusta');
+    // pusty region bez odstępu: wyszukiwarka po usunięciu wszystkich chipów ma tę samą wysokość co na starcie
+    const h1 = await wysWyszukiwarki();
+    ok(Math.abs(h1 - h0) < 0.5, `pusta podpowiedź bez odstępu: wysokość wyszukiwarki ${h1} ≠ ${h0} na starcie`);
+    ok(errs.length === 0, 'błędy JS (1440): ' + errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ---------- 2. szerokości 320 / 390 / 1440: bez przewijania w poziomie, notka w wyszukiwarce, axe (WCAG 2.2 AA)
+  for (const w of [320, 390, 1440]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 844 } });
+    const p = await ctx.newPage();
+    const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(PAGE); await p.waitForTimeout(300);
+    await klik(p, 'r-kosmetyczny'); await klik(p, 'r-kosmetologiczny');
+    await wybierz(p, 'kosmetyczny zabieg tryc', ZT.id); await wybierz(p, 'mezoterapia igl', MI.id); await wybierz(p, 'diagnoza skory', DG.id);
+    await klik(p, 'r-kosmetyczny');
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => {
+      const pod = document.getElementById('zab-podpowiedz').getBoundingClientRect(), box = document.getElementById('zab-search').getBoundingClientRect();
+      return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, w: innerWidth, l: pod.left, r: pod.right, bl: box.left, br: box.right,
+        t: document.getElementById('zab-podpowiedz').textContent.length, fs: parseFloat(getComputedStyle(document.getElementById('zab-podpowiedz')).fontSize) };
+    });
+    ok(r.sw <= r.w, `${w}px: przewijanie w poziomie (scrollWidth ${r.sw})`);
+    ok(r.t > 0 && r.l >= r.bl - 0.5 && r.r <= r.br + 0.5, `${w}px: notka podpowiedzi w obrębie wyszukiwarki: ` + JSON.stringify(r));
+    ok(r.fs >= 12, `${w}px: tekst podpowiedzi ≥ 12 px`);
+    await p.addScriptTag({ path: AXE });
+    const ax = await p.evaluate(() => window.axe.run({ include: [['#kalkulator-oc']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })
+      .then((x) => x.violations.map((v) => v.id + ' ' + v.nodes.map((n) => n.target.join(' ')).join(', '))));
+    ok(ax.length === 0, `${w}px: axe (WCAG 2.2 AA) w kalkulatorze z podpowiedzią: ` + ax.join(' | '));
+    ok(errs.length === 0, `${w}px: błędy JS: ` + errs.join(' | '));
+    await ctx.close();
+  }
+
+  // ---------- 3. bez JS: brak podpowiedzi (wyszukiwarka ukryta), zasada w opisie pola rodzajów
+  {
+    const ctx = await b.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage();
+    await p.goto(PAGE);
+    const r = await p.evaluate(() => ({ pod: !!document.getElementById('zab-podpowiedz').getClientRects().length, tekst: document.getElementById('zab-podpowiedz').textContent,
+      zasada: document.getElementById('rodzaje-zasada').textContent, widoczna: !!document.getElementById('rodzaje-zasada').getClientRects().length,
+      opis: document.getElementById('kalk-rodzaje').getAttribute('aria-describedby') }));
+    ok(!r.pod && r.tekst === '', 'bez JS: brak podpowiedzi: ' + JSON.stringify(r));
+    ok(r.widoczna && sp(r.zasada) === ZASADA && r.opis === 'rodzaje-zasada', 'bez JS: zasada jednej listy w opisie pola rodzajów: ' + JSON.stringify(r));
+    await ctx.close();
+  }
+
+  await b.close();
+  console.log(bledy.length ? 'BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : `OK (${asercje} asercji)`);
+  process.exit(bledy.length ? 1 : 0);
+})();

@@ -42,6 +42,12 @@ D. Cytaty z CRM: zdanie o zabiegach z innej listy (K12) – tylko pierwsze zdani
    składki, zawiera też to zdanie (weryfikacja, runda 2); wymagania dokumentów przy zabiegach z ankiety (K16) – bez skrótu „dyplom kosmetologa oraz
    certyfikaty szkoleń” i bez pola {termin}; opis ochrony prawnej (Q8) – „Koszty obrony prawnej, np. w sporze z klientem,
    do 100 000 zł.”.
+F. Zasada jednej listy (D47, decyzja zleceniodawcy 18.11.2026): zdanie oc_taryfa.ZASADA_JEDNEJ_LISTY dosłownie (bez twardych spacji
+   i encji) w opisie pola rodzajów kalkulatora (p#rodzaje-zasada, fieldset aria-describedby) i w FAQ „Jak sprawdzić, czy mój zabieg
+   jest na liście programu?” (makieta-v3), w zasadach pod listami i w FAQ strony OC (oc-beauty), w schema-faq-oc-beauty.json,
+   w haśle słownika „Rodzaj działalności” (slownik.json i slownik.html, z przykładem trychologa) i w llms.txt; każdy fragment zasady
+   w tekstach publikowanych i w dokumentach jest częścią pełnego zdania (bez parafraz – test mutacyjny MUTACJE_ZASADY); lead „Dla kogo”
+   bez „kolejne rodzaje możesz dodać samodzielnie”; 00 – D47 i Q2 rozstrzygnięte.
 E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC, opisy schema, odpowiedzi FAQPage, hasła OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
    zdanie CRM albo wpis z DOZWOLONE_CYTATY.
@@ -348,6 +354,101 @@ def teksty_reguly_d45():
         if p.is_file():
             out.append((n, re.sub(r'[ \t]+', ' ', norm(czytaj(p))), True))
     return out
+
+
+# ------------------------------------------------------------------ F. zasada jednej listy (D47)
+ZASADA = ot.ZASADA_JEDNEJ_LISTY
+# fragmenty, po których rozpoznajemy (także zmienione) brzmienie zasady – każdy musi stać w pełnym zdaniu ZASADA
+FRAGMENTY_ZASADY = ('Jeśli wszystkie Twoje zabiegi są na jednej liście', 'zaznacz tylko rodzaj działalności z tej listy',
+                    'Rodzaje z obu list zaznacz tylko wtedy')
+
+
+def tekst_zasady(t):
+    """Tekst do porównania z zasadą: bez komentarzy i znaczników, encje rozwinięte, twarda spacja = spacja, białe znaki złączone."""
+    t = re.sub(r'<!--.*?-->', ' ', t, flags=re.S)
+    t = html.unescape(re.sub(r'<[^>]+>', '', t)).replace(NB, ' ').replace('\u2060', '')
+    return re.sub(r'\s+', ' ', t)
+
+
+def sprawdz_zasade(teksty, wymagane=True):
+    """[(nazwa, tekst)] → błędy: brak pełnego zdania (gdy wymagane) albo fragment zasady poza pełnym zdaniem (parafraza)."""
+    out = []
+    for nazwa, t in teksty:
+        t = tekst_zasady(t)
+        if wymagane and ZASADA not in t:
+            out.append('%s: brak zasady jednej listy w brzmieniu oc_taryfa.ZASADA_JEDNEJ_LISTY (D47)' % nazwa)
+        for fr in FRAGMENTY_ZASADY:
+            off = ZASADA.index(fr)
+            for m in re.finditer(re.escape(fr), t):
+                if t[m.start() - off:m.start() - off + len(ZASADA)] != ZASADA:
+                    out.append('%s: zasada jednej listy w innym brzmieniu (…%s…) – D47: tylko oc_taryfa.ZASADA_JEDNEJ_LISTY'
+                               % (nazwa, t[max(0, m.start() - 20):m.start() + 160]))
+    return out
+
+
+MUTACJE_ZASADY = (
+    # (tekst, czy błąd)
+    (ZASADA, False),
+    ('Wstęp. ' + ZASADA + ' Dalej.', False),
+    (ZASADA.replace('taryfa pełna', 'taryfa wyższa'), True),
+    (ZASADA.replace('zaznacz tylko rodzaj', 'zaznacz rodzaj'), True),
+    (ZASADA.replace(' a część wyłącznie', ' a część także'), True),
+    ('Rodzaje z obu list zaznacz tylko wtedy, gdy masz zabiegi z obu list.', True),
+    ('Gabinet kosmetyczny i gabinet kosmetologiczny: taryfa pełna.', True),   # brak zasady (wymagane)
+)
+
+
+def test_mutacje_zasady():
+    for i, (t, ma_byc) in enumerate(MUTACJE_ZASADY, 1):
+        jest = bool(sprawdz_zasade([('mutacja %d' % i, t)]))
+        if jest != ma_byc:
+            blad('test mutacyjny zasady jednej listy nr %d: %s (%s…)' % (i, 'nie wykryto zmienionego brzmienia' if ma_byc else 'fałszywe zgłoszenie', t[:60]))
+
+
+def zasada_jednej_listy():
+    """F (D47): miejsca zasady, brzmienie we wszystkich tekstach publikowanych i dokumentach, lead „Dla kogo”."""
+    test_mutacje_zasady()
+    v3 = K / 'design/v3'
+    mak, ocb, slh = czytaj(v3 / 'makieta-v3.html'), czytaj(v3 / 'oc-beauty.html'), czytaj(v3 / 'slownik.html')
+
+    def wycinek(t, wz, nazwa):
+        m = re.search(wz, t, re.S)
+        if not m:
+            blad('D47: nie znaleziono %s' % nazwa)
+            return ''
+        return m.group(1)
+    fs_ = wycinek(mak, r'(<fieldset id="kalk-rodzaje"[^>]*>.*?</fieldset>)', 'pola rodzajów w makieta-v3.html')
+    if fs_ and not re.match(r'<fieldset id="kalk-rodzaje" aria-describedby="rodzaje-zasada">', fs_):
+        blad('makieta-v3.html: fieldset#kalk-rodzaje bez aria-describedby="rodzaje-zasada" (D47 – opis pola)')
+    sl = {h['id']: h for h in json_plik(SN / 'slownik.json')['hasla']}
+    rd = sl.get('rodzaj-dzialalnosci', {})
+    miejsca = [
+        ('makieta-v3.html: opis pola rodzajów (p#rodzaje-zasada)', wycinek(fs_, r'(<p class="rodzaje-zasada" id="rodzaje-zasada">.*?</p>)', 'p#rodzaje-zasada')),
+        ('makieta-v3.html: FAQ „Jak sprawdzić, czy mój zabieg jest na liście programu?”',
+         wycinek(mak, r'<summary>Jak sprawdzić, czy mój zabieg jest na liście programu\?</summary>(.*?)</details>', 'FAQ „Jak sprawdzić…” na stronie głównej')),
+        ('oc-beauty.html: GEN:zabiegi-reguly', wycinek(ocb, r'<!-- GEN:zabiegi-reguly[^>]*-->(.*?)<!-- /GEN:zabiegi-reguly -->', 'GEN:zabiegi-reguly')),
+        ('oc-beauty.html: GEN:faq', wycinek(ocb, r'<!-- GEN:faq[^>]*-->(.*?)<!-- /GEN:faq -->', 'GEN:faq na stronie OC')),
+        ('schema-faq-oc-beauty.json', ' '.join(q['acceptedAnswer']['text'] for q in json_plik(SN / 'schema-faq-oc-beauty.json')['mainEntity'])),
+        ('slownik.json[rodzaj-dzialalnosci].definicja', rd.get('definicja', '')),
+        ('slownik.html: hasło „Rodzaj działalności”', wycinek(slh, r'(<article class="haslo" id="haslo-rodzaj-dzialalnosci".*?</article>)', 'hasła w slownik.html')),
+        ('llms.txt', czytaj(SN / 'llms.txt')),
+    ]
+    for b in sprawdz_zasade(miejsca):
+        blad(b)
+    # słownik: przykład trychologa (D47) – pozycje dosłownie z list (K14 sprawdza cytaty); obie sytuacje: lista nr 2 i obie listy
+    prz = rd.get('przyklad', '')
+    for o in ('Trycholog', '„Kosmetyczny zabieg trychologiczny”', '„Mezoterapia igłowa”', '„Diagnoza skóry głowy i USG włosa”'):
+        if o not in prz:
+            blad('slownik.json[rodzaj-dzialalnosci].przyklad: brak „%s” (przykład trychologa, D47)' % o.strip('„”'))
+    # brzmienie: każdy fragment zasady w pełnym zdaniu – teksty publikowane i dokumenty (bez wymogu obecności)
+    reszta = [(n, t) for n, t in TEKSTY_PUBLIKOWANE()] + [(n, czytaj(SN / n)) for n in ('faq-oc-beauty.json',)]
+    reszta += [(n, czytaj(K / n)) for n in DOKUMENTY_D45 if (K / n).is_file()]
+    for b in sprawdz_zasade([(n, t.replace('{zasada_jednej_listy}', ZASADA)) for n, t in reszta], wymagane=False):
+        blad(b)
+    # lead „Dla kogo” (strona główna): zdanie zgodne z zasadą zamiast dawnego „kolejne rodzaje możesz dodać samodzielnie”
+    for n, t in TEKSTY_PUBLIKOWANE():
+        if 'kolejne rodzaje możesz dodać samodzielnie' in tekst_zasady(t):
+            blad('%s: „kolejne rodzaje możesz dodać samodzielnie” – sprzeczne z zasadą jednej listy (D47)' % n)
 
 
 def pozycji(n):
@@ -760,6 +861,15 @@ def dane():
     m = re.search(r'^\| Q3 \|.*$', d00, re.M)
     if m and 'rozstrzygnięte' not in m.group(0).lower():
         blad('00: Q3 nie jest oznaczone jako rozstrzygnięte (decyzja zleceniodawcy z 14.11.2026)')
+    # D47 (zasada jednej listy) i Q2 (rodzaj działalności a listy – wariant A) – decyzje zleceniodawcy z 18.11.2026
+    m47 = re.search(r'^\| D47 \|.*$', d00, re.M)
+    if not m47 or 'z JEDNEJ listy' not in m47.group(0) or 'podpowiedzList' not in m47.group(0):
+        blad('00: brak decyzji D47 (zasada jednej listy, cytat zleceniodawcy, podpowiedź OcSkladka.podpowiedzList) w tabeli decyzji')
+    elif norm(ZASADA) not in norm(m47.group(0)):
+        blad('00: D47 bez brzmienia zasady jednej listy (oc_taryfa.ZASADA_JEDNEJ_LISTY)')
+    m = re.search(r'^\| Q2 \|.*$', d00, re.M)
+    if m and 'rozstrzygnięte 18.11.2026' not in m.group(0).lower():
+        blad('00: Q2 nie jest oznaczone jako rozstrzygnięte 18.11.2026 (wariant A: lista nr 1 – gabinet kosmetyczny, salon fryzjerski, salon masażu)')
 
 
 def main():
@@ -776,6 +886,7 @@ def main():
             if not (SN / f).is_file():
                 blad('brak archiwum snippets/%s' % f)
         dane()
+        zasada_jednej_listy()
     if not tylko_snip:
         for f in DOKUMENTY:
             sprawdz_dokument(K / f, f)

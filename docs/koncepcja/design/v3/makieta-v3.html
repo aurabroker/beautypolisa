@@ -558,10 +558,19 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
   #kalkulator .calc-tab{padding-block:12px 16px}
   #kalkulator .calc{padding:32px}
   #kalkulator .calc-form{gap:12px}
-  #kalkulator .kroki-on > .krok{padding-block:8px 10px}
+  #kalkulator .kroki-on > .krok{padding-block:6px 8px}
   #kalkulator .zab-search{margin-bottom:0}
   #kalkulator .tariff-table{margin-top:14px}
   #kalk-zakres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+  /* D47 (18.11.2026): opis pola rodzajów z zasadą jednej listy (3 wiersze, ok. 68 px) – ciaśniej od 1200 px, żeby sekcja nadal
+     mieściła się w 2 ekranach przy 1366×768 (Z10): odstęp w polach 8 px (dawniej 12), kafle rodzajów i liczby osób 48 px (ikona 28 px
+     + padding; dawniej 56), kafle sum i opcje zakresu z paddingiem 8 / 10 px, pole kroku 6 / 8 px (dawniej 8 / 10), odstęp w wyszukiwarce
+     6 px; te same odstępy w każdym polu – rytm bez zmian */
+  #kalkulator .calc fieldset{gap:8px}
+  #kalk-rodzaje .opt label,#kalk-osoby .opt label{min-height:48px}
+  #kalk-sumy .opt label{padding-block:8px}
+  #kalkulator .zab-search{gap:6px}
+  #kalk-zakres .zakres-opcja > .check-row{padding-block:10px}
 }
 .calc fieldset{border:0;margin:0;padding:0;display:grid;gap:12px;min-width:0}
 .calc legend{padding:0;margin-bottom:12px;font-family:var(--font-serif);font-size:var(--text-serif-md);font-weight:600;color:var(--color-navy)}
@@ -707,6 +716,12 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .zab-chip-x:hover{background:var(--color-parchment)}
 .zab-chip-x:focus-visible{outline-offset:-2px}
 .zab-full{margin-top:2px}
+/* zasada jednej listy (D47, 18.11.2026) – opis pola rodzajów działalności (fieldset aria-describedby; brzmienie z oc_taryfa.py) */
+.rodzaje-zasada{font-size:var(--text-xs);line-height:1.55;color:var(--color-taupe)}
+/* podpowiedź list pod chipami „Wybrane zabiegi” (D47; OcSkladka.podpowiedzList) – notka Z38; region aria-live="polite": pusty zostaje
+   w drzewie dostępności, ale jest ukryty wizualnie i wyjęty z siatki (bez odstępu gap) */
+.zab-podpowiedz{margin:0;padding:10px 14px;background:var(--bp-notka-tlo);border-left:2px solid var(--bp-notka-kreska);font-size:var(--text-sm);line-height:1.5;color:var(--color-ink);overflow-wrap:anywhere}
+.zab-podpowiedz:empty{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 /* suma gwarancyjna: druga linia kafelka – kwota przy tej sumie albo „składka do wyceny” (pusta przed odpowiedzią o rodzaj i liczbę osób) */
 .opt--suma label{flex-direction:column;gap:2px}
 .opt-kwota{display:block;min-height:1.35em;font:400 var(--text-xs)/1.35 var(--font-sans);font-variant-numeric:lining-nums tabular-nums;color:var(--color-taupe)}
@@ -1666,8 +1681,10 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                Bloki gen:kalk-* (legendy, etykiety i klucze = snippets/taryfa-oc-beauty.json = CRM; pozycje a–h = snippets/zabiegi-oc-beauty.json)
                generuje narzedzia/makiety/gen_kalkulator_dane.py. Taryfę wyznacza rodzaj działalności (reguła D45 z 00 – rodzaj z listy nr 1
                razem z rodzajem z listy nr 2 daje pełną taryfę; odstępstwo od kategoriaZRodzajow w CRM, do zmiany w CRM);
-               zabiegi z list nr 1 i 2 nie zmieniają składki; zabieg wymagający ankiety (a–h) zamienia całą składkę w wycenę indywidualną. -->
-          <fieldset id="kalk-rodzaje">
+               zabiegi z list nr 1 i 2 nie zmieniają składki; zabieg wymagający ankiety (a–h) zamienia całą składkę w wycenę indywidualną.
+               Zasada jednej listy (D47, 18.11.2026): p#rodzaje-zasada w bloku gen:kalk-rodzaje – opis grupy rodzajów (aria-describedby);
+               podpowiedź list pod chipami wyszukiwarki (#zab-podpowiedz) – OcSkladka.podpowiedzList, nigdy nie zmienia zaznaczeń. -->
+          <fieldset id="kalk-rodzaje" aria-describedby="rodzaje-zasada">
 <!-- gen:kalk-rodzaje -->
             <legend>Jaką działalność prowadzisz?<small>możesz zaznaczyć kilka</small></legend>
             <div class="opt-grid opt-grid--2">
@@ -1678,15 +1695,18 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
               <div class="opt opt--check"><input type="checkbox" id="r-masaz" name="rodzaj" value="masaz"><label for="r-masaz"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-salon-masazu"/></svg><span>Salon masażu</span></label></div>
               <div class="opt opt--check"><input type="checkbox" id="r-tatuaz" name="rodzaj" value="tatuaz"><label for="r-tatuaz"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-tatuazysta"/></svg><span>Salon tatuażu</span></label></div>
             </div>
+            <p class="rodzaje-zasada" id="rodzaje-zasada">Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Rodzaje z&nbsp;obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr&nbsp;1, a&nbsp;część wyłącznie na liście nr&nbsp;2&nbsp;– wtedy obowiązuje taryfa pełna.</p>
 <!-- /gen:kalk-rodzaje -->
             <p class="zab-full"><a class="link-quiet" href="oc-beauty.html#zabiegi">Listy zabiegów programu<span aria-hidden="true">&nbsp;→</span></a></p>
           </fieldset>
           <!-- Wyszukiwarka zabiegów – wzorzec ARIA 1.2 combobox + listbox (lista bez automatycznego wyboru). Bez JS ukryta; zostaje link do list nad nią.
                Dane: <script type="application/json" id="zabiegi-data"> na końcu body (listy nr 1 i 2 oraz ankieta a–h z snippets/zabiegi-oc-beauty.json,
-               lista 1:1, bez synonimów), szukanie bez względu na wielkość liter i polskie znaki. Pokazuje tylko numer listy programu (1, 2 albo obie)
-               albo pozycję ankiety – nie ocenia, czy rodzaj działalności obejmuje daną listę, i nie rozstrzyga o zakresie ochrony.
-               Pozycja z list nr 1 i 2 trafia do „Wybranych zabiegów” (informacyjnie do zgłoszenia) i niczego nie zaznacza;
-               pozycja a–h zaznacza „Wykonuję zabiegi wymagające ankiety ERGO Hestii” i tę pozycję. -->
+               lista 1:1, bez synonimów), szukanie bez względu na wielkość liter i polskie znaki. Plakietka podaje numer listy programu (1, 2
+               albo obie) albo pozycję ankiety i nie rozstrzyga o zakresie ochrony. Pozycja z list nr 1 i 2 trafia do „Wybranych zabiegów”
+               (do zgłoszenia) i niczego nie zaznacza; pozycja a–h zaznacza „Wykonuję zabiegi wymagające ankiety ERGO Hestii” i tę pozycję.
+               Pod chipami podpowiedź list (D47, Q2 rozstrzygnięte: lista nr 1 – gabinet kosmetyczny, salon fryzjerski, salon masażu; lista nr 2 –
+               gabinet kosmetologiczny, salon tatuażu): OcSkladka.podpowiedzList z wybranych zabiegów i zaznaczonych rodzajów, region
+               aria-live="polite" (wpis tylko przy zmianie treści; #calc-status go nie powtarza); pusty – ukryty wizualnie, bez odstępu. -->
           <div class="zab-search" id="zab-search" hidden>
             <label class="zab-label" for="zab-q">Sprawdź, na której liście programu jest Twój zabieg</label>
             <div class="zab-box">
@@ -1705,6 +1725,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
               <p class="zab-chosen-label" id="zab-wybrane-tytul">Wybrane zabiegi&nbsp;<span>– doradca dostanie je ze zgłoszeniem</span></p>
               <ul class="zab-chips" aria-labelledby="zab-wybrane-tytul"></ul>
             </div>
+            <p class="zab-podpowiedz" id="zab-podpowiedz" aria-live="polite" aria-atomic="true"></p>
           </div>
           <fieldset id="kalk-osoby">
 <!-- gen:kalk-osoby -->
@@ -1947,7 +1968,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <span class="chapter-no" aria-hidden="true">IV</span>
         <p class="eyebrow"><span class="no" aria-hidden="true">IV</span>Dla kogo</p>
         <h2 id="pro-title" class="rv-curtain">Znamy specyfikę <em>Twojej pracy</em></h2>
-        <p class="lead rv-rise"><a class="bp-termin" href="slownik.html#haslo-skladka" data-termin="skladka">Składkę</a> wyznacza rodzaj działalności gabinetu. Przy każdym profilu jest <a class="bp-termin" href="slownik.html#haslo-rodzaj-dzialalnosci" data-termin="rodzaj-dzialalnosci">rodzaj działalności</a>&nbsp;– kliknięcie zaznaczy go w&nbsp;kalkulatorze, a&nbsp;kolejne rodzaje możesz dodać samodzielnie.</p>
+        <p class="lead rv-rise"><a class="bp-termin" href="slownik.html#haslo-skladka" data-termin="skladka">Składkę</a> wyznacza rodzaj działalności gabinetu. Przy każdym profilu jest <a class="bp-termin" href="slownik.html#haslo-rodzaj-dzialalnosci" data-termin="rodzaj-dzialalnosci">rodzaj działalności</a>&nbsp;– kliknięcie zaznaczy go w&nbsp;kalkulatorze. Rodzaj z&nbsp;drugiej listy zabiegów zaznacz tylko wtedy, gdy część Twoich zabiegów jest wyłącznie na tej liście&nbsp;– wtedy obowiązuje taryfa pełna.</p>
       </div>
       <!-- Kafelki profili (decyzja zleceniodawcy 14.11.2026; od 16.11.2026 także trycholog – Gabinet kosmetyczny i masażysta – Salon masażu,
            00 D46 e): data-rodzaj = rodzaj działalności zaznaczany w kalkulatorze; odnośnik do pola #kalk-rodzaje (pole z fokusem jest w widoku).
@@ -2105,7 +2126,9 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <li><strong>Przekaż komplet dokumentów</strong>&nbsp;– numer polisy, roszczenie klienta, dokumentację zabiegu i&nbsp;korespondencję z&nbsp;klientem.</li>
           </ol></details>
         <details><summary>Od czego zależy składka OC?</summary><p>Od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100, 200 albo 300&nbsp;tys.&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Kwoty wynikają ze stałej taryfy programu&nbsp;– pełną taryfę znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>.</p></details>
-        <details><summary>Jak sprawdzić, czy mój zabieg jest na liście programu?</summary><p>Wpisz nazwę zabiegu w&nbsp;wyszukiwarce w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a>&nbsp;– zobaczysz, na której liście programu jest zabieg. Lista nr&nbsp;1 (gabinety kosmetyczne i&nbsp;fryzjerskie) ma <span data-gen="liczba-lista-1">49</span>&nbsp;pozycji, lista nr&nbsp;2 (gabinety kosmetyczne i&nbsp;kosmetologiczne)&nbsp;– <span data-gen="liczba-lista-2">63</span>; część zabiegów jest na obu listach. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. Wszystkie pozycje w&nbsp;brzmieniu Aneksu nr&nbsp;5 znajdziesz na <a href="oc-beauty.html#zabiegi">liście zabiegów na stronie OC</a>. Zabiegi wymagające ankiety ERGO&nbsp;Hestii podlegają ocenie ubezpieczyciela. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu. Nie ma Twojego zabiegu na liście? <a href="#kontakt">Zapytaj doradcę</a>.</p></details>
+        <details><summary>Jak sprawdzić, czy mój zabieg jest na liście programu?</summary><p>Wpisz nazwę zabiegu w&nbsp;wyszukiwarce w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a>&nbsp;– zobaczysz, na której liście programu jest zabieg. Lista nr&nbsp;1 (gabinety kosmetyczne i&nbsp;fryzjerskie) ma <span data-gen="liczba-lista-1">49</span>&nbsp;pozycji, lista nr&nbsp;2 (gabinety kosmetyczne i&nbsp;kosmetologiczne)&nbsp;– <span data-gen="liczba-lista-2">63</span>; część zabiegów jest na obu listach. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. <!-- gen:faq-zasada-listy -->
+Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Rodzaje z&nbsp;obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr&nbsp;1, a&nbsp;część wyłącznie na liście nr&nbsp;2&nbsp;– wtedy obowiązuje taryfa pełna.
+<!-- /gen:faq-zasada-listy --> Wszystkie pozycje w&nbsp;brzmieniu Aneksu nr&nbsp;5 znajdziesz na <a href="oc-beauty.html#zabiegi">liście zabiegów na stronie OC</a>. Zabiegi wymagające ankiety ERGO&nbsp;Hestii podlegają ocenie ubezpieczyciela. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu. Nie ma Twojego zabiegu na liście? <a href="#kontakt">Zapytaj doradcę</a>.</p></details>
         <details id="faq-ankieta"><summary>Co, jeśli wykonuję zabiegi wymagające ankiety ERGO&nbsp;Hestii?</summary><p>8&nbsp;pozycji (a–h) w&nbsp;brzmieniu Aneksu nr&nbsp;5 znajdziesz w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a> (pole „Wykonuję zabiegi wymagające ankiety ERGO&nbsp;Hestii”) i&nbsp;na <a href="oc-beauty.html#ankieta">liście na stronie OC</a>. Przy nich całą składkę wycenia indywidualnie ERGO&nbsp;Hestia na podstawie ankiety. Ankietę wypełnisz online&nbsp;– pod osobistym linkiem od doradcy w&nbsp;serwisie portal.beautypolisa.eu, razem z&nbsp;analizą potrzeb i&nbsp;wnioskiem. Dołączysz do niej dokumenty:</p>
 <!-- gen:faq-ankieta-dokumenty -->
 <ul>
@@ -2279,7 +2302,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
      Przed skryptem kalkulatora, żeby były dostępne od razu. Skrypt kalkulatora poniżej liczy wyłącznie przez OcSkladka.skladkaOc na danych #taryfa-data. -->
 <!-- gen:taryfa-data -->
 <script type="application/json" id="taryfa-data">
-{"program":"WA50/003353/24/A","sumy":[100000,200000,300000],"kategorie":[{"klucz":"kosmetyczny_fryzjerski","nazwa":"Gabinety kosmetyczne i fryzjerskie","skladka":{"100000":400,"200000":500,"300000":650}},{"klucz":"kosmetologiczny","nazwa":"Gabinety kosmetologiczne","skladka":{"100000":650,"200000":790,"300000":950}},{"klucz":"pelny","nazwa":"Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne","skladka":{"100000":850,"200000":980,"300000":1250}}],"regula_kategorii":{"lista_1":["kosmetyczny","fryzjerski","masaz"],"lista_2":["kosmetologiczny","tatuaz"],"zawsze_pelna":["podologiczny"]},"doplata_6_8_osob":0.25,"ochrona_prawna":{"skladka":92,"limit":100000},"rodzaje_gabinetu":[{"klucz":"kosmetyczny","nazwa":"Gabinet kosmetyczny"},{"klucz":"fryzjerski","nazwa":"Salon fryzjerski"},{"klucz":"kosmetologiczny","nazwa":"Gabinet kosmetologiczny"},{"klucz":"podologiczny","nazwa":"Gabinet podologiczny"},{"klucz":"masaz","nazwa":"Salon masażu"},{"klucz":"tatuaz","nazwa":"Salon tatuażu"}],"liczba_osob":[{"klucz":"1-5","nazwa":"do 5 osób"},{"klucz":"6-8","nazwa":"6–8 osób"},{"klucz":"9+","nazwa":"więcej niż 8 osób"}],"pytania":{"rodzaje":"Jaką działalność prowadzisz?","rodzaje_podpowiedz":"możesz zaznaczyć kilka","osoby":"Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?"},"powody_wyceny_indywidualnej":{"ankieta":"zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela","osoby":"gabinet zatrudnia więcej niż 8 osób"},"komunikaty_brakow":{"rodzaje":"Zaznacz rodzaj działalności.","osoby":"Podaj liczbę osób wykonujących zabiegi.","suma":"Wybierz sumę gwarancyjną, żeby zobaczyć składkę.","ankieta_bez_pozycji":"Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję)."}}
+{"program":"WA50/003353/24/A","sumy":[100000,200000,300000],"kategorie":[{"klucz":"kosmetyczny_fryzjerski","nazwa":"Gabinety kosmetyczne i fryzjerskie","skladka":{"100000":400,"200000":500,"300000":650}},{"klucz":"kosmetologiczny","nazwa":"Gabinety kosmetologiczne","skladka":{"100000":650,"200000":790,"300000":950}},{"klucz":"pelny","nazwa":"Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne","skladka":{"100000":850,"200000":980,"300000":1250}}],"regula_kategorii":{"lista_1":["kosmetyczny","fryzjerski","masaz"],"lista_2":["kosmetologiczny","tatuaz"],"zawsze_pelna":["podologiczny"],"listy":[{"lista":"lista-1","numer":1,"grupa":"lista_1"},{"lista":"lista-2","numer":2,"grupa":"lista_2"}]},"doplata_6_8_osob":0.25,"ochrona_prawna":{"skladka":92,"limit":100000},"rodzaje_gabinetu":[{"klucz":"kosmetyczny","nazwa":"Gabinet kosmetyczny"},{"klucz":"fryzjerski","nazwa":"Salon fryzjerski"},{"klucz":"kosmetologiczny","nazwa":"Gabinet kosmetologiczny"},{"klucz":"podologiczny","nazwa":"Gabinet podologiczny"},{"klucz":"masaz","nazwa":"Salon masażu"},{"klucz":"tatuaz","nazwa":"Salon tatuażu"}],"liczba_osob":[{"klucz":"1-5","nazwa":"do 5 osób"},{"klucz":"6-8","nazwa":"6–8 osób"},{"klucz":"9+","nazwa":"więcej niż 8 osób"}],"pytania":{"rodzaje":"Jaką działalność prowadzisz?","rodzaje_podpowiedz":"możesz zaznaczyć kilka","osoby":"Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?"},"powody_wyceny_indywidualnej":{"ankieta":"zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela","osoby":"gabinet zatrudnia więcej niż 8 osób"},"komunikaty_brakow":{"rodzaje":"Zaznacz rodzaj działalności.","osoby":"Podaj liczbę osób wykonujących zabiegi.","suma":"Wybierz sumę gwarancyjną, żeby zobaczyć składkę.","ankieta_bez_pozycji":"Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję)."}}
 </script>
 <!-- /gen:taryfa-data -->
 <!-- gen:oc-skladka -->
@@ -2303,6 +2326,10 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
  * Wejście po walidacji (jak w CRM po listOf/oneOf): rodzaje – klucze z T.rodzaje_gabinetu, osoby – klucz
  * z T.liczba_osob albo pusty, suma – wartość z T.sumy albo pusta, zabiegiAnkieta – wybrane pozycje a–h
  * (identyfikatory g4-xx albo nazwy z CRM; funkcja liczy tylko, czy są). Nieznana wartość = błąd programisty (TypeError).
+ *
+ * Zasada jednej listy (D47, 18.11.2026; 00): listyWymagane i podpowiedzList – z wybranych zabiegów (listy nr 1 i 2) i zaznaczonych
+ * rodzajów działalności opisują, z której listy wystarczy rodzaj działalności; nie zmieniają zaznaczeń ani wyniku skladkaOc
+ * (podpowiedź w wyszukiwarce zabiegów kalkulatora; ta sama funkcja może zasilić wniosek w CRM – docs/koncepcja/do-crm/).
  *
  * Plik działa jako zwykły skrypt w przeglądarce (globalny OcSkladka) i jako moduł CommonJS w Node.
  */
@@ -2425,9 +2452,180 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
     };
   }
 
+  // ---------------------------------------------------------------------------------------------------------------------------
+  // Zasada jednej listy – decyzja zleceniodawcy D47 (18.11.2026; 00): „jeśli trycholog robi oba zabiegi czyli zabieg/diagnostykę
+  // trychologiczną + mezo to robi to z JEDNEJ listy! czyli składka z tej listy”. Lista zabiegów → grupa rodzajów działalności:
+  // T.regula_kategorii.listy (Q2, wariant A: lista nr 1 – gabinet kosmetyczny, salon fryzjerski, salon masażu; lista nr 2 – gabinet
+  // kosmetologiczny, salon tatuażu); listy zabiegu – pole listy (dane #zabiegi-data w makiecie) albo pozycje[].lista
+  // (snippets/zabiegi-oc-beauty.json). Lista nr 3 (gabinet podologiczny) to nowy wpis w T.regula_kategorii.listy – kod bez zmian.
+  // Funkcje tylko opisują stan: nie zmieniają zaznaczeń ani składki (składkę liczy skladkaOc z rodzajów działalności).
+
+  // twarde spacje po jednoliterowych wyrazach – także w nazwach z T („Gabinety kosmetyczne i fryzjerskie”); dwa przebiegi: „i w”
+  var JEDNOLITEROWE = /(^|[\s(„])([aiouwzAIOUWZ]) /g;
+  function twarde(s) {
+    return s.replace(JEDNOLITEROWE, '$1$2' + NB).replace(JEDNOLITEROWE, '$1$2' + NB);
+  }
+
+  function listyT(T) {
+    var R = T && T.regula_kategorii;
+    if (!R || !R.listy) throw new TypeError('Brak T.regula_kategorii.listy (snippets/taryfa-oc-beauty.json)');
+    return R.listy;
+  }
+
+  function listyZabiegu(z) {
+    if (z.listy) return z.listy;
+    return (z.pozycje || []).map(function (p) { return p.lista; });
+  }
+
+  // Najmniejsze zestawy list, które obejmują wszystkie zabiegi (zabieg bez listy z T – np. pozycja ankiety – pomijany).
+  //   { stan: 'brak' | 'jedna' | 'dowolna' | 'kilka', opcje: [[lista…]…], wymagane: [lista…], liczba: zabiegi z list }
+  //   jedna – wszystkie zabiegi są na jednej liście i tylko ta jedna je obejmuje (wymagane = [ta lista]);
+  //   dowolna – każda z kilku list obejmuje wszystkie zabiegi (wystarczy jedna z nich; wymagane = []);
+  //   kilka – żadna lista nie obejmuje wszystkich (np. część zabiegów tylko na liście nr 1, część tylko na liście nr 2).
+  function listyWymagane(zabiegi, T) {
+    var L = listyT(T).map(function (l) { return l.lista; });
+    var zest = [];
+    (zabiegi || []).forEach(function (z) {
+      var zl = listyZabiegu(z).filter(function (x) { return L.indexOf(x) >= 0; });
+      if (zl.length) zest.push(zl);
+    });
+    if (!zest.length) return { stan: 'brak', opcje: [], wymagane: [], liczba: 0 };
+    var opcje = [];
+    for (var k = 1; k <= L.length && !opcje.length; k++) {
+      for (var m = 1; m < (1 << L.length); m++) {
+        var S = L.filter(function (_, i) { return m & (1 << i); });
+        if (S.length !== k) continue;
+        var obejmuje = zest.every(function (zl) { return zl.some(function (x) { return S.indexOf(x) >= 0; }); });
+        if (obejmuje) opcje.push(S);
+      }
+    }
+    var wymagane = opcje[0].filter(function (x) {
+      return opcje.every(function (S) { return S.indexOf(x) >= 0; });
+    });
+    var stan = opcje[0].length > 1 ? 'kilka' : opcje.length > 1 ? 'dowolna' : 'jedna';
+    return { stan: stan, opcje: opcje, wymagane: stan === 'dowolna' ? [] : wymagane, liczba: zest.length };
+  }
+
+  // Podpowiedź list w wyszukiwarce zabiegów kalkulatora OC (D47, wariant B): z wybranych zabiegów (listy nr 1 i 2) i zaznaczonych
+  // rodzajów działalności. Zabiegi wymagające ankiety (a–h) mają pierwszeństwo: cała składka do wyceny indywidualnej – podpowiedź
+  // mówi wtedy tylko, z której listy jest rodzaj działalności, i nie podaje taryfy.
+  //   { stan (jak listyWymagane), wariant, lista, opcje, wymagane, zaznaczone, brakujace, ankieta, kategoria, kategoriaZasady, tekst }
+  //   wariant: null (brak zabiegów) | 'bez_rodzaju' | 'zgodny' | 'obie_listy' (rodzaje z wymaganej listy i z innej – wystarczy jedna) |
+  //            'inna_lista' (rodzaje tylko spoza wymaganej listy) | 'brak_listy' (stan kilka: brak rodzaju z części list) |
+  //            'zawsze_pelna' (rodzaj z T.regula_kategorii.zawsze_pelna – gabinet podologiczny: taryfa pełna niezależnie od list);
+  //   kategoria – taryfa zaznaczonych rodzajów (= skladkaOc; null bez rodzaju i przy ankiecie); kategoriaZasady – taryfa, którą daje
+  //   zasada jednej listy (jedna – taryfa tej listy, kilka i zawsze_pelna – pełna, dowolna – null: zależy od wybranej listy).
+  function podpowiedzList(odp, T) {
+    var R = T.regula_kategorii, LI = listyT(T);
+    var rodzaje = odp.rodzaje || [], zabiegi = odp.zabiegi || [], ankieta = (odp.zabiegiAnkieta || []).length > 0;
+    var w = listyWymagane(zabiegi, T);
+    var out = {
+      stan: w.stan, wariant: null, lista: w.stan === 'jedna' ? w.wymagane[0] : null,
+      opcje: w.stan === 'dowolna' ? w.opcje.map(function (S) { return S[0]; }) : [],
+      wymagane: w.wymagane.slice(), zaznaczone: [], brakujace: [], ankieta: ankieta,
+      kategoria: ankieta || !rodzaje.length ? null : kategoria(rodzaje, T), kategoriaZasady: null, tekst: ''
+    };
+    if (w.stan === 'brak') return out;
+    var ma = function (grupa) { return grupa.some(function (r) { return rodzaje.indexOf(r) >= 0; }); };
+    var lista = function (k) { for (var i = 0; i < LI.length; i++) if (LI[i].lista === k) return LI[i]; };
+    var nazwaKat = function (k) { return kategoriaT(T, k).nazwa; };
+    var katListy = function (k) { return kategoria(R[lista(k).grupa], T); };
+    var PELNA = kategoria(R.zawsze_pelna, T);
+    out.zaznaczone = LI.filter(function (l) { return ma(R[l.grupa]); }).map(function (l) { return l.lista; });
+    var zazn = out.zaznaczone, zawsze = ma(R.zawsze_pelna);
+    var zaznaczona = function (k) { return zazn.indexOf(k) >= 0; };
+
+    // teksty: twarde spacje po jednoliterowych wyrazach i przed półpauzą, „nr 2”, nazwy rodzajów i taryf z T
+    var nr = function (k) { return 'nr' + NB + lista(k).numer; };
+    var nrListy = function (ks) {
+      var n = ks.map(function (k) { return String(lista(k).numer); });
+      return 'nr' + NB + (n.length > 1 ? n.slice(0, -1).join(', ') + ' i' + NB + n[n.length - 1] : n[0]);
+    };
+    var wyliczenie = function (t) { return t.length > 1 ? t.slice(0, -1).join(', ') + ' lub ' + t[t.length - 1] : t[0]; };
+    var rodzajeListy = function (k) {
+      return wyliczenie(T.rodzaje_gabinetu.filter(function (r) { return R[lista(k).grupa].indexOf(r.klucz) >= 0; })
+        .map(function (r) { return r.nazwa.charAt(0).toLowerCase() + r.nazwa.slice(1); }));
+    };
+    var taryfa = function (k) { return (k === PELNA ? 'taryfa pełna' : 'taryfa') + ' „' + nazwaKat(k) + '”'; };
+    var taryfy = function (k) { return (k === PELNA ? 'taryfy pełnej' : 'taryfy') + ' „' + nazwaKat(k) + '”'; };
+    var wszystkie = w.liczba === 1 ? 'Wybrany zabieg jest' : 'Wszystkie wybrane zabiegi są';
+    var obuList = function (ks) { return ks.length === 2 ? 'obu list' : 'list ' + nrListy(ks); };
+    var ANKIETA = 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.';
+    var podo = function () {
+      var r = T.rodzaje_gabinetu.filter(function (x) { return R.zawsze_pelna.indexOf(x.klucz) >= 0 && rodzaje.indexOf(x.klucz) >= 0; });
+      return 'Przy rodzaju działalności „' + r[0].nazwa + '”' + ' obowiązuje ' + taryfa(PELNA) + ' niezależnie od list zabiegów.';
+    };
+    var teraz = function () {
+      return 'Teraz zaznaczone są rodzaje z' + NB + obuList(zazn) + NB + '– ' + taryfa(kategoria(rodzaje, T)) + '.';
+    };
+    var t;
+
+    if (w.stan === 'jedna') {
+      var X = out.lista, nX = R[lista(X).grupa].filter(function (r) { return rodzaje.indexOf(r) >= 0; }).length;
+      var naX = wszystkie + ' na liście ' + nr(X);
+      out.kategoriaZasady = katListy(X);
+      out.wariant = zawsze ? 'zawsze_pelna' : !zazn.length ? 'bez_rodzaju' : !zaznaczona(X) ? 'inna_lista' : zazn.length > 1 ? 'obie_listy' : 'zgodny';
+      out.brakujace = zaznaczona(X) ? [] : [X];
+      if (zawsze) out.kategoriaZasady = PELNA;
+      if (ankieta) t = naX + NB + '– rodzaj działalności z' + NB + 'tej listy: ' + rodzajeListy(X) + '. ' + ANKIETA;
+      else if (out.wariant === 'zawsze_pelna') t = naX + '. ' + podo();
+      else if (out.wariant === 'bez_rodzaju') {
+        t = naX + '. Zaznacz rodzaj działalności z' + NB + 'tej listy (' + rodzajeListy(X) + ')' + NB + '– składka będzie z' + NB + taryfy(out.kategoriaZasady) + '.';
+      } else if (out.wariant === 'zgodny') {
+        t = naX + NB + '– ' + (nX > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + 'tej listy, składka z' + NB + taryfy(out.kategoriaZasady) + '.';
+      } else if (out.wariant === 'obie_listy') {
+        t = naX + ', więc wystarczy rodzaj działalności z' + NB + 'tej listy i' + NB + 'składka z' + NB + 'jej ' + taryfy(out.kategoriaZasady) + '. ' + teraz();
+      } else {
+        t = naX + ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + 'listy '
+          + nrListy(zazn) + '. Zaznacz rodzaj z' + NB + 'listy ' + nr(X) + ': ' + rodzajeListy(X) + '.';
+      }
+    } else if (w.stan === 'dowolna') {
+      var opc = out.opcje, wOp = opc.filter(zaznaczona);
+      var naO = wszystkie + ' na ' + (opc.length === 2 && LI.length === 2 ? 'obu listach' : 'listach ' + nrListy(opc));
+      var wystarczy = naO + NB + '– wystarczy rodzaj działalności z' + NB + 'jednej z' + NB + 'nich.';
+      out.wariant = zawsze ? 'zawsze_pelna' : !zazn.length ? 'bez_rodzaju' : !wOp.length ? 'inna_lista' : wOp.length > 1 ? 'obie_listy' : 'zgodny';
+      out.brakujace = wOp.length ? [] : opc.slice();
+      if (zawsze) out.kategoriaZasady = PELNA;
+      else if (wOp.length === 1) out.kategoriaZasady = katListy(wOp[0]);
+      if (ankieta) t = (zawsze ? naO + '.' : wystarczy) + ' ' + ANKIETA;
+      else if (out.wariant === 'zawsze_pelna') t = naO + '. ' + podo();
+      else if (out.wariant === 'zgodny') {
+        var nO = R[lista(wOp[0]).grupa].filter(function (r) { return rodzaje.indexOf(r) >= 0; }).length;
+        t = naO + NB + '– ' + (nO > 1 ? 'zaznaczone rodzaje działalności' : 'zaznaczony rodzaj działalności') + ' z' + NB + 'listy ' + nr(wOp[0])
+          + (nO > 1 ? ' wystarczą' : ' wystarczy') + ', składka z' + NB + taryfy(out.kategoriaZasady) + '.';
+      } else if (out.wariant === 'obie_listy') t = wystarczy + ' ' + teraz();
+      else t = wystarczy;
+    } else {
+      var W = out.wymagane, brak = W.filter(function (k) { return !zaznaczona(k); });
+      var wylacznie = W.length > 1 && W.every(function (k) {
+        return zabiegi.some(function (z) { var zl = listyZabiegu(z); return zl.length === 1 && zl[0] === k; });
+      });
+      var czesc = wylacznie
+        ? 'Część wybranych zabiegów jest tylko na liście ' + W.map(nr).join(', a' + NB + 'część' + NB + '– tylko na liście ')
+        : 'Wybrane zabiegi są na różnych listach';
+      out.kategoriaZasady = PELNA;
+      out.brakujace = brak;
+      out.wariant = zawsze ? 'zawsze_pelna' : !zazn.length ? 'bez_rodzaju' : brak.length ? 'brak_listy' : 'zgodny';
+      if (ankieta) t = czesc + '. Rodzaje działalności zaznacz z' + NB + obuList(W) + '. ' + ANKIETA;
+      else if (out.wariant === 'zawsze_pelna') t = czesc + '. ' + podo();
+      else if (out.wariant === 'bez_rodzaju') {
+        t = czesc + '. Zaznacz rodzaje działalności z' + NB + obuList(W) + NB + '– obowiązuje wtedy ' + taryfa(PELNA) + '.';
+      } else if (out.wariant === 'brak_listy') {
+        t = czesc + '. Brakuje rodzaju z' + NB + 'listy ' + nrListy(brak) + ' (' + brak.map(rodzajeListy).join('; ') + ')' + NB
+          + '– z' + NB + 'rodzajami z' + NB + obuList(W) + ' obowiązuje ' + taryfa(PELNA) + '.';
+      } else {
+        t = czesc + '. Zaznaczone są rodzaje z' + NB + obuList(W) + NB + '– ' + taryfa(PELNA) + '.';
+      }
+    }
+    out.tekst = twarde(t);
+    return out;
+  }
+
   return {
     kategoria: kategoria,
     skladkaOc: skladkaOc,
+    listyWymagane: listyWymagane,
+    podpowiedzList: podpowiedzList,
     formatKwota: formatKwota,
     formatKwotaCalkowita: formatKwotaCalkowita,
     formatSuma: formatSuma
@@ -2445,7 +2643,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
   var NB=' ', EASE='cubic-bezier(.2,.7,.1,1)';
   function el(id){return document.getElementById(id)}
   var cta=el('cta-oferta'), status=el('calc-status'), peekEl=form.querySelector('.calc-peek'), timer, prevPrice=null, wynik=null;
-  var ank=el('ankieta'), ankPoz=el('ankieta-pozycje'), ankBrak=el('ankieta-brak'), ankInfo=el('ankieta-info');
+  var ank=el('ankieta'), ankPoz=el('ankieta-pozycje'), ankBrak=el('ankieta-brak'), ankInfo=el('ankieta-info'), podEl=el('zab-podpowiedz');
   var RODZAJ={}, OSOBY={};
   T.rodzaje_gabinetu.forEach(function(r){RODZAJ[r.klucz]=r.nazwa});
   T.liczba_osob.forEach(function(o){OSOBY[o.klucz]=o.nazwa});
@@ -2605,9 +2803,19 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       :rs.stan==='indywidualna'?tw(zdanie(rs.powod)+' Doradca przygotuje wycenę i skontaktuje się z Tobą.')
       :'Składki według taryfy programu'+(odp.ochronaPrawna?', z'+NB+'ochroną prawną':'')+'.';
   }
+  /* Podpowiedź list (D47 – zasada jednej listy; OcSkladka.podpowiedzList z bloku gen:oc-skladka): z wybranych zabiegów (chipy) i zaznaczonych
+     rodzajów działalności – z której listy wystarczy rodzaj działalności, kiedy potrzebne są rodzaje z obu list (taryfa pełna); przy
+     zabiegach z ankiety – bez taryfy (wycena indywidualna). Nigdy nie zmienia zaznaczeń. Region aria-live="polite" (p#zab-podpowiedz):
+     wpis tylko przy zmianie treści – jedno ogłoszenie na zmianę, #calc-status go nie powtarza; bez zabiegów z list – pusty. */
+  function podpowiedz(){
+    if(!podEl||!O.podpowiedzList)return;
+    var odp=odpowiedzi(), p=O.podpowiedzList({zabiegi:wybrane,rodzaje:odp.rodzaje,zabiegiAnkieta:odp.zabiegiAnkieta},T);
+    if(podEl.textContent!==p.tekst)podEl.textContent=p.tekst;
+    podEl.dataset.stan=p.stan;if(p.wariant)podEl.dataset.wariant=p.wariant;else delete podEl.dataset.wariant;
+  }
   function licz(silent){
     var odp=odpowiedzi(), r=O.skladkaOc(odp,T), w=el('wynik'), opis='';
-    wynik=r;ankietaUi();kafelki(odp);
+    wynik=r;ankietaUi();kafelki(odp);podpowiedz();
     el('taryfa-blok').hidden=!r.nazwa;el('taryfa').textContent=tw(r.nazwa||'');
     Object.keys(POLE_BRAK).forEach(function(k){if(r.pole!==k)brakPrzyPolu(k,false)});
     if(r.stan==='kwota'){
@@ -2803,7 +3011,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         say('Zaznaczono: '+z.nazwa+'. Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.');
       }else{
         var dup=wybrane.some(function(w){return w.id===z.id});
-        if(!dup){wybrane.push(z);addChip(z);odswiezFormularz()}
+        if(!dup){wybrane.push(z);addChip(z);odswiezFormularz();podpowiedz()}
         say(z.nazwa+' – '+listyTxt(z)+'. '+(dup?'Ten zabieg jest już na liście wybranych. ':'')+'Wybór nie zmienia składki.');
       }
       q.focus();
@@ -2821,7 +3029,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       var li=b.parentNode, id=li.dataset.id, z=ZID[id], next=li.nextElementSibling||li.previousElementSibling;
       wybrane=wybrane.filter(function(w){return w.id!==id});li.remove();
       if(!wybrane.length)chosen.hidden=true;
-      odswiezFormularz();
+      odswiezFormularz();podpowiedz();
       (next?next.querySelector('button'):q).focus();
       if(z)say('Usunięto z wybranych: '+z.nazwa+'.');
     });

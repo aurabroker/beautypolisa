@@ -2409,8 +2409,8 @@
         "rodzajów działalności"
       ],
       "kategoria": "oc",
-      "definicja": "Odpowiedź na pytanie „Jaką działalność prowadzisz?” w kalkulatorze OC i w analizie potrzeb: gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu – można zaznaczyć kilka. Z rodzajów działalności wynika taryfa programu, czyli zakres na certyfikacie; sam zabieg z list programu składki nie zmienia. Dopisanie zabiegów z innej listy zmienia rodzaj działalności i składkę według taryfy programu.",
-      "przyklad": "Gabinet kosmetyczny i gabinet kosmetologiczny w jednym lokalu: taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne” – 980 zł rocznie przy sumie gwarancyjnej 200 000 zł, gdy zabiegi wykonuje do 5 osób. Sam gabinet kosmetologiczny: taryfa „Gabinety kosmetologiczne” – 790 zł.",
+      "definicja": "Odpowiedź na pytanie „Jaką działalność prowadzisz?” w kalkulatorze OC i w analizie potrzeb: gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu – można zaznaczyć kilka. Z rodzajów działalności wynika taryfa programu, czyli zakres na certyfikacie; sam zabieg z list programu składki nie zmienia. Dopisanie zabiegów z innej listy zmienia rodzaj działalności i składkę według taryfy programu. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z tej listy – składka jest wtedy z tej listy. Rodzaje z obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr 1, a część wyłącznie na liście nr 2 – wtedy obowiązuje taryfa pełna.",
+      "przyklad": "Gabinet kosmetyczny i gabinet kosmetologiczny w jednym lokalu: taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne” – 980 zł rocznie przy sumie gwarancyjnej 200 000 zł, gdy zabiegi wykonuje do 5 osób. Sam gabinet kosmetologiczny: taryfa „Gabinety kosmetologiczne” – 790 zł. Trycholog wykonuje „Kosmetyczny zabieg trychologiczny” (listy nr 1 i 2) i „Mezoterapia igłowa” (tylko lista nr 2): oba zabiegi są na liście nr 2, więc wystarczy gabinet kosmetologiczny – taryfa „Gabinety kosmetologiczne”, 790 zł. Gdy dochodzi „Diagnoza skóry głowy i USG włosa” (tylko lista nr 1), część zabiegów jest wyłącznie na liście nr 1, a część wyłącznie na liście nr 2 – rodzaje z obu list i taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”, 980 zł.",
       "gdzie": [
         {
           "strona": "makieta-v3.html#kalkulator-oc",
@@ -2437,7 +2437,7 @@
         },
         {
           "typ": "koncepcja",
-          "opis": "snippets/taryfa-oc-beauty.json – rodzaje działalności i taryfa programu jak w CRM Aura Expert (00, D43); reguła kategorii przy kilku rodzajach działalności – decyzja zleceniodawcy z 16.11.2026 (00, D45)"
+          "opis": "snippets/taryfa-oc-beauty.json – rodzaje działalności i taryfa programu jak w CRM Aura Expert (00, D43); reguła kategorii przy kilku rodzajach działalności – decyzja zleceniodawcy z 16.11.2026 (00, D45); zasada jednej listy – decyzja zleceniodawcy z 18.11.2026 (00, D47)"
         }
       ],
       "dawne_id": [

@@ -67,7 +67,8 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     ok(s.map((x) => x.nr).join() === '1,2,3', 'start: numery w kółkach 1, 2, 3');
     ok(s[0].st === `Krok 1 z${NB}3 · Teraz: zaznacz rodzaj działalności`, 'start: wiersz stanu kroku 1: ' + s[0].st);
     ok(s[1].st === `Krok 2 z${NB}3` && s[2].st === `Krok 3 z${NB}3`, 'start: wiersze stanu kroków 2 i 3');
-    ok(s[0].opis === 'krok-stan-1' && s[1].opis === 'krok-stan-2' && s[2].opis === 'krok-stan-3 suma-nota', 'aria-describedby kroków: ' + s.map((x) => x.opis));
+    // D47 (18.11.2026): opis grupy rodzajów = wiersz stanu kroku + zasada jednej listy (p#rodzaje-zasada) – zmiana celowa (README makiet)
+    ok(s[0].opis === 'krok-stan-1 rodzaje-zasada' && s[1].opis === 'krok-stan-2' && s[2].opis === 'krok-stan-3 suma-nota', 'aria-describedby kroków: ' + s.map((x) => x.opis));
     ok(await p.evaluate(() => [...document.querySelectorAll('.krok-nr')].every((e) => e.getAttribute('aria-hidden') === 'true')), 'numer w kółku aria-hidden');
     // nazwa grupy bez numeru i stanu (legenda bez zmian dla czytnika)
     const nazwa = await p.evaluate(() => { const l = document.querySelector('#kalk-osoby > legend').cloneNode(true); l.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return l.textContent.replace(/\s+/g, ' ').trim(); });
