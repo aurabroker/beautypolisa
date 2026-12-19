@@ -11,11 +11,14 @@
 //     (E1–E4) na wskazanych listach, stałe taryfy-oc-beauty.json użyte przez funkcję;
 //   * D47 (zasada jednej listy, 18.11.2026): listyWymagane i podpowiedzList – trycholog (zabieg trychologiczny + mezoterapia igłowa
 //     → lista nr 2; + „Diagnoza skóry głowy i USG włosa” → obie listy, taryfa pełna), warianty (bez rodzaju, zgodny, obie listy,
-//     inna lista, brak listy, gabinet podologiczny), ankieta, T.regula_kategorii.listy = listy z zabiegi-oc-beauty.json;
+//     inna lista, brak listy), ankieta, T.regula_kategorii.listy = listy z zabiegi-oc-beauty.json;
 //     lista nr 3 (Q1, 18.11.2026): zabieg z listy nr 3 wymaga gabinetu podologicznego → taryfa pełna (bez rodzaju, z gabinetem
-//     podologicznym – zgodny, z innym rodzajem – inna lista, z zabiegiem z listy nr 1 albo nr 1 i 2 – kilka list, ankieta); przegląd
-//     64 zestawów rodzajów × 256 zestawów zabiegów (także z listy nr 3) × ankieta: stan z reguły zapisanej w teście, kategoria =
-//     skladkaOc, w tekście tylko taryfy z zaznaczeń albo z zasady (podpowiedź nie przeczy cenie), twarde spacje.
+//     podologicznym – zgodny, z innym rodzajem – inna lista, z zabiegiem z listy nr 1 albo nr 1 i 2 – kilka list, ankieta);
+//     gabinet podologiczny jak rodzaj każdej innej listy (decyzja nr 4 z 18.11.2026 – o składce decyduje lista zabiegów): przy
+//     zabiegach z listy nr 1 – „Zaznacz rodzaj z listy nr 1”, razem z rodzajem z listy nr 1 – „wystarczy”, przy zabiegach z list
+//     nr 1 i 3 – brak rodzaju z listy nr 1; przegląd 64 zestawów rodzajów × 256 zestawów zabiegów (także z listy nr 3) × ankieta:
+//     stan i wariant z reguły zapisanej w teście, kategoria = skladkaOc, w tekście tylko taryfy z zaznaczeń albo z zasady (podpowiedź
+//     nie przeczy cenie), przy cenie z taryfy pełnej i tańszej taryfie z zasady – „wystarczy” albo „Zaznacz rodzaj”, twarde spacje.
 // Uruchom: node narzedzia/makiety/kontrola/oc/oc-skladka.test.js   (kod wyjścia 1 przy błędzie)
 'use strict';
 const fs = require('fs');
@@ -271,11 +274,32 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
     ['bez_rodzaju', ['lista-1', 'lista-2'], true]);
   rowne('D47: zabiegi na obu listach, salon masażu – zgodny (lista nr 1)', [P([ZT, DT], ['masaz']).wariant, P([ZT, DT], ['masaz']).kategoriaZasady], ['zgodny', 'kosmetyczny_fryzjerski']);
   rowne('D47: zabiegi na obu listach, rodzaje z obu list – obie_listy, taryfa pełna', [P([ZT], ['masaz', 'tatuaz']).wariant, P([ZT], ['masaz', 'tatuaz']).kategoria], ['obie_listy', 'pelny']);
-  // gabinet podologiczny – taryfa pełna niezależnie od list, bez „wystarczy”
-  for (const [zz, rr] of [[[MI], ['podologiczny']], [[ZT], ['podologiczny', 'kosmetyczny']], [[MI, DG], ['podologiczny']]]) {
+  // gabinet podologiczny (lista nr 3) jak rodzaj każdej innej listy – decyzja zleceniodawcy nr 4 z 18.11.2026 (Q2, wariant A):
+  // o składce decyduje lista zabiegów, nie nazwa gabinetu; cena (skladkaOc) nadal z zaznaczonych rodzajów – taryfa pełna
+  const PK = zab('Pedicure kosmetyczny');
+  rowne('D47: „Pedicure kosmetyczny” tylko na liście nr 1', naListach(PK.id), ['lista-1']);
+  for (const [opis, zz, rr, oczek, zawiera] of [
+    ['gabinet podologiczny + zabieg tylko z listy nr 1 – zaznacz rodzaj z listy nr 1', [PK], ['podologiczny'],
+      { stan: 'jedna', wariant: 'inna_lista', lista: 'lista-1', wymagane: ['lista-1'], brakujace: ['lista-1'], kategoria: 'pelny', kategoriaZasady: 'kosmetyczny_fryzjerski' },
+      ['a zaznaczony rodzaj działalności jest z listy nr 3', 'Zaznacz rodzaj z listy nr 1: gabinet kosmetyczny, salon fryzjerski lub salon masażu']],
+    ['gabinet kosmetyczny + gabinet podologiczny + zabieg z listy nr 1 – wystarczy lista nr 1', [PK], ['kosmetyczny', 'podologiczny'],
+      { stan: 'jedna', wariant: 'obie_listy', lista: 'lista-1', wymagane: ['lista-1'], brakujace: [], kategoria: 'pelny', kategoriaZasady: 'kosmetyczny_fryzjerski' },
+      ['wystarczy rodzaj działalności z tej listy', `„${NAZWA_KAT.kosmetyczny_fryzjerski}”`, 'z list nr 1 i 3', `taryfa pełna „${NAZWA_KAT.pelny}”`]],
+    ['gabinet podologiczny + zabieg tylko z listy nr 2 – zaznacz rodzaj z listy nr 2', [MI], ['podologiczny'],
+      { stan: 'jedna', wariant: 'inna_lista', lista: 'lista-2', wymagane: ['lista-2'], brakujace: ['lista-2'], kategoria: 'pelny', kategoriaZasady: 'kosmetologiczny' },
+      ['Zaznacz rodzaj z listy nr 2: gabinet kosmetologiczny lub salon tatuażu']],
+    ['gabinet podologiczny + zabieg z list nr 1 i 2 – zaznacz rodzaj z jednej z list nr 1 i 2', [ZT], ['podologiczny'],
+      { stan: 'dowolna', wariant: 'inna_lista', lista: null, wymagane: [], brakujace: ['lista-1', 'lista-2'], kategoria: 'pelny', kategoriaZasady: null },
+      ['Zaznacz rodzaj z jednej z list nr 1 i 2']],
+    ['gabinet podologiczny + gabinet kosmetyczny + zabieg z list nr 1 i 2 – wystarczy lista nr 1', [ZT], ['podologiczny', 'kosmetyczny'],
+      { stan: 'dowolna', wariant: 'obie_listy', lista: null, wymagane: [], brakujace: [], kategoria: 'pelny', kategoriaZasady: 'kosmetyczny_fryzjerski' },
+      ['wystarczy rodzaj działalności z listy nr 1', `„${NAZWA_KAT.kosmetyczny_fryzjerski}”`, 'z list nr 1 i 3']],
+    ['gabinet podologiczny + zabiegi tylko z list nr 1 i nr 2 – brak rodzajów z list nr 1 i 2', [MI, DG], ['podologiczny'],
+      { stan: 'kilka', wariant: 'brak_listy', lista: null, wymagane: ['lista-1', 'lista-2'], brakujace: ['lista-1', 'lista-2'], kategoria: 'pelny', kategoriaZasady: 'pelny' },
+      ['Brakuje rodzajów z list nr 1 i 2']],
+  ]) {
     const pp = P(zz, rr);
-    rowne(`D47: gabinet podologiczny (${rr.join('+')}) – taryfa pełna, bez „wystarczy”`, [pp.wariant, pp.kategoria, pp.kategoriaZasady, /wystarczy/.test(pp.tekst), sp(pp).includes(`taryfa pełna „${NAZWA_KAT.pelny}”`)],
-      ['zawsze_pelna', 'pelny', 'pelny', false, true]);
+    rowne(`D47: ${opis}`, [sedno(pp), zawiera.every((x) => sp(pp).includes(x)), /niezależnie/.test(pp.tekst)], [oczek, true, false]);
   }
   // ankieta – pierwszeństwo wyceny indywidualnej; podpowiedź jej nie przeczy (bez taryfy)
   const an = P([ZT, MI], ['kosmetyczny'], ['g4-02']);
@@ -302,13 +326,20 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
   const p31 = P([PP, DG], ['kosmetyczny']);
   rowne('Q1: zabieg z listy nr 3 + zabieg tylko z listy nr 1, gabinet kosmetyczny – brak rodzaju z listy nr 3', [sedno(p31), sp(p31).includes('Brakuje rodzaju z listy nr 3 (gabinet podologiczny)')],
     [{ stan: 'kilka', wariant: 'brak_listy', lista: null, wymagane: ['lista-1', 'lista-3'], brakujace: ['lista-3'], kategoria: 'kosmetyczny_fryzjerski', kategoriaZasady: 'pelny' }, true]);
-  rowne('Q1: zabieg z listy nr 3 + zabieg tylko z listy nr 1, gabinet podologiczny – taryfa pełna niezależnie od list', [P([PP, DG], ['podologiczny']).wariant, P([PP, DG], ['podologiczny']).kategoria], ['zawsze_pelna', 'pelny']);
+  const p31p = P([PP, DG], ['podologiczny']);
+  rowne('Q1: zabieg z listy nr 3 + zabieg tylko z listy nr 1, gabinet podologiczny – brak rodzaju z listy nr 1', [sedno(p31p), sp(p31p).includes('Brakuje rodzaju z listy nr 1 (gabinet kosmetyczny, salon fryzjerski lub salon masażu)'), sp(p31p).includes('z rodzajami z list nr 1 i 3')],
+    [{ stan: 'kilka', wariant: 'brak_listy', lista: null, wymagane: ['lista-1', 'lista-3'], brakujace: ['lista-1'], kategoria: 'pelny', kategoriaZasady: 'pelny' }, true, true]);
+  rowne('Q1: zabieg z listy nr 3 + zabieg tylko z listy nr 1, gabinety kosmetyczny i podologiczny – zgodny, taryfa pełna', [P([PP, DG], ['kosmetyczny', 'podologiczny']).wariant, P([PP, DG], ['kosmetyczny', 'podologiczny']).kategoria], ['zgodny', 'pelny']);
   // zabieg z listy nr 3 i zabieg z list nr 1 i 2 – dwie opcje: lista nr 3 i jedna z list nr 1 i 2
   rowne('Q1: lista nr 3 + zabieg z list nr 1 i 2 → kilka, wspólna lista nr 3', O.listyWymagane([PP, ZT], T),
     { stan: 'kilka', opcje: [['lista-1', 'lista-3'], ['lista-2', 'lista-3']], wymagane: ['lista-3'], liczba: 2 });
   const p3d = P([PP, ZT], []);
   rowne('Q1: lista nr 3 + zabieg z list nr 1 i 2, bez rodzaju – „z listy nr 3 i z jednej z list nr 1 i 2”', [p3d.wariant, sp(p3d).includes('z listy nr 3 i z jednej z list nr 1 i 2'), sp(p3d).includes(`taryfa pełna „${NAZWA_KAT.pelny}”`)],
     ['bez_rodzaju', true, true]);
+  // sam gabinet podologiczny: obie opcje równie bliskie – brakuje rodzaju z jednej z list nr 1 i 2 (nie wskazujemy jednej z nich)
+  const p3dp = P([PP, ZT], ['podologiczny']);
+  rowne('Q1: lista nr 3 + zabieg z list nr 1 i 2, gabinet podologiczny – brak rodzaju z jednej z list nr 1 i 2', [p3dp.wariant, p3dp.brakujace, sp(p3dp).includes('Brakuje rodzaju z jednej z list nr 1 i 2 (gabinet kosmetyczny, salon fryzjerski lub salon masażu; gabinet kosmetologiczny lub salon tatuażu)'), sp(p3dp).includes('z listy nr 3 i z jednej z list nr 1 i 2')],
+    ['brak_listy', ['lista-1', 'lista-2'], true, true]);
   rowne('Q1: lista nr 3 + zabieg z list nr 1 i 2, gabinet kosmetologiczny – brak rodzaju z listy nr 3 (cel: listy nr 2 i 3)', [P([PP, ZT], ['kosmetologiczny']).wariant, P([PP, ZT], ['kosmetologiczny']).brakujace, sp(P([PP, ZT], ['kosmetologiczny'])).includes('z rodzajami z list nr 2 i 3')],
     ['brak_listy', ['lista-3'], true]);
   rowne('Q1: lista nr 3 + zabieg z list nr 1 i 2, ankieta – bez taryfy', [/indywidualnie/.test(P([PP, ZT], [], ['g4-01']).tekst), T.kategorie.some((k) => sp(P([PP, ZT], [], ['g4-01'])).includes(`„${k.nazwa}”`))], [true, false]);
@@ -332,6 +363,9 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
   const PULA = [ZT, MI, DG, DT, DP, zab('Manicure'), zab('Microblading'), zab('Pedicure podologiczny (medyczny) całościowy')];
   const LISTY = R.listy.map((l) => l.lista);
   const RODZ = T.rodzaje_gabinetu.map((r) => r.klucz);
+  // rodzaj działalności → lista zabiegów zapisane wprost (decyzja zleceniodawcy nr 4, Q2 – wariant A; niezależnie od regula_kategorii)
+  const RODZ_LISTY = { kosmetyczny: 'lista-1', fryzjerski: 'lista-1', masaz: 'lista-1', kosmetologiczny: 'lista-2', tatuaz: 'lista-2', podologiczny: 'lista-3' };
+  rowne('D47 przegląd: rodzaje → listy (zapis wprost) obejmują wszystkie rodzaje z taryfy', Object.keys(RODZ_LISTY).sort(), [...RODZ].sort());
   const PELNA_TXT = /taryf\w* pełn/;
   const zle = [];
   let n = 0;
@@ -358,11 +392,23 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
         if (nazwy.some((k) => !wolno.includes(k))) e.push(`taryfy w tekście ${nazwy} spoza ${wolno}`);
         if (ank.length && (nazwy.length || !/indywidualnie/.test(p.tekst)) && p.stan !== 'brak') e.push('ankieta: taryfa w tekście albo brak wyceny indywidualnej');
         if (PELNA_TXT.test(sp(p)) !== nazwy.includes('pelny')) e.push('„taryfa pełna” bez nazwy pełnej taryfy albo odwrotnie');
-        if (!ank.length && ['zgodny', 'obie_listy', 'zawsze_pelna'].includes(p.wariant) && !nazwy.includes(p.kategoria)) e.push(`wariant ${p.wariant} bez taryfy z ceny`);
+        if (!ank.length && ['zgodny', 'obie_listy'].includes(p.wariant) && !nazwy.includes(p.kategoria)) e.push(`wariant ${p.wariant} bez taryfy z ceny`);
         if (!ank.length && p.wariant === 'zgodny' && p.stan === 'jedna' && p.kategoria !== p.kategoriaZasady) e.push('zgodny, ale taryfa ≠ taryfa listy');
-        if (p.wariant === 'zawsze_pelna' && /wystarczy/.test(p.tekst)) e.push('gabinet podologiczny z „wystarczy”');
-        // gabinet podologiczny: przy zabiegach spoza listy nr 3 – zawsze_pelna; przy zabiegach z listy nr 3 to rodzaj „z tej listy”
-        if (rr.includes('podologiczny') && p.stan !== 'brak' && !tylko3 && p.wariant !== 'zawsze_pelna') e.push('podologiczny bez wariantu zawsze_pelna');
+        // gabinet podologiczny (lista nr 3) jak rodzaj każdej innej listy (decyzja nr 4): bez wyjątku „niezależnie od list zabiegów”
+        if (!['bez_rodzaju', 'zgodny', 'obie_listy', 'inna_lista', 'brak_listy', null].includes(p.wariant)) e.push(`wariant ${p.wariant} spoza zasady jednej listy`);
+        if (/niezależnie/.test(p.tekst)) e.push('„niezależnie od list” – wyjątek sprzeczny z zasadą jednej listy');
+        // wariant z reguły zapisanej wprost: listy zaznaczonych rodzajów (słownie) wobec list wymaganych przez zabiegi
+        const zaz = LISTY.filter((k) => rr.some((r) => RODZ_LISTY[r] === k));
+        if (p.stan === 'jedna' || p.stan === 'dowolna') {
+          const pasuja = LISTY.filter((k) => zz.every((z) => naListach(z.id).includes(k)));
+          const w = !zaz.length ? 'bez_rodzaju' : !zaz.some((k) => pasuja.includes(k)) ? 'inna_lista' : zaz.length > 1 ? 'obie_listy' : 'zgodny';
+          if (p.wariant !== w) e.push(`wariant ${p.wariant} ≠ ${w} z reguły`);
+          if (w === 'inna_lista' && !ank.length && !/Zaznacz rodzaj/.test(p.tekst)) e.push('inna lista bez „Zaznacz rodzaj”');
+        }
+        if (p.brakujace.some((k) => zaz.includes(k))) e.push(`brakująca lista ${p.brakujace} wśród zaznaczonych ${zaz}`);
+        if (p.wariant === 'brak_listy' && !ank.length && !/Brakuje rodzaj/.test(p.tekst)) e.push('brak_listy bez „Brakuje rodzaju”');
+        // cena z taryfy pełnej, a zasada daje tańszą taryfę (albo wybór listy) – podpowiedź wskazuje drogę: „wystarczy” albo „Zaznacz rodzaj”
+        if (!ank.length && p.kategoria === 'pelny' && ['jedna', 'dowolna'].includes(p.stan) && p.kategoriaZasady !== 'pelny' && !/wystarczy|Zaznacz rodzaj/.test(p.tekst)) e.push('taryfa pełna w cenie, tańsza z zasady – bez „wystarczy” ani „Zaznacz rodzaj”');
         if (rr.includes('podologiczny') && tylko3 && !['zgodny', 'obie_listy'].includes(p.wariant)) e.push('lista nr 3 z gabinetem podologicznym: wariant ≠ zgodny / obie_listy');
         if (tylko3 && !rr.includes('podologiczny') && rr.length && p.wariant !== 'inna_lista') e.push('lista nr 3 bez gabinetu podologicznego: wariant ≠ inna_lista');
         if (p.stan !== 'brak' && zz.some((z) => naListach(z.id).includes('lista-3')) && p.kategoriaZasady !== 'pelny') e.push('zabieg z listy nr 3 bez taryfy pełnej w zasadzie');
@@ -370,7 +416,7 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
         // zasada jednej listy: rodzaje tylko z wymaganej listy dają taryfę tej listy (stan jedna) – zgodnie z ceną
         if (p.stan === 'jedna') {
           const grupa = R.listy.find((l) => l.lista === p.lista).grupa;
-          if (O.kategoria(R[grupa], T) !== p.kategoriaZasady && !rr.includes('podologiczny')) e.push('kategoriaZasady ≠ taryfa listy');
+          if (O.kategoria(R[grupa], T) !== p.kategoriaZasady) e.push('kategoriaZasady ≠ taryfa listy');
         }
         if (p.stan === 'kilka' && p.kategoriaZasady !== 'pelny') e.push('kilka list bez taryfy pełnej');
         // typografia: twarda spacja po jednoliterowych wyrazach, przed półpauzą i po „nr”

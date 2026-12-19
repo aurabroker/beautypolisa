@@ -47,7 +47,8 @@ F. Zasada jednej listy (D47, decyzja zleceniodawcy 18.11.2026): zdanie oc_taryfa
    i encji) w opisie pola rodzajów kalkulatora (p#rodzaje-zasada, fieldset aria-describedby) i w FAQ „Jak sprawdzić, czy mój zabieg
    jest na liście programu?” (makieta-v3), w zasadach pod listami i w FAQ strony OC (oc-beauty), w schema-faq-oc-beauty.json,
    w haśle słownika „Rodzaj działalności” (slownik.json i slownik.html, z przykładem trychologa) i w llms.txt; każdy fragment zasady
-   w tekstach publikowanych i w dokumentach jest częścią pełnego zdania (bez parafraz – test mutacyjny MUTACJE_ZASADY); lead „Dla kogo”
+   w tekstach publikowanych i w dokumentach jest częścią pełnego zdania (bez parafraz – test mutacyjny MUTACJE_ZASADY), bez dawnego
+   brzmienia dla dwóch list (DAWNE_ZASADY – od Q1 trzy listy: „Rodzaje z kilku list…”); lead „Dla kogo”
    bez „kolejne rodzaje możesz dodać samodzielnie”; 00 – D47 i Q2 rozstrzygnięte.
 E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC, opisy schema, odpowiedzi FAQPage, hasła OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
@@ -362,7 +363,9 @@ def teksty_reguly_d45():
 ZASADA = ot.ZASADA_JEDNEJ_LISTY
 # fragmenty, po których rozpoznajemy (także zmienione) brzmienie zasady – każdy musi stać w pełnym zdaniu ZASADA
 FRAGMENTY_ZASADY = ('Jeśli wszystkie Twoje zabiegi są na jednej liście', 'zaznacz tylko rodzaj działalności z tej listy',
-                    'Rodzaje z obu list zaznacz tylko wtedy')
+                    'Rodzaje z kilku list zaznacz tylko wtedy')
+# dawne brzmienie (dwie listy, sprzed Q1 – lista nr 3 z 18.11.2026): niedopuszczalne w żadnym tekście
+DAWNE_ZASADY = ('Rodzaje z obu list zaznacz', 'gdy część zabiegów jest wyłącznie na liście nr 1, a część wyłącznie na liście nr 2')
 
 
 def tekst_zasady(t):
@@ -379,6 +382,10 @@ def sprawdz_zasade(teksty, wymagane=True):
         t = tekst_zasady(t)
         if wymagane and ZASADA not in t:
             out.append('%s: brak zasady jednej listy w brzmieniu oc_taryfa.ZASADA_JEDNEJ_LISTY (D47)' % nazwa)
+        for fr in DAWNE_ZASADY:
+            if fr in t:
+                out.append('%s: dawne brzmienie zasady jednej listy (dwie listy: „%s”) – od Q1 trzy listy, tylko oc_taryfa.ZASADA_JEDNEJ_LISTY'
+                           % (nazwa, fr))
         for fr in FRAGMENTY_ZASADY:
             off = ZASADA.index(fr)
             for m in re.finditer(re.escape(fr), t):
@@ -396,6 +403,9 @@ MUTACJE_ZASADY = (
     (ZASADA.replace('zaznacz tylko rodzaj', 'zaznacz rodzaj'), True),
     (ZASADA.replace(' a część wyłącznie', ' a część także'), True),
     ('Rodzaje z obu list zaznacz tylko wtedy, gdy masz zabiegi z obu list.', True),
+    ('Rodzaje z kilku list zaznacz tylko wtedy, gdy masz zabiegi z kilku list.', True),
+    (ZASADA + ' Rodzaje z obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr 1, a część wyłącznie na liście '
+     'nr 2 – wtedy obowiązuje taryfa pełna.', True),   # dawne brzmienie (dwie listy) obok nowego
     ('Gabinet kosmetyczny i gabinet kosmetologiczny: taryfa pełna.', True),   # brak zasady (wymagane)
 )
 
@@ -729,6 +739,12 @@ def dane():
     for o in ('25%', '92 zł'):
         if o not in norm(sp['description']):
             blad('schema-produkt-oc-beauty.json: offers.description bez „%s”' % o)
+    # opis usługi wymienia wszystkie listy programu – także listę nr 3 (Q1, 18.11.2026; brzmienie jak w faq-oc-beauty.json)
+    LISTY_OPIS = 'listy zabiegów nr 1 i nr 2 w brzmieniu Aneksu nr 5 oraz lista nr 3 – podologia (Aneks nr 5 jej nie zmienił)'
+    if LISTY_OPIS not in norm(json_plik(SN / 'schema-produkt-oc-beauty.json')['description']):
+        blad('schema-produkt-oc-beauty.json: description bez listy nr 3 („%s”) – Q1' % LISTY_OPIS)
+    if LISTY_OPIS not in norm(czytaj(SN / 'faq-oc-beauty.json')):
+        blad('faq-oc-beauty.json: brak zdania o listach nr 1–3 („%s”) – Q1' % LISTY_OPIS)
     # słownik
     sl = {h['id']: h for h in json_plik(SN / 'slownik.json')['hasla']}
     if 'grupa-ryzyka' in sl:

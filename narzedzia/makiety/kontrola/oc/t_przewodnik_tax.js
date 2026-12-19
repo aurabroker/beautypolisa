@@ -17,8 +17,11 @@
 //   * adres: ?przychody=…&sumaTax=…&spory=… (komplet – kwota, część – bieżący krok bez kwoty, nieznana wartość pominięta i usunięta
 //     przy zapisie), #kalkulator-tax i odnośnik data-calc="tax" – zakładka Tax Protect bez kwoty przed odpowiedziami;
 //   * 320, 390 i 1440 px: bez przewijania w poziomie, wiersz stanu w jednej linii, pasek ceny (< 1024 px) – wskazówka kroku bez kwoty,
-//     po komplecie kwota; axe-core (WCAG 2.2 AA) na stronie z zakładką Tax Protect (start i krok 2); bez błędów JS;
-//   * bez JS: nic nie jest zaznaczone, bez kwoty i bez przewodnika, przycisk jest zwykłym odnośnikiem do formularza, tabela taryfy jest.
+//     po komplecie kwota, w wycenie indywidualnej krótkie „do wyceny” bez obcięcia (jak OC); „2–4 spory” – łącznik słowa (U+2060) po
+//     półpauzie, zakres w jednym wierszu; axe-core (WCAG 2.2 AA) na stronie z zakładką Tax Protect (start i krok 2) – po zakończeniu
+//     skończonych animacji (odsłanianie sekcji, przejścia obwódek), bez wyścigu; style kroków też po animacjach; bez błędów JS;
+//   * bez JS: nic nie jest zaznaczone, bez kwoty i bez przewodnika, przycisk jest zwykłym odnośnikiem do formularza, tabela taryfy jest;
+//     obwódka pól (.calc fieldset) przezroczysta – włączenie przewodnika bez błysku ramki w kolorze tekstu.
 // Uruchom: node narzedzia/makiety/kontrola/oc/t_przewodnik_tax.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
 'use strict';
 const path = require('path');
@@ -36,6 +39,15 @@ const bledy = [];
 let asercje = 0;
 const ok = (war, opis) => { asercje++; if (!war) bledy.push(opis); };
 const kwota = (t) => /\d|zł/.test(t);
+// kanał alfa koloru z getComputedStyle („rgb(…)” – 1, „rgba(…, a)” – a)
+const alfa = (c) => { const v = (c.match(/rgba?\(([^)]+)\)/) || [, '0,0,0,1'])[1].split(',').map(Number); return v.length === 4 ? v[3] : 1; };
+// koniec animacji i przejść w czasie (wejście nagłówka i hero, przejścia obwódek kroków) i przewijania do kotwicy – bez wyścigu z kontrolą
+// stylów i axe; animacje odsłaniania przewijaniem (.rv-rise, animation-timeline: view()) zależą od pozycji, nie od czasu – pomijane
+const spokoj = async (p) => {
+  await p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.timeline !== document.timeline
+    || a.effect.getComputedTiming().endTime === Infinity), null, { timeout: 10000 });
+  await p.waitForFunction(() => new Promise((ok) => { const y = scrollY; setTimeout(() => ok(scrollY === y), 150); }), null, { timeout: 10000 });
+};
 
 // stan kalkulatora Tax z DOM
 const stan = (p) => p.evaluate((ids) => {
@@ -100,6 +112,7 @@ const lead = (p) => p.evaluate(() => {
     const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(PAGE + '#kalkulator-tax');
     await p.waitForTimeout(400);
+    await spokoj(p);
     let s = await stan(p);
     ok(await p.evaluate(() => document.getElementById('tab-tax').getAttribute('aria-selected') === 'true' && !document.getElementById('kalkulator-tax').hidden), 'start: #kalkulator-tax otwiera zakładkę Tax Protect');
     ok(s.zazn.length === 0, 'start: żadna opcja nie jest zaznaczona: ' + s.zazn);
@@ -118,7 +131,7 @@ const lead = (p) => p.evaluate(() => {
     ok((await p.textContent('#tax-status')) === '' && (await puls(p)).length === 0, 'start: bez ogłoszenia i bez pulsu');
     const css = await p.evaluate(() => { const g = (id) => getComputedStyle(document.getElementById(id)), l = (id) => getComputedStyle(document.querySelector('#' + id + ' > legend'));
       return { b1: g('tax-przychody').borderTopColor, b2: g('tax-suma').borderTopColor, o2: g('tax-suma').opacity, l2: l('tax-suma').color, l1: l('tax-przychody').color }; });
-    ok(css.b1 === 'rgb(184, 151, 90)' && css.b2 === 'rgba(0, 0, 0, 0)' && css.o2 === '1' && css.l2 === 'rgb(95, 87, 77)' && css.l1 === 'rgb(42, 59, 104)',
+    ok(css.b1 === 'rgb(184, 151, 90)' && alfa(css.b2) === 0 && css.o2 === '1' && css.l2 === 'rgb(95, 87, 77)' && css.l1 === 'rgb(42, 59, 104)',
       'obwódka tylko na bieżącym kroku, dalszy przygaszony kolorem (jak OC): ' + JSON.stringify(css));
 
     await nasluch(p);
@@ -167,7 +180,7 @@ const lead = (p) => p.evaluate(() => {
     }
     await p.check('#t-d2');
     s = await stan(p);
-    ok(s.cena === 'Wycena indywidualna' && s.wynik === 'individual' && s.cta === `Poproś o${NB}wycenę indywidualną` && s.ctaDis === null && s.peek.txt === 'Wycena indywidualna', '2–4 spory: wycena indywidualna: ' + JSON.stringify([s.cena, s.cta]));
+    ok(s.cena === 'Wycena indywidualna' && s.wynik === 'individual' && s.cta === `Poproś o${NB}wycenę indywidualną` && s.ctaDis === null && s.peek.txt === 'do wyceny', '2–4 spory: wycena indywidualna (pasek ceny – krótkie „do wyceny”, jak OC): ' + JSON.stringify([s.cena, s.cta, s.peek.txt]));
     await p.check('#t-d1'); await p.check('#t-r5');
     s = await stan(p);
     ok(s.cena === 'Wycena indywidualna' && s.wynik === 'individual' && /powyżej 3.mln.zł/.test(s.taryfa), 'przychody powyżej 3 mln zł: wycena indywidualna: ' + JSON.stringify([s.cena, s.taryfa]));
@@ -220,7 +233,7 @@ const lead = (p) => p.evaluate(() => {
     // po przycisku lead idzie za kalkulatorem Tax (jak OC)
     await p.check('#t-r4'); await p.check('#t-d2'); await p.waitForTimeout(50);
     l = await lead(p);
-    ok(l.pola.join() === '3000000,100000,2-4' && /2–4.spory w.roku – wycena indywidualna\.$/.test(l.wynik) && l.wyl.every((x) => !x), 'zmiana po przycisku: lead z nowym wynikiem: ' + JSON.stringify(l));
+    ok(l.pola.join() === '3000000,100000,2-4' && /2–\u20604.spory w.roku – wycena indywidualna\.$/.test(l.wynik) && l.wyl.every((x) => !x), 'zmiana po przycisku: lead z nowym wynikiem: ' + JSON.stringify(l));
     // przycisk OC przejmuje formularz, zmiany Tax go nie nadpisują
     await p.click('#tab-oc');
     await p.check('#o-1-5'); await p.check('#s-200000');
@@ -319,8 +332,11 @@ const lead = (p) => p.evaluate(() => {
         wk: document.getElementById('tax-wynik-krok').hidden, blok: document.getElementById('tax-taryfa-blok').hidden,
         cta: cta.getAttribute('href') + '|' + cta.getAttribute('aria-disabled') + '|' + cta.textContent,
         pola: [...f.querySelectorAll('input')].filter((i) => { const l = i.nextElementSibling.getBoundingClientRect(); return l.width > 0 && l.height > 0; }).length,
-        tabela: document.querySelectorAll('#taryfa-tax tbody tr').length, panel: !document.getElementById('kalkulator-tax').hidden };
+        tabela: document.querySelectorAll('#taryfa-tax tbody tr').length, panel: !document.getElementById('kalkulator-tax').hidden,
+        // pola przed włączeniem przewodnika: obwódka przezroczysta (.calc fieldset) – przejście do .kroki-on > .krok startuje bez błysku ramki
+        ramki: ['tax-przychody', 'tax-suma', 'tax-spory', 'kalk-osoby'].map((id) => getComputedStyle(document.getElementById(id)).borderTopColor) };
     });
+    ok(r.ramki.every((c) => alfa(c) === 0), 'bez przewodnika: obwódka pól przezroczysta (bez błysku ramki w kolorze tekstu na starcie): ' + r.ramki);
     ok(r.zazn === 0 && r.krok === 0 && r.wk && r.blok, 'bez JS: nic nie jest zaznaczone, bez przewodnika: ' + JSON.stringify(r));
     ok(!/\d/.test(r.cena) && !/\d/.test(r.peek) && r.peekVis === 'hidden', 'bez JS: bez kwoty, pasek ceny niewidoczny: ' + JSON.stringify(r));
     ok(r.cta === `#kontakt|null|Poproś o${NB}polisę Tax Protect` && r.pola === 9 && r.tabela === 4 && r.panel, 'bez JS: przycisk – odnośnik do formularza, 9 opcji, tabela taryfy: ' + JSON.stringify(r));
@@ -334,12 +350,14 @@ const lead = (p) => p.evaluate(() => {
     const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(PAGE + '#kalkulator-tax');
     await p.waitForTimeout(400);
+    await spokoj(p);
     const linie = () => p.evaluate(() => [...document.querySelectorAll('#calc-tax .krok-stan')].map((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))));
     const pk = () => p.evaluate(() => { const a = document.querySelector('#calc-tax .calc-peek'), st = a.querySelector('strong');
       return { k: a.dataset.krok || null, vis: getComputedStyle(a).visibility, h: a.getBoundingClientRect().height, lab: a.querySelector('span').textContent, txt: st.textContent, href: a.getAttribute('href'), cut: st.scrollWidth > st.clientWidth + 1 }; });
     const l0 = await linie(), p0 = await pk();
     const sw0 = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     const axe = async (opis) => {
+      await spokoj(p);
       await p.addScriptTag({ path: AXE });
       const v = await p.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations
         .map((x) => x.id + ' (' + x.nodes.length + '): ' + x.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')));
@@ -361,6 +379,18 @@ const lead = (p) => p.evaluate(() => {
       ok(p2.k === '3' && p2.txt === 'Zaznacz liczbę sporów' && p2.href === '#tax-spory' && !p2.cut && !kwota(p2.txt) && p2.h <= 72, `${w}: pasek ceny – krok 3, bez kwoty: ` + JSON.stringify(p2));
       ok(p3.k === null && p3.lab === 'Tax Protect rocznie' && p3.txt === TARYFA.r500.t50 && p3.href === '#tax-wynik', `${w}: pasek ceny po komplecie – kwota: ` + JSON.stringify(p3));
     }
+    // wycena indywidualna (2–4 spory): pasek ceny – krótkie „do wyceny” bez obcięcia (jak OC); zakres „2–4” w jednym wierszu (U+2060)
+    await klik(p, 't-d2');
+    const p4 = await pk();
+    if (w < 1024) ok(p4.txt === 'do wyceny' && p4.cut === false && p4.vis === 'visible', `${w}: pasek ceny w wycenie indywidualnej – „do wyceny” bez obcięcia: ` + JSON.stringify(p4));
+    const zakres = await p.evaluate(() => {
+      const sm = document.querySelector('#tax-taryfa small'), t = sm && sm.firstChild, i = t ? t.data.indexOf('2–') : -1;
+      if (i < 0) return { brak: sm ? sm.textContent : null };
+      const j = t.data.indexOf('4', i), top = (a) => { const r = document.createRange(); r.setStart(t, a); r.setEnd(t, a + 1); return r.getBoundingClientRect().top; };
+      return { wj: t.data.charAt(i + 2) === '\u2060', jeden: Math.abs(top(i + 1) - top(j)) < 2, tekst: t.data };
+    });
+    ok(zakres.wj && zakres.jeden, `${w}: „2–4 spory” – łącznik słowa po półpauzie, zakres w jednym wierszu: ` + JSON.stringify(zakres));
+    await klik(p, 't-d1');
     const sw = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     ok(sw0 <= 0 && sw <= 0, `${w}: przewijanie w poziomie (${sw0} / ${sw} px)`);
     // kafle opcji bez przelewania treści

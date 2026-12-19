@@ -118,7 +118,7 @@ Backlog: arkusz „koszt rotacji vs koszt benefitu” (E2.2) – gdy zespół do
 | Temat | Co jest dziś (01) | Kto pokrywa w SERP (01, pkt 7) | Luka i szansa |
 |---|---|---|---|
 | OC beauty – podstawy, cena | kalkulator w `indeksowt.html` / `bp-app.js`, FAQ bez `FAQPage` | CUK, Rankomat, Warta (Studio urody / Ekstrabiznes Plus) | nikt nie opisuje taryfy programu według rodzaju działalności ani nie ma kalkulatora liczącego jak CRM programu |
-| Listy zabiegów, zabiegi wymagające ankiety | lista zaszyta w JS, nieindeksowalna | brak publicznych źródeł o programie OC ERGO Hestia dla Beauty Razem | **PŹ**: cytowalne listy nr 1 i 2 w brzmieniu Aneksu nr 5 i 8 zabiegów wymagających ankiety z opisem wyceny indywidualnej |
+| Listy zabiegów, zabiegi wymagające ankiety | lista zaszyta w JS, nieindeksowalna | brak publicznych źródeł o programie OC ERGO Hestia dla Beauty Razem | **PŹ**: cytowalne listy nr 1 i 2 w brzmieniu Aneksu nr 5, lista nr 3 – podologia (41 pozycji, Załącznik nr 3; 00, Q1) i 8 zabiegów wymagających ankiety z opisem wyceny indywidualnej |
 | Wniosek (szkodowość, zgody, kwalifikacje) | ankieta PDF (`AnkietaBPEH.pdf`) | brak | checklista przygotowania – unikalna, skraca sprzedaż |
 | Szkody, nieudany zabieg | brak | Prawo.pl (perspektywa klientki) | perspektywa salonu: jak zgłosić, dokumentować; powiązanie ze `/szkoda` |
 | Zgoda na zabieg | brak | blog Booksy | wzór powiązany z wymaganiami wniosku OC – mocniejszy niż ogólny poradnik |

@@ -61,8 +61,8 @@ WARUNEK = {
 # kontrola/check_oc_spojnosc.py. Listy → rodzaje działalności: regula_kategorii.listy (Q2, wariant A); podpowiedź w kalkulatorze –
 # OcSkladka.podpowiedzList (snippets/oc-skladka.js).
 ZASADA_JEDNEJ_LISTY = ('Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z tej listy – składka jest '
-                       'wtedy z tej listy. Rodzaje z obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr 1, a część '
-                       'wyłącznie na liście nr 2 – wtedy obowiązuje taryfa pełna.')
+                       'wtedy z tej listy. Rodzaje z kilku list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na jednej liście, '
+                       'a część wyłącznie na innej (np. nr 1 i nr 2) – wtedy obowiązuje taryfa pełna.')
 LISTY_ZABIEGOW = REGULA['listy']   # [{lista, numer, grupa}] – lista zabiegów → grupa rodzajów działalności
 
 
@@ -208,7 +208,8 @@ def kontrola():
     grupy = REGULA['lista_1'] + REGULA['lista_2'] + REGULA['zawsze_pelna']
     if sorted(grupy) != sorted(RODZAJE):
         e.append('regula_kategorii: rodzaj działalności poza grupami albo w kilku grupach (%s)' % sorted(grupy))
-    # D47: listy zabiegów → grupy rodzajów; zasada jednej listy mówi o listach nr 1 i 2 i taryfie pełnej przy obu (D45)
+    # D47: listy zabiegów → grupy rodzajów; zasada jednej listy: rodzaje z kilku list – taryfa pełna (D45: każde połączenie co najmniej
+    # dwóch list), przykład w zasadzie – listy nr 1 i 2
     if [(l['lista'], l['numer']) for l in LISTY_ZABIEGOW][:2] != [('lista-1', 1), ('lista-2', 2)]:
         e.append('regula_kategorii.listy: pierwsze dwie listy ≠ lista nr 1 i lista nr 2 (%s)' % LISTY_ZABIEGOW)
     for l in LISTY_ZABIEGOW:
@@ -217,6 +218,12 @@ def kontrola():
     g1, g2 = (REGULA[l['grupa']] for l in LISTY_ZABIEGOW[:2])
     if kategoria(g1) == kategoria(g2) or kategoria(g1 + g2) != 'pelny':
         e.append('zasada jednej listy: listy nr 1 i 2 muszą mieć różne taryfy, a razem – pełną (D45)')
+    for i, la in enumerate(LISTY_ZABIEGOW):
+        for lb in LISTY_ZABIEGOW[i + 1:]:
+            if kategoria(REGULA[la['grupa']] + REGULA[lb['grupa']]) != 'pelny':
+                e.append('zasada jednej listy: rodzaje z list %s i %s razem – taryfa ≠ pełna (D45)' % (la['lista'], lb['lista']))
+    if 'z kilku list' not in ZASADA_JEDNEJ_LISTY or 'nr 1 i nr 2' not in ZASADA_JEDNEJ_LISTY:
+        e.append('ZASADA_JEDNEJ_LISTY: bez „z kilku list” (trzy listy – Q1) albo bez przykładu list nr 1 i nr 2')
     if '  ' in ZASADA_JEDNEJ_LISTY or NB in ZASADA_JEDNEJ_LISTY:
         e.append('ZASADA_JEDNEJ_LISTY: podwójna albo twarda spacja (typografię dodaje typografia.py)')
     return e

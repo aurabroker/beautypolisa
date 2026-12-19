@@ -498,7 +498,7 @@ Dzień 1 = dzień uruchomienia portalu (data nieznana – 05 zakłada styczeń).
 | 1 | LinkedIn | Tylko tekst | Start portalu z perspektywy doradcy | post tekstowy | branża bez publicznego źródła o programie | post LI 1 |
 | 2 | Instagram Stories | Canva (social) | Quiz: składka OC w 60 sekund | 3 klatki 1080×1920 + link | „zaznacz rodzaj działalności, zobacz składkę” | tryb ciemny `#0f172a` |
 | 3 | E-mail | Tylko tekst | C1 „Startujemy…” | e-mail | quiz + co znajdziesz na portalu | **K:** tylko adresy ze zgodą; CRM po audycie |
-| 4 | Instagram feed | Canva (social) | Taryfa OC według rodzaju działalności | karuzela 5 slajdów (szablon B) | edukacja: trzy taryfy, listy zabiegów nr 1 i 2, zabiegi wymagające ankiety | caption 2; **S:** ever-green |
+| 4 | Instagram feed | Canva (social) | Taryfa OC według rodzaju działalności | karuzela 5 slajdów (szablon B) | edukacja: trzy taryfy, listy zabiegów nr 1 i 2, lista nr 3 – podologia (41 pozycji), zabiegi wymagające ankiety | caption 2; **S:** ever-green |
 | 5 | Facebook | Tylko tekst | „Czy stylistka paznokci musi mieć OC?” | post-pytanie | dyskusja, odpowiedź w komentarzu z linkiem do A1.1 | bez twierdzeń prawnych o obowiązku |
 | 6 | Instagram Reels | Tylko tekst (scenariusz) | Hook 1: gabinet kosmetologiczny vs salon fryzjerski | Reels 15 s, nagranie własne | rodzaj działalności wyznacza taryfę OC | okładka z szablonu A |
 | 8 | Instagram feed | Canva (social) | Co przygotować do wniosku OC | post 1080×1080 | lista z ankiety (NIP, REGON, szkodowość 3 lat, zgody, kwalifikacje) | link do A3.1 |
