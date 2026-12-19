@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Kontrola list zabiegów OC 1:1 po Aneksie nr 5 (plan, rozdz. 7) – nic nie zapisuje, kod wyjścia 1 przy błędzie.
 
-Źródłem prawdy są PDF list (Załącznik nr 1 i 2 w brzmieniu Aneksu nr 5) i CRM – tę zgodność sprawdza check_zabiegi_pdf.py
+Źródłem prawdy są PDF list (Załączniki nr 1 i 2 w brzmieniu Aneksu nr 5, Załącznik nr 3 – podologia, bez zmian w aneksie; Q1
+z 18.11.2026) i CRM – tę zgodność (z wyjątkiem Q4: pozycje[].nazwa_pdf) sprawdza check_zabiegi_pdf.py
 (uruchamiany tu; bez repozytorium CRM jego część CRM jest pominięta z komunikatem). Ten skrypt sprawdza, że strony pokazują
 dokładnie snippets/zabiegi-oc-beauty.json (wersja 2):
   1. walidacja schematu i archiwum wycofanych (zabiegi_model.waliduj), slug = transliteracja nazwy (1.1);
-  2. makieta-v3.html, #zabiegi-data = rekordy list nr 1 i 2 ({id, slug, nazwa, listy}) i ankiety ({id, slug, nazwa, ankieta}),
-     w kolejności pliku, bez podologii i bez pól spoza schematu;
-  3. oc-beauty.html: sekcje #lista-1, #lista-2, #ankieta – <li> w kolejności, numeracji (value = nr z PDF, ankieta 1–8 = a–h)
-     i brzmieniu pozycji (także „Masaż Kobido” na liście nr 2), kotwice <slug> / <slug>-lista-2, odnośniki „także na liście nr …”;
-     #podologia – bez pozycji; aliasy dawnych kotwic (#grupa-1…4, dawne slugi, slugi wycofanych) bez hidden (K2);
-     w sekcjach list nie ma oznaczeń pojęć a.bp-termin (K3);
-  4. strefa/dam-prace.html, #zabiegi-data = listy (klucz, nazwa, liczba), zabiegi (id, nazwa, listy) i wycofane (id, nazwa);
-     checkboxy każdego bloku: sekcje lista-1, lista-2, ankieta w kolejności pozycji, nazwy jak na liście, value = id;
+  2. makieta-v3.html, #zabiegi-data = rekordy list nr 1, 2 i 3 ({id, slug, nazwa, listy[, nazwa_pdf]}) i ankiety ({id, slug, nazwa,
+     ankieta}), w kolejności pliku, bez pól spoza schematu;
+  3. oc-beauty.html: sekcje #lista-1, #lista-2, #podologia (lista nr 3), #ankieta – <li> w kolejności, numeracji (value = nr z PDF,
+     ankieta 1–8 = a–h) i brzmieniu pozycji (także „Masaż Kobido” na liście nr 2), kotwice <slug> / <slug>-lista-2, odnośniki
+     „także na liście nr …”, przypis „w PDF programu: »…«” tylko przy wyjątku Q4; aliasy dawnych kotwic (#grupa-1…4, dawne slugi –
+     także przywróconych pozycji listy nr 3 i Q4, slugi wycofanych w sekcji #podologia) bez hidden (K2); w sekcjach list nie ma
+     oznaczeń pojęć a.bp-termin (K3);
+  4. strefa/dam-prace.html, #zabiegi-data = listy (klucz, nazwa, liczba), zabiegi (id, nazwa, listy[, nazwa_pdf]) i wycofane (id, nazwa);
+     checkboxy każdego bloku: sekcje lista-1, lista-2, lista-3, ankieta w kolejności pozycji, nazwy jak na liście, value = id;
   5. snippets/strefa-klienta.sql, zabiegi_ids(): aktywne = id z pliku, wycofane = archiwum.
 Uruchom: python3 -I narzedzia/makiety/check_zabiegi_1do1.py [--bez-pdf]
 """
@@ -49,9 +51,12 @@ for z in J['zabiegi']:
         r['ankieta'] = z['pozycje'][0]['nr']
     else:
         r['listy'] = lst
+        pdf = [p['nazwa_pdf'] for p in z['pozycje'] if 'nazwa_pdf' in p]
+        if pdf:
+            r['nazwa_pdf'] = pdf[0]
     ocz.append(r)
 if dane != ocz:
-    blad('makieta-v3.html #zabiegi-data ≠ rekordy list nr 1 i 2 oraz ankiety z JSON')
+    blad('makieta-v3.html #zabiegi-data ≠ rekordy list nr 1, 2 i 3 oraz ankiety z JSON')
 
 # 3. oc-beauty.html – listy na stronie produktu
 oc = (V3 / 'oc-beauty.html').read_text(encoding='utf-8')
@@ -76,6 +81,10 @@ for l in J['listy']:
         nm = re.search(r'<span class="z-nr">([^<]*)</span> <span class="z-name">([^<]*)</span>', body)
         if not nm or nm.group(1) != (nr + ')' if isinstance(nr, str) else '%d.' % nr) or porownaj(html.unescape(nm.group(2))) != nazwa:
             blad('%s: numer/brzmienie ≠ JSON (%r)' % (gdzie, nazwa))
+        p_k = next(p for p in poz[z['id']] if p['lista'] == l['klucz'])
+        przypis = re.findall(r'<span class="z-pdf" data-nazwa-pdf="([^"]*)">\(w(?: |&nbsp;)PDF programu: »([^«]*)«\)</span>', body)
+        if przypis != ([(p_k['nazwa_pdf'], p_k['nazwa_pdf'])] if 'nazwa_pdf' in p_k else []):
+            blad('%s: przypis „w PDF programu” %s ≠ nazwa_pdf %r (Q4)' % (gdzie, przypis, p_k.get('nazwa_pdf')))
         inne = re.findall(r'<a class="z-inna" href="#([^"]+)">także na liście nr(?: |&nbsp;)(\d), poz\.&nbsp;(\d+)</a>', body)
         ocz_inne = [(kot[(z['id'], p['lista'])], str(L[p['lista']]['numer']), str(p['nr'])) for p in poz[z['id']] if p['lista'] != l['klucz']]
         if inne != ocz_inne:
@@ -93,19 +102,25 @@ for a in aliasy:
         blad('oc-beauty.html: brak aliasu kotwicy #%s' % a)
     elif 'hidden' in mm.group(1):
         blad('oc-beauty.html: alias #%s z atrybutem hidden (K2)' % a)
-for w in W['wycofane']:  # aliasy wycofanych prowadzą do sekcji #podologia
-    if not re.search(r'id="podologia"[^>]*>(?:(?!</section>).)*id="%s"' % re.escape(w['slug']), oc, re.S):
-        blad('oc-beauty.html: alias wycofanej pozycji #%s poza sekcją #podologia' % w['slug'])
+for w in W['wycofane']:  # aliasy wycofanych prowadzą do sekcji listy nr 3 (#podologia)
+    if not re.search(r'id="%s"[^>]*>(?:(?!</section>).)*id="%s"' % (zm.KOTWICA_WYCOFANYCH, re.escape(w['slug'])), oc, re.S):
+        blad('oc-beauty.html: alias wycofanej pozycji #%s poza sekcją #%s' % (w['slug'], zm.KOTWICA_WYCOFANYCH))
 
 # 4. strefa/dam-prace.html
 dp = (V3 / 'strefa/dam-prace.html').read_text(encoding='utf-8')
 m = re.search(r'<!-- gen:zabiegi-data -->\n<script type="application/json" id="zabiegi-data">\n(.*?)\n</script>', dp, re.S)
 D = json.loads(m.group(1)) if m else {}
 sekcje = [('lista-1', 'Lista nr 1 – gabinety kosmetyczne i fryzjerskie'), ('lista-2', 'Lista nr 2 – gabinety kosmetyczne i kosmetologiczne'),
-          ('ankieta', L['ankieta']['nazwa'])]
+          ('lista-3', 'Lista nr 3 – podologia'), ('ankieta', L['ankieta']['nazwa'])]
 if D.get('listy') != [{'klucz': k, 'nazwa': n, 'liczba': len(zm.pozycje_listy(J, k))} for k, n in sekcje]:
     blad('dam-prace.html #zabiegi-data: listy ≠ JSON')
-if D.get('zabiegi') != [{'id': z['id'], 'nazwa': z['nazwa'], 'listy': [p['lista'] for p in z['pozycje']]} for z in J['zabiegi']]:
+def wiersz_dp(z):
+    r = {'id': z['id'], 'nazwa': z['nazwa'], 'listy': [p['lista'] for p in z['pozycje']]}
+    pdf = [p['nazwa_pdf'] for p in z['pozycje'] if 'nazwa_pdf' in p]
+    return dict(r, nazwa_pdf=pdf[0]) if pdf else r
+
+
+if D.get('zabiegi') != [wiersz_dp(z) for z in J['zabiegi']]:
     blad('dam-prace.html #zabiegi-data: zabiegi ≠ JSON')
 if D.get('wycofane') != [{'id': w['id'], 'nazwa': w['nazwa']} for w in W['wycofane']]:
     blad('dam-prace.html #zabiegi-data: wycofane ≠ archiwum')
@@ -137,7 +152,8 @@ if '--bez-pdf' not in sys.argv:
         blad('check_zabiegi_pdf.py: ' + (r.stdout + r.stderr).strip().splitlines()[-1])
 
 print('\n'.join('BŁĄD: ' + e for e in err) if err else
-      'OK – listy nr 1 (%d) i 2 (%d), ankieta (%d), podologia bez pozycji; makieta, strona OC, „Dam pracę” i SQL = JSON%s'
-      % (len(zm.pozycje_listy(J, 'lista-1')), len(zm.pozycje_listy(J, 'lista-2')), len(zm.pozycje_listy(J, 'ankieta')),
+      'OK – listy nr 1 (%d), 2 (%d) i 3 (%d), ankieta (%d); makieta, strona OC, „Dam pracę” i SQL = JSON%s'
+      % (len(zm.pozycje_listy(J, 'lista-1')), len(zm.pozycje_listy(J, 'lista-2')), len(zm.pozycje_listy(J, 'lista-3')),
+         len(zm.pozycje_listy(J, 'ankieta')),
          '' if '--bez-pdf' in sys.argv else '; JSON = PDF (check_zabiegi_pdf.py)'))
 sys.exit(1 if err else 0)

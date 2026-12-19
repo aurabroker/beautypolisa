@@ -12,7 +12,9 @@ Reguły (plan „OC beauty po Aneksie nr 5”, 1.3; logika jak scratchpad oc-ane
      dokumenty-produktowe.md, tabela zmian brzmienia); ankieta – po brzmieniu z ankiety ERGO Hestii w v1
      (nazwa_w_ankiecie_ergo) = obecne albo dawne brzmienie z CRM;
   2. nowe pozycje – prefiks listy pierwszego wystąpienia i kolejny wolny numer (g1-41…, g2-39…), bez wypełniania luk;
-  3. gr. 3 (podologia) – do archiwum wycofanych (decyzja Q1: lista podologiczna tylko w dokumentach programu);
+  3. gr. 3 (podologia) – do archiwum wycofanych (decyzja Q1 z 15.11.2026: lista podologiczna tylko w dokumentach programu –
+     założenie błędne, poprawione 18.11.2026: lista nr 3 obowiązuje, dodana do danych 19.12.2026 z PDF Załącznika nr 3, 20 dawnych
+     id przywróconych – archiwum `przywrocone`; ten skrypt odtwarza tylko stan z 15.11.2026, więc --check dziś zgłosi różnicę);
   4. pozycje o podobnych, ale różnych nazwach na obu listach to osobne rekordy (lista 1:1).
 
 Uruchom:  python3 -I narzedzia/makiety/migruj_zabiegi_v2.py [--check] [--v1 PLIK|git:REF] [--crm KATALOG]

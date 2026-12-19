@@ -289,10 +289,12 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 .zdetails[open] summary::after{transform:rotate(45deg)}
 .zdetails summary:hover{text-decoration:underline;text-decoration-color:var(--color-gold);text-decoration-thickness:1px;text-underline-offset:6px}
 .zlist{margin:0;padding:0;list-style:none;columns:3 16rem;column-gap:40px}
-/* pozycja listy: numer z PDF (lista nr 1 i 2) albo litera a–h (ankieta), brzmienie 1:1; przy zabiegu z obu list – odnośnik do drugiego wystąpienia */
+/* pozycja listy: numer z PDF (listy nr 1, 2 i 3) albo litera a–h (ankieta), brzmienie 1:1; przy zabiegu z listy nr 1 i 2 – odnośnik do drugiego wystąpienia */
 .zlist > li{break-inside:avoid;position:relative;display:grid;grid-template-columns:2.4em minmax(0,1fr);column-gap:6px;padding:9px 8px 9px 4px;border-bottom:1px solid var(--bp-line-gold-soft);font-size:var(--text-body);line-height:1.45;color:var(--color-ink);scroll-margin-top:120px}
 .z-nr{grid-column:1;color:var(--color-taupe);font-variant-numeric:lining-nums tabular-nums}
 .z-name{grid-column:2}
+/* Q4: przypis z brzmieniem pozycji w PDF programu (wyjątek od 1:1 – oczywista literówka w PDF, nazwa na stronie poprawiona) */
+.z-pdf{grid-column:2;font-size:var(--text-xs);line-height:1.4;color:var(--color-taupe)}
 .z-inna{grid-column:2;justify-self:start;display:inline-flex;align-items:center;min-height:24px;font-size:var(--text-xs);line-height:1.4;color:var(--color-navy);text-decoration-color:var(--bp-link-podkreslenie,var(--color-gold));text-decoration-thickness:1px;text-underline-offset:3px}
 .z-inna:hover{color:var(--color-navy)}
 .zlist > li:target,.zlist > li:has(> .z-alias:target){background:rgba(255,255,255,.92);box-shadow:inset 3px 0 0 var(--color-navy);color:var(--color-navy);font-weight:500}
@@ -723,7 +725,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
      "name": "Co obejmuje OC dla branży beauty w programie ERGO Hestia?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Program obejmuje odpowiedzialność cywilną za szkody wyrządzone osobom trzecim, w tym klientom, w związku z wykonywaniem zabiegów kosmetycznych, fryzjerskich, podologicznych i pokrewnych – w zakresie i z wyłączeniami określonymi w ogólnych warunkach ubezpieczenia oraz w warunkach programu nr WA50/003353/24/A realizowanego we współpracy z Fundacją Beauty Razem. Zabiegi objęte programem wymieniają listy zabiegów nr 1 i nr 2 w brzmieniu Aneksu nr 5; zabiegi wymagające ankiety ERGO Hestii (8 pozycji) podlegają ocenie ubezpieczyciela. Pełny zakres znajdziesz w dokumentach OWU na stronie beautypolisa.eu/dokumenty."
+      "text": "Program obejmuje odpowiedzialność cywilną za szkody wyrządzone osobom trzecim, w tym klientom, w związku z wykonywaniem zabiegów kosmetycznych, fryzjerskich, podologicznych i pokrewnych – w zakresie i z wyłączeniami określonymi w ogólnych warunkach ubezpieczenia oraz w warunkach programu nr WA50/003353/24/A realizowanego we współpracy z Fundacją Beauty Razem. Zabiegi objęte programem wymieniają listy zabiegów nr 1 i nr 2 w brzmieniu Aneksu nr 5 oraz lista nr 3 – podologia (Aneks nr 5 jej nie zmienił); zabiegi wymagające ankiety ERGO Hestii (8 pozycji) podlegają ocenie ubezpieczyciela. Pełny zakres znajdziesz w dokumentach OWU na stronie beautypolisa.eu/dokumenty."
      }
     },
     {
@@ -731,7 +733,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
      "name": "Od czego zależy składka i co jest na listach zabiegów?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Składka zależy od rodzaju działalności gabinetu, liczby osób wykonujących zabiegi i sumy gwarancyjnej. Taryfę wyznacza rodzaj działalności: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem) – „Gabinety kosmetyczne i fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem) – „Gabinety kosmetologiczne”; gabinet podologiczny (z innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z gabinetem kosmetologicznym lub salonem tatuażu – „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Na przykład gabinet kosmetyczny razem z gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z tej listy – składka jest wtedy z tej listy. Rodzaje z obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr 1, a część wyłącznie na liście nr 2 – wtedy obowiązuje taryfa pełna. Listy zabiegów programu: „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji) i „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje); część zabiegów (20) jest na obu listach. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) – wycena indywidualna. Lista zabiegów podologicznych jest w dokumentach programu. Wszystkie pozycje w brzmieniu Aneksu nr 5 znajdziesz w sekcji Listy zabiegów w programie."
+      "text": "Składka zależy od rodzaju działalności gabinetu, liczby osób wykonujących zabiegi i sumy gwarancyjnej. Taryfę wyznacza rodzaj działalności: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem) – „Gabinety kosmetyczne i fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem) – „Gabinety kosmetologiczne”; gabinet podologiczny (z innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z gabinetem kosmetologicznym lub salonem tatuażu – „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Na przykład gabinet kosmetyczny razem z gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z tej listy – składka jest wtedy z tej listy. Rodzaje z obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr 1, a część wyłącznie na liście nr 2 – wtedy obowiązuje taryfa pełna. Listy zabiegów programu: „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji), „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje) i „Lista zabiegów – podologia” (41 pozycji); część zabiegów (20) jest na listach nr 1 i 2. Zabieg z listy nr 3 wymaga rodzaju działalności „Gabinet podologiczny” – taryfa pełna. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) – wycena indywidualna. Wszystkie pozycje w brzmieniu z załączników do programu znajdziesz w sekcji Listy zabiegów w programie."
      }
     },
     {
@@ -1152,7 +1154,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <dl class="figures">
           <div><dt>Składka OC rocznie</dt><dd>od 400&nbsp;zł</dd></div>
           <div><dt>Sumy gwarancyjne</dt><dd>100–300&nbsp;tys.&nbsp;zł</dd></div>
-          <div><dt>Listy zabiegów nr&nbsp;1 i&nbsp;2</dt><dd><span data-gen="liczba-lista-1">49</span> + <span data-gen="liczba-lista-2">63</span><span data-gen="pozycje-lista-2" class="sr-only"> pozycje</span></dd></div>
+          <div><dt>Listy zabiegów nr&nbsp;1–3</dt><dd><span data-gen="liczba-lista-1">49</span> + <span data-gen="liczba-lista-2">63</span> + <span data-gen="liczba-lista-3">41</span><span data-gen="pozycje-lista-3" class="sr-only"> pozycji</span></dd></div>
         </dl>
         </div>
       </div>
@@ -1163,16 +1165,17 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
        – jednego źródła prawdy dla kalkulatora, schema.org i llms.txt. W makiecie blok między znacznikami GEN:zabiegi
        jest wygenerowany skryptem z tego pliku (nie edytować ręcznie). Bez JS cała lista jest widoczna; wyszukiwarka
        pojawia się dopiero ze skryptem. id elementu = slug zabiegu (głębokie linki ze stron /dla-kogo/<zawod>); drugie wystąpienie
-       zabiegu z obu list – <slug>-lista-2; dawne kotwice (#grupa-1…4, slugi sprzed Aneksu nr 5, slugi wycofanych pozycji
-       podologicznych → #podologia) – puste elementy-aliasy span.z-alias bez hidden. -->
+       zabiegu z listy nr 1 i 2 – <slug>-lista-2; lista nr 3 (podologia, Q1 – 18.11.2026) – sekcja #podologia; dawne kotwice
+       (#grupa-1…4, slugi sprzed Aneksu nr 5, dawne slugi przywróconych pozycji podologicznych i „metaterapia” – Q4 – przy pozycji,
+       slugi pozycji z archiwum wycofanych → #podologia) – puste elementy-aliasy span.z-alias bez hidden. -->
   <section class="section" id="zabiegi" aria-labelledby="zab-title">
     <div class="container">
       <div class="section-head">
         <span class="chapter-no" aria-hidden="true">I</span>
         <p class="eyebrow">Listy zabiegów</p>
         <h2 id="zab-title" class="rv-curtain">Listy zabiegów w&nbsp;programie</h2>
-        <p class="lead">Sprawdź, na której liście programu jest Twój zabieg. Brzmienie i&nbsp;kolejność pozycji pochodzą z&nbsp;załączników do programu w&nbsp;brzmieniu Aneksu nr&nbsp;5.</p>
-        <p>Ten sam zabieg może być na obu listach. Składkę wyznacza <a class="bp-termin" href="slownik.html#haslo-rodzaj-dzialalnosci" data-termin="rodzaj-dzialalnosci">rodzaj działalności</a> gabinetu, nie pojedynczy zabieg. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według <a class="bp-termin" href="slownik.html#haslo-stala-taryfa" data-termin="stala-taryfa">taryfy programu</a>. Zakres ochrony i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
+        <p class="lead">Sprawdź, na której liście programu jest Twój zabieg. Brzmienie i&nbsp;kolejność pozycji pochodzą z&nbsp;załączników do programu: listy nr&nbsp;1 i&nbsp;2 w&nbsp;brzmieniu Aneksu nr&nbsp;5, lista nr&nbsp;3 (podologia) bez zmian w&nbsp;tym aneksie.</p>
+        <p>Ten sam zabieg może być na listach nr&nbsp;1 i&nbsp;2. Składkę wyznacza <a class="bp-termin" href="slownik.html#haslo-rodzaj-dzialalnosci" data-termin="rodzaj-dzialalnosci">rodzaj działalności</a> gabinetu, nie pojedynczy zabieg. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według <a class="bp-termin" href="slownik.html#haslo-stala-taryfa" data-termin="stala-taryfa">taryfy programu</a>. Zakres ochrony i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
       </div>
 
       <div class="ztools glass glass--tint">
@@ -1182,7 +1185,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <input type="search" id="z-szukaj" name="q" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="np. mezoterapia, henna, manicure…" aria-describedby="z-licznik">
             <button class="btn btn-ghost" type="reset" id="z-wyczysc" hidden>Wyczyść</button>
           </div>
-          <p class="zcount" id="z-licznik" aria-live="polite" aria-atomic="true">Lista nr&nbsp;1: <strong data-gen="liczba-lista-1">49</strong> · lista nr&nbsp;2: <strong data-gen="liczba-lista-2">63</strong> · ankieta: <strong data-gen="liczba-ankieta">8</strong></p>
+          <p class="zcount" id="z-licznik" aria-live="polite" aria-atomic="true">Lista nr&nbsp;1: <strong data-gen="liczba-lista-1">49</strong> · lista nr&nbsp;2: <strong data-gen="liczba-lista-2">63</strong> · lista nr&nbsp;3: <strong data-gen="liczba-lista-3">41</strong> · ankieta: <strong data-gen="liczba-ankieta">8</strong></p>
         </form>
         <!-- GEN:zabiegi-skok (wygenerowane – narzedzia/makiety/gen_oc_beauty.py; nie edytować ręcznie) -->
         <nav class="zjump" aria-labelledby="z-skok-tytul">
@@ -1190,8 +1193,8 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           <ul>
             <li><a href="#lista-1">Lista nr&nbsp;1 <span>49</span><span class="sr-only"> pozycji</span></a></li>
             <li><a href="#lista-2">Lista nr&nbsp;2 <span>63</span><span class="sr-only"> pozycje</span></a></li>
+            <li><a href="#podologia">Lista nr&nbsp;3 <span>41</span><span class="sr-only"> pozycji</span></a></li>
             <li><a href="#ankieta">Ankieta <span>8</span><span class="sr-only"> pozycji</span></a></li>
-            <li><a href="#podologia">Podologia</a></li>
           </ul>
         </nav>
         <!-- /GEN:zabiegi-skok -->
@@ -1306,7 +1309,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
               <li id="mezoterapia-beziglowa" value="26"><span class="z-nr">26.</span> <span class="z-name">Mezoterapia bezigłowa</span></li>
               <li id="mezoterapia-iglowa" value="27"><span class="z-nr">27.</span> <span class="z-name">Mezoterapia igłowa</span></li>
               <li id="mezoterapia-mikroiglowa" value="28"><span class="z-nr">28.</span> <span class="z-name">Mezoterapia mikroigłowa</span></li>
-              <li id="metaterapia" value="29"><span class="z-nr">29.</span> <span class="z-name">Metaterapia</span></li>
+              <li id="mezoterapia" value="29"><span class="z-alias" id="metaterapia"></span><span class="z-nr">29.</span> <span class="z-name">Mezoterapia</span> <span class="z-pdf" data-nazwa-pdf="Metaterapia">(w&nbsp;PDF programu: »Metaterapia«)</span></li>
               <li id="microblading" value="30"><span class="z-nr">30.</span> <span class="z-name">Microblading</span></li>
               <li id="mikronakluwanie" value="31"><span class="z-nr">31.</span> <span class="z-name">Mikronakłuwanie</span></li>
               <li id="mikropigmentacja-rekonstrukcyjna" value="32"><span class="z-nr">32.</span> <span class="z-name">Mikropigmentacja rekonstrukcyjna</span></li>
@@ -1345,6 +1348,75 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <p class="zback"><a class="link-quiet" href="#zabiegi">Wróć na początek listy</a></p>
           </details>
         </section>
+        <section class="zlista glass glass--tint" id="podologia" aria-labelledby="podologia-tytul" data-z-lista="lista nr 3">
+          <span class="z-alias" id="grupa-3"></span>
+          <span class="z-alias" id="delikatna-koloryzacja-rekonstrukcyjna-paznokci"></span>
+          <span class="z-alias" id="dobor-indywidualnych-wkladek-korygujacych"></span>
+          <span class="z-alias" id="dobor-ortez-i-separatorow-zelowych"></span>
+          <span class="z-alias" id="instruktaz-ochrony-mechanicznej-i-modyfikacji-obuwia"></span>
+          <span class="z-alias" id="korekty-ustawienia-palucha-taping-fiksatory"></span>
+          <span class="z-alias" id="opracowanie-lozyska-przy-onycholizie"></span>
+          <span class="z-alias" id="opracowanie-pekniec-i-rozpadlin-piet"></span>
+          <span class="z-alias" id="pobieranie-probek-do-badan"></span>
+          <span class="z-alias" id="profilaktyka-i-zabiegi-u-osob-z-grup-ryzyka"></span>
+          <span class="z-alias" id="rozpoznanie-i-usuwanie-modzeli-odciskow-rozpadlin"></span>
+          <span class="z-alias" id="zabiegi-skalpelem-dlutem-i-frezami"></span>
+          <div class="zlista-head">
+            <div class="zlista-title">
+              <p class="eyebrow">Załącznik nr&nbsp;3 · 41&nbsp;pozycji</p>
+              <h3 id="podologia-tytul">Lista zabiegów&nbsp;– podologia</h3>
+              <p class="zlista-desc">Aneks nr&nbsp;5 tej listy nie zmienił&nbsp;– zmienił tylko listy nr&nbsp;1 i&nbsp;2. Zabieg z&nbsp;listy nr&nbsp;3 wymaga rodzaju działalności „Gabinet podologiczny” (taryfa pełna).</p>
+            </div>
+            <p class="zlista-doc"><a class="link-lux" href="dokumenty/oc-beauty/lista-zabiegow-nr-3-podologia.pdf">Pobierz listę&nbsp;nr&nbsp;3 (PDF)</a></p>
+          </div>
+          <details class="zdetails" open>
+            <summary><span>Pozycje listy nr&nbsp;3 (<span data-z-ile>41</span>)</span></summary>
+            <ol class="zlist">
+              <li id="wykonywanie-zabiegow-z-uzyciem-akcesorii-do-pielegnacji-domowej-pilniki-kremy" value="1"><span class="z-nr">1.</span> <span class="z-name">Wykonywanie zabiegów z&nbsp;użyciem akcesorii do pielęgnacji domowej (pilniki, kremy, środki antyseptyczne)</span></li>
+              <li id="diagnostyka-i-leczenie-brodawek-mechaniczne-chemiczne-elektrokoagulacja" value="2"><span class="z-alias" id="diagnostyka-i-leczenie-brodawek"></span><span class="z-nr">2.</span> <span class="z-name">Diagnostyka i&nbsp;leczenie brodawek (mechaniczne, chemiczne, elektrokoagulacja)</span></li>
+              <li id="srodki-przyzegajace-tca-50-azotan-srebra-40-95-vagothyl" value="3"><span class="z-nr">3.</span> <span class="z-name">Środki przyżegające (TCA 50%, Azotan srebra 40–95%, vagothyl)</span></li>
+              <li id="diagnostyka-roznicowa-brodawka-vs-odcisk" value="4"><span class="z-nr">4.</span> <span class="z-name">Diagnostyka różnicowa brodawka vs odcisk</span></li>
+              <li id="terapia-wspomagajaca-leczenie-dermatologiczne-schematy-domowe" value="5"><span class="z-nr">5.</span> <span class="z-name">Terapia wspomagająca leczenie dermatologiczne (schematy domowe)</span></li>
+              <li id="analiza-chodu-ocena-dynamiczna-wideoanaliza" value="6"><span class="z-nr">6.</span> <span class="z-name">Analiza chodu (ocena dynamiczna, wideoanaliza)</span></li>
+              <li id="badanie-grzybicze-paznokcia-mikroskopia-trichoskopia" value="7"><span class="z-alias" id="badanie-grzybicze-paznokcia"></span><span class="z-nr">7.</span> <span class="z-name">Badanie grzybicze paznokcia (mikroskopia/trichoskopia)</span></li>
+              <li id="badanie-podoskopowe-podoskanerem-statyczne" value="8"><span class="z-alias" id="badanie-podoskopowe-podoskanerem"></span><span class="z-nr">8.</span> <span class="z-name">Badanie podoskopowe/podoskanerem (statyczne)</span></li>
+              <li id="pobieranie-probek-do-badan-laboratoryjnych" value="9"><span class="z-nr">9.</span> <span class="z-name">Pobieranie próbek do badań laboratoryjnych</span></li>
+              <li id="pobranie-materialu-do-badania-mikologicznego" value="10"><span class="z-nr">10.</span> <span class="z-name">Pobranie materiału do badania mikologicznego</span></li>
+              <li id="usuwanie-zrogowacialego-naskorka-hiperkeratozy" value="11"><span class="z-alias" id="usuwanie-zrogowacialego-naskorka"></span><span class="z-nr">11.</span> <span class="z-name">Usuwanie zrogowaciałego naskórka (hiperkeratozy)</span></li>
+              <li id="rozpoznanie-roznicowanie-oraz-usuwanie-modzeli-odciskow-rozpadlin-i-brodawek" value="12"><span class="z-nr">12.</span> <span class="z-name">Rozpoznanie, różnicowanie oraz usuwanie modzeli, odcisków, rozpadlin i&nbsp;brodawek</span></li>
+              <li id="wykonywanie-zabiegow-z-uzyciem-skalpela-dluta-i-frezow" value="13"><span class="z-nr">13.</span> <span class="z-name">Wykonywanie zabiegów z&nbsp;użyciem skalpela, dłuta i&nbsp;frezów</span></li>
+              <li id="delikatna-koloryzacja-rekonstrukcyjna-paznokci-uszkodzonych" value="14"><span class="z-nr">14.</span> <span class="z-name">Delikatna koloryzacja rekonstrukcyjna paznokci uszkodzonych</span></li>
+              <li id="konsultacja-podologiczna-wywiad-ocena-skory-i-paznokci-plan-terapii" value="15"><span class="z-alias" id="konsultacja-podologiczna"></span><span class="z-nr">15.</span> <span class="z-name">Konsultacja podologiczna (wywiad, ocena skóry i&nbsp;paznokci, plan terapii)</span></li>
+              <li id="kontrola-po-klamrze-rekonstrukcji-opatrunku" value="16"><span class="z-nr">16.</span> <span class="z-name">Kontrola po klamrze/rekonstrukcji/opatrunku</span></li>
+              <li id="krioterapia-zmian-skornych-co2-punktowa" value="17"><span class="z-nr">17.</span> <span class="z-name">Krioterapia zmian skórnych (CO2, punktowa)</span></li>
+              <li id="intensywne-kuracje-nawilzajaco-regenerujace-maski-parafina-medyczna" value="18"><span class="z-alias" id="intensywne-kuracje-nawilzajaco-regenerujace"></span><span class="z-nr">18.</span> <span class="z-name">Intensywne kuracje nawilżająco–regenerujące (maski, parafina medyczna)</span></li>
+              <li id="opracowanie-modzeli-odciskow-twarde-miekkie-okolopaznokciowe-podpaznokciowe" value="19"><span class="z-alias" id="opracowanie-modzeli-odciskow-nagniotkow"></span><span class="z-nr">19.</span> <span class="z-name">Opracowanie modzeli, odcisków (twarde, miękkie, okołopaznokciowe, podpaznokciowe), nagniotków</span></li>
+              <li id="terapia-nadpotliwosci-stop-jonoforeza" value="20"><span class="z-nr">20.</span> <span class="z-name">Terapia nadpotliwości stóp (jonoforeza)</span></li>
+              <li id="protokoly-pielegnacyjne-antyperspiranty-antyseptyki-zmiana-skarpet-obuwia" value="21"><span class="z-nr">21.</span> <span class="z-name">Protokoły pielęgnacyjne, antyperspiranty/antyseptyki, zmiana skarpet/obuwia</span></li>
+              <li id="dzialania-przeciwobrzekowe-na-stopach-i-podudziach" value="22"><span class="z-nr">22.</span> <span class="z-name">Działania przeciwobrzękowe na stopach i&nbsp;podudziach</span></li>
+              <li id="indywidualne-odciazenia-z-materialow-specjalistycznych-felt-pianki" value="23"><span class="z-nr">23.</span> <span class="z-name">Indywidualne odciążenia z&nbsp;materiałów specjalistycznych (felt, pianki)</span></li>
+              <li id="opracowanie-lozyska-przy-onycholizie-zabezpieczenie-krawedzi-plytki" value="24"><span class="z-nr">24.</span> <span class="z-name">Opracowanie łożyska przy onycholizie, zabezpieczenie krawędzi płytki</span></li>
+              <li id="opatrunki-specjalistyczne-ligasano-hydrokoloidy-alginiany-pianki-korygujace" value="25"><span class="z-alias" id="opatrunki-specjalistyczne"></span><span class="z-nr">25.</span> <span class="z-name">Opatrunki specjalistyczne (Ligasano, hydrokoloidy, alginiany, pianki, korygujące, odciążające)</span></li>
+              <li id="skrocenie-i-wyrownanie-paznokci-w-tym-zmienionych-chorobowo-zgrubialych" value="26"><span class="z-alias" id="skrocenie-i-wyrownanie-paznokci-zmienionych-chorobowo"></span><span class="z-nr">26.</span> <span class="z-name">Skrócenie i&nbsp;wyrównanie paznokci (w&nbsp;tym zmienionych chorobowo, zgrubiałych, wrastających)</span></li>
+              <li id="klamry-ortonyksyjne-metalowe-kompozytowe-tytanowe-aplikacja-i-aktywacje" value="27"><span class="z-alias" id="klamry-ortonyksyjne-aplikacja-i-aktywacje"></span><span class="z-nr">27.</span> <span class="z-name">Klamry ortonyksyjne (metalowe, kompozytowe, tytanowe)&nbsp;– aplikacja i&nbsp;aktywacje</span></li>
+              <li id="korekty-konczyn-dolnych-z-uzyciem-ortozy-lub-indywidualnych-srodkow-odciazajaco" value="28"><span class="z-nr">28.</span> <span class="z-name">Korekty kończyn dolnych z&nbsp;użyciem ortozy lub indywidualnych środków odciążająco–korygujących</span></li>
+              <li id="seria-zabiegow-przy-brodawkach-onychomikozie-pakiety" value="29"><span class="z-nr">29.</span> <span class="z-name">Seria zabiegów przy brodawkach/onychomikozie (pakiety)</span></li>
+              <li id="pedicure-podologiczny-medyczny-calosciowy" value="30"><span class="z-nr">30.</span> <span class="z-name">Pedicure podologiczny (medyczny) całościowy</span></li>
+              <li id="profilaktyka-edukacja-i-zabiegi-u-osob-z-grup-ryzyka" value="31"><span class="z-nr">31.</span> <span class="z-name">Profilaktyka, edukacja i&nbsp;zabiegi u&nbsp;osób z&nbsp;grup ryzyka</span></li>
+              <li id="protetyka-rekonstrukcja-paznokcia-czesciowa-i-calkowita" value="32"><span class="z-alias" id="protetyka-rekonstrukcja-paznokcia"></span><span class="z-nr">32.</span> <span class="z-name">Protetyka/rekonstrukcja paznokcia (częściowa i&nbsp;całkowita)</span></li>
+              <li id="opracowanie-pekniec-i-rozpadlin-piet-okluzje-regeneracyjne" value="33"><span class="z-nr">33.</span> <span class="z-name">Opracowanie pęknięć i&nbsp;rozpadlin pięt + okluzje regeneracyjne</span></li>
+              <li id="instruktaz-ochrony-mechanicznej-cwiczen-i-modyfikacji-obuwia" value="34"><span class="z-nr">34.</span> <span class="z-name">Instruktaż ochrony mechanicznej, ćwiczeń i&nbsp;modyfikacji obuwia</span></li>
+              <li id="opracowanie-walow-z-ziarnina" value="35"><span class="z-nr">35.</span> <span class="z-name">Opracowanie wałów z&nbsp;ziarniną</span></li>
+              <li id="profilaktyka-i-przeglad-opatrzenie-rany-i-skierowanie-do-specjalisty" value="36"><span class="z-nr">36.</span> <span class="z-name">Profilaktyka i&nbsp;przegląd opatrzenie rany i&nbsp;skierowanie do specjalisty</span></li>
+              <li id="korekty-ustawienia-palucha-i-palcow-taping-fiksatory" value="37"><span class="z-nr">37.</span> <span class="z-name">Korekty ustawienia palucha i&nbsp;palców: taping/fiksatory</span></li>
+              <li id="odciazanie-miejsc-bolesnych-taping-podologiczny" value="38"><span class="z-alias" id="odciazanie-miejsc-bolesnych-taping"></span><span class="z-nr">38.</span> <span class="z-name">Odciążanie miejsc bolesnych (taping podologiczny)</span></li>
+              <li id="ozonoterapia" value="39"><span class="z-nr">39.</span> <span class="z-name">Ozonoterapia</span></li>
+              <li id="dobor-i-wykonywanie-indywidualnych-wkladek-korygujacych" value="40"><span class="z-nr">40.</span> <span class="z-name">Dobór i&nbsp;wykonywanie indywidualnych wkładek korygujących</span></li>
+              <li id="dobor-ortez-separatorow-zelowych-silikonowych" value="41"><span class="z-nr">41.</span> <span class="z-name">Dobór ortez, separatorów żelowych/silikonowych</span></li>
+            </ol>
+            <p class="zback"><a class="link-quiet" href="#zabiegi">Wróć na początek listy</a></p>
+          </details>
+        </section>
         <section class="zlista glass glass--tint" id="ankieta" aria-labelledby="ankieta-tytul">
           <span class="z-alias" id="grupa-4"></span>
           <div class="zlista-head">
@@ -1368,47 +1440,6 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             </ol>
             <p class="zback"><a class="link-quiet" href="#zabiegi">Wróć na początek listy</a></p>
           </details>
-        </section>
-        <section class="zlista zlista--dokument glass glass--tint" id="podologia" aria-labelledby="podologia-tytul">
-          <span class="z-alias" id="grupa-3"></span>
-          <span class="z-alias" id="analiza-chodu-ocena-dynamiczna-wideoanaliza"></span>
-          <span class="z-alias" id="badanie-grzybicze-paznokcia"></span>
-          <span class="z-alias" id="badanie-podoskopowe-podoskanerem"></span>
-          <span class="z-alias" id="delikatna-koloryzacja-rekonstrukcyjna-paznokci"></span>
-          <span class="z-alias" id="diagnostyka-i-leczenie-brodawek"></span>
-          <span class="z-alias" id="diagnostyka-roznicowa-brodawka-vs-odcisk"></span>
-          <span class="z-alias" id="dobor-indywidualnych-wkladek-korygujacych"></span>
-          <span class="z-alias" id="dobor-ortez-i-separatorow-zelowych"></span>
-          <span class="z-alias" id="instruktaz-ochrony-mechanicznej-i-modyfikacji-obuwia"></span>
-          <span class="z-alias" id="intensywne-kuracje-nawilzajaco-regenerujace"></span>
-          <span class="z-alias" id="klamry-ortonyksyjne-aplikacja-i-aktywacje"></span>
-          <span class="z-alias" id="konsultacja-podologiczna"></span>
-          <span class="z-alias" id="kontrola-po-klamrze-rekonstrukcji-opatrunku"></span>
-          <span class="z-alias" id="korekty-ustawienia-palucha-taping-fiksatory"></span>
-          <span class="z-alias" id="krioterapia-zmian-skornych-co2-punktowa"></span>
-          <span class="z-alias" id="odciazanie-miejsc-bolesnych-taping"></span>
-          <span class="z-alias" id="opatrunki-specjalistyczne"></span>
-          <span class="z-alias" id="opracowanie-lozyska-przy-onycholizie"></span>
-          <span class="z-alias" id="opracowanie-modzeli-odciskow-nagniotkow"></span>
-          <span class="z-alias" id="opracowanie-pekniec-i-rozpadlin-piet"></span>
-          <span class="z-alias" id="opracowanie-walow-z-ziarnina"></span>
-          <span class="z-alias" id="ozonoterapia"></span>
-          <span class="z-alias" id="pedicure-podologiczny-medyczny-calosciowy"></span>
-          <span class="z-alias" id="pobieranie-probek-do-badan"></span>
-          <span class="z-alias" id="profilaktyka-i-zabiegi-u-osob-z-grup-ryzyka"></span>
-          <span class="z-alias" id="protetyka-rekonstrukcja-paznokcia"></span>
-          <span class="z-alias" id="rozpoznanie-i-usuwanie-modzeli-odciskow-rozpadlin"></span>
-          <span class="z-alias" id="skrocenie-i-wyrownanie-paznokci-zmienionych-chorobowo"></span>
-          <span class="z-alias" id="terapia-nadpotliwosci-stop-jonoforeza"></span>
-          <span class="z-alias" id="usuwanie-zrogowacialego-naskorka"></span>
-          <span class="z-alias" id="zabiegi-skalpelem-dlutem-i-frezami"></span>
-          <div class="zlista-head">
-            <div class="zlista-title">
-              <p class="eyebrow">Dokumenty programu</p>
-              <h3 id="podologia-tytul">Lista zabiegów&nbsp;– podologiczne</h3>
-              <p class="zlista-desc">Lista zabiegów podologicznych jest w&nbsp;dokumentach programu. <a href="makieta-v3.html?produkt=oc-beauty#kontakt">Zapytaj doradcę o&nbsp;listę zabiegów podologicznych</a>.</p>
-            </div>
-          </div>
         </section>
         <!-- /GEN:zabiegi -->
       </div>
@@ -1593,8 +1624,8 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       </div>
       <div class="faq glass">
         <!-- GEN:faq (wygenerowane – narzedzia/makiety/gen_oc_beauty.py; nie edytować ręcznie) -->
-        <details id="pytanie-1"><summary>Co obejmuje OC dla branży beauty w&nbsp;programie ERGO&nbsp;Hestia?</summary><p>Program obejmuje odpowiedzialność cywilną za szkody wyrządzone osobom trzecim, w&nbsp;tym klientom, w&nbsp;związku z&nbsp;wykonywaniem zabiegów kosmetycznych, fryzjerskich, podologicznych i&nbsp;pokrewnych&nbsp;– w&nbsp;zakresie i&nbsp;z&nbsp;wyłączeniami określonymi w&nbsp;ogólnych warunkach ubezpieczenia oraz w&nbsp;warunkach programu nr&nbsp;WA50/003353/24/A realizowanego we współpracy z&nbsp;Fundacją Beauty Razem. Zabiegi objęte programem wymieniają listy zabiegów nr&nbsp;1 i&nbsp;nr&nbsp;2 w&nbsp;brzmieniu Aneksu nr&nbsp;5; zabiegi wymagające ankiety ERGO&nbsp;Hestii (8&nbsp;pozycji) podlegają ocenie ubezpieczyciela. Pełny zakres znajdziesz w&nbsp;dokumentach OWU na stronie <a href="/dokumenty">beautypolisa.eu/dokumenty</a>.</p></details>
-        <details id="pytanie-2"><summary>Od czego zależy składka i&nbsp;co jest na listach zabiegów?</summary><p>Składka zależy od rodzaju działalności gabinetu, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej. Taryfę wyznacza rodzaj działalności: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)&nbsp;– „Gabinety kosmetyczne i&nbsp;fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem)&nbsp;– „Gabinety kosmetologiczne”; gabinet podologiczny (z&nbsp;innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z&nbsp;gabinetem kosmetologicznym lub salonem tatuażu&nbsp;– „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”. Na przykład gabinet kosmetyczny razem z&nbsp;gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Rodzaje z&nbsp;obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr&nbsp;1, a&nbsp;część wyłącznie na liście nr&nbsp;2&nbsp;– wtedy obowiązuje taryfa pełna.</p> <p>Listy zabiegów programu: „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;fryzjerskie” (49&nbsp;pozycji) i&nbsp;„Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;kosmetologiczne” (63&nbsp;pozycje); część zabiegów (20) jest na obu listach. Zabiegi wymagające ankiety ERGO&nbsp;Hestii (8&nbsp;pozycji)&nbsp;– wycena indywidualna. Lista zabiegów podologicznych jest w&nbsp;dokumentach programu. Wszystkie pozycje w&nbsp;brzmieniu Aneksu nr&nbsp;5 znajdziesz w&nbsp;sekcji <a href="#zabiegi">Listy zabiegów w&nbsp;programie</a>.</p></details>
+        <details id="pytanie-1"><summary>Co obejmuje OC dla branży beauty w&nbsp;programie ERGO&nbsp;Hestia?</summary><p>Program obejmuje odpowiedzialność cywilną za szkody wyrządzone osobom trzecim, w&nbsp;tym klientom, w&nbsp;związku z&nbsp;wykonywaniem zabiegów kosmetycznych, fryzjerskich, podologicznych i&nbsp;pokrewnych&nbsp;– w&nbsp;zakresie i&nbsp;z&nbsp;wyłączeniami określonymi w&nbsp;ogólnych warunkach ubezpieczenia oraz w&nbsp;warunkach programu nr&nbsp;WA50/003353/24/A realizowanego we współpracy z&nbsp;Fundacją Beauty Razem. Zabiegi objęte programem wymieniają listy zabiegów nr&nbsp;1 i&nbsp;nr&nbsp;2 w&nbsp;brzmieniu Aneksu nr&nbsp;5 oraz lista nr&nbsp;3&nbsp;– podologia (Aneks nr&nbsp;5 jej nie zmienił); zabiegi wymagające ankiety ERGO&nbsp;Hestii (8&nbsp;pozycji) podlegają ocenie ubezpieczyciela. Pełny zakres znajdziesz w&nbsp;dokumentach OWU na stronie <a href="/dokumenty">beautypolisa.eu/dokumenty</a>.</p></details>
+        <details id="pytanie-2"><summary>Od czego zależy składka i&nbsp;co jest na listach zabiegów?</summary><p>Składka zależy od rodzaju działalności gabinetu, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej. Taryfę wyznacza rodzaj działalności: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)&nbsp;– „Gabinety kosmetyczne i&nbsp;fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem)&nbsp;– „Gabinety kosmetologiczne”; gabinet podologiczny (z&nbsp;innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z&nbsp;gabinetem kosmetologicznym lub salonem tatuażu&nbsp;– „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”. Na przykład gabinet kosmetyczny razem z&nbsp;gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Rodzaje z&nbsp;obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr&nbsp;1, a&nbsp;część wyłącznie na liście nr&nbsp;2&nbsp;– wtedy obowiązuje taryfa pełna.</p> <p>Listy zabiegów programu: „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;fryzjerskie” (49&nbsp;pozycji), „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;kosmetologiczne” (63&nbsp;pozycje) i&nbsp;„Lista zabiegów&nbsp;– podologia” (41&nbsp;pozycji); część zabiegów (20) jest na listach nr&nbsp;1 i&nbsp;2. Zabieg z&nbsp;listy nr&nbsp;3 wymaga rodzaju działalności „Gabinet podologiczny”&nbsp;– taryfa pełna. Zabiegi wymagające ankiety ERGO&nbsp;Hestii (8&nbsp;pozycji)&nbsp;– wycena indywidualna. Wszystkie pozycje w&nbsp;brzmieniu z&nbsp;załączników do programu znajdziesz w&nbsp;sekcji <a href="#zabiegi">Listy zabiegów w&nbsp;programie</a>.</p></details>
         <details id="pytanie-3"><summary>Ile kosztuje OC w&nbsp;programie dla branży beauty?</summary><p>Według stałej taryfy programu, gdy zabiegi wykonuje do 5&nbsp;osób, składka roczna wynosi od 400&nbsp;zł (taryfa „Gabinety kosmetyczne i&nbsp;fryzjerskie”, suma gwarancyjna 100&nbsp;000&nbsp;zł) do 1&nbsp;250&nbsp;zł (taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”, suma gwarancyjna 300&nbsp;000&nbsp;zł). Gdy zabiegi wykonuje 6–8&nbsp;osób, składka z&nbsp;taryfy jest wyższa o&nbsp;25%&nbsp;– np. 987,50&nbsp;zł zamiast 790&nbsp;zł w&nbsp;taryfie „Gabinety kosmetologiczne” przy sumie gwarancyjnej 200&nbsp;000&nbsp;zł. Klauzula ochrony prawnej kosztuje dodatkowo 92&nbsp;zł rocznie, bez tej dopłaty. Więcej niż 8&nbsp;osób wykonujących zabiegi oraz zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– wycena indywidualna.</p></details>
         <details id="pytanie-4"><summary>Czym jest klauzula ochrony prawnej i&nbsp;ile kosztuje?</summary><p>To rozszerzenie OC w&nbsp;programie o&nbsp;koszty ochrony prawnej w&nbsp;postępowaniach przed sądami polskimi, w&nbsp;których ubezpieczony występuje jako pozwany, podejrzany lub oskarżony, także w&nbsp;postępowaniu dyscyplinarnym. Postępowanie musi być wszczęte na terenie RP w&nbsp;okresie ubezpieczenia i&nbsp;dotyczyć czynności zawodowych objętych umową. Klauzula kosztuje dodatkowo 92&nbsp;zł rocznie. Pełną treść, w&nbsp;tym wyłączenia, znajdziesz w&nbsp;sekcji <a href="#ochrona-prawna">Klauzula ochrony prawnej</a>.</p></details>
         <details id="pytanie-5"><summary>Czy zabiegi wymagające ankiety ERGO&nbsp;Hestii można ubezpieczyć?</summary><p>Tak, po ocenie ubezpieczyciela. Na liście zabiegów wymagających ankiety ERGO&nbsp;Hestii (Aneks nr&nbsp;5) są m.in. „Zabiegi z&nbsp;użyciem toksyny botulinowej”, „Zabiegi z&nbsp;użyciem wypełniaczy na bazie kwasu hialuronowego” i&nbsp;„Zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal ultradźwiękowych o&nbsp;dużym natężeniu)”&nbsp;– wszystkie 8&nbsp;pozycji znajdziesz w&nbsp;sekcji <a href="#ankieta">Zabiegi wymagające ankiety ERGO&nbsp;Hestii</a>. Przy tych zabiegach całą składkę wycenia indywidualnie ubezpieczyciel, a&nbsp;kalkulator nie podaje kwoty. Ankieta pyta m.in. o&nbsp;wykonywane zabiegi, kwalifikacje i&nbsp;doświadczenie osób, które je wykonują, stosowane formularze zgody na zabieg i&nbsp;szkodowość z&nbsp;ostatnich 3&nbsp;lat. Jakie dokumenty są potrzebne:</p> <ul><li>Dyplom kosmetologa dla każdej osoby&nbsp;– tylko dyplom ukończenia studiów licencjackich lub magisterskich (kierunek kosmetologia). Świadectwa kursów i&nbsp;szkół policealnych nie są dyplomem.</li> <li>Certyfikat ze szkolenia z&nbsp;każdego zabiegu, który wykonuje dana osoba&nbsp;– szkolenie ukończone co najmniej 12&nbsp;miesięcy przed początkiem ochrony.</li></ul> <p>Zostaw kontakt przez <a href="makieta-v3.html?produkt=oc-beauty#kontakt">formularz</a>&nbsp;– doradca wyśle Ci e-mail z&nbsp;osobistym linkiem w&nbsp;serwisie portal.beautypolisa.eu, gdzie wypełnisz ankietę razem z&nbsp;analizą potrzeb (APK) i&nbsp;wnioskiem. O&nbsp;objęciu ochroną i&nbsp;wysokości składki decyduje ubezpieczyciel po ocenie ryzyka.</p></details>
@@ -1734,11 +1765,10 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
 <!-- /gen:pasek-akcji -->
 <script>
 /* Listy zabiegów: wyszukiwarka (bez JS ukryta – listy i tak są całe widoczne).
-   Szuka w brzmieniu pozycji list programu (1:1: listy nr 1 i 2, zabiegi wymagające ankiety), bez polskich znaków i wielkości
+   Szuka w brzmieniu pozycji list programu (1:1: listy nr 1, 2 i 3, zabiegi wymagające ankiety), bez polskich znaków i wielkości
    liter; każde wpisane słowo musi pasować do początku jakiegoś wyrazu nazwy. Słowa od 5 znaków porównuje bez ostatniej litery
-   (henna → henny). Zabieg z obu list ma dwie pozycje (po jednej na liście) – licznik liczy pozycje. Sekcja „Podologia” nie ma
-   pozycji (lista w dokumentach programu) – przy wyszukiwaniu jest ukryta, a komunikat braku wyników odsyła do niej (Q1; odnośnik
-   najpierw czyści wyszukiwanie, żeby sekcja była widoczna). */
+   (henna → henny). Zabieg z list nr 1 i 2 ma dwie pozycje (po jednej na liście) – licznik liczy pozycje. Pozycja z przypisem
+   „w PDF programu” (Q4) – szukana także po brzmieniu z PDF (data-nazwa-pdf: „metaterapia” znajduje „Mezoterapia”). */
 (function(){
   var root=document.getElementById('zabiegi'), form=document.getElementById('z-szukaj-form'); if(!root||!form) return;
   var input=document.getElementById('z-szukaj'), clear=document.getElementById('z-wyczysc'), count=document.getElementById('z-licznik'), empty=document.getElementById('z-brak'), jumpNav=document.querySelector('.zjump');
@@ -1749,7 +1779,8 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
     var jump=document.querySelector('.zjump a[href="#'+g.id+'"]');
     return {g:g,det:g.querySelector('details'),sumN:g.querySelector('[data-z-ile]'),jump:jump,jumpN:jump&&jump.querySelector('span'),
       items:[].slice.call(g.querySelectorAll('.zlist > li')).map(function(li){
-        return {li:li,name:' '+norm(li.querySelector('.z-name').textContent)};
+        var pdf=li.querySelector('[data-nazwa-pdf]');
+        return {li:li,name:' '+norm(li.querySelector('.z-name').textContent)+(pdf?' '+norm(pdf.getAttribute('data-nazwa-pdf')):'')};
       })};
   });
   function match(it,toks){
@@ -1781,9 +1812,6 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       empty.textContent='';
       empty.append('Zabiegu „'+raw.trim()+'” nie ma na listach programu. Sprawdź pisownię albo ');
       var a=document.createElement('a');a.href='makieta-v3.html?produkt=oc-beauty#kontakt';a.textContent='zapytaj doradcę';empty.append(a,'\u00a0– sprawdzi, czy i\u00a0jak program obejmuje Twój zabieg.');
-      var pod=document.createElement('a');pod.href='#podologia';pod.textContent='sekcja Podologia';
-      pod.addEventListener('click',function(){input.value='';apply(true)});
-      empty.append(' Lista zabiegów podologicznych jest w\u00a0dokumentach programu (',pod,').');
       empty.hidden=false;
     } else empty.hidden=true;
     adres(raw.trim());

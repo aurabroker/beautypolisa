@@ -701,8 +701,7 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .zab-opt.is-active small{color:var(--color-parchment)}
 .zab-badge{flex:none;padding:3px 10px;border:1px solid var(--color-navy);border-radius:999px;font:500 var(--text-xs)/1.3 var(--font-sans);color:var(--color-navy);white-space:nowrap}
 .zab-opt.is-active .zab-badge{border-color:var(--color-gold-light);color:var(--color-gold-light)}
-.zab-more{margin:0}
-.zab-more a,.zab-empty a{display:inline-flex;align-items:center;min-height:32px;font-size:var(--text-sm);color:var(--color-navy);text-decoration-color:var(--color-gold);text-underline-offset:4px}
+.zab-empty a{display:inline-flex;align-items:center;min-height:32px;font-size:var(--text-sm);color:var(--color-navy);text-decoration-color:var(--color-gold);text-underline-offset:4px}
 .zab-opis{font-size:var(--text-xs);line-height:1.55;color:var(--color-taupe)}
 .zab-empty{font-size:var(--text-sm);line-height:1.5;color:var(--color-ink)}
 .zab-chosen{display:grid;gap:8px;margin-top:4px}
@@ -1700,12 +1699,13 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <p class="zab-full"><a class="link-quiet" href="oc-beauty.html#zabiegi">Listy zabiegów programu<span aria-hidden="true">&nbsp;→</span></a></p>
           </fieldset>
           <!-- Wyszukiwarka zabiegów – wzorzec ARIA 1.2 combobox + listbox (lista bez automatycznego wyboru). Bez JS ukryta; zostaje link do list nad nią.
-               Dane: <script type="application/json" id="zabiegi-data"> na końcu body (listy nr 1 i 2 oraz ankieta a–h z snippets/zabiegi-oc-beauty.json,
-               lista 1:1, bez synonimów), szukanie bez względu na wielkość liter i polskie znaki. Plakietka podaje numer listy programu (1, 2
-               albo obie) albo pozycję ankiety i nie rozstrzyga o zakresie ochrony. Pozycja z list nr 1 i 2 trafia do „Wybranych zabiegów”
-               (do zgłoszenia) i niczego nie zaznacza; pozycja a–h zaznacza „Wykonuję zabiegi wymagające ankiety ERGO Hestii” i tę pozycję.
+               Dane: <script type="application/json" id="zabiegi-data"> na końcu body (listy nr 1, 2 i 3 oraz ankieta a–h z snippets/zabiegi-oc-beauty.json,
+               lista 1:1, bez synonimów; wyjątek Q4 – „Mezoterapia” znajduje się też po brzmieniu PDF „Metaterapia”, pole nazwa_pdf), szukanie bez
+               względu na wielkość liter i polskie znaki. Plakietka podaje numer listy programu (1, 2, 3 albo „1 i 2”) albo pozycję ankiety i nie
+               rozstrzyga o zakresie ochrony. Pozycja z list nr 1–3 trafia do „Wybranych zabiegów” (do zgłoszenia) i niczego nie zaznacza; pozycja
+               a–h zaznacza „Wykonuję zabiegi wymagające ankiety ERGO Hestii” i tę pozycję.
                Pod chipami podpowiedź list (D47, Q2 rozstrzygnięte: lista nr 1 – gabinet kosmetyczny, salon fryzjerski, salon masażu; lista nr 2 –
-               gabinet kosmetologiczny, salon tatuażu): OcSkladka.podpowiedzList z wybranych zabiegów i zaznaczonych rodzajów, region
+               gabinet kosmetologiczny, salon tatuażu; lista nr 3 – gabinet podologiczny, Q1): OcSkladka.podpowiedzList z wybranych zabiegów i zaznaczonych rodzajów, region
                aria-live="polite" (wpis tylko przy zmianie treści; #calc-status go nie powtarza); pusty – ukryty wizualnie, bez odstępu. -->
           <div class="zab-search" id="zab-search" hidden>
             <label class="zab-label" for="zab-q">Sprawdź, na której liście programu jest Twój zabieg</label>
@@ -1718,8 +1718,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             </div>
             <!-- drugie zdanie: komunikat CRM przy „Zabiegi z innej listy programu” (KrokWniosek.svelte), tylko pierwsze zdanie – sprawdza generator -->
             <p class="zab-opis" id="zab-opis">Zobaczysz, na której liście programu jest zabieg&nbsp;– sam wybór w&nbsp;wyszukiwarce nie zmienia składki, bo składkę wyznacza rodzaj działalności. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
-            <!-- poza listą podpowiedzi (#zab-pop): Tab z pola nie wchodzi do otwartej listy; listy programu – odnośnik nad polem (.zab-full) -->
-            <p class="zab-more"><a href="oc-beauty.html#podologia" id="zab-podologia">Zabiegi podologiczne&nbsp;– lista w&nbsp;dokumentach programu</a></p>
+            <!-- listy programu – odnośnik nad polem (.zab-full); lista nr 3 (podologia) jest w wyszukiwarce od 19.12.2026 (Q1) -->
             <p class="zab-empty" id="zab-brak" hidden></p>
             <div class="zab-chosen" id="zab-wybrane" hidden>
               <p class="zab-chosen-label" id="zab-wybrane-tytul">Wybrane zabiegi&nbsp;<span>– doradca dostanie je ze zgłoszeniem</span></p>
@@ -1968,17 +1967,17 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <span class="chapter-no" aria-hidden="true">IV</span>
         <p class="eyebrow"><span class="no" aria-hidden="true">IV</span>Dla kogo</p>
         <h2 id="pro-title" class="rv-curtain">Znamy specyfikę <em>Twojej pracy</em></h2>
-        <p class="lead rv-rise"><a class="bp-termin" href="slownik.html#haslo-skladka" data-termin="skladka">Składkę</a> wyznacza rodzaj działalności gabinetu. Przy każdym profilu jest <a class="bp-termin" href="slownik.html#haslo-rodzaj-dzialalnosci" data-termin="rodzaj-dzialalnosci">rodzaj działalności</a>&nbsp;– kliknięcie zaznaczy go w&nbsp;kalkulatorze. Rodzaj z&nbsp;drugiej listy zabiegów zaznacz tylko wtedy, gdy część Twoich zabiegów jest wyłącznie na tej liście&nbsp;– wtedy obowiązuje taryfa pełna.</p>
+        <p class="lead rv-rise"><a class="bp-termin" href="slownik.html#haslo-skladka" data-termin="skladka">Składkę</a> wyznacza rodzaj działalności gabinetu. Przy każdym profilu jest <a class="bp-termin" href="slownik.html#haslo-rodzaj-dzialalnosci" data-termin="rodzaj-dzialalnosci">rodzaj działalności</a>&nbsp;– kliknięcie zaznaczy go w&nbsp;kalkulatorze. Rodzaj z&nbsp;innej listy zabiegów zaznacz tylko wtedy, gdy część Twoich zabiegów jest wyłącznie na tej liście&nbsp;– wtedy obowiązuje taryfa pełna.</p>
       </div>
       <!-- Kafelki profili (decyzja zleceniodawcy 14.11.2026; od 16.11.2026 także trycholog – Gabinet kosmetyczny i masażysta – Salon masażu,
            00 D46 e): data-rodzaj = rodzaj działalności zaznaczany w kalkulatorze; odnośnik do pola #kalk-rodzaje (pole z fokusem jest w widoku).
-           Przykłady zabiegów – tylko dosłowne nazwy pozycji z list nr 1 i 2 (zasada list 1:1, K14), po przecinku (nazwa może sama mieć przecinek:
-           „Masaż manualny ciała, w tym masaż głowy i twarzy”); przy podologu zdanie Q1 (lista zabiegów podologicznych jest w dokumentach
-           programu). Sprawdza gen_kalkulator_dane.py. -->
+           Przykłady zabiegów – tylko dosłowne nazwy pozycji z listy, z której jest rodzaj działalności kafelka (zasada list 1:1, K14; podolog –
+           lista nr 3, Q1 z 18.11.2026), po średniku (nazwa może sama mieć przecinek: „Masaż manualny ciała, w tym masaż głowy i twarzy”).
+           Sprawdza gen_kalkulator_dane.py. -->
       <div class="pros glass">
         <a class="pro rv-rise" href="#kalk-rodzaje" data-rodzaj="kosmetologiczny"><svg class="lux-icon" aria-hidden="true"><use href="#lux-kosmetolog"/></svg><span class="pro-text"><strong>Kosmetolog</strong><span>Mezoterapia igłowa; Różnorodne peelingi chemiczne</span><small>Rodzaj: Gabinet kosmetologiczny</small></span></a>
         <a class="pro rv-rise" href="#kalk-rodzaje" data-rodzaj="fryzjerski"><svg class="lux-icon" aria-hidden="true"><use href="#lux-fryzjer"/></svg><span class="pro-text"><strong>Fryzjer i&nbsp;barber</strong><span>Koloryzacja i&nbsp;dekoloryzacja włosów; Przedłużanie włosów</span><small>Rodzaj: Salon fryzjerski</small></span></a>
-        <a class="pro rv-rise" href="#kalk-rodzaje" data-rodzaj="podologiczny"><svg class="lux-icon" aria-hidden="true"><use href="#lux-podolog"/></svg><span class="pro-text"><strong>Podolog</strong><span>Lista zabiegów podologicznych jest w&nbsp;dokumentach programu</span><small>Rodzaj: Gabinet podologiczny</small></span></a>
+        <a class="pro rv-rise" href="#kalk-rodzaje" data-rodzaj="podologiczny"><svg class="lux-icon" aria-hidden="true"><use href="#lux-podolog"/></svg><span class="pro-text"><strong>Podolog</strong><span>Pedicure podologiczny (medyczny) całościowy; Ozonoterapia</span><small>Rodzaj: Gabinet podologiczny</small></span></a>
         <a class="pro rv-rise" href="#kalk-rodzaje" data-rodzaj="kosmetologiczny"><svg class="lux-icon" aria-hidden="true"><use href="#lux-linergistka"/></svg><span class="pro-text"><strong>Linergistka</strong><span>Makijaż permanentny; Microblading</span><small>Rodzaj: Gabinet kosmetologiczny</small></span></a>
         <a class="pro rv-rise" href="#kalk-rodzaje" data-rodzaj="kosmetyczny"><svg class="lux-icon" aria-hidden="true"><use href="#lux-stylistka-paznokci"/></svg><span class="pro-text"><strong>Stylistka paznokci</strong><span>Manicure; Pedicure kosmetyczny</span><small>Rodzaj: Gabinet kosmetyczny</small></span></a>
         <a class="pro rv-rise" href="#kalk-rodzaje" data-rodzaj="tatuaz"><svg class="lux-icon" aria-hidden="true"><use href="#lux-tatuazysta"/></svg><span class="pro-text"><strong>Tatuażysta</strong><span>Tatuaż</span><small>Rodzaj: Salon tatuażu</small></span></a>
@@ -2126,9 +2125,9 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <li><strong>Przekaż komplet dokumentów</strong>&nbsp;– numer polisy, roszczenie klienta, dokumentację zabiegu i&nbsp;korespondencję z&nbsp;klientem.</li>
           </ol></details>
         <details><summary>Od czego zależy składka OC?</summary><p>Od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100, 200 albo 300&nbsp;tys.&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Kwoty wynikają ze stałej taryfy programu&nbsp;– pełną taryfę znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>.</p></details>
-        <details><summary>Jak sprawdzić, czy mój zabieg jest na liście programu?</summary><p>Wpisz nazwę zabiegu w&nbsp;wyszukiwarce w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a>&nbsp;– zobaczysz, na której liście programu jest zabieg. Lista nr&nbsp;1 (gabinety kosmetyczne i&nbsp;fryzjerskie) ma <span data-gen="liczba-lista-1">49</span>&nbsp;pozycji, lista nr&nbsp;2 (gabinety kosmetyczne i&nbsp;kosmetologiczne)&nbsp;– <span data-gen="liczba-lista-2">63</span>; część zabiegów jest na obu listach. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. <!-- gen:faq-zasada-listy -->
+        <details><summary>Jak sprawdzić, czy mój zabieg jest na liście programu?</summary><p>Wpisz nazwę zabiegu w&nbsp;wyszukiwarce w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a>&nbsp;– zobaczysz, na której liście programu jest zabieg. Lista nr&nbsp;1 (gabinety kosmetyczne i&nbsp;fryzjerskie) ma <span data-gen="liczba-lista-1">49</span>&nbsp;pozycji, lista nr&nbsp;2 (gabinety kosmetyczne i&nbsp;kosmetologiczne)&nbsp;– <span data-gen="liczba-lista-2">63</span>, lista nr&nbsp;3 (podologia)&nbsp;– <span data-gen="liczba-lista-3">41</span>; część zabiegów jest na listach nr&nbsp;1 i&nbsp;2. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. <!-- gen:faq-zasada-listy -->
 Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Rodzaje z&nbsp;obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr&nbsp;1, a&nbsp;część wyłącznie na liście nr&nbsp;2&nbsp;– wtedy obowiązuje taryfa pełna.
-<!-- /gen:faq-zasada-listy --> Wszystkie pozycje w&nbsp;brzmieniu Aneksu nr&nbsp;5 znajdziesz na <a href="oc-beauty.html#zabiegi">liście zabiegów na stronie OC</a>. Zabiegi wymagające ankiety ERGO&nbsp;Hestii podlegają ocenie ubezpieczyciela. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu. Nie ma Twojego zabiegu na liście? <a href="#kontakt">Zapytaj doradcę</a>.</p></details>
+<!-- /gen:faq-zasada-listy --> Zabieg z&nbsp;listy nr&nbsp;3 wymaga rodzaju działalności „Gabinet podologiczny”&nbsp;– taryfa pełna. Wszystkie pozycje w&nbsp;brzmieniu z&nbsp;załączników do programu znajdziesz na <a href="oc-beauty.html#zabiegi">liście zabiegów na stronie OC</a>. Zabiegi wymagające ankiety ERGO&nbsp;Hestii podlegają ocenie ubezpieczyciela. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu. Nie ma Twojego zabiegu na liście? <a href="#kontakt">Zapytaj doradcę</a>.</p></details>
         <details id="faq-ankieta"><summary>Co, jeśli wykonuję zabiegi wymagające ankiety ERGO&nbsp;Hestii?</summary><p>8&nbsp;pozycji (a–h) w&nbsp;brzmieniu Aneksu nr&nbsp;5 znajdziesz w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a> (pole „Wykonuję zabiegi wymagające ankiety ERGO&nbsp;Hestii”) i&nbsp;na <a href="oc-beauty.html#ankieta">liście na stronie OC</a>. Przy nich całą składkę wycenia indywidualnie ERGO&nbsp;Hestia na podstawie ankiety. Ankietę wypełnisz online&nbsp;– pod osobistym linkiem od doradcy w&nbsp;serwisie portal.beautypolisa.eu, razem z&nbsp;analizą potrzeb i&nbsp;wnioskiem. Dołączysz do niej dokumenty:</p>
 <!-- gen:faq-ankieta-dokumenty -->
 <ul>
@@ -2302,7 +2301,7 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
      Przed skryptem kalkulatora, żeby były dostępne od razu. Skrypt kalkulatora poniżej liczy wyłącznie przez OcSkladka.skladkaOc na danych #taryfa-data. -->
 <!-- gen:taryfa-data -->
 <script type="application/json" id="taryfa-data">
-{"program":"WA50/003353/24/A","sumy":[100000,200000,300000],"kategorie":[{"klucz":"kosmetyczny_fryzjerski","nazwa":"Gabinety kosmetyczne i fryzjerskie","skladka":{"100000":400,"200000":500,"300000":650}},{"klucz":"kosmetologiczny","nazwa":"Gabinety kosmetologiczne","skladka":{"100000":650,"200000":790,"300000":950}},{"klucz":"pelny","nazwa":"Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne","skladka":{"100000":850,"200000":980,"300000":1250}}],"regula_kategorii":{"lista_1":["kosmetyczny","fryzjerski","masaz"],"lista_2":["kosmetologiczny","tatuaz"],"zawsze_pelna":["podologiczny"],"listy":[{"lista":"lista-1","numer":1,"grupa":"lista_1"},{"lista":"lista-2","numer":2,"grupa":"lista_2"}]},"doplata_6_8_osob":0.25,"ochrona_prawna":{"skladka":92,"limit":100000},"rodzaje_gabinetu":[{"klucz":"kosmetyczny","nazwa":"Gabinet kosmetyczny"},{"klucz":"fryzjerski","nazwa":"Salon fryzjerski"},{"klucz":"kosmetologiczny","nazwa":"Gabinet kosmetologiczny"},{"klucz":"podologiczny","nazwa":"Gabinet podologiczny"},{"klucz":"masaz","nazwa":"Salon masażu"},{"klucz":"tatuaz","nazwa":"Salon tatuażu"}],"liczba_osob":[{"klucz":"1-5","nazwa":"do 5 osób"},{"klucz":"6-8","nazwa":"6–8 osób"},{"klucz":"9+","nazwa":"więcej niż 8 osób"}],"pytania":{"rodzaje":"Jaką działalność prowadzisz?","rodzaje_podpowiedz":"możesz zaznaczyć kilka","osoby":"Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?"},"powody_wyceny_indywidualnej":{"ankieta":"zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela","osoby":"gabinet zatrudnia więcej niż 8 osób"},"komunikaty_brakow":{"rodzaje":"Zaznacz rodzaj działalności.","osoby":"Podaj liczbę osób wykonujących zabiegi.","suma":"Wybierz sumę gwarancyjną, żeby zobaczyć składkę.","ankieta_bez_pozycji":"Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję)."}}
+{"program":"WA50/003353/24/A","sumy":[100000,200000,300000],"kategorie":[{"klucz":"kosmetyczny_fryzjerski","nazwa":"Gabinety kosmetyczne i fryzjerskie","skladka":{"100000":400,"200000":500,"300000":650}},{"klucz":"kosmetologiczny","nazwa":"Gabinety kosmetologiczne","skladka":{"100000":650,"200000":790,"300000":950}},{"klucz":"pelny","nazwa":"Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne","skladka":{"100000":850,"200000":980,"300000":1250}}],"regula_kategorii":{"lista_1":["kosmetyczny","fryzjerski","masaz"],"lista_2":["kosmetologiczny","tatuaz"],"zawsze_pelna":["podologiczny"],"listy":[{"lista":"lista-1","numer":1,"grupa":"lista_1"},{"lista":"lista-2","numer":2,"grupa":"lista_2"},{"lista":"lista-3","numer":3,"grupa":"zawsze_pelna"}]},"doplata_6_8_osob":0.25,"ochrona_prawna":{"skladka":92,"limit":100000},"rodzaje_gabinetu":[{"klucz":"kosmetyczny","nazwa":"Gabinet kosmetyczny"},{"klucz":"fryzjerski","nazwa":"Salon fryzjerski"},{"klucz":"kosmetologiczny","nazwa":"Gabinet kosmetologiczny"},{"klucz":"podologiczny","nazwa":"Gabinet podologiczny"},{"klucz":"masaz","nazwa":"Salon masażu"},{"klucz":"tatuaz","nazwa":"Salon tatuażu"}],"liczba_osob":[{"klucz":"1-5","nazwa":"do 5 osób"},{"klucz":"6-8","nazwa":"6–8 osób"},{"klucz":"9+","nazwa":"więcej niż 8 osób"}],"pytania":{"rodzaje":"Jaką działalność prowadzisz?","rodzaje_podpowiedz":"możesz zaznaczyć kilka","osoby":"Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?"},"powody_wyceny_indywidualnej":{"ankieta":"zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela","osoby":"gabinet zatrudnia więcej niż 8 osób"},"komunikaty_brakow":{"rodzaje":"Zaznacz rodzaj działalności.","osoby":"Podaj liczbę osób wykonujących zabiegi.","suma":"Wybierz sumę gwarancyjną, żeby zobaczyć składkę.","ankieta_bez_pozycji":"Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję)."}}
 </script>
 <!-- /gen:taryfa-data -->
 <!-- gen:oc-skladka -->
@@ -2327,7 +2326,7 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
  * z T.liczba_osob albo pusty, suma – wartość z T.sumy albo pusta, zabiegiAnkieta – wybrane pozycje a–h
  * (identyfikatory g4-xx albo nazwy z CRM; funkcja liczy tylko, czy są). Nieznana wartość = błąd programisty (TypeError).
  *
- * Zasada jednej listy (D47, 18.11.2026; 00): listyWymagane i podpowiedzList – z wybranych zabiegów (listy nr 1 i 2) i zaznaczonych
+ * Zasada jednej listy (D47, 18.11.2026; 00): listyWymagane i podpowiedzList – z wybranych zabiegów (listy nr 1, 2 i 3) i zaznaczonych
  * rodzajów działalności opisują, z której listy wystarczy rodzaj działalności; nie zmieniają zaznaczeń ani wyniku skladkaOc
  * (podpowiedź w wyszukiwarce zabiegów kalkulatora; ta sama funkcja może zasilić wniosek w CRM – docs/koncepcja/do-crm/).
  *
@@ -2456,8 +2455,8 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
   // Zasada jednej listy – decyzja zleceniodawcy D47 (18.11.2026; 00): „jeśli trycholog robi oba zabiegi czyli zabieg/diagnostykę
   // trychologiczną + mezo to robi to z JEDNEJ listy! czyli składka z tej listy”. Lista zabiegów → grupa rodzajów działalności:
   // T.regula_kategorii.listy (Q2, wariant A: lista nr 1 – gabinet kosmetyczny, salon fryzjerski, salon masażu; lista nr 2 – gabinet
-  // kosmetologiczny, salon tatuażu); listy zabiegu – pole listy (dane #zabiegi-data w makiecie) albo pozycje[].lista
-  // (snippets/zabiegi-oc-beauty.json). Lista nr 3 (gabinet podologiczny) to nowy wpis w T.regula_kategorii.listy – kod bez zmian.
+  // kosmetologiczny, salon tatuażu; lista nr 3 – gabinet podologiczny, grupa zawsze_pelna – Q1, 18.11.2026); listy zabiegu – pole
+  // listy (dane #zabiegi-data w makiecie) albo pozycje[].lista (snippets/zabiegi-oc-beauty.json).
   // Funkcje tylko opisują stan: nie zmieniają zaznaczeń ani składki (składkę liczy skladkaOc z rodzajów działalności).
 
   // twarde spacje po jednoliterowych wyrazach – także w nazwach z T („Gabinety kosmetyczne i fryzjerskie”); dwa przebiegi: „i w”
@@ -2506,13 +2505,15 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     return { stan: stan, opcje: opcje, wymagane: stan === 'dowolna' ? [] : wymagane, liczba: zest.length };
   }
 
-  // Podpowiedź list w wyszukiwarce zabiegów kalkulatora OC (D47, wariant B): z wybranych zabiegów (listy nr 1 i 2) i zaznaczonych
+  // Podpowiedź list w wyszukiwarce zabiegów kalkulatora OC (D47, wariant B): z wybranych zabiegów (listy nr 1, 2 i 3) i zaznaczonych
   // rodzajów działalności. Zabiegi wymagające ankiety (a–h) mają pierwszeństwo: cała składka do wyceny indywidualnej – podpowiedź
   // mówi wtedy tylko, z której listy jest rodzaj działalności, i nie podaje taryfy.
   //   { stan (jak listyWymagane), wariant, lista, opcje, wymagane, zaznaczone, brakujace, ankieta, kategoria, kategoriaZasady, tekst }
   //   wariant: null (brak zabiegów) | 'bez_rodzaju' | 'zgodny' | 'obie_listy' (rodzaje z wymaganej listy i z innej – wystarczy jedna) |
   //            'inna_lista' (rodzaje tylko spoza wymaganej listy) | 'brak_listy' (stan kilka: brak rodzaju z części list) |
-  //            'zawsze_pelna' (rodzaj z T.regula_kategorii.zawsze_pelna – gabinet podologiczny: taryfa pełna niezależnie od list);
+  //            'zawsze_pelna' (rodzaj z T.regula_kategorii.zawsze_pelna – gabinet podologiczny: taryfa pełna niezależnie od list;
+  //            nie wtedy, gdy zabiegi wymagają właśnie listy tej grupy – lista nr 3: wtedy gabinet podologiczny to rodzaj „z tej listy”,
+  //            wariant zgodny albo obie_listy);
   //   kategoria – taryfa zaznaczonych rodzajów (= skladkaOc; null bez rodzaju i przy ankiecie); kategoriaZasady – taryfa, którą daje
   //   zasada jednej listy (jedna – taryfa tej listy, kilka i zawsze_pelna – pełna, dowolna – null: zależy od wybranej listy).
   function podpowiedzList(odp, T) {
@@ -2532,8 +2533,13 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     var katListy = function (k) { return kategoria(R[lista(k).grupa], T); };
     var PELNA = kategoria(R.zawsze_pelna, T);
     out.zaznaczone = LI.filter(function (l) { return ma(R[l.grupa]); }).map(function (l) { return l.lista; });
-    var zazn = out.zaznaczone, zawsze = ma(R.zawsze_pelna);
+    var zazn = out.zaznaczone;
     var zaznaczona = function (k) { return zazn.indexOf(k) >= 0; };
+    // listy grupy zawsze_pelna (lista nr 3 – gabinet podologiczny); wariant zawsze_pelna – rodzaj z tej grupy przy zabiegach,
+    // których żadna z list tej grupy nie obejmuje (np. gabinet podologiczny i zabiegi z list nr 1 lub 2)
+    var listaZawsze = function (k) { return lista(k).grupa === 'zawsze_pelna'; };
+    var zawsze = ma(R.zawsze_pelna) && !(w.stan === 'jedna' ? listaZawsze(w.wymagane[0])
+      : w.stan === 'dowolna' ? out.opcje.some(listaZawsze) : w.opcje.every(function (S) { return S.every(listaZawsze); }));
 
     // teksty: twarde spacje po jednoliterowych wyrazach i przed półpauzą, „nr 2”, nazwy rodzajów i taryf z T
     var nr = function (k) { return 'nr' + NB + lista(k).numer; };
@@ -2549,7 +2555,9 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     var taryfa = function (k) { return (k === PELNA ? 'taryfa pełna' : 'taryfa') + ' „' + nazwaKat(k) + '”'; };
     var taryfy = function (k) { return (k === PELNA ? 'taryfy pełnej' : 'taryfy') + ' „' + nazwaKat(k) + '”'; };
     var wszystkie = w.liczba === 1 ? 'Wybrany zabieg jest' : 'Wszystkie wybrane zabiegi są';
-    var obuList = function (ks) { return ks.length === 2 ? 'obu list' : 'list ' + nrListy(ks); };
+    // „obu list” tylko przy dwóch listach w T; przy trzech – numery („list nr 1 i 2”, „list nr 1, 2 i 3”)
+    var obuList = function (ks) { return ks.length === 2 && LI.length === 2 ? 'obu list' : 'list ' + nrListy(ks); };
+    var zListy = function (ks) { return (ks.length > 1 ? 'list ' : 'listy ') + nrListy(ks); };
     var ANKIETA = 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.';
     var podo = function () {
       var r = T.rodzaje_gabinetu.filter(function (x) { return R.zawsze_pelna.indexOf(x.klucz) >= 0 && rodzaje.indexOf(x.klucz) >= 0; });
@@ -2576,8 +2584,8 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
       } else if (out.wariant === 'obie_listy') {
         t = naX + ', więc wystarczy rodzaj działalności z' + NB + 'tej listy i' + NB + 'składka z' + NB + 'jej ' + taryfy(out.kategoriaZasady) + '. ' + teraz();
       } else {
-        t = naX + ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + 'listy '
-          + nrListy(zazn) + '. Zaznacz rodzaj z' + NB + 'listy ' + nr(X) + ': ' + rodzajeListy(X) + '.';
+        t = naX + ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB
+          + zListy(zazn) + '. Zaznacz rodzaj z' + NB + 'listy ' + nr(X) + ': ' + rodzajeListy(X) + '.';
       }
     } else if (w.stan === 'dowolna') {
       var opc = out.opcje, wOp = opc.filter(zaznaczona);
@@ -2596,25 +2604,37 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
       } else if (out.wariant === 'obie_listy') t = wystarczy + ' ' + teraz();
       else t = wystarczy;
     } else {
-      var W = out.wymagane, brak = W.filter(function (k) { return !zaznaczona(k); });
-      var wylacznie = W.length > 1 && W.every(function (k) {
+      // kilka list: najmniejsze zestawy list (opcje, każdy z co najmniej dwóch list); wymagane – listy wspólne wszystkich opcji.
+      // Przy jednej opcji (np. lista nr 1 i lista nr 2) – jak dotąd; przy kilku (np. zabieg z listy nr 3 i zabieg z list nr 1 i 2)
+      // – lista wspólna i jedna z pozostałych. cel – opcja najbliższa zaznaczeniom (do „brakuje rodzaju z listy …”).
+      var OP = w.opcje, W = out.wymagane;
+      var alt = LI.map(function (l) { return l.lista; }).filter(function (k) {
+        return W.indexOf(k) < 0 && OP.some(function (S) { return S.indexOf(k) >= 0; });
+      });
+      var cel = OP[0];
+      OP.forEach(function (S) { if (S.filter(zaznaczona).length > cel.filter(zaznaczona).length) cel = S; });
+      var brak = cel.filter(function (k) { return !zaznaczona(k); });
+      var wylacznie = OP.length === 1 && W.length > 1 && W.every(function (k) {
         return zabiegi.some(function (z) { var zl = listyZabiegu(z); return zl.length === 1 && zl[0] === k; });
       });
       var czesc = wylacznie
         ? 'Część wybranych zabiegów jest tylko na liście ' + W.map(nr).join(', a' + NB + 'część' + NB + '– tylko na liście ')
         : 'Wybrane zabiegi są na różnych listach';
+      var zestaw = OP.length === 1 ? obuList(W)
+        : W.length ? zListy(W) + ' i' + NB + 'z' + NB + 'jednej z' + NB + 'list ' + nrListy(alt)
+          : 'dwóch list (' + OP.map(nrListy).join(' albo ') + ')';
       out.kategoriaZasady = PELNA;
       out.brakujace = brak;
       out.wariant = zawsze ? 'zawsze_pelna' : !zazn.length ? 'bez_rodzaju' : brak.length ? 'brak_listy' : 'zgodny';
-      if (ankieta) t = czesc + '. Rodzaje działalności zaznacz z' + NB + obuList(W) + '. ' + ANKIETA;
+      if (ankieta) t = czesc + '. Rodzaje działalności zaznacz z' + NB + zestaw + '. ' + ANKIETA;
       else if (out.wariant === 'zawsze_pelna') t = czesc + '. ' + podo();
       else if (out.wariant === 'bez_rodzaju') {
-        t = czesc + '. Zaznacz rodzaje działalności z' + NB + obuList(W) + NB + '– obowiązuje wtedy ' + taryfa(PELNA) + '.';
+        t = czesc + '. Zaznacz rodzaje działalności z' + NB + zestaw + NB + '– obowiązuje wtedy ' + taryfa(PELNA) + '.';
       } else if (out.wariant === 'brak_listy') {
-        t = czesc + '. Brakuje rodzaju z' + NB + 'listy ' + nrListy(brak) + ' (' + brak.map(rodzajeListy).join('; ') + ')' + NB
-          + '– z' + NB + 'rodzajami z' + NB + obuList(W) + ' obowiązuje ' + taryfa(PELNA) + '.';
+        t = czesc + '. Brakuje ' + (brak.length > 1 ? 'rodzajów' : 'rodzaju') + ' z' + NB + zListy(brak) + ' (' + brak.map(rodzajeListy).join('; ') + ')' + NB
+          + '– z' + NB + 'rodzajami z' + NB + obuList(cel) + ' obowiązuje ' + taryfa(PELNA) + '.';
       } else {
-        t = czesc + '. Zaznaczone są rodzaje z' + NB + obuList(W) + NB + '– ' + taryfa(PELNA) + '.';
+        t = czesc + '. Zaznaczone są rodzaje z' + NB + obuList(cel) + NB + '– ' + taryfa(PELNA) + '.';
       }
     }
     out.tekst = twarde(t);
@@ -2937,9 +2957,10 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
   /* Wyszukiwarka zabiegów – ARIA 1.2 combobox + listbox (lista bez automatycznego wyboru): strzałki, Enter, Esc, Home/End, mysz i dotyk.
      Dane z <script type="application/json" id="zabiegi-data"> (koniec body), więc start po DOMContentLoaded. Bez danych pole zostaje ukryte. */
   var wybrane=[];
-  /* twarde spacje (raport 16, 3.1; runda 2 weryfikacji): „nr 1 i 2”, „poz. h)” */
-  function listyTxt(z){return z.listy.length>1?'listy nr'+NB+'1 i'+NB+'2':'lista nr'+NB+z.listy[0].replace('lista-','')}
-  function plakietka(z){return z.ankieta?'Ankieta, poz.'+NB+z.ankieta+')':z.listy.length>1?'Listy nr'+NB+'1 i'+NB+'2':'Lista nr'+NB+z.listy[0].replace('lista-','')}
+  /* twarde spacje (raport 16, 3.1; runda 2 weryfikacji): „nr 1 i 2”, „poz. h)”; numery list z pola listy (lista-1…lista-3) */
+  function nrListZ(z){var n=z.listy.map(function(l){return l.replace('lista-','')});return n.length>1?n.slice(0,-1).join(', ')+' i'+NB+n[n.length-1]:n[0]}
+  function listyTxt(z){return (z.listy.length>1?'listy nr':'lista nr')+NB+nrListZ(z)}
+  function plakietka(z){return z.ankieta?'Ankieta, poz.'+NB+z.ankieta+')':(z.listy.length>1?'Listy nr':'Lista nr')+NB+nrListZ(z)}
   function wyszukiwarka(){
     var box=el('zab-search'), q=el('zab-q'), pop=el('zab-pop'), list=el('zab-lista'), brak=el('zab-brak'), chosen=el('zab-wybrane'), dane=el('zabiegi-data');
     if(!box||!q||!pop||!list||!dane) return;
@@ -2948,7 +2969,8 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     var chips=chosen.querySelector('ul'), MAX=8, hits=[], active=-1;
     /* bez wielkości liter i polskich znaków (ł nie rozkłada się w NFD) */
     function norm(s){return String(s).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
-    var ZID={};Z.forEach(function(z){z._n=norm(z.nazwa);ZID[z.id]=z});
+    /* Q4: pozycja z nazwa_pdf (brzmienie PDF, np. „Metaterapia” → „Mezoterapia”) – szukana też po brzmieniu z PDF */
+    var ZID={};Z.forEach(function(z){z._n=norm(z.nazwa);z._p=z.nazwa_pdf?norm(z.nazwa_pdf):null;ZID[z.id]=z});
     function plural(n){var d=n%10,s=n%100;return n===1?'pozycję':(d>1&&d<5&&(s<12||s>14))?'pozycje':'pozycji'}
     /* ranking: początek nazwy, początek słowa, dowolne miejsce, wszystkie słowa frazy; potem kolejność z list programu */
     function score(t,qn,toks){
@@ -2960,7 +2982,11 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     function find(raw){
       var qn=norm(raw);if(qn.length<2)return null;
       var toks=qn.split(' '), out=[];
-      Z.forEach(function(z,ix){var s=score(z._n,qn,toks);if(s>-1)out.push({z:z,s:s,ix:ix})});
+      Z.forEach(function(z,ix){
+        var s=score(z._n,qn,toks), sp=z._p?score(z._p,qn,toks):-1, pdf=s<0&&sp>-1;
+        if(pdf)s=sp;
+        if(s>-1)out.push({z:z,s:s,ix:ix,pdf:pdf});
+      });
       return out.sort(function(a,b){return a.s-b.s||a.ix-b.ix});
     }
     function setActive(i){
@@ -2981,18 +3007,16 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
         var full=document.createElement('a');full.href='oc-beauty.html#zabiegi';full.textContent='listy zabiegów';
         var a=document.createElement('a');a.href='#kontakt';a.setAttribute('data-produkt','oc-beauty');a.textContent='zapytaj doradcę';
         brak.appendChild(full);brak.appendChild(document.createTextNode(' albo '));brak.appendChild(a);brak.appendChild(document.createTextNode('.'));
-        /* Q1: zabiegów podologicznych nie ma w wyszukiwarce – stałe zdanie bez oceny zakresu, odesłanie do sekcji Podologia */
-        var pod=document.createElement('a');pod.href='oc-beauty.html#podologia';pod.textContent='sekcja Podologia';
-        brak.appendChild(document.createTextNode(' Zabiegów podologicznych nie ma w'+NB+'wyszukiwarce. Lista zabiegów podologicznych jest w'+NB+'dokumentach programu ('));
-        brak.appendChild(pod);brak.appendChild(document.createTextNode(').'));brak.hidden=false;
-        if(announce)say('Brak wyników. Pod polem wyszukiwania są odnośniki do list zabiegów, do doradcy i do sekcji Podologia.');
+        brak.hidden=false;
+        if(announce)say('Brak wyników. Pod polem wyszukiwania są odnośniki do list zabiegów i do doradcy.');
         return;
       }
       hits=res.slice(0,MAX);
       hits.forEach(function(h){
         var li=document.createElement('li'), name=document.createElement('span'), badge=document.createElement('span'), sep=document.createElement('span');
         li.id='zab-opt-'+h.z.id;li.className='zab-opt';li.setAttribute('role','option');li.setAttribute('aria-selected','false');
-        name.textContent=tw(h.z.nazwa);badge.className='zab-badge';badge.textContent=plakietka(h.z);
+        /* Q4: wynik znaleziony po brzmieniu z PDF – obok nazwy to brzmienie (jak przypis na stronie OC) */
+        name.textContent=tw(h.z.nazwa+(h.pdf?' (w PDF programu: »'+h.z.nazwa_pdf+'«)':''));badge.className='zab-badge';badge.textContent=plakietka(h.z);
         /* separator tylko dla czytników ekranu: „Manicure, Listy nr 1 i 2” */
         sep.className='sr-only';sep.textContent=', ';
         li.appendChild(name);li.appendChild(sep);li.appendChild(badge);list.appendChild(li);
@@ -3416,8 +3440,8 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
 })();
 
 </script>
-<!-- Dane wyszukiwarki zabiegów (kalkulator OC): listy nr 1 i 2 oraz zabiegi wymagające ankiety z docs/koncepcja/snippets/zabiegi-oc-beauty.json
-     (Aneks nr 5, lista 1:1, bez synonimów) – pola id, slug, nazwa i listy (lista-1, lista-2) albo ankieta (litera a–h).
+<!-- Dane wyszukiwarki zabiegów (kalkulator OC): listy nr 1, 2 i 3 oraz zabiegi wymagające ankiety z docs/koncepcja/snippets/zabiegi-oc-beauty.json
+     (lista 1:1, bez synonimów) – pola id, slug, nazwa i listy (lista-1, lista-2, lista-3; przy wyjątku Q4 także nazwa_pdf) albo ankieta (litera a–h).
      NIE edytuj ręcznie: blok między znacznikami gen:zabiegi-data generuje skrypt z tego pliku. W Next.js te dane są importowane z tego samego
      pliku JSON przy budowaniu (statycznie w stronie, bez zapytań do bazy). Skrypt powyżej czyta je po DOMContentLoaded. -->
 <!-- gen:zabiegi-data -->
@@ -3491,7 +3515,7 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
 {"id":"g2-15","slug":"mezoterapia-beziglowa","nazwa":"Mezoterapia bezigłowa","listy":["lista-2"]},
 {"id":"g2-16","slug":"mezoterapia-iglowa","nazwa":"Mezoterapia igłowa","listy":["lista-2"]},
 {"id":"g2-17","slug":"mezoterapia-mikroiglowa","nazwa":"Mezoterapia mikroigłowa","listy":["lista-2"]},
-{"id":"g2-42","slug":"metaterapia","nazwa":"Metaterapia","listy":["lista-2"]},
+{"id":"g2-42","slug":"mezoterapia","nazwa":"Mezoterapia","listy":["lista-2"],"nazwa_pdf":"Metaterapia"},
 {"id":"g2-18","slug":"microblading","nazwa":"Microblading","listy":["lista-2"]},
 {"id":"g2-19","slug":"mikronakluwanie","nazwa":"Mikronakłuwanie","listy":["lista-2"]},
 {"id":"g2-20","slug":"mikropigmentacja-rekonstrukcyjna","nazwa":"Mikropigmentacja rekonstrukcyjna","listy":["lista-2"]},
@@ -3515,6 +3539,47 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
 {"id":"g2-37","slug":"zabiegi-z-zastosowaniem-podczerwieni","nazwa":"Zabiegi z zastosowaniem podczerwieni","listy":["lista-2"]},
 {"id":"g2-38","slug":"zastosowanie-pradow-malej-i-duzej-czestotliwosci","nazwa":"Zastosowanie prądów małej i dużej częstotliwości","listy":["lista-2"]},
 {"id":"g2-45","slug":"needle-shaping","nazwa":"Needle shaping","listy":["lista-2"]},
+{"id":"g3-32","slug":"wykonywanie-zabiegow-z-uzyciem-akcesorii-do-pielegnacji-domowej-pilniki-kremy","nazwa":"Wykonywanie zabiegów z użyciem akcesorii do pielęgnacji domowej (pilniki, kremy, środki antyseptyczne)","listy":["lista-3"]},
+{"id":"g3-05","slug":"diagnostyka-i-leczenie-brodawek-mechaniczne-chemiczne-elektrokoagulacja","nazwa":"Diagnostyka i leczenie brodawek (mechaniczne, chemiczne, elektrokoagulacja)","listy":["lista-3"]},
+{"id":"g3-33","slug":"srodki-przyzegajace-tca-50-azotan-srebra-40-95-vagothyl","nazwa":"Środki przyżegające (TCA 50%, Azotan srebra 40–95%, vagothyl)","listy":["lista-3"]},
+{"id":"g3-06","slug":"diagnostyka-roznicowa-brodawka-vs-odcisk","nazwa":"Diagnostyka różnicowa brodawka vs odcisk","listy":["lista-3"]},
+{"id":"g3-34","slug":"terapia-wspomagajaca-leczenie-dermatologiczne-schematy-domowe","nazwa":"Terapia wspomagająca leczenie dermatologiczne (schematy domowe)","listy":["lista-3"]},
+{"id":"g3-01","slug":"analiza-chodu-ocena-dynamiczna-wideoanaliza","nazwa":"Analiza chodu (ocena dynamiczna, wideoanaliza)","listy":["lista-3"]},
+{"id":"g3-02","slug":"badanie-grzybicze-paznokcia-mikroskopia-trichoskopia","nazwa":"Badanie grzybicze paznokcia (mikroskopia/trichoskopia)","listy":["lista-3"]},
+{"id":"g3-03","slug":"badanie-podoskopowe-podoskanerem-statyczne","nazwa":"Badanie podoskopowe/podoskanerem (statyczne)","listy":["lista-3"]},
+{"id":"g3-35","slug":"pobieranie-probek-do-badan-laboratoryjnych","nazwa":"Pobieranie próbek do badań laboratoryjnych","listy":["lista-3"]},
+{"id":"g3-36","slug":"pobranie-materialu-do-badania-mikologicznego","nazwa":"Pobranie materiału do badania mikologicznego","listy":["lista-3"]},
+{"id":"g3-30","slug":"usuwanie-zrogowacialego-naskorka-hiperkeratozy","nazwa":"Usuwanie zrogowaciałego naskórka (hiperkeratozy)","listy":["lista-3"]},
+{"id":"g3-37","slug":"rozpoznanie-roznicowanie-oraz-usuwanie-modzeli-odciskow-rozpadlin-i-brodawek","nazwa":"Rozpoznanie, różnicowanie oraz usuwanie modzeli, odcisków, rozpadlin i brodawek","listy":["lista-3"]},
+{"id":"g3-38","slug":"wykonywanie-zabiegow-z-uzyciem-skalpela-dluta-i-frezow","nazwa":"Wykonywanie zabiegów z użyciem skalpela, dłuta i frezów","listy":["lista-3"]},
+{"id":"g3-39","slug":"delikatna-koloryzacja-rekonstrukcyjna-paznokci-uszkodzonych","nazwa":"Delikatna koloryzacja rekonstrukcyjna paznokci uszkodzonych","listy":["lista-3"]},
+{"id":"g3-12","slug":"konsultacja-podologiczna-wywiad-ocena-skory-i-paznokci-plan-terapii","nazwa":"Konsultacja podologiczna (wywiad, ocena skóry i paznokci, plan terapii)","listy":["lista-3"]},
+{"id":"g3-13","slug":"kontrola-po-klamrze-rekonstrukcji-opatrunku","nazwa":"Kontrola po klamrze/rekonstrukcji/opatrunku","listy":["lista-3"]},
+{"id":"g3-15","slug":"krioterapia-zmian-skornych-co2-punktowa","nazwa":"Krioterapia zmian skórnych (CO2, punktowa)","listy":["lista-3"]},
+{"id":"g3-10","slug":"intensywne-kuracje-nawilzajaco-regenerujace-maski-parafina-medyczna","nazwa":"Intensywne kuracje nawilżająco–regenerujące (maski, parafina medyczna)","listy":["lista-3"]},
+{"id":"g3-19","slug":"opracowanie-modzeli-odciskow-twarde-miekkie-okolopaznokciowe-podpaznokciowe","nazwa":"Opracowanie modzeli, odcisków (twarde, miękkie, okołopaznokciowe, podpaznokciowe), nagniotków","listy":["lista-3"]},
+{"id":"g3-29","slug":"terapia-nadpotliwosci-stop-jonoforeza","nazwa":"Terapia nadpotliwości stóp (jonoforeza)","listy":["lista-3"]},
+{"id":"g3-40","slug":"protokoly-pielegnacyjne-antyperspiranty-antyseptyki-zmiana-skarpet-obuwia","nazwa":"Protokoły pielęgnacyjne, antyperspiranty/antyseptyki, zmiana skarpet/obuwia","listy":["lista-3"]},
+{"id":"g3-41","slug":"dzialania-przeciwobrzekowe-na-stopach-i-podudziach","nazwa":"Działania przeciwobrzękowe na stopach i podudziach","listy":["lista-3"]},
+{"id":"g3-42","slug":"indywidualne-odciazenia-z-materialow-specjalistycznych-felt-pianki","nazwa":"Indywidualne odciążenia z materiałów specjalistycznych (felt, pianki)","listy":["lista-3"]},
+{"id":"g3-43","slug":"opracowanie-lozyska-przy-onycholizie-zabezpieczenie-krawedzi-plytki","nazwa":"Opracowanie łożyska przy onycholizie, zabezpieczenie krawędzi płytki","listy":["lista-3"]},
+{"id":"g3-17","slug":"opatrunki-specjalistyczne-ligasano-hydrokoloidy-alginiany-pianki-korygujace","nazwa":"Opatrunki specjalistyczne (Ligasano, hydrokoloidy, alginiany, pianki, korygujące, odciążające)","listy":["lista-3"]},
+{"id":"g3-28","slug":"skrocenie-i-wyrownanie-paznokci-w-tym-zmienionych-chorobowo-zgrubialych","nazwa":"Skrócenie i wyrównanie paznokci (w tym zmienionych chorobowo, zgrubiałych, wrastających)","listy":["lista-3"]},
+{"id":"g3-11","slug":"klamry-ortonyksyjne-metalowe-kompozytowe-tytanowe-aplikacja-i-aktywacje","nazwa":"Klamry ortonyksyjne (metalowe, kompozytowe, tytanowe) – aplikacja i aktywacje","listy":["lista-3"]},
+{"id":"g3-44","slug":"korekty-konczyn-dolnych-z-uzyciem-ortozy-lub-indywidualnych-srodkow-odciazajaco","nazwa":"Korekty kończyn dolnych z użyciem ortozy lub indywidualnych środków odciążająco–korygujących","listy":["lista-3"]},
+{"id":"g3-45","slug":"seria-zabiegow-przy-brodawkach-onychomikozie-pakiety","nazwa":"Seria zabiegów przy brodawkach/onychomikozie (pakiety)","listy":["lista-3"]},
+{"id":"g3-23","slug":"pedicure-podologiczny-medyczny-calosciowy","nazwa":"Pedicure podologiczny (medyczny) całościowy","listy":["lista-3"]},
+{"id":"g3-46","slug":"profilaktyka-edukacja-i-zabiegi-u-osob-z-grup-ryzyka","nazwa":"Profilaktyka, edukacja i zabiegi u osób z grup ryzyka","listy":["lista-3"]},
+{"id":"g3-26","slug":"protetyka-rekonstrukcja-paznokcia-czesciowa-i-calkowita","nazwa":"Protetyka/rekonstrukcja paznokcia (częściowa i całkowita)","listy":["lista-3"]},
+{"id":"g3-47","slug":"opracowanie-pekniec-i-rozpadlin-piet-okluzje-regeneracyjne","nazwa":"Opracowanie pęknięć i rozpadlin pięt + okluzje regeneracyjne","listy":["lista-3"]},
+{"id":"g3-48","slug":"instruktaz-ochrony-mechanicznej-cwiczen-i-modyfikacji-obuwia","nazwa":"Instruktaż ochrony mechanicznej, ćwiczeń i modyfikacji obuwia","listy":["lista-3"]},
+{"id":"g3-21","slug":"opracowanie-walow-z-ziarnina","nazwa":"Opracowanie wałów z ziarniną","listy":["lista-3"]},
+{"id":"g3-49","slug":"profilaktyka-i-przeglad-opatrzenie-rany-i-skierowanie-do-specjalisty","nazwa":"Profilaktyka i przegląd opatrzenie rany i skierowanie do specjalisty","listy":["lista-3"]},
+{"id":"g3-50","slug":"korekty-ustawienia-palucha-i-palcow-taping-fiksatory","nazwa":"Korekty ustawienia palucha i palców: taping/fiksatory","listy":["lista-3"]},
+{"id":"g3-16","slug":"odciazanie-miejsc-bolesnych-taping-podologiczny","nazwa":"Odciążanie miejsc bolesnych (taping podologiczny)","listy":["lista-3"]},
+{"id":"g3-22","slug":"ozonoterapia","nazwa":"Ozonoterapia","listy":["lista-3"]},
+{"id":"g3-51","slug":"dobor-i-wykonywanie-indywidualnych-wkladek-korygujacych","nazwa":"Dobór i wykonywanie indywidualnych wkładek korygujących","listy":["lista-3"]},
+{"id":"g3-52","slug":"dobor-ortez-separatorow-zelowych-silikonowych","nazwa":"Dobór ortez, separatorów żelowych/silikonowych","listy":["lista-3"]},
 {"id":"g4-05","slug":"zabiegi-z-uzyciem-wypelniaczy-na-bazie-kwasu-hialuronowego","nazwa":"Zabiegi z użyciem wypełniaczy na bazie kwasu hialuronowego","ankieta":"a"},
 {"id":"g4-07","slug":"zabiegi-lipolizy-iniekcyjnej","nazwa":"Zabiegi lipolizy iniekcyjnej","ankieta":"b"},
 {"id":"g4-03","slug":"zabiegi-z-uzyciem-fibryny-osocza-bogatoplytkowego-i-wypelniaczy-autologicznych","nazwa":"Zabiegi z użyciem fibryny, osocza bogatopłytkowego i wypełniaczy autologicznych","ankieta":"c"},

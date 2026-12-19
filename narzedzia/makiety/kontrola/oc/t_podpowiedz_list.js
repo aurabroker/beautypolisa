@@ -6,6 +6,9 @@
 //     po odznaczeniu gabinetu kosmetycznego cena = taryfa „Gabinety kosmetologiczne” (= skladkaOc); + „Diagnoza skóry głowy i USG włosa”
 //     (tylko lista nr 1) → rodzaje z obu list, taryfa pełna; ankieta (pozycja h) – wycena indywidualna, bez taryfy w podpowiedzi;
 //     gabinet podologiczny – taryfa pełna bez „wystarczy”; usuwanie chipów (podpowiedź się odświeża, bez zabiegów – pusta);
+//   * lista nr 3 (Q1, 18.11.2026): „Pedicure podologiczny (medyczny) całościowy” przy rodzajach z list nr 1 i 2 – zaznacz gabinet
+//     podologiczny; + gabinet podologiczny – „wystarczy” lista nr 3 (taryfa pełna); same gabinet podologiczny – zgodny; + zabieg
+//     z list nr 1 i 2 – lista nr 3 i jedna z list nr 1 i 2 (gabinet podologiczny – taryfa pełna niezależnie od list);
 //   * podpowiedź nigdy nie zmienia zaznaczeń (rodzaje, liczba osób, suma, ankieta) i jest równa wynikowi funkcji w Node;
 //   * region aria-live="polite" + aria-atomic="true", pod chipami; pusty – ukryty wizualnie (bez wysokości i bez odstępu siatki);
 //     jedno ogłoszenie na zmianę (najwyżej jeden wpis na akcję, żaden, gdy treść się nie zmienia); #calc-status go nie powtarza;
@@ -35,6 +38,7 @@ const ZASADA = (() => {
 })();
 const zab = (nazwa) => Z.zabiegi.find((x) => x.nazwa === nazwa);
 const ZT = zab('Kosmetyczny zabieg trychologiczny'), MI = zab('Mezoterapia igłowa'), DG = zab('Diagnoza skóry głowy i USG włosa');
+const PP = zab('Pedicure podologiczny (medyczny) całościowy');
 const NAZWY_TARYF = T.kategorie.map((k) => k.nazwa);
 
 const bledy = [];
@@ -123,7 +127,7 @@ async function krok(p, opis, akcja, oczekiwane) {
 
     await krok(p, 'karta „Trycholog”', () => p.click('.pro:has(use[href="#lux-trycholog"])'), { rodzaje: ['kosmetyczny'], wariant: null });
     await krok(p, 'trycholog + „Kosmetyczny zabieg trychologiczny”', () => wybierz(p, 'kosmetyczny zabieg tryc', ZT.id),
-      { rodzaje: ['kosmetyczny'], stan: 'dowolna', wariant: 'zgodny', zawiera: ['na obu listach', '„Gabinety kosmetyczne i fryzjerskie”'] });
+      { rodzaje: ['kosmetyczny'], stan: 'dowolna', wariant: 'zgodny', zawiera: ['na listach nr 1 i 2', '„Gabinety kosmetyczne i fryzjerskie”'], bez: ['obu list'] });
     await krok(p, '+ „Mezoterapia igłowa” (tylko lista nr 2)', () => wybierz(p, 'mezoterapia igl', MI.id),
       { rodzaje: ['kosmetyczny'], stan: 'jedna', wariant: 'inna_lista', zawiera: ['na liście nr 2', 'Zaznacz rodzaj z listy nr 2'], bez: ['wystarczy'] });
     await krok(p, '+ gabinet kosmetologiczny', () => klik(p, 'r-kosmetologiczny'),
@@ -152,6 +156,21 @@ async function krok(p, opis, akcja, oczekiwane) {
     await krok(p, 'usunięcie chipa „Mezoterapia igłowa”', () => p.click(`.zab-chip[data-id="${MI.id}"] .zab-chip-x`), { stan: 'dowolna', wariant: 'obie_listy' });
     s = await krok(p, 'usunięcie ostatniego chipa', () => p.click(`.zab-chip[data-id="${ZT.id}"] .zab-chip-x`), { wariant: null, rodzaje: ['kosmetyczny', 'kosmetologiczny'] });
     ok(s.tekst === '' && s.chipy.length === 0, 'bez zabiegów: podpowiedź pusta');
+    // lista nr 3 (Q1): zabieg podologiczny – rodzaj z listy nr 3 to gabinet podologiczny (taryfa pełna); podpowiedź nie zaznacza go sama
+    await krok(p, '„Pedicure podologiczny…” (lista nr 3) przy rodzajach z list nr 1 i 2', () => wybierz(p, 'pedicure podolog', PP.id),
+      { rodzaje: ['kosmetyczny', 'kosmetologiczny'], stan: 'jedna', wariant: 'inna_lista', zawiera: ['na liście nr 3', 'z list nr 1 i 2', 'Zaznacz rodzaj z listy nr 3: gabinet podologiczny'], bez: ['obu list'] });
+    await krok(p, '+ gabinet podologiczny', () => klik(p, 'r-podologiczny'),
+      { rodzaje: ['kosmetyczny', 'kosmetologiczny', 'podologiczny'], wariant: 'obie_listy', zawiera: ['wystarczy rodzaj działalności z tej listy', 'taryfy pełnej', 'z list nr 1, 2 i 3'] });
+    await krok(p, 'odznaczenie gabinetu kosmetycznego', () => klik(p, 'r-kosmetyczny'), { rodzaje: ['kosmetologiczny', 'podologiczny'], wariant: 'obie_listy' });
+    await krok(p, 'odznaczenie gabinetu kosmetologicznego → sam gabinet podologiczny', () => klik(p, 'r-kosmetologiczny'),
+      { rodzaje: ['podologiczny'], wariant: 'zgodny', zawiera: ['na liście nr 3', 'z tej listy', 'taryfy pełnej'], bez: ['niezależnie', 'wystarczy'], cena: `980,00${NB}zł` });
+    await krok(p, '+ „Kosmetyczny zabieg trychologiczny” (listy nr 1 i 2) → lista nr 3 i jedna z list nr 1 i 2', () => wybierz(p, 'kosmetyczny zabieg tryc', ZT.id),
+      { rodzaje: ['podologiczny'], stan: 'kilka', wariant: 'zawsze_pelna', zawiera: ['„Gabinet podologiczny”', 'niezależnie od list zabiegów'], bez: ['wystarczy'] });
+    await krok(p, 'odznaczenie gabinetu podologicznego', () => klik(p, 'r-podologiczny'),
+      { rodzaje: [], stan: 'kilka', wariant: 'bez_rodzaju', zawiera: ['z listy nr 3 i z jednej z list nr 1 i 2', 'taryfa pełna'] });
+    await krok(p, 'usunięcie chipa „Pedicure podologiczny…”', () => p.click(`.zab-chip[data-id="${PP.id}"] .zab-chip-x`), { stan: 'dowolna', wariant: 'bez_rodzaju' });
+    s = await krok(p, 'usunięcie ostatniego chipa (2)', () => p.click(`.zab-chip[data-id="${ZT.id}"] .zab-chip-x`), { wariant: null, rodzaje: [] });
+    ok(s.tekst === '' && s.chipy.length === 0, 'bez zabiegów (po liście nr 3): podpowiedź pusta');
     // pusty region bez odstępu: wyszukiwarka po usunięciu wszystkich chipów ma tę samą wysokość co na starcie
     const h1 = await wysWyszukiwarki();
     ok(Math.abs(h1 - h0) < 0.5, `pusta podpowiedź bez odstępu: wysokość wyszukiwarki ${h1} ≠ ${h0} na starcie`);

@@ -1,6 +1,8 @@
 // Kalkulator OC (makieta-v3.html): wyszukiwarka zabiegów i dialog klauzuli – po Aneksie nr 5 (plan rozdz. 7, krok 4).
 //   „mezo”  → podpowiedzi z plakietką listy („Lista nr 2”); Enter na pierwszej: żaden rodzaj działalności nie jest zaznaczony,
 //             #cena bez zmian, chip „<nazwa> lista nr 2” w „Wybranych zabiegach” (wybór nie zmienia składki – P2);
+//   „ozono” → „Ozonoterapia” z plakietką „Lista nr 3” (lista podologiczna – Q1, 18.11.2026); wybór: chip „Ozonoterapia lista nr 3”,
+//             bez zaznaczenia rodzaju, #cena bez zmian;
 //   „nici”  → podpowiedź poz. g) z plakietką „Ankieta, poz. g)”; wybór zaznacza „Wykonuję zabiegi wymagające ankiety ERGO Hestii”
 //             i pozycję g) (g4-06), panel: „Składka do indywidualnej wyceny”;
 //   dialog klauzuli: 12 punktów, Esc zamyka i oddaje fokus przyciskowi „Pokaż treść klauzuli”.
@@ -22,7 +24,7 @@ const plik = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__di
   const opts = nbsp(await p.locator('[role="option"]').allTextContents());
   const plak = nbsp(await p.locator('[role="option"] .zab-badge').allTextContents());
   ma('„mezo”: podpowiedzi', opts.length > 0 && opts.every((o) => /mezoterapi/i.test(o)));
-  ma('„mezo”: plakietki list (bez grup)', plak.length === opts.length && plak.every((x) => /^(Lista nr [12]|Listy nr 1 i 2)$/.test(x)));
+  ma('„mezo”: plakietki list (bez grup)', plak.length === opts.length && plak.every((x) => /^(Lista nr [123]|Listy nr 1 i 2)$/.test(x)));
   await cb.press('ArrowDown'); await cb.press('Enter'); await p.waitForTimeout(600);
   const rodzaje = await p.locator('input[name="rodzaj"]:checked').count();
   const chips = (await p.locator('.zab-chip').allTextContents()).map((t) => t.replace(/\s+/g, ' ').replace('×', '').trim());
@@ -31,6 +33,13 @@ const plik = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__di
   ma('„mezo”: wybór nie zmienia #cena', (await p.textContent('#cena')) === cenaPrzed);
   ma('„mezo”: chip z numerem listy', chips.length === 1 && / lista nr [12]$| listy nr 1 i 2$/.test(chips[0]));
   ma('„mezo”: komunikat „Wybór nie zmienia składki.”', /Wybór nie zmienia składki\.$/.test(status1));
+  await cb.fill('ozono'); await p.waitForTimeout(200);
+  const oz = nbsp(await p.locator('[role="option"]').allTextContents());
+  ma('„ozono”: Ozonoterapia z plakietką „Lista nr 3”', oz.length === 1 && oz[0] === 'Ozonoterapia, Lista nr 3');
+  await cb.press('ArrowDown'); await cb.press('Enter'); await p.waitForTimeout(600);
+  const chips3 = (await p.locator('.zab-chip').allTextContents()).map((t) => t.replace(/\s+/g, ' ').replace('×', '').trim());
+  ma('„ozono”: chip „Ozonoterapia lista nr 3”, bez rodzaju, #cena bez zmian', chips3.length === 2 && chips3[1] === 'Ozonoterapia lista nr 3'
+    && (await p.locator('input[name="rodzaj"]:checked').count()) === 0 && (await p.textContent('#cena')) === cenaPrzed);
   await cb.fill('nici'); await p.waitForTimeout(200);
   const nici = nbsp(await p.locator('[role="option"]').allTextContents());
   ma('„nici”: poz. g) w brzmieniu Aneksu nr 5', nici.some((o) => o.includes('Zabiegi z użyciem nici PDO, PLLA i PLA/CL') && o.includes('Ankieta, poz. g)')));

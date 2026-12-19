@@ -3,13 +3,15 @@
 (00, D41 – pole i filtr „Zabiegi” w „Dam pracę” i „Szukam pracy”; dane w repozytorium, import przy budowaniu – D29).
 Podmienia wyłącznie treść między znacznikami  -- gen:zabiegi-ids  i  -- /gen:zabiegi-ids  (idempotentnie).
 
-Wersjonowanie (lista identyfikatorów tylko rośnie, id nie wraca do użycia):
-  * aktywne  = identyfikatory rekordów z bieżącego pliku JSON (listy nr 1 i 2 oraz ankieta), w kolejności pliku;
+Wersjonowanie (lista identyfikatorów tylko rośnie; id wycofany wraca tylko przy pozycji o tej samej treści – wpis w archiwum
+„przywrocone”, Q1 z 18.11.2026: 20 dawnych pozycji podologicznych na liście nr 3):
+  * aktywne  = identyfikatory rekordów z bieżącego pliku JSON (listy nr 1, 2 i 3 oraz ankieta), w kolejności pliku;
   * wycofane = identyfikatory, które były w poprzedniej wersji bloku (aktywne albo wycofane) albo są w archiwum
                snippets/zabiegi-oc-beauty-wycofane.json, a nie ma ich w pliku – zostają dozwolone w starych
                ogłoszeniach (CHECK), ale nie można ich dodać do nowych. Każdy wycofany identyfikator musi mieć wpis
                w archiwum (nazwa do wyświetlania w starych ogłoszeniach) – brak wpisu przerywa generowanie;
-    identyfikator aktywny nie może być w archiwum (walidacja zabiegi_model.py).
+    identyfikator aktywny nie może być w archiwum wycofanych (walidacja zabiegi_model.py); identyfikator z poprzedniej listy
+    wycofanych może wrócić do aktywnych tylko z wpisem w archiwum „przywrocone” – inaczej generowanie się przerywa.
 W projekcie ten sam skrypt tworzy nową migrację z poprzedniej (blok czytany z ostatniej migracji); migracja
 listy z Aneksu nr 5 razem ze zmianą kolumn client_policies (plan, rozdz. 5) – to nie jest blok generowany.
 
@@ -73,12 +75,16 @@ def main():
     brak = [i for i in wycofane if i not in archiwum]
     assert not brak, ('identyfikatory usunięte z pliku bez wpisu w archiwum %s: %s – dopisz je (id, slug, nazwa) '
                       'do zabiegi-oc-beauty-wycofane.json' % (pathlib.Path(WYC).name, brak))
+    przywrocone = {w['id'] for w in W.get('przywrocone', [])}
+    wraca = [i for i in prev_wyc if i in ids and i not in przywrocone]
+    assert not wraca, ('identyfikatory wycofane w poprzedniej wersji bloku wracają do aktywnych bez wpisu „przywrocone” '
+                       'w archiwum: %s' % wraca)
 
     p = pod['pozycje']
     block = (
         "-- Wygenerowane skryptem narzedzia/makiety/gen_zabiegi_sql.py z snippets/zabiegi-oc-beauty.json – NIE EDYTOWAĆ RĘCZNIE.\n"
-        "-- Wersja listy %d (%s): lista nr 1 – %d, lista nr 2 – %d (wspólne %d), ankieta – %d; aktywne identyfikatory: %d,\n"
-        "-- sha256 pliku %s.\n"
+        "-- Wersja listy %d (%s; lista nr 3 – Załącznik nr 3 bez zmian w aneksie): lista nr 1 – %d, lista nr 2 – %d (wspólne %d),\n"
+        "-- lista nr 3 – %d, ankieta – %d; aktywne identyfikatory: %d (w tym przywrócone z archiwum: %d), sha256 pliku %s.\n"
         "-- Wycofane (usunięte z pliku – dozwolone tylko w ogłoszeniach, które już je mają; nazwy: zabiegi-oc-beauty-wycofane.json): %s.\n"
         "create or replace function public.zabiegi_ids(p_tylko_aktywne boolean default false)\n"
         "returns text[]\n"
@@ -89,7 +95,8 @@ def main():
         "begin\n"
         "  return case when p_tylko_aktywne then v_aktywne else v_aktywne || v_wycofane end;\n"
         "end $$;\n"
-    ) % (d['wersja'], d['podstawa'], p['lista-1'], p['lista-2'], pod['wspolne_1_2'], p['ankieta'], len(ids), sha,
+    ) % (d['wersja'], d['podstawa'], p['lista-1'], p['lista-2'], pod['wspolne_1_2'], p['lista-3'], p['ankieta'], len(ids),
+         len(przywrocone), sha,
          (str(len(wycofane)) + ' – ' + ', '.join(wycofane)) if wycofane else 'brak',
          arr(ids, 22), arr(wycofane, 22))
 

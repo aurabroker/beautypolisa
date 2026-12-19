@@ -517,9 +517,9 @@ RESET
 
 GRANT
 CREATE FUNCTION
- FAIL Z0 zabiegi_ids: 117, first g1-01, last g4-08 = 131/g1-01/g3-17
+ FAIL Z0 zabiegi_ids: 117, first g1-01, last g4-08 = 152/g1-01/g3-17
 
- FAIL Z0 groups 40/38/31/8 = 47/45/31/8
+ FAIL Z0 groups 40/38/31/8 = 47/45/52/8
 
  FAIL Z0 active = all (nothing retired yet) = false
 
@@ -711,7 +711,7 @@ SET
 RESET
 SELECT 1
 CREATE FUNCTION
- FAIL Z4 retired variant: 116 active, 117 known = 99/130
+ FAIL Z4 retired variant: 116 active, 117 known = 140/151
 
 SET
  
@@ -734,7 +734,7 @@ psql:zabiegi.sql:556: ERROR:  szukam-pracy: nieprawidłowe pole zabiegi
 psql:zabiegi.sql:558: ERROR:  filtr: nieprawidłowe pole zabiegi
 RESET
 CREATE FUNCTION
- FAIL Z4 original list restored = 100
+ FAIL Z4 original list restored = 141
 
  --- Z. end ---
 

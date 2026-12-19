@@ -4,7 +4,8 @@ Wyjście: public/ obok skryptu – pełne dokumenty HTML (z własnym <head>), li
 
 Strony: makieta-v3.html (jako index.html), strony z listy STRONY (produkty, opieka medyczna, słownik pojęć) i wszystkie
 strefa/*.html (logowanie, panel, Dam pracę, szkolenia). PDF-y z design/v3/dokumenty/ – tylko te, do których prowadzą linki
-ze stron (15.11.2026: 2 listy zabiegów z oc-beauty.html, ok. 190 KB); całego katalogu (24 pliki, ok. 10,5 MB) nie – limit
+ze stron (od 19.12.2026: 3 listy zabiegów z oc-beauty.html – także lista nr 3, podologia – ok. 290 KB); całego katalogu (25 plików,
+ok. 10,6 MB) nie – limit
 rozmiaru Workera, patrz README, „Rozmiar paczki”. --bez-pdf: paczka bez PDF-ów.
 Na końcu raport: złe ścieżki (repozytorium, makieta-v3.html) i linki względne do plików, których nie ma w paczce."""
 import re, shutil, sys, pathlib

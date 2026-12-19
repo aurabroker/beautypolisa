@@ -23,8 +23,9 @@ B. Pozostałe pliki snippets/ (SQL, schema-home.json, dokumenty-produktowe.json,
          poziomu (przed pierwszym nagłówkiem – cały plik).
    Trafienia w wyjątkach nie są błędami; -v wypisuje je wszystkie.
 C. Dane i liczby (źródło: zabiegi-oc-beauty.json, taryfa-oc-beauty.json):
-   llms.txt – nazwy list i liczby pozycji (49 / 63 / 8), liczba zabiegów na obu listach, stawki każdej taryfy, opis reguły
-   kategorii (oc_taryfa.OPIS_KATEGORII), +92 zł, 25%, zdanie o podologii, „Dla kogo” według decyzji zleceniodawcy z 14.11.2026
+   llms.txt – nazwy list i liczby pozycji (49 / 63 / 41 / 8; lista nr 3 – podologia, Q1 z 18.11.2026), liczba zabiegów na obu
+   listach nr 1 i 2, stawki każdej taryfy, opis reguły kategorii (oc_taryfa.OPIS_KATEGORII), +92 zł, 25%, zabieg z listy nr 3
+   → „Gabinet podologiczny”, „Dla kogo” według decyzji zleceniodawcy z 14.11.2026
    i uwag z 16.11.2026 – trycholog, masażysta (DLA_KOGO; to samo w tabeli person w 05); schema-faq-oc-beauty.json = FAQ z faq-oc-beauty.json
    (gen_oc_beauty.schema_faq_text) i liczby pozycji;
    schema-produkt-oc-beauty.json – lowPrice / highPrice / offerCount z taryfy; slownik.json – hasła rodzaj-dzialalnosci
@@ -32,7 +33,7 @@ C. Dane i liczby (źródło: zabiegi-oc-beauty.json, taryfa-oc-beauty.json):
    enumy = klucze CRM z taryfy, sumy, powody wyceny indywidualnej, pola opcjonalne przy wycenie indywidualnej (K10);
    schema.sql i strefa-klienta.sql – klucze w CHECK i wartości domyślne = taryfa, opis migracji (K17); dokument 02 – bloki
    kodu z lead-schema.ts i schema.sql identyczne z plikami; 00 – decyzja D43 (z oznaczeniem zmiany przez D45), decyzja D45
-   (reguła kategorii, odstępstwo od kategoriaZRodzajow w CRM) i pytania Q1–Q13 (Q3 rozstrzygnięte); teksty publikowane
+   (reguła kategorii, odstępstwo od kategoriaZRodzajow w CRM) i pytania Q1–Q13 (Q3 rozstrzygnięte; Q1 i Q4 – 18.11.2026); teksty publikowane
    (llms.txt, schema-faq-oc-beauty.json, slownik.json, makieta-v3, oc-beauty, slownik.html, design-preview) – bez opisów
    reguły kategorii sprzed D45 (STARE_OPISY_D45), a każda para „rodzaj z listy nr 1 + rodzaj z listy nr 2” (kosmetyczny, fryzjerski,
    masaż × kosmetologiczny, tatuaż; „z”, „razem z”, „i”, „oraz”, „+”, w dowolnej kolejności) zawsze z taryfą z oc_taryfa.kategoria() –
@@ -50,7 +51,7 @@ F. Zasada jednej listy (D47, decyzja zleceniodawcy 18.11.2026): zdanie oc_taryfa
    bez „kolejne rodzaje możesz dodać samodzielnie”; 00 – D47 i Q2 rozstrzygnięte.
 E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC, opisy schema, odpowiedzi FAQPage, hasła OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
-   zdanie CRM albo wpis z DOZWOLONE_CYTATY.
+   zdanie CRM albo wpis z DOZWOLONE_CYTATY (nazwa pozycji – także brzmienie z PDF przy wyjątku Q4, pozycje[].nazwa_pdf).
 
 Uruchomienie: python3 -I narzedzia/makiety/kontrola/check_oc_spojnosc.py [--snippets | --dokumenty] [-v]
 """
@@ -146,7 +147,8 @@ LISTY = {l['klucz']: l for l in Z['listy']}
 LICZBA = {k: sum(1 for z in Z['zabiegi'] for p in z['pozycje'] if p['lista'] == k) for k in LISTY}
 WSPOLNE = sum(1 for z in Z['zabiegi'] if {p['lista'] for p in z['pozycje']} >= {'lista-1', 'lista-2'})
 DAWNE = [n for z in Z['zabiegi'] for n in z.get('dawne_nazwy', [])]
-NAZWY_POZYCJI = {z['nazwa'] for z in Z['zabiegi']} | {p['nazwa'] for z in Z['zabiegi'] for p in z['pozycje'] if 'nazwa' in p}
+NAZWY_POZYCJI = ({z['nazwa'] for z in Z['zabiegi']} | {p['nazwa'] for z in Z['zabiegi'] for p in z['pozycje'] if 'nazwa' in p}
+                 | {p['nazwa_pdf'] for z in Z['zabiegi'] for p in z['pozycje'] if 'nazwa_pdf' in p})   # Q4: brzmienie z PDF
 DOZWOLONE = (NAZWY_POZYCJI | {l['nazwa'] for l in Z['listy']} | {k['nazwa'] for k in T['kategorie']}
              | {r['nazwa'] for r in T['rodzaje_gabinetu']} | {v for k, v in T['pytania'].items()} | DOZWOLONE_CYTATY
              | {ot.zdanie_z_innej_listy()} | set(ot.teksty_crm('dokumenty_przy_zabiegach_z_ankiety')))
@@ -611,7 +613,8 @@ def sprawdz_pelne_k12(nazwa, s):
 
 # ------------------------------------------------------------------ A + E: snippety OC
 def snippety_oc():
-    wyj_zab = DAWNE
+    # brzmienie pozycji list (1:1 z PDF – tekst dokumentu programu, np. lista nr 3 poz. 31 „…u osób z grup ryzyka”) i dawne brzmienia
+    wyj_zab = DAWNE + sorted(NAZWY_POZYCJI)
     for f in SNIPPETY_OC:
         p = SN / f
         if f.endswith('.json'):
@@ -664,8 +667,8 @@ def profession_bez_dla_kogo(ts):
 
 
 def dane():
-    l1, l2, an = LISTY['lista-1'], LISTY['lista-2'], LISTY['ankieta']
-    for k in ('lista-1', 'lista-2', 'ankieta'):
+    l1, l2, l3, an = LISTY['lista-1'], LISTY['lista-2'], LISTY['lista-3'], LISTY['ankieta']
+    for k in ('lista-1', 'lista-2', 'lista-3', 'ankieta'):
         if LICZBA[k] != LISTY[k]['liczba_pozycji']:
             blad('zabiegi-oc-beauty.json: lista %s ma %d pozycji, liczba_pozycji = %s' % (k, LICZBA[k], LISTY[k]['liczba_pozycji']))
     # llms.txt
@@ -674,7 +677,8 @@ def dane():
              'lista nr 2 „%s”: %s' % (l2['nazwa'], pozycji(LICZBA['lista-2'])),
              '%d zabiegów jest na obu listach' % WSPOLNE,
              '%s: %s' % (an['nazwa'], pozycji(LICZBA['ankieta'])),
-             'Lista zabiegów podologicznych jest w dokumentach programu',
+             'lista nr 3 „%s”: %s' % (l3['nazwa'], pozycji(LICZBA['lista-3'])),
+             'zabieg z listy nr 3 wymaga rodzaju działalności „Gabinet podologiczny”',
              '+%d zł' % T['ochrona_prawna']['skladka'], '%d%%' % round(T['doplata_6_8_osob'] * 100),
              'więcej niż 8 osób i zabiegi wymagające ankiety ERGO Hestii – wycena indywidualna']
     for k in T['kategorie']:
@@ -713,7 +717,7 @@ def dane():
         blad('gen_oc_beauty.py: nie da się zbudować FAQ do porównania (%s: %s)' % (type(e).__name__, e))
     faq = norm(' '.join(q['acceptedAnswer']['text'] for q in json_plik(SN / 'schema-faq-oc-beauty.json')['mainEntity']))
     for o in ('„%s” (%s)' % (l1['nazwa'], pozycji(LICZBA['lista-1'])), '„%s” (%s)' % (l2['nazwa'], pozycji(LICZBA['lista-2'])),
-              '(%s)' % pozycji(LICZBA['ankieta']), '(%d)' % WSPOLNE):
+              '„%s” (%s)' % (l3['nazwa'], pozycji(LICZBA['lista-3'])), '(%s)' % pozycji(LICZBA['ankieta']), '(%d)' % WSPOLNE):
         if o not in faq:
             blad('schema-faq-oc-beauty.json: brak „%s”' % o)
     # schema-produkt
@@ -733,7 +737,7 @@ def dane():
         blad('slownik.json: hasło rodzaj-dzialalnosci bez dawne_id ["grupa-ryzyka"] (stare odnośniki #haslo-grupa-ryzyka)')
     d = norm(sl.get('lista-zabiegow-programu', {}).get('definicja', ''))
     for o in ('„%s” (%s)' % (l1['nazwa'], pozycji(LICZBA['lista-1'])), '„%s” (%s)' % (l2['nazwa'], pozycji(LICZBA['lista-2'])),
-              '(%s)' % pozycji(LICZBA['ankieta'])):
+              '„%s” (%s)' % (l3['nazwa'], pozycji(LICZBA['lista-3'])), '(%s)' % pozycji(LICZBA['ankieta'])):
         if o not in d:
             blad('slownik.json: hasło lista-zabiegow-programu – brak „%s”' % o)
     for h in sl.values():
@@ -870,6 +874,14 @@ def dane():
     m = re.search(r'^\| Q2 \|.*$', d00, re.M)
     if m and 'rozstrzygnięte 18.11.2026' not in m.group(0).lower():
         blad('00: Q2 nie jest oznaczone jako rozstrzygnięte 18.11.2026 (wariant A: lista nr 1 – gabinet kosmetyczny, salon fryzjerski, salon masażu)')
+    # Q1 (lista podologiczna obowiązuje – lista nr 3 z Załącznika nr 3) i Q4 („Metaterapia” → „Mezoterapia” z przypisem) – 18.11.2026
+    for q, slowa in (('Q1', ('Załącznik nr 3', '41')), ('Q4', ('Mezoterapia', 'Metaterapia'))):
+        m = re.search(r'^\| %s \|.*$' % q, d00, re.M)
+        if not m or 'rozstrzygnięte 18.11.2026' not in m.group(0).lower() or not all(x in m.group(0) for x in slowa):
+            blad('00: %s nie jest oznaczone jako rozstrzygnięte 18.11.2026 (z %s)' % (q, ', '.join(slowa)))
+    m43 = re.search(r'^\| D43 \|.*$', d00, re.M)
+    if m43 and ('Załącznik nr 3' not in m43.group(0) or 'błędn' not in m43.group(0)):
+        blad('00: D43 lit. c bez poprawki z 18.11.2026 (lista nr 3 obowiązuje; błędne założenie z 15.11.2026 zaznaczone)')
 
 
 def main():

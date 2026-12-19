@@ -1176,7 +1176,7 @@
         "listach zabiegów"
       ],
       "kategoria": "oc",
-      "definicja": "Załączniki do programu OC z nazwami zabiegów, w brzmieniu Aneksu nr 5: lista nr 1 „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji) i lista nr 2 „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje); ten sam zabieg może być na obu listach. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) i lista zabiegów podologicznych to osobne dokumenty programu. Składki nie wyznacza zabieg, tylko rodzaj działalności.",
+      "definicja": "Załączniki do programu OC z nazwami zabiegów: lista nr 1 „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji) i lista nr 2 „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje) w brzmieniu Aneksu nr 5 oraz lista nr 3 „Lista zabiegów – podologia” (41 pozycji), której Aneks nr 5 nie zmienił; ten sam zabieg może być na listach nr 1 i 2. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) to osobny dokument programu. Składki nie wyznacza zabieg, tylko rodzaj działalności; zabieg z listy nr 3 wymaga rodzaju „Gabinet podologiczny”.",
       "przyklad": "„Manicure” jest na liście nr 1 (poz. 17) i na liście nr 2 (poz. 19), a „Microblading” – tylko na liście nr 2 (poz. 30).",
       "gdzie": [
         {
@@ -1200,7 +1200,7 @@
         },
         {
           "typ": "koncepcja",
-          "opis": "snippets/zabiegi-oc-beauty.json – listy nr 1 i 2 z PDF Aneksu nr 5 i zabiegi wymagające ankiety (00, D43)"
+          "opis": "snippets/zabiegi-oc-beauty.json – listy nr 1 i 2 z PDF Aneksu nr 5, lista nr 3 z PDF Załącznika nr 3 (Q1, 18.11.2026) i zabiegi wymagające ankiety (00, D43)"
         }
       ]
     },

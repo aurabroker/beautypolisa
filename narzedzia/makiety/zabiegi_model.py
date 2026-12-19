@@ -3,16 +3,21 @@
 pozycji (snippets/zabiegi-oc-beauty-wycofane.json). Importują go generatory i kontrole – zamiast osobnych asercji
 „117 pozycji / 40-38-31-8” w każdym skrypcie.
 
-Model (plan „OC beauty po Aneksie nr 5”, 1.1–1.4):
-  * listy[]   – lista-1, lista-2 (numery 1..N z PDF), ankieta (litery a–h), podologia (bez pozycji, tylko dokument);
-  * zabiegi[] – rekord = zabieg; pozycje[] = wystąpienia {lista, nr[, nazwa]}; zabieg z identycznym brzmieniem
-                (bez wielkości liter) na listach nr 1 i 2 to jeden rekord z dwiema pozycjami; pozycje[].nazwa tylko,
-                gdy brzmienie na tej liście różni się wielkością liter; nazwa = brzmienie pierwszego wystąpienia;
-  * id        – ^g[1-4]-NN$, stałe, nieużywane ponownie (prefiks historyczny, nie oznacza listy);
+Model (plan „OC beauty po Aneksie nr 5”, 1.1–1.4; lista nr 3 – decyzja zleceniodawcy z 18.11.2026, Q1):
+  * listy[]   – lista-1, lista-2 (Załączniki nr 1 i 2 w brzmieniu Aneksu nr 5), lista-3 (Załącznik nr 3 – podologia, bez zmian
+                w Aneksie nr 5; kotwica sekcji #podologia) – numery 1..N z PDF; ankieta (litery a–h);
+  * zabiegi[] – rekord = zabieg; pozycje[] = wystąpienia {lista, nr[, nazwa][, nazwa_pdf]}; zabieg z identycznym brzmieniem
+                (bez wielkości liter) na kilku listach to jeden rekord z kilkoma pozycjami; pozycje[].nazwa tylko, gdy brzmienie
+                na tej liście różni się wielkością liter; nazwa = brzmienie pierwszego wystąpienia;
+  * nazwa_pdf – brzmienie pozycji w PDF, gdy portal pokazuje inne (udokumentowany wyjątek z WYJATKI_PDF, np. Q4: „Metaterapia”
+                w PDF listy nr 2 → na stronach „Mezoterapia” z przypisem); kontrole 1:1 porównują PDF z nazwa_pdf;
+  * id        – ^g[1-4]-NN$, stałe (prefiks historyczny, nie oznacza listy); id wycofany wraca tylko przy pozycji o tej samej treści
+                (archiwum: przywrocone), nowa pozycja dostaje nowe id;
   * slug      – transliteracja nazwy, najwyżej 80 znaków (przycięcie na granicy słowa); drugie wystąpienie na stronie
-                ma kotwicę <slug>-<klucz listy>; dawne_slugi – kotwice-aliasy sprzed wersji 2;
+                ma kotwicę <slug>-<klucz listy>; dawne_slugi – kotwice-aliasy (sprzed wersji 2, przywróconych pozycji, Q4);
   * dawne_nazwy – tylko w ankiecie: brzmienia sprzed Aneksu nr 5 (= klucze ZABIEGI_ANKIETA_DAWNE w CRM);
-  * wycofane  – archiwum: id, slug i nazwa pozycji usuniętych z listy (wyświetlanie w starych ogłoszeniach, aliasy kotwic).
+  * wycofane  – archiwum: id, slug i nazwa pozycji usuniętych z listy (wyświetlanie w starych ogłoszeniach, aliasy kotwic);
+  * przywrocone – archiwum: id, dawny slug i dawna nazwa pozycji, które wróciły na listę (mapa dawna pozycja → pozycja listy).
 
 Uruchom: python3 -I narzedzia/makiety/zabiegi_model.py   – walidacja obu plików i podsumowanie (kod 1 przy błędzie).
 """
@@ -30,10 +35,18 @@ SLUG_MAX = 80
 LITERY = 'abcdefghijklmnopqrstuvwxyz'
 # Kotwice sekcji strony /ubezpieczenia/oc-beauty, które nie są generowane z listy (plan 1.5).
 KOTWICE_STRONY = {'zabiegi', 'taryfa', 'ochrona-prawna', 'faq'}
+# Sekcja strony OC, do której prowadzą aliasy slugów pozycji z archiwum wycofanych (dawne pozycje podologiczne – lista nr 3).
+KOTWICA_WYCOFANYCH = 'podologia'
 
 POLA_LISTY = {'klucz', 'numer', 'zalacznik', 'nazwa', 'zrodlo', 'liczba_pozycji', 'kotwica', 'dawne_kotwice', 'dokument', 'numeracja'}
 POLA_ZABIEGU = {'id', 'slug', 'nazwa', 'pozycje', 'dawne_slugi', 'dawne_nazwy'}
 POLA_WYCOFANEGO = {'id', 'slug', 'nazwa', 'wersja_listy', 'wycofano_w_wersji', 'powod'}
+POLA_PRZYWROCONEGO = {'id', 'slug', 'nazwa', 'lista', 'nr', 'przywrocono', 'zmiana'}
+# Udokumentowane wyjątki od brzmienia 1:1 z PDF: id → powód (pozycje[].nazwa_pdf = brzmienie PDF, nazwa = brzmienie na stronach).
+WYJATKI_PDF = {
+    'g2-42': 'Q4 (decyzja zleceniodawcy z 18.11.2026, wariant B): w PDF listy nr 2 poz. 29 „Metaterapia” – oczywista literówka; '
+             'na stronach „Mezoterapia” z przypisem „w PDF programu: »Metaterapia«”, dawny slug metaterapia – alias kotwicy',
+}
 
 _TR = str.maketrans('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ', 'acelnoszzACELNOSZZ')
 
@@ -76,6 +89,21 @@ def nazwa_pozycji(z, p):
     return p.get('nazwa', z['nazwa'])
 
 
+def nazwa_w_pdf(z, p):
+    """Brzmienie pozycji w PDF listy: nazwa_pdf (udokumentowany wyjątek, WYJATKI_PDF) albo nazwa na liście."""
+    return p.get('nazwa_pdf', nazwa_pozycji(z, p))
+
+
+def brzmienie_pdf(J, klucz):
+    """Brzmienie pozycji listy tak jak w PDF (kolejność numerów) – do porównań 1:1 z PDF i CRM."""
+    return [nazwa_w_pdf(z, p) for _, _, z, p in _wystapienia_listy(J, klucz)]
+
+
+def _wystapienia_listy(J, klucz):
+    out = [(p['nr'], nazwa_pozycji(z, p), z, p) for z in J['zabiegi'] for p in z['pozycje'] if p['lista'] == klucz]
+    return sorted(out, key=lambda x: _klucz_nr(x[0]))
+
+
 def pozycje_listy(J, klucz):
     """Wystąpienia na liście w kolejności numerów: [(nr, nazwa na liście, rekord zabiegu)]."""
     out = [(p['nr'], nazwa_pozycji(z, p), z) for z in J['zabiegi'] for p in z['pozycje'] if p['lista'] == klucz]
@@ -86,6 +114,16 @@ def ankieta(J):
     """Jedna mapa a–h: [{litera, id, nazwa, slug, dawne_nazwy}] w kolejności liter."""
     return [{'litera': nr, 'id': z['id'], 'nazwa': n, 'slug': z['slug'], 'dawne_nazwy': z.get('dawne_nazwy', [])}
             for nr, n, z in pozycje_listy(J, 'ankieta')]
+
+
+def wyjatki_fraz(J, W=None):
+    """Napisy wyłączone z kontroli zakazanych fraz (oc_frazy.sprawdz): brzmienie pozycji list (1:1 z PDF – tekst dokumentu programu,
+    nie portalu; np. lista nr 3 poz. 31 „…zabiegi u osób z grup ryzyka”), dawne brzmienia ankiety i nazwy z archiwum."""
+    out = [n for z in J['zabiegi'] for n in z.get('dawne_nazwy', [])]
+    out += [n for z in J['zabiegi'] for p in z['pozycje'] for n in (nazwa_pozycji(z, p), nazwa_w_pdf(z, p))]
+    if W:
+        out += [w['nazwa'] for k in ('wycofane', 'przywrocone') for w in W.get(k, [])]
+    return sorted(set(out))
 
 
 def aktywne_ids(J):
@@ -109,7 +147,9 @@ def pdf_tekst(sciezka):
 
 def pdf_lista(sciezka):
     """PDF listy zabiegów (pdftotext -raw) → (wiersz „Załącznik nr …”, wiersz „Lista zabiegów – …”, [(nr, nazwa)]).
-    Zawinięte wiersze pozycji sklejone spacją; powtórzony na kolejnych stronach nagłówek „Załącznik nr …” pominięty."""
+    Zawinięte wiersze pozycji sklejone spacją – bez spacji, gdy wiersz kończy się kreską tuż po literze (wyraz złożony przeniesiony
+    po kresce: „odciążająco–” + „korygujących”, lista nr 3 poz. 28); powtórzony na kolejnych stronach nagłówek „Załącznik nr …”
+    pominięty."""
     zal = naz = None
     poz = []
     for ln in pdf_tekst(sciezka).split('\n'):
@@ -130,7 +170,7 @@ def pdf_lista(sciezka):
         if m:
             poz.append([int(m.group(1)), m.group(2)])
         elif poz:
-            poz[-1][1] += ' ' + s
+            poz[-1][1] += ('' if re.search(r'\w[–-]$', poz[-1][1]) else ' ') + s
         else:
             raise ValueError('%s: tekst przed pierwszą pozycją: %r' % (sciezka, s))
     return zal, naz, [tuple(p) for p in poz]
@@ -185,10 +225,15 @@ def waliduj(J, W=None, pliki=True):
                     e.append('%s: numer na liście %s nie jest literą' % (zid, p['lista']))
             elif not (isinstance(p.get('nr'), int) and p['nr'] >= 1):
                 e.append('%s: numer na liście %s nie jest liczbą ≥ 1' % (zid, p['lista']))
-            if set(p) - {'lista', 'nr', 'nazwa'}:
+            if set(p) - {'lista', 'nr', 'nazwa', 'nazwa_pdf'}:
                 e.append('%s: pola pozycji spoza schematu' % zid)
             if 'nazwa' in p and not (p['nazwa'] != n and p['nazwa'].lower() == n.lower()):
                 e.append('%s: pozycje[].nazwa dozwolona tylko przy innej wielkości liter' % zid)
+            if 'nazwa_pdf' in p:
+                if zid not in WYJATKI_PDF:
+                    e.append('%s: pozycje[].nazwa_pdf bez udokumentowanego wyjątku (WYJATKI_PDF)' % zid)
+                if not p['nazwa_pdf'] or p['nazwa_pdf'].lower() == nazwa_pozycji(z, p).lower():
+                    e.append('%s: pozycje[].nazwa_pdf pusta albo równa nazwie (bez wielkości liter)' % zid)
         if P and P[0].get('lista') in kl:
             kolej = sorted(P, key=lambda p: (kl.index(p['lista']) if p['lista'] in kl else 99, _klucz_nr(p.get('nr', 0))))
             if P != kolej:
@@ -206,6 +251,9 @@ def waliduj(J, W=None, pliki=True):
 
     if len(set(ids)) != len(ids):
         e.append('powtórzone id: %s' % sorted({i for i in ids if ids.count(i) > 1}))
+    wyj = {z['id'] for z in J.get('zabiegi', []) for p in z.get('pozycje', []) if 'nazwa_pdf' in p}
+    if wyj != set(WYJATKI_PDF):
+        e.append('wyjątki od brzmienia PDF: pozycje z nazwa_pdf %s ≠ WYJATKI_PDF %s' % (sorted(wyj), sorted(WYJATKI_PDF)))
     for s in slugi:
         if not (isinstance(s, str) and SLUG.match(s) and len(s) <= SLUG_MAX):
             e.append('slug %r poza wzorcem albo dłuższy niż %d' % (s, SLUG_MAX))
@@ -239,7 +287,7 @@ def waliduj(J, W=None, pliki=True):
     kotwice += [l.get('kotwica') for l in L] + [k for l in L for k in l.get('dawne_kotwice', [])]
     kotwice += sorted(KOTWICE_STRONY)
     if W is not None:
-        if set(W) - {'$comment', 'wycofane'}:
+        if set(W) - {'$comment', 'wycofane', 'przywrocone'}:
             e.append('archiwum: pola spoza schematu')
         wid = []
         for w in W.get('wycofane', []):
@@ -255,6 +303,26 @@ def waliduj(J, W=None, pliki=True):
             kotwice.append(w.get('slug'))
         if len(set(wid)) != len(wid):
             e.append('archiwum: powtórzone id')
+        # przywrócone: id aktywne, pozycja (lista, nr) w rekordzie, dawny slug = slug rekordu albo jego dawny slug
+        rek = {z.get('id'): z for z in J.get('zabiegi', [])}
+        pid = []
+        for w in W.get('przywrocone', []):
+            i = w.get('id')
+            pid.append(i)
+            if set(w) != POLA_PRZYWROCONEGO:
+                e.append('przywrócone %s: pola ≠ %s' % (i, sorted(POLA_PRZYWROCONEGO)))
+            z = rek.get(i)
+            if not z:
+                e.append('przywrócone %s: id nie jest aktywne' % i)
+                continue
+            if i in wid:
+                e.append('przywrócone %s: id jest też w wycofanych' % i)
+            if {'lista': w.get('lista'), 'nr': w.get('nr')} not in [{'lista': p['lista'], 'nr': p['nr']} for p in z['pozycje']]:
+                e.append('przywrócone %s: brak pozycji %s/%s w rekordzie' % (i, w.get('lista'), w.get('nr')))
+            if w.get('slug') != z['slug'] and w.get('slug') not in z.get('dawne_slugi', []):
+                e.append('przywrócone %s: dawny slug %r ani slugiem, ani aliasem rekordu' % (i, w.get('slug')))
+        if len(set(pid)) != len(pid):
+            e.append('archiwum: powtórzone id przywróconych')
     pow_ = sorted({k for k in kotwice if kotwice.count(k) > 1})
     if pow_:
         e.append('kolizje kotwic: %s' % pow_)
@@ -268,8 +336,11 @@ def podsumowanie(J, W=None):
         'wspolne_1_2': sum(1 for s in na.values() if {'lista-1', 'lista-2'} <= s),
         'tylko_lista_1': sum(1 for s in na.values() if s == {'lista-1'}),
         'tylko_lista_2': sum(1 for s in na.values() if s == {'lista-2'}),
+        'tylko_lista_3': sum(1 for s in na.values() if s == {'lista-3'}),
+        'wspolne_3_z_1_2': sum(1 for s in na.values() if 'lista-3' in s and s & {'lista-1', 'lista-2'}),
         'aktywne_id': len(J['zabiegi']),
         'wycofane_id': len(W['wycofane']) if W else None,
+        'przywrocone_id': len(W.get('przywrocone', [])) if W else None,
         'aliasy_slugow': sum(len(z.get('dawne_slugi', [])) for z in J['zabiegi']),
         'przyciete_slugi': [z['id'] for z in J['zabiegi'] if len(slug(z['nazwa'], 10 ** 6)) > SLUG_MAX],
         'najdluzszy_slug': max(len(z['slug']) for z in J['zabiegi']),

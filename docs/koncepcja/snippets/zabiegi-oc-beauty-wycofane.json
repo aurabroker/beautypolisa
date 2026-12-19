@@ -1,53 +1,13 @@
 {
- "$comment": "Archiwum pozycji usuniętych z listy zabiegów OC (zabiegi-oc-beauty.json). Pozycja wycofana zostaje dozwolona tylko w ogłoszeniach, które już ją mają (zabiegi_ids() – lista wycofanych; strefa klienta 11.10): strona pokazuje nazwę z dopiskiem o wycofaniu, nie można jej dodać do nowego ogłoszenia, filtr ze starym adresem działa. Id nie wraca do użycia; slug – alias kotwicy sekcji #podologia na stronie OC. wersja_listy – ostatnia wersja listy z tą pozycją; wycofano_w_wersji – wersja listy bez niej. Zbudowane przez narzedzia/makiety/migruj_zabiegi_v2.py.",
+ "$comment": "Archiwum pozycji usuniętych z listy zabiegów OC (zabiegi-oc-beauty.json) i mapa pozycji przywróconych. Pozycja wycofana zostaje dozwolona tylko w ogłoszeniach, które już ją mają (zabiegi_ids() – lista wycofanych; strefa klienta 11.10): strona pokazuje nazwę z dopiskiem o wycofaniu, nie można jej dodać do nowego ogłoszenia, filtr ze starym adresem działa; slug – alias kotwicy sekcji #podologia (lista nr 3) na stronie OC. wersja_listy – ostatnia wersja listy z tą pozycją; wycofano_w_wersji – wersja listy bez niej. Przywrócone (lista nr 3, decyzja zleceniodawcy z 18.11.2026 – Q1: lista podologiczna obowiązuje, Aneks nr 5 zmienił tylko listy nr 1 i 2): dawne id g3-* wraca przy pozycji Załącznika nr 3 o tej samej treści (dopuszczalne doprecyzowanie w nawiasie, zapis „/” i kreski) – id, slug i nazwa z wersji 1, lista i nr – pozycja listy nr 3; dawny slug jest aliasem kotwicy pozycji (dawne_slugi rekordu). 20 przywróconych, 11 zostaje w archiwum (brzmienie różni się poza nawiasem – odpowiednik w polu powod). Wycofanie: narzedzia/makiety/migruj_zabiegi_v2.py (15.11.2026); lista nr 3 i mapa: 18.11.2026.",
  "wycofane": [
-  {
-   "id": "g3-01",
-   "slug": "analiza-chodu-ocena-dynamiczna-wideoanaliza",
-   "nazwa": "Analiza chodu (ocena dynamiczna, wideoanaliza)",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-02",
-   "slug": "badanie-grzybicze-paznokcia",
-   "nazwa": "Badanie grzybicze paznokcia",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-03",
-   "slug": "badanie-podoskopowe-podoskanerem",
-   "nazwa": "Badanie podoskopowe / podoskanerem",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
   {
    "id": "g3-04",
    "slug": "delikatna-koloryzacja-rekonstrukcyjna-paznokci",
    "nazwa": "Delikatna koloryzacja rekonstrukcyjna paznokci",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-05",
-   "slug": "diagnostyka-i-leczenie-brodawek",
-   "nazwa": "Diagnostyka i leczenie brodawek",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-06",
-   "slug": "diagnostyka-roznicowa-brodawka-vs-odcisk",
-   "nazwa": "Diagnostyka różnicowa brodawka vs odcisk",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 14 „Delikatna koloryzacja rekonstrukcyjna paznokci uszkodzonych” (id g3-39): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-07",
@@ -55,7 +15,7 @@
    "nazwa": "Dobór indywidualnych wkładek korygujących",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 40 „Dobór i wykonywanie indywidualnych wkładek korygujących” (id g3-51): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-08",
@@ -63,7 +23,7 @@
    "nazwa": "Dobór ortez i separatorów żelowych",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 41 „Dobór ortez, separatorów żelowych/silikonowych” (id g3-52): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-09",
@@ -71,39 +31,7 @@
    "nazwa": "Instruktaż ochrony mechanicznej i modyfikacji obuwia",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-10",
-   "slug": "intensywne-kuracje-nawilzajaco-regenerujace",
-   "nazwa": "Intensywne kuracje nawilżająco-regenerujące",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-11",
-   "slug": "klamry-ortonyksyjne-aplikacja-i-aktywacje",
-   "nazwa": "Klamry ortonyksyjne – aplikacja i aktywacje",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-12",
-   "slug": "konsultacja-podologiczna",
-   "nazwa": "Konsultacja podologiczna",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-13",
-   "slug": "kontrola-po-klamrze-rekonstrukcji-opatrunku",
-   "nazwa": "Kontrola po klamrze / rekonstrukcji / opatrunku",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 34 „Instruktaż ochrony mechanicznej, ćwiczeń i modyfikacji obuwia” (id g3-48): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-14",
@@ -111,31 +39,7 @@
    "nazwa": "Korekty ustawienia palucha: taping / fiksatory",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-15",
-   "slug": "krioterapia-zmian-skornych-co2-punktowa",
-   "nazwa": "Krioterapia zmian skórnych (CO2, punktowa)",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-16",
-   "slug": "odciazanie-miejsc-bolesnych-taping",
-   "nazwa": "Odciążanie miejsc bolesnych (taping)",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-17",
-   "slug": "opatrunki-specjalistyczne",
-   "nazwa": "Opatrunki specjalistyczne",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 37 „Korekty ustawienia palucha i palców: taping/fiksatory” (id g3-50): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-18",
@@ -143,15 +47,7 @@
    "nazwa": "Opracowanie łożyska przy onycholizie",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-19",
-   "slug": "opracowanie-modzeli-odciskow-nagniotkow",
-   "nazwa": "Opracowanie modzeli, odcisków, nagniotków",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 24 „Opracowanie łożyska przy onycholizie, zabezpieczenie krawędzi płytki” (id g3-43): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-20",
@@ -159,31 +55,7 @@
    "nazwa": "Opracowanie pęknięć i rozpadlin pięt",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-21",
-   "slug": "opracowanie-walow-z-ziarnina",
-   "nazwa": "Opracowanie wałów z ziarniną",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-22",
-   "slug": "ozonoterapia",
-   "nazwa": "Ozonoterapia",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-23",
-   "slug": "pedicure-podologiczny-medyczny-calosciowy",
-   "nazwa": "Pedicure podologiczny (medyczny) całościowy",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 33 „Opracowanie pęknięć i rozpadlin pięt + okluzje regeneracyjne” (id g3-47): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-24",
@@ -191,7 +63,7 @@
    "nazwa": "Pobieranie próbek do badań",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 9 „Pobieranie próbek do badań laboratoryjnych” (id g3-35): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-25",
@@ -199,15 +71,7 @@
    "nazwa": "Profilaktyka i zabiegi u osób z grup ryzyka",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-26",
-   "slug": "protetyka-rekonstrukcja-paznokcia",
-   "nazwa": "Protetyka / rekonstrukcja paznokcia",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 31 „Profilaktyka, edukacja i zabiegi u osób z grup ryzyka” (id g3-46): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-27",
@@ -215,31 +79,7 @@
    "nazwa": "Rozpoznanie i usuwanie modzeli, odcisków, rozpadlin",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-28",
-   "slug": "skrocenie-i-wyrownanie-paznokci-zmienionych-chorobowo",
-   "nazwa": "Skrócenie i wyrównanie paznokci (zmienionych chorobowo)",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-29",
-   "slug": "terapia-nadpotliwosci-stop-jonoforeza",
-   "nazwa": "Terapia nadpotliwości stóp (jonoforeza)",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
-  },
-  {
-   "id": "g3-30",
-   "slug": "usuwanie-zrogowacialego-naskorka",
-   "nazwa": "Usuwanie zrogowaciałego naskórka",
-   "wersja_listy": 1,
-   "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 12 „Rozpoznanie, różnicowanie oraz usuwanie modzeli, odcisków, rozpadlin i brodawek” (id g3-37): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
   },
   {
    "id": "g3-31",
@@ -247,7 +87,189 @@
    "nazwa": "Zabiegi skalpelem, dłutem i frezami",
    "wersja_listy": 1,
    "wycofano_w_wersji": 2,
-   "powod": "Lista zabiegów podologicznych nie jest częścią danych portalu – jest w dokumentach programu (w CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne”); pozycja dawnej listy podologicznej portalu (wersja 1)."
+   "powod": "Pozycja dawnej listy podologicznej portalu (wersja 1) w skróconym brzmieniu. Lista nr 3 (Załącznik nr 3, „Lista zabiegów - podologia”, 41 pozycji; decyzja zleceniodawcy z 18.11.2026 – Q1) ma pozycję nr 13 „Wykonywanie zabiegów z użyciem skalpela, dłuta i frezów” (id g3-38): brzmienie różni się poza nawiasem, więc to nie ta sama treść – id nie wraca, ogłoszenia z tym id pokazują dawną nazwę z dopiskiem o wycofaniu."
+  }
+ ],
+ "przywrocone": [
+  {
+   "id": "g3-05",
+   "slug": "diagnostyka-i-leczenie-brodawek",
+   "nazwa": "Diagnostyka i leczenie brodawek",
+   "lista": "lista-3",
+   "nr": 2,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie"
+  },
+  {
+   "id": "g3-06",
+   "slug": "diagnostyka-roznicowa-brodawka-vs-odcisk",
+   "nazwa": "Diagnostyka różnicowa brodawka vs odcisk",
+   "lista": "lista-3",
+   "nr": 4,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "bez zmian"
+  },
+  {
+   "id": "g3-01",
+   "slug": "analiza-chodu-ocena-dynamiczna-wideoanaliza",
+   "nazwa": "Analiza chodu (ocena dynamiczna, wideoanaliza)",
+   "lista": "lista-3",
+   "nr": 6,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "bez zmian"
+  },
+  {
+   "id": "g3-02",
+   "slug": "badanie-grzybicze-paznokcia",
+   "nazwa": "Badanie grzybicze paznokcia",
+   "lista": "lista-3",
+   "nr": 7,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie"
+  },
+  {
+   "id": "g3-03",
+   "slug": "badanie-podoskopowe-podoskanerem",
+   "nazwa": "Badanie podoskopowe / podoskanerem",
+   "lista": "lista-3",
+   "nr": 8,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie, „/” bez spacji"
+  },
+  {
+   "id": "g3-30",
+   "slug": "usuwanie-zrogowacialego-naskorka",
+   "nazwa": "Usuwanie zrogowaciałego naskórka",
+   "lista": "lista-3",
+   "nr": 11,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie"
+  },
+  {
+   "id": "g3-12",
+   "slug": "konsultacja-podologiczna",
+   "nazwa": "Konsultacja podologiczna",
+   "lista": "lista-3",
+   "nr": 15,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie"
+  },
+  {
+   "id": "g3-13",
+   "slug": "kontrola-po-klamrze-rekonstrukcji-opatrunku",
+   "nazwa": "Kontrola po klamrze / rekonstrukcji / opatrunku",
+   "lista": "lista-3",
+   "nr": 16,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "„/” bez spacji"
+  },
+  {
+   "id": "g3-15",
+   "slug": "krioterapia-zmian-skornych-co2-punktowa",
+   "nazwa": "Krioterapia zmian skórnych (CO2, punktowa)",
+   "lista": "lista-3",
+   "nr": 17,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "bez zmian"
+  },
+  {
+   "id": "g3-10",
+   "slug": "intensywne-kuracje-nawilzajaco-regenerujace",
+   "nazwa": "Intensywne kuracje nawilżająco-regenerujące",
+   "lista": "lista-3",
+   "nr": 18,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie, półpauza zamiast łącznika"
+  },
+  {
+   "id": "g3-19",
+   "slug": "opracowanie-modzeli-odciskow-nagniotkow",
+   "nazwa": "Opracowanie modzeli, odcisków, nagniotków",
+   "lista": "lista-3",
+   "nr": 19,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie"
+  },
+  {
+   "id": "g3-29",
+   "slug": "terapia-nadpotliwosci-stop-jonoforeza",
+   "nazwa": "Terapia nadpotliwości stóp (jonoforeza)",
+   "lista": "lista-3",
+   "nr": 20,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "bez zmian"
+  },
+  {
+   "id": "g3-17",
+   "slug": "opatrunki-specjalistyczne",
+   "nazwa": "Opatrunki specjalistyczne",
+   "lista": "lista-3",
+   "nr": 25,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie"
+  },
+  {
+   "id": "g3-28",
+   "slug": "skrocenie-i-wyrownanie-paznokci-zmienionych-chorobowo",
+   "nazwa": "Skrócenie i wyrównanie paznokci (zmienionych chorobowo)",
+   "lista": "lista-3",
+   "nr": 26,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie"
+  },
+  {
+   "id": "g3-11",
+   "slug": "klamry-ortonyksyjne-aplikacja-i-aktywacje",
+   "nazwa": "Klamry ortonyksyjne – aplikacja i aktywacje",
+   "lista": "lista-3",
+   "nr": 27,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie"
+  },
+  {
+   "id": "g3-23",
+   "slug": "pedicure-podologiczny-medyczny-calosciowy",
+   "nazwa": "Pedicure podologiczny (medyczny) całościowy",
+   "lista": "lista-3",
+   "nr": 30,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "bez zmian"
+  },
+  {
+   "id": "g3-26",
+   "slug": "protetyka-rekonstrukcja-paznokcia",
+   "nazwa": "Protetyka / rekonstrukcja paznokcia",
+   "lista": "lista-3",
+   "nr": 32,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie, „/” bez spacji"
+  },
+  {
+   "id": "g3-21",
+   "slug": "opracowanie-walow-z-ziarnina",
+   "nazwa": "Opracowanie wałów z ziarniną",
+   "lista": "lista-3",
+   "nr": 35,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "bez zmian"
+  },
+  {
+   "id": "g3-16",
+   "slug": "odciazanie-miejsc-bolesnych-taping",
+   "nazwa": "Odciążanie miejsc bolesnych (taping)",
+   "lista": "lista-3",
+   "nr": 38,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "doprecyzowanie w nawiasie"
+  },
+  {
+   "id": "g3-22",
+   "slug": "ozonoterapia",
+   "nazwa": "Ozonoterapia",
+   "lista": "lista-3",
+   "nr": 39,
+   "przywrocono": "Q1 – decyzja zleceniodawcy z 18.11.2026",
+   "zmiana": "bez zmian"
   }
  ]
 }

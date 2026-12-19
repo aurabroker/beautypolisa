@@ -32,10 +32,11 @@ Usunięcie podglądu: `npx -y wrangler@4.155.0 delete beautypolisa-podglad`.
   Ścieżki produkcyjne `/ubezpieczenia/<produkt>` są przepinane na pliki podglądu, pozostałe ścieżki bezwzględne (np. `/o-nas`,
   `/dokumenty`) – na `#` z `data-podglad="podstrona w przygotowaniu"`. `build.py` wypisuje linki względne do plików spoza paczki
   (stan 17.11.2026: brak; przed dodaniem `strefa.js` do `build.py` – 4 strony Strefy bez tego skryptu).
-- PDF-y: tylko te, do których prowadzą linki ze stron – dziś 2 listy zabiegów z `oc-beauty.html` (ok. 190 KB). Całego katalogu
-  `design/v3/dokumenty/` (24 pliki, 10,5 MiB, po gzip ok. 7,8 MiB) nie dodajemy: pliki są wbudowane w skrypt Workera, a limit rozmiaru
+- PDF-y: tylko te, do których prowadzą linki ze stron – dziś 3 listy zabiegów z `oc-beauty.html` (ok. 290 KB; od 19.12.2026 także
+  lista nr 3 – podologia, 00 Q1). Całego katalogu `design/v3/dokumenty/` (25 plików, 10,6 MiB, po gzip ok. 7,9 MiB) nie dodajemy: pliki są wbudowane w skrypt Workera, a limit rozmiaru
   skryptu po kompresji to 3 MB w planie Workers Free i 10 MB w Workers Paid – z całym katalogiem paczka miałaby ok. 9,1 MiB po gzip
   (trzykrotnie ponad limit Free, tuż pod limitem Paid; planu konta nie udało się odczytać – brak uprawnień do subskrypcji w API). Gdyby podgląd miał pokazywać wszystkie dokumenty, trzeba przejść na Workers Assets
   (pliki poza skryptem) albo R2.
 - Rozmiar 15.11.2026 (25 plików): `Total Upload: 3380.86 KiB / gzip: 1436.13 KiB` (`wrangler deploy --dry-run`).
-  17.11.2026 (31 plików): `Total Upload: 3721.49 KiB / gzip: 1610.18 KiB`.
+  17.11.2026 (31 plików): `Total Upload: 3721.49 KiB / gzip: 1610.18 KiB`. 19.12.2026 (32 pliki, `build.py`: 4 063 571 B) – bez
+  `wrangler --dry-run` w tym etapie.

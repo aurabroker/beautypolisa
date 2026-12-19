@@ -11,7 +11,7 @@ const EXP = JSON.parse(fs.readFileSync(__dirname + '/expect.json', 'utf8'));
 const ZJ = JSON.parse(fs.readFileSync(REPO + '/docs/koncepcja/snippets/zabiegi-oc-beauty.json', 'utf8'));
 const LISTY = Object.fromEntries(ZJ.zabiegi.map(z => [z.id, z.pozycje.map(p => p.lista)]));
 const N_POL = ZJ.zabiegi.reduce((n, z) => n + z.pozycje.length, 0);  // liczba checkboxów w oknie (pozycje list, z powtórzeniami)
-const N_ZAB = ZJ.zabiegi.length;                                        // zabiegi bez powtórzeń (100)
+const N_ZAB = ZJ.zabiegi.length;                                        // zabiegi bez powtórzeń (141)
 const WYC = JSON.parse(fs.readFileSync(REPO + '/docs/koncepcja/snippets/zabiegi-oc-beauty-wycofane.json', 'utf8')).wycofane;
 const DOPISEK = ' (pozycja wycofana z listy)';
 const uniq = a => a.filter((v, i) => a.indexOf(v) === i);
@@ -213,7 +213,8 @@ async function urlGet(b) {
 
 // Stary adres filtra z identyfikatorem wycofanym z listy (11 §11.10, scenariusz 9.6 pkt 26): filtr nadal działa, okno wyboru nie ma
 // checkboxa tej pozycji, chip z dopiskiem, ukryte pole zabieg (ponowne wysłanie GET), usunięcie chipa i „Wyczyść” je usuwają.
-// Karta ogłoszenia z wycofanym id: nazwa z dopiskiem (00, Q1), klasa zab-tag-wycofany.
+// Karta ogłoszenia z wycofanym id: nazwa z dopiskiem (00, Q1), klasa zab-tag-wycofany; id przywrócone na listę nr 3 (Q1 z 18.11.2026,
+// np. g3-12) – bieżąca nazwa bez dopisku.
 async function urlWycofane(b) {
   log('\n=== GET ze starym (wycofanym) identyfikatorem: ?zabieg=g3-18 i ?zabieg=g3-18&zabieg=g1-17 (JS on, 1440 i 390)');
   const nazwa = (id) => WYC.find((x) => x.id === id).nazwa + DOPISEK;  // w stan() i kartach twarda spacja (typografia.py, od 17.11.2026) = spacja
@@ -261,10 +262,15 @@ async function urlWycofane(b) {
     const k = await p.evaluate(() => [...document.querySelectorAll('#lista-ofert .zab-tags')].map((t) => ({
       ids: t.getAttribute('data-ids').split(' '), wyc: [...t.querySelectorAll('li.zab-tag-wycofany')].map((l) => l.textContent.replace(/\u00a0/g, ' ')),
       kolor: (t.querySelector('li.zab-tag-wycofany') ? getComputedStyle(t.querySelector('li.zab-tag-wycofany')).color : null),
-      zwykly: getComputedStyle(t.querySelector('li')).color })).filter((x) => x.ids.some((id) => /^g3-/.test(id))));
-    log('karty z wycofanymi id (' + (js ? 'z JS' : 'bez JS') + '):', JSON.stringify(k));
-    check(k.length >= 1 && k.every((x) => JSON.stringify(x.wyc) === JSON.stringify(x.ids.filter((id) => /^g3-/.test(id)).map(nazwa)) && x.kolor && x.kolor !== x.zwykly),
-      `karta z wycofanymi id (${js ? 'z JS' : 'bez JS'}): nazwy z dopiskiem i osobny wygląd`);
+      zwykly: getComputedStyle(t.querySelector('li')).color, wszystkie: [...t.querySelectorAll('li')].map((l) => l.textContent.replace(/\u00a0/g, ' ')) })).filter((x) => x.ids.some((id) => /^g3-/.test(id))));
+    log('karty z dawnymi id g3 (' + (js ? 'z JS' : 'bez JS') + '):', JSON.stringify(k));
+    const jestWyc = (id) => WYC.some((w) => w.id === id);
+    check(k.length >= 1 && k.some((x) => x.ids.some(jestWyc)) && k.every((x) => JSON.stringify(x.wyc) === JSON.stringify(x.ids.filter(jestWyc).map(nazwa)) && (!x.wyc.length || (x.kolor && x.kolor !== x.zwykly))),
+      `karta z wycofanymi id (${js ? 'z JS' : 'bez JS'}): nazwy z dopiskiem tylko przy id z archiwum i osobny wygląd`);
+    // przywrócone (Q1): g3-12 – bieżąca nazwa z listy nr 3, bez dopisku
+    const g312 = ZJ.zabiegi.find((z) => z.id === 'g3-12');
+    check(g312 && k.some((x) => x.ids.includes('g3-12') && x.wszystkie.includes(g312.nazwa) && !x.wszystkie.some((t) => t.startsWith('Konsultacja podologiczna') && t.endsWith(DOPISEK))),
+      `karta z przywróconym id g3-12 (${js ? 'z JS' : 'bez JS'}): nazwa z listy nr 3 bez dopisku`);
     await ctx.close();
   }
 }

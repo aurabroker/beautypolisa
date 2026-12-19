@@ -1,5 +1,5 @@
 {
- "$comment": "Listy zabiegów programu OC nr WA50/003353/24/A dla branży beauty – 1:1 ze źródłami: Załącznik nr 1 (49 pozycji) i Załącznik nr 2 (63 pozycje) w brzmieniu Aneksu nr 5 – PDF w design/v3/dokumenty/oc-beauty, takie same jak ZABIEGI_LISTA_1 i ZABIEGI_LISTA_2 w CRM; zabiegi wymagające ankiety – 8 pozycji a–h w brzmieniu Aneksu nr 5 według CRM (ZABIEGI_ANKIETA; dawne brzmienia – ZABIEGI_ANKIETA_DAWNE). Lista zabiegów podologicznych nie jest częścią danych – jest w dokumentach programu; 31 dawnych pozycji podologicznych (g3-01…g3-31): zabiegi-oc-beauty-wycofane.json. Zabieg jest jednym rekordem, gdy ma na obu listach to samo brzmienie bez rozróżniania wielkości liter (jak ZABIEGI_LISTY w CRM); pozycje[].nazwa tylko przy innej wielkości liter na danej liście. Kolejność i numery pozycji – z PDF; ankieta – litery a–h (jedyna mapa litera ↔ id ↔ nazwa). Składka nie zależy od zabiegów – taryfa: taryfa-oc-beauty.json. Pola id, slug i dawne_slugi są techniczne: id stałe i nieużywane ponownie (prefiks g1–g4 jest historyczny, nie oznacza listy), dawne_slugi – kotwice sprzed wersji 2. Zbudowane przez narzedzia/makiety/migruj_zabiegi_v2.py z wersji 1, PDF i CRM; walidacja: zabiegi_model.py, zgodność z PDF i CRM: check_zabiegi_pdf.py. Zakres i wyłączenia określają warunki ubezpieczenia programu.",
+ "$comment": "Listy zabiegów programu OC nr WA50/003353/24/A dla branży beauty – 1:1 ze źródłami: Załącznik nr 1 (49 pozycji) i Załącznik nr 2 (63 pozycje) w brzmieniu Aneksu nr 5 – PDF w design/v3/dokumenty/oc-beauty, takie same jak ZABIEGI_LISTA_1 i ZABIEGI_LISTA_2 w CRM; Załącznik nr 3 – lista zabiegów podologicznych (41 pozycji; Aneks nr 5 jej nie zmienił – decyzja zleceniodawcy z 18.11.2026, Q1), PDF w tym samym katalogu, w CRM tylko odnośnik do dokumentu; zabiegi wymagające ankiety – 8 pozycji a–h w brzmieniu Aneksu nr 5 według CRM (ZABIEGI_ANKIETA; dawne brzmienia – ZABIEGI_ANKIETA_DAWNE). Zabieg jest jednym rekordem, gdy ma na kilku listach to samo brzmienie bez rozróżniania wielkości liter (jak ZABIEGI_LISTY w CRM); pozycje[].nazwa tylko przy innej wielkości liter na danej liście; pozycje[].nazwa_pdf – brzmienie PDF przy udokumentowanym wyjątku (zabiegi_model.WYJATKI_PDF; Q4: „Metaterapia” w PDF listy nr 2 poz. 29 – na stronach „Mezoterapia” z przypisem). Kolejność i numery pozycji – z PDF; ankieta – litery a–h (jedyna mapa litera ↔ id ↔ nazwa). Składka nie zależy od zabiegów – taryfa: taryfa-oc-beauty.json. Pola id, slug i dawne_slugi są techniczne: id stałe (prefiks g1–g4 jest historyczny, nie oznacza listy; id wycofane wraca tylko przy pozycji o tej samej treści – mapa w zabiegi-oc-beauty-wycofane.json, przywrocone), dawne_slugi – kotwice sprzed wersji 2, przywróconych pozycji listy nr 3 i Q4. Zbudowane przez narzedzia/makiety/migruj_zabiegi_v2.py z wersji 1, PDF i CRM, lista nr 3 dodana 18.11.2026 z PDF Załącznika nr 3; walidacja: zabiegi_model.py, zgodność z PDF i CRM: check_zabiegi_pdf.py. Zakres i wyłączenia określają warunki ubezpieczenia programu.",
  "wersja": 2,
  "program": {
   "nazwa": "Program Ubezpieczenia Odpowiedzialności Cywilnej dla branży beauty",
@@ -34,6 +34,18 @@
    "dokument": "dokumenty/oc-beauty/lista-zabiegow-nr-2-kosmetyczne-kosmetologiczne-aneks-5.pdf"
   },
   {
+   "klucz": "lista-3",
+   "numer": 3,
+   "zalacznik": "Załącznik nr 3 do Programu Ubezpieczenia OC nr WA50/003353/24/A",
+   "nazwa": "Lista zabiegów – podologia",
+   "liczba_pozycji": 41,
+   "kotwica": "podologia",
+   "dawne_kotwice": [
+    "grupa-3"
+   ],
+   "dokument": "dokumenty/oc-beauty/lista-zabiegow-nr-3-podologia.pdf"
+  },
+  {
    "klucz": "ankieta",
    "nazwa": "Zabiegi wymagające ankiety ERGO Hestii",
    "zrodlo": "brzmienie Aneksu nr 5 według CRM (ZABIEGI_ANKIETA)",
@@ -43,17 +55,6 @@
     "grupa-4"
    ],
    "numeracja": "litery"
-  },
-  {
-   "klucz": "podologia",
-   "nazwa": "Lista zabiegów – podologiczne",
-   "zrodlo": "dokumenty programu (w CRM tylko odnośnik do dokumentu, bez listy pozycji)",
-   "liczba_pozycji": null,
-   "kotwica": "podologia",
-   "dawne_kotwice": [
-    "grupa-3"
-   ],
-   "dokument": null
   }
  ],
  "zabiegi": [
@@ -906,13 +907,17 @@
   },
   {
    "id": "g2-42",
-   "slug": "metaterapia",
-   "nazwa": "Metaterapia",
+   "slug": "mezoterapia",
+   "nazwa": "Mezoterapia",
    "pozycje": [
     {
      "lista": "lista-2",
-     "nr": 29
+     "nr": 29,
+     "nazwa_pdf": "Metaterapia"
     }
+   ],
+   "dawne_slugi": [
+    "metaterapia"
    ]
   },
   {
@@ -1180,6 +1185,493 @@
     {
      "lista": "lista-2",
      "nr": 63
+    }
+   ]
+  },
+  {
+   "id": "g3-32",
+   "slug": "wykonywanie-zabiegow-z-uzyciem-akcesorii-do-pielegnacji-domowej-pilniki-kremy",
+   "nazwa": "Wykonywanie zabiegów z użyciem akcesorii do pielęgnacji domowej (pilniki, kremy, środki antyseptyczne)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 1
+    }
+   ]
+  },
+  {
+   "id": "g3-05",
+   "slug": "diagnostyka-i-leczenie-brodawek-mechaniczne-chemiczne-elektrokoagulacja",
+   "nazwa": "Diagnostyka i leczenie brodawek (mechaniczne, chemiczne, elektrokoagulacja)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 2
+    }
+   ],
+   "dawne_slugi": [
+    "diagnostyka-i-leczenie-brodawek"
+   ]
+  },
+  {
+   "id": "g3-33",
+   "slug": "srodki-przyzegajace-tca-50-azotan-srebra-40-95-vagothyl",
+   "nazwa": "Środki przyżegające (TCA 50%, Azotan srebra 40–95%, vagothyl)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 3
+    }
+   ]
+  },
+  {
+   "id": "g3-06",
+   "slug": "diagnostyka-roznicowa-brodawka-vs-odcisk",
+   "nazwa": "Diagnostyka różnicowa brodawka vs odcisk",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 4
+    }
+   ]
+  },
+  {
+   "id": "g3-34",
+   "slug": "terapia-wspomagajaca-leczenie-dermatologiczne-schematy-domowe",
+   "nazwa": "Terapia wspomagająca leczenie dermatologiczne (schematy domowe)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 5
+    }
+   ]
+  },
+  {
+   "id": "g3-01",
+   "slug": "analiza-chodu-ocena-dynamiczna-wideoanaliza",
+   "nazwa": "Analiza chodu (ocena dynamiczna, wideoanaliza)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 6
+    }
+   ]
+  },
+  {
+   "id": "g3-02",
+   "slug": "badanie-grzybicze-paznokcia-mikroskopia-trichoskopia",
+   "nazwa": "Badanie grzybicze paznokcia (mikroskopia/trichoskopia)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 7
+    }
+   ],
+   "dawne_slugi": [
+    "badanie-grzybicze-paznokcia"
+   ]
+  },
+  {
+   "id": "g3-03",
+   "slug": "badanie-podoskopowe-podoskanerem-statyczne",
+   "nazwa": "Badanie podoskopowe/podoskanerem (statyczne)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 8
+    }
+   ],
+   "dawne_slugi": [
+    "badanie-podoskopowe-podoskanerem"
+   ]
+  },
+  {
+   "id": "g3-35",
+   "slug": "pobieranie-probek-do-badan-laboratoryjnych",
+   "nazwa": "Pobieranie próbek do badań laboratoryjnych",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 9
+    }
+   ]
+  },
+  {
+   "id": "g3-36",
+   "slug": "pobranie-materialu-do-badania-mikologicznego",
+   "nazwa": "Pobranie materiału do badania mikologicznego",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 10
+    }
+   ]
+  },
+  {
+   "id": "g3-30",
+   "slug": "usuwanie-zrogowacialego-naskorka-hiperkeratozy",
+   "nazwa": "Usuwanie zrogowaciałego naskórka (hiperkeratozy)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 11
+    }
+   ],
+   "dawne_slugi": [
+    "usuwanie-zrogowacialego-naskorka"
+   ]
+  },
+  {
+   "id": "g3-37",
+   "slug": "rozpoznanie-roznicowanie-oraz-usuwanie-modzeli-odciskow-rozpadlin-i-brodawek",
+   "nazwa": "Rozpoznanie, różnicowanie oraz usuwanie modzeli, odcisków, rozpadlin i brodawek",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 12
+    }
+   ]
+  },
+  {
+   "id": "g3-38",
+   "slug": "wykonywanie-zabiegow-z-uzyciem-skalpela-dluta-i-frezow",
+   "nazwa": "Wykonywanie zabiegów z użyciem skalpela, dłuta i frezów",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 13
+    }
+   ]
+  },
+  {
+   "id": "g3-39",
+   "slug": "delikatna-koloryzacja-rekonstrukcyjna-paznokci-uszkodzonych",
+   "nazwa": "Delikatna koloryzacja rekonstrukcyjna paznokci uszkodzonych",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 14
+    }
+   ]
+  },
+  {
+   "id": "g3-12",
+   "slug": "konsultacja-podologiczna-wywiad-ocena-skory-i-paznokci-plan-terapii",
+   "nazwa": "Konsultacja podologiczna (wywiad, ocena skóry i paznokci, plan terapii)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 15
+    }
+   ],
+   "dawne_slugi": [
+    "konsultacja-podologiczna"
+   ]
+  },
+  {
+   "id": "g3-13",
+   "slug": "kontrola-po-klamrze-rekonstrukcji-opatrunku",
+   "nazwa": "Kontrola po klamrze/rekonstrukcji/opatrunku",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 16
+    }
+   ]
+  },
+  {
+   "id": "g3-15",
+   "slug": "krioterapia-zmian-skornych-co2-punktowa",
+   "nazwa": "Krioterapia zmian skórnych (CO2, punktowa)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 17
+    }
+   ]
+  },
+  {
+   "id": "g3-10",
+   "slug": "intensywne-kuracje-nawilzajaco-regenerujace-maski-parafina-medyczna",
+   "nazwa": "Intensywne kuracje nawilżająco–regenerujące (maski, parafina medyczna)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 18
+    }
+   ],
+   "dawne_slugi": [
+    "intensywne-kuracje-nawilzajaco-regenerujace"
+   ]
+  },
+  {
+   "id": "g3-19",
+   "slug": "opracowanie-modzeli-odciskow-twarde-miekkie-okolopaznokciowe-podpaznokciowe",
+   "nazwa": "Opracowanie modzeli, odcisków (twarde, miękkie, okołopaznokciowe, podpaznokciowe), nagniotków",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 19
+    }
+   ],
+   "dawne_slugi": [
+    "opracowanie-modzeli-odciskow-nagniotkow"
+   ]
+  },
+  {
+   "id": "g3-29",
+   "slug": "terapia-nadpotliwosci-stop-jonoforeza",
+   "nazwa": "Terapia nadpotliwości stóp (jonoforeza)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 20
+    }
+   ]
+  },
+  {
+   "id": "g3-40",
+   "slug": "protokoly-pielegnacyjne-antyperspiranty-antyseptyki-zmiana-skarpet-obuwia",
+   "nazwa": "Protokoły pielęgnacyjne, antyperspiranty/antyseptyki, zmiana skarpet/obuwia",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 21
+    }
+   ]
+  },
+  {
+   "id": "g3-41",
+   "slug": "dzialania-przeciwobrzekowe-na-stopach-i-podudziach",
+   "nazwa": "Działania przeciwobrzękowe na stopach i podudziach",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 22
+    }
+   ]
+  },
+  {
+   "id": "g3-42",
+   "slug": "indywidualne-odciazenia-z-materialow-specjalistycznych-felt-pianki",
+   "nazwa": "Indywidualne odciążenia z materiałów specjalistycznych (felt, pianki)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 23
+    }
+   ]
+  },
+  {
+   "id": "g3-43",
+   "slug": "opracowanie-lozyska-przy-onycholizie-zabezpieczenie-krawedzi-plytki",
+   "nazwa": "Opracowanie łożyska przy onycholizie, zabezpieczenie krawędzi płytki",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 24
+    }
+   ]
+  },
+  {
+   "id": "g3-17",
+   "slug": "opatrunki-specjalistyczne-ligasano-hydrokoloidy-alginiany-pianki-korygujace",
+   "nazwa": "Opatrunki specjalistyczne (Ligasano, hydrokoloidy, alginiany, pianki, korygujące, odciążające)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 25
+    }
+   ],
+   "dawne_slugi": [
+    "opatrunki-specjalistyczne"
+   ]
+  },
+  {
+   "id": "g3-28",
+   "slug": "skrocenie-i-wyrownanie-paznokci-w-tym-zmienionych-chorobowo-zgrubialych",
+   "nazwa": "Skrócenie i wyrównanie paznokci (w tym zmienionych chorobowo, zgrubiałych, wrastających)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 26
+    }
+   ],
+   "dawne_slugi": [
+    "skrocenie-i-wyrownanie-paznokci-zmienionych-chorobowo"
+   ]
+  },
+  {
+   "id": "g3-11",
+   "slug": "klamry-ortonyksyjne-metalowe-kompozytowe-tytanowe-aplikacja-i-aktywacje",
+   "nazwa": "Klamry ortonyksyjne (metalowe, kompozytowe, tytanowe) – aplikacja i aktywacje",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 27
+    }
+   ],
+   "dawne_slugi": [
+    "klamry-ortonyksyjne-aplikacja-i-aktywacje"
+   ]
+  },
+  {
+   "id": "g3-44",
+   "slug": "korekty-konczyn-dolnych-z-uzyciem-ortozy-lub-indywidualnych-srodkow-odciazajaco",
+   "nazwa": "Korekty kończyn dolnych z użyciem ortozy lub indywidualnych środków odciążająco–korygujących",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 28
+    }
+   ]
+  },
+  {
+   "id": "g3-45",
+   "slug": "seria-zabiegow-przy-brodawkach-onychomikozie-pakiety",
+   "nazwa": "Seria zabiegów przy brodawkach/onychomikozie (pakiety)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 29
+    }
+   ]
+  },
+  {
+   "id": "g3-23",
+   "slug": "pedicure-podologiczny-medyczny-calosciowy",
+   "nazwa": "Pedicure podologiczny (medyczny) całościowy",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 30
+    }
+   ]
+  },
+  {
+   "id": "g3-46",
+   "slug": "profilaktyka-edukacja-i-zabiegi-u-osob-z-grup-ryzyka",
+   "nazwa": "Profilaktyka, edukacja i zabiegi u osób z grup ryzyka",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 31
+    }
+   ]
+  },
+  {
+   "id": "g3-26",
+   "slug": "protetyka-rekonstrukcja-paznokcia-czesciowa-i-calkowita",
+   "nazwa": "Protetyka/rekonstrukcja paznokcia (częściowa i całkowita)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 32
+    }
+   ],
+   "dawne_slugi": [
+    "protetyka-rekonstrukcja-paznokcia"
+   ]
+  },
+  {
+   "id": "g3-47",
+   "slug": "opracowanie-pekniec-i-rozpadlin-piet-okluzje-regeneracyjne",
+   "nazwa": "Opracowanie pęknięć i rozpadlin pięt + okluzje regeneracyjne",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 33
+    }
+   ]
+  },
+  {
+   "id": "g3-48",
+   "slug": "instruktaz-ochrony-mechanicznej-cwiczen-i-modyfikacji-obuwia",
+   "nazwa": "Instruktaż ochrony mechanicznej, ćwiczeń i modyfikacji obuwia",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 34
+    }
+   ]
+  },
+  {
+   "id": "g3-21",
+   "slug": "opracowanie-walow-z-ziarnina",
+   "nazwa": "Opracowanie wałów z ziarniną",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 35
+    }
+   ]
+  },
+  {
+   "id": "g3-49",
+   "slug": "profilaktyka-i-przeglad-opatrzenie-rany-i-skierowanie-do-specjalisty",
+   "nazwa": "Profilaktyka i przegląd opatrzenie rany i skierowanie do specjalisty",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 36
+    }
+   ]
+  },
+  {
+   "id": "g3-50",
+   "slug": "korekty-ustawienia-palucha-i-palcow-taping-fiksatory",
+   "nazwa": "Korekty ustawienia palucha i palców: taping/fiksatory",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 37
+    }
+   ]
+  },
+  {
+   "id": "g3-16",
+   "slug": "odciazanie-miejsc-bolesnych-taping-podologiczny",
+   "nazwa": "Odciążanie miejsc bolesnych (taping podologiczny)",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 38
+    }
+   ],
+   "dawne_slugi": [
+    "odciazanie-miejsc-bolesnych-taping"
+   ]
+  },
+  {
+   "id": "g3-22",
+   "slug": "ozonoterapia",
+   "nazwa": "Ozonoterapia",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 39
+    }
+   ]
+  },
+  {
+   "id": "g3-51",
+   "slug": "dobor-i-wykonywanie-indywidualnych-wkladek-korygujacych",
+   "nazwa": "Dobór i wykonywanie indywidualnych wkładek korygujących",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 40
+    }
+   ]
+  },
+  {
+   "id": "g3-52",
+   "slug": "dobor-ortez-separatorow-zelowych-silikonowych",
+   "nazwa": "Dobór ortez, separatorów żelowych/silikonowych",
+   "pozycje": [
+    {
+     "lista": "lista-3",
+     "nr": 41
     }
    ]
   },

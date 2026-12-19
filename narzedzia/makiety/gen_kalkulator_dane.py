@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generuje w makieta-v3.html bloki kalkulatora OC z plików źródłowych (bez ręcznego przepisywania):
   <!-- gen:zabiegi-data -->   <script type="application/json" id="zabiegi-data"> z snippets/zabiegi-oc-beauty.json (wersja 2):
-                             tablica w kolejności pliku – pozycje list nr 1 i 2: {id, slug, nazwa, listy:["lista-1","lista-2"]},
-                             pozycje ankiety: {id, slug, nazwa, ankieta:"a"…"h"}; podologii nie ma (lista w dokumentach programu)
+                             tablica w kolejności pliku – pozycje list nr 1, 2 i 3: {id, slug, nazwa, listy:["lista-1","lista-2"]}
+                             (+ nazwa_pdf przy udokumentowanym wyjątku od brzmienia PDF – Q4, wyszukiwarka szuka też po nim),
+                             pozycje ankiety: {id, slug, nazwa, ankieta:"a"…"h"}
   <!-- gen:taryfa-data -->    <script type="application/json" id="taryfa-data"> = snippets/taryfa-oc-beauty.json bez pól $comment,
                              teksty_crm i opisów źródeł (zrodlo, limit_zrodlo – ścieżki kodu CRM)
                              (stawki, dopłata, ochrona prawna, rodzaje, osoby, pytania, powody, komunikaty)
@@ -23,7 +24,7 @@ Pola kalkulatora (krok 4 planu „OC beauty po Aneksie nr 5”, rozdz. 2) – ge
 Podpowiedź list pod chipami „Wybrane zabiegi” (p#zab-podpowiedz, aria-live) wypełnia skrypt kalkulatora z OcSkladka.podpowiedzList –
 generator sprawdza, że pusty akapit stoi pod chipami; lead „Dla kogo” – zdanie zgodne z zasadą (bez „kolejne rodzaje możesz dodać
 samodzielnie”).
-Liczby pozycji list w tekstach ręcznych: <span data-gen="liczba-lista-1|liczba-lista-2|liczba-ankieta">N</span> – z JSON.
+Liczby pozycji list w tekstach ręcznych: <span data-gen="liczba-lista-1|liczba-lista-2|liczba-lista-3|liczba-ankieta">N</span> – z JSON.
 Tryb przejściowy: dopóki w makiecie nie ma znacznika gen:kalk-rodzaje (stary układ kalkulatora z kafelkami grup), bloki pól są
 pomijane, a teksty ręczne sprawdzane są według starego układu; od kroku 4 obowiązują wszystkie znaczniki i nowe teksty
 (link „Listy zabiegów programu”, „Klauzula ochrony prawnej (+92 zł/rok)” z opisem i limitem, limit w stopce dialogu klauzuli,
@@ -62,7 +63,7 @@ SEP_PRZYKLADOW = '; '
 def rozbij_przyklady(t, nazwy):
     """Przykłady zabiegów „A; B” → lista nazw pozycji. Separator – średnik (weryfikacja 17.11.2026): nazwa pozycji może sama mieć
     przecinek („Masaż manualny ciała, w tym masaż głowy i twarzy; Masaż kobido” – przy przecinku czytało się to jak trzy pozycje).
-    None – pusty tekst albo element spoza nazw pozycji list nr 1 i 2."""
+    None – pusty tekst albo element spoza podanych nazw pozycji."""
     czesci = t.split(SEP_PRZYKLADOW) if t else []
     return czesci if czesci and all(c in nazwy for c in czesci) else None
 
@@ -98,8 +99,11 @@ def zabiegi_block(J):
         if lst == ['ankieta']:
             item['ankieta'] = z['pozycje'][0]['nr']
         else:
-            assert set(lst) <= {'lista-1', 'lista-2'}, (z['id'], lst)
+            assert set(lst) <= {'lista-1', 'lista-2', 'lista-3'}, (z['id'], lst)
             item['listy'] = lst
+            pdf = sorted({p['nazwa_pdf'] for p in z['pozycje'] if 'nazwa_pdf' in p})
+            if pdf:  # Q4 (WYJATKI_PDF): brzmienie z PDF – wyszukiwarka znajduje pozycję także po nim
+                item['nazwa_pdf'] = pdf[0]
         rows.append(json.dumps(item, ensure_ascii=False, separators=(',', ':')))
     body = '[\n' + ',\n'.join(rows) + '\n]'
     body = body.replace('<', '\\u003c')  # nic nie zamknie <script> przedwcześnie
@@ -215,7 +219,7 @@ def faq_dokumenty_block():
 def liczby(page, J):
     """<span data-gen="liczba-lista-1|liczba-lista-2|liczba-ankieta">N</span> – liczby pozycji z JSON (jak na oc-beauty.html)."""
     n = zm.podsumowanie(J)['pozycje']
-    for klucz in ('lista-1', 'lista-2', 'ankieta'):
+    for klucz in ('lista-1', 'lista-2', 'lista-3', 'ankieta'):
         page = re.sub(r'(<span data-gen="liczba-%s">)\d+(</span>)' % klucz, lambda m: m.group(1) + str(n[klucz]) + m.group(2), page)
     return page
 
@@ -300,15 +304,14 @@ def main():
                          r'<span class="pro-text"><strong>[^<]+</strong><span>([^<]*)</span><small>Rodzaj: ([^<]+)</small></span></a>', new)
         assert sorted((ik, k) for k, ik, _, _ in pro) == sorted(DLA_KOGO.items()), 'Dla kogo: %s' % pro
         assert all(ot.NAZWA_RODZAJU[k] == html.unescape(n).replace(NB, ' ') for k, _, _, n in pro), 'Dla kogo: podpis ≠ nazwa rodzaju z taryfy'
-        # przykłady zabiegów przy profilu: tylko dosłowne nazwy pozycji z list nr 1 i 2, rozdzielone średnikiem (zasada list 1:1, K14);
-        # przy podologu – zdanie Q1 (lista zabiegów podologicznych jest w dokumentach programu, w portalu bez pozycji)
-        nazwy_list = {z['nazwa'] for z in J['zabiegi'] if any(p['lista'] in ('lista-1', 'lista-2') for p in z['pozycje'])}
+        # przykłady zabiegów przy profilu: tylko dosłowne nazwy pozycji z listy, z której jest rodzaj działalności kafelka
+        # (regula_kategorii.listy – Q2 wariant A; podolog – lista nr 3, Q1 z 18.11.2026), rozdzielone średnikiem (zasada list 1:1, K14)
+        R = ot.T['regula_kategorii']
         for k, ik, przyk, _ in pro:
+            listy_k = [l['lista'] for l in R['listy'] if k in R[l['grupa']]]
+            nazwy_k = {zm.nazwa_pozycji(z, p) for z in J['zabiegi'] for p in z['pozycje'] if p['lista'] in listy_k}
             t = html.unescape(przyk).replace(NB, ' ')
-            if k == 'podologiczny':
-                assert t == 'Lista zabiegów podologicznych jest w dokumentach programu', 'Dla kogo (%s): %s' % (ik, t)
-            else:
-                assert rozbij_przyklady(t, nazwy_list), 'Dla kogo (%s): przykład spoza list nr 1 i 2 (nazwy 1:1): %s' % (ik, t)
+            assert listy_k and rozbij_przyklady(t, nazwy_k), 'Dla kogo (%s): przykład spoza listy %s (nazwy 1:1): %s' % (ik, listy_k, t)
         assert 'data-grupa' not in new, 'Dla kogo: dawny atrybut data-grupa'
         # D47 (zasada jednej listy, 18.11.2026): opis pola rodzajów, podpowiedź list pod chipami „Wybrane zabiegi”, FAQ, lead „Dla kogo”
         assert '<fieldset id="kalk-rodzaje" aria-describedby="rodzaje-zasada">' in new, 'D47: fieldset rodzajów bez aria-describedby="rodzaje-zasada"'
@@ -324,7 +327,7 @@ def main():
         assert 'Dodaj ochronę prawną: +%d&nbsp;zł rocznie' % doplata in new, 'dopłata przy checkboxie'
 
     # zakazane frazy (plan 6.8, K7): w blokach generatora zawsze, w całej strefie kalkulatora OC – po przebudowie (krok 4)
-    wyjatki = [n for z in J['zabiegi'] for n in z.get('dawne_nazwy', [])]
+    wyjatki = zm.wyjatki_fraz(J, W)
     nazwy = ['zabiegi-data', 'taryfa-data', 'oc-skladka', 'taryfa', 'klauzula'] + (list(BLOKI_POL) if nowy else [])
     traf = [(n, t) for n in nazwy for t in sprawdz(tekst_html(blok(new, n)), wyjatki)]
     if nowy:
@@ -340,8 +343,8 @@ def main():
             sys.exit('makieta zmieniła się w trakcie – uruchom ponownie')
         open(PAGE, 'w', encoding='utf-8').write(new)
     pod = zm.podsumowanie(J)['pozycje']
-    print('zabiegi: lista nr 1 – %d, lista nr 2 – %d, ankieta – %d; taryfa: %d kategorie × %d sumy; klauzula: 12 punktów, dopłata %d zł; '
-          'pola kalkulatora: %s – %s' % (pod['lista-1'], pod['lista-2'], pod['ankieta'], len(ot.T['kategorie']), len(ot.T['sumy']),
+    print('zabiegi: lista nr 1 – %d, lista nr 2 – %d, lista nr 3 – %d, ankieta – %d; taryfa: %d kategorie × %d sumy; klauzula: 12 punktów, '
+          'dopłata %d zł; pola kalkulatora: %s – %s' % (pod['lista-1'], pod['lista-2'], pod['lista-3'], pod['ankieta'], len(ot.T['kategorie']), len(ot.T['sumy']),
                                           doplata, 'tak' if nowy else 'krok 4', 'zapisano' if new != page else 'bez zmian'))
 
 

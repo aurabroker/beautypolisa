@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { isValidNip } from "./nip";
 // Generowane przy budowaniu z snippets/zabiegi-oc-beauty.json (wersja 2) – krotki `as const`:
-// ANKIETA_IDS – 8 pozycji a–h (g4-xx), LISTY_IDS – rekordy list nr 1 i 2 (zabieg z obu list = jeden id).
+// ANKIETA_IDS – 8 pozycji a–h (g4-xx), LISTY_IDS – rekordy list nr 1, 2 i 3 (zabieg z kilku list = jeden id).
 // Identyfikatorów wycofanych (zabiegi-oc-beauty-wycofane.json) tu nie ma – nowe zgłoszenie ich nie przyjmie.
 import { ANKIETA_IDS, LISTY_IDS } from "../content/oc/zabiegi-ids";
 
@@ -38,7 +38,7 @@ export const LegalVersions = z.object({
 // OC beauty (00, D43): klucze i wartości = CRM (crmaura program.ts: RODZAJE_GABINETU, LICZBA_OSOB, SUMY), żeby doradca
 // przeniósł odpowiedzi do APK i wniosku w CRM bez tłumaczenia (CRM bez komunikatu pomija wartości spoza swoich list).
 // Stałe: snippets/taryfa-oc-beauty.json. Taryfę (kategorię) wyznaczają rodzaje działalności – serwer liczy ją i kwotę sam,
-// funkcją quoteOc = snippets/oc-skladka.js (skladkaOc); zabiegi z list nr 1 i 2 są tylko informacją i nie zmieniają składki.
+// funkcją quoteOc = snippets/oc-skladka.js (skladkaOc); zabiegi z list nr 1–3 są tylko informacją i nie zmieniają składki.
 export const RodzajGabinetu = z.enum(["kosmetyczny", "fryzjerski", "kosmetologiczny", "podologiczny", "masaz", "tatuaz"]);
 export const LiczbaOsob = z.enum(["1-5", "6-8", "9+"]);   // osoby wykonujące zabiegi (łącznie z klientem) – pytanie APK CRM
 export const KategoriaOc = z.enum(["kosmetyczny_fryzjerski", "kosmetologiczny", "pelny"]); // taryfa = zakres na certyfikacie
@@ -57,7 +57,7 @@ export const OcCalcInput = z.object({
   // Do CRM idą jako dosłowne nazwy z ZABIEGI_ANKIETA (mapa id ↔ litera ↔ nazwa: zabiegi-oc-beauty.json → pozycje[].nr).
   surveyProcedureIds: z.array(z.enum(ANKIETA_IDS)).max(ANKIETA_IDS.length)
     .refine(bezPowtorzen, "Zabieg wybrany dwa razy").default([]),
-  // Zabiegi z list nr 1 i 2 wybrane w wyszukiwarce kalkulatora – informacja dla doradcy, bez wpływu na składkę.
+  // Zabiegi z list nr 1–3 wybrane w wyszukiwarce kalkulatora – informacja dla doradcy, bez wpływu na składkę.
   procedureIds: z.array(z.enum(LISTY_IDS)).max(LISTY_IDS.length)
     .refine(bezPowtorzen, "Zabieg wybrany dwa razy").default([]),
 }).superRefine((v, ctx) => {

@@ -4,14 +4,14 @@
   {
    "pytanie": "Co obejmuje OC dla branży beauty w programie ERGO Hestia?",
    "odpowiedz": [
-    "Program obejmuje odpowiedzialność cywilną za szkody wyrządzone osobom trzecim, w tym klientom, w związku z wykonywaniem zabiegów kosmetycznych, fryzjerskich, podologicznych i pokrewnych – w zakresie i z wyłączeniami określonymi w ogólnych warunkach ubezpieczenia oraz w warunkach programu nr {program.numer} realizowanego we współpracy z Fundacją Beauty Razem. Zabiegi objęte programem wymieniają listy zabiegów nr 1 i nr 2 w brzmieniu Aneksu nr 5; zabiegi wymagające ankiety ERGO Hestii ({ankieta.pozycji}) podlegają ocenie ubezpieczyciela. Pełny zakres znajdziesz w dokumentach OWU na stronie <a href=\"/dokumenty\">beautypolisa.eu/dokumenty</a>."
+    "Program obejmuje odpowiedzialność cywilną za szkody wyrządzone osobom trzecim, w tym klientom, w związku z wykonywaniem zabiegów kosmetycznych, fryzjerskich, podologicznych i pokrewnych – w zakresie i z wyłączeniami określonymi w ogólnych warunkach ubezpieczenia oraz w warunkach programu nr {program.numer} realizowanego we współpracy z Fundacją Beauty Razem. Zabiegi objęte programem wymieniają listy zabiegów nr 1 i nr 2 w brzmieniu Aneksu nr 5 oraz lista nr 3 – podologia (Aneks nr 5 jej nie zmienił); zabiegi wymagające ankiety ERGO Hestii ({ankieta.pozycji}) podlegają ocenie ubezpieczyciela. Pełny zakres znajdziesz w dokumentach OWU na stronie <a href=\"/dokumenty\">beautypolisa.eu/dokumenty</a>."
    ]
   },
   {
    "pytanie": "Od czego zależy składka i co jest na listach zabiegów?",
    "odpowiedz": [
     "Składka zależy od rodzaju działalności gabinetu, liczby osób wykonujących zabiegi i sumy gwarancyjnej. {reguly_kategorii} Na przykład gabinet kosmetyczny razem z gabinetem kosmetologicznym to taryfa „{kategoria.pelny}”. {zasada_jednej_listy}",
-    "Listy zabiegów programu: „{lista-1.nazwa}” ({lista-1.pozycji}) i „{lista-2.nazwa}” ({lista-2.pozycji}); część zabiegów ({wspolne}) jest na obu listach. Zabiegi wymagające ankiety ERGO Hestii ({ankieta.pozycji}) – wycena indywidualna. Lista zabiegów podologicznych jest w dokumentach programu. Wszystkie pozycje w brzmieniu Aneksu nr 5 znajdziesz w sekcji <a href=\"#zabiegi\">Listy zabiegów w programie</a>."
+    "Listy zabiegów programu: „{lista-1.nazwa}” ({lista-1.pozycji}), „{lista-2.nazwa}” ({lista-2.pozycji}) i „{lista-3.nazwa}” ({lista-3.pozycji}); część zabiegów ({wspolne}) jest na listach nr 1 i 2. Zabieg z listy nr 3 wymaga rodzaju działalności „Gabinet podologiczny” – taryfa pełna. Zabiegi wymagające ankiety ERGO Hestii ({ankieta.pozycji}) – wycena indywidualna. Wszystkie pozycje w brzmieniu z załączników do programu znajdziesz w sekcji <a href=\"#zabiegi\">Listy zabiegów w programie</a>."
    ]
   },
   {

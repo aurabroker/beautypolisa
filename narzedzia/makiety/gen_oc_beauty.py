@@ -8,15 +8,20 @@
                                        # bez znacznika GEN:taryfa – dziś kończy się błędem „brak znacznika”)
 
 Bloki: jsonld, zabiegi-skok, zabiegi, zabiegi-reguly, taryfa, klauzula, faq; poza blokami – liczby pozycji list w elementach
-data-gen="liczba-lista-1", "liczba-lista-2", "liczba-ankieta" oraz słowo „pozycja” uzgodnione z liczbą w data-gen="pozycje-<lista>".
+data-gen="liczba-lista-1", "liczba-lista-2", "liczba-lista-3", "liczba-ankieta" oraz słowo „pozycja” uzgodnione z liczbą
+w data-gen="pozycje-<lista>".
 Zasada jednej listy (D47, oc_taryfa.ZASADA_JEDNEJ_LISTY) – w GEN:zabiegi-reguly i w FAQ (pole {zasada_jednej_listy}); asercja dosłownego brzmienia.
-Źródła (docs/koncepcja/snippets/): zabiegi-oc-beauty.json (wersja 2: listy nr 1 i 2 z PDF Aneksu nr 5, ankieta a–h, podologia –
-dokument) i zabiegi-oc-beauty-wycofane.json (aliasy kotwic), taryfa-oc-beauty.json (stawki, dopłata, ochrona prawna, zdania CRM),
+Źródła (docs/koncepcja/snippets/): zabiegi-oc-beauty.json (wersja 2: listy nr 1 i 2 z PDF Aneksu nr 5, lista nr 3 – podologia
+z PDF Załącznika nr 3 (Q1, 18.11.2026), ankieta a–h) i zabiegi-oc-beauty-wycofane.json (aliasy kotwic), taryfa-oc-beauty.json
+(stawki, dopłata, ochrona prawna, zdania CRM),
 faq-oc-beauty.json (pytania), klauzula-ochrona-prawna.json, schema-produkt-oc-beauty.json, schema-home.json.
 
 Kotwice (plan 1.5, uwaga K2): <li id="<slug>"> przy pierwszym wystąpieniu zabiegu, <li id="<slug>-lista-2"> przy drugim;
-dawne slugi, #grupa-1…4 i slugi wycofanych pozycji podologicznych – puste elementy <span class="z-alias" id="…"></span>
-BEZ atrybutu hidden (element z hidden nie przyjmuje przewinięcia do #fragmentu).
+dawne slugi (także przywróconych pozycji listy nr 3 i „metaterapia” – Q4), #grupa-1…4 i slugi pozycji z archiwum wycofanych
+(→ sekcja #podologia) – puste elementy <span class="z-alias" id="…"></span> BEZ atrybutu hidden (element z hidden nie przyjmuje
+przewinięcia do #fragmentu).
+Wyjątek od brzmienia 1:1 (Q4, zabiegi_model.WYJATKI_PDF): pozycja z pozycje[].nazwa_pdf ma nazwę z pliku i przypis
+<span class="z-pdf" data-nazwa-pdf="…">(w PDF programu: »…«)</span> (filtr listy szuka też po brzmieniu z PDF).
 Zakazane frazy (plan 6.8, uwaga K7) – sprawdzane w blokach tego generatora (oc_frazy.py).
 Polska typografia (raport 16, 3.1): widoczny tekst bloków przez typografia.py (twarde spacje po jednoliterowych wyrazach, „nr 1”,
 „poz. 5”, „8 pozycji”, „5 osób”, półpauza zamiast pauzy); brzmienie list, klauzuli i zdań CRM bez zmian, FAQPage (JSON-LD) –
@@ -38,7 +43,6 @@ PAGE = V3 / 'oc-beauty.html'
 SCHEMA_FAQ = SNIP / 'schema-faq-oc-beauty.json'
 TEMPLATE = Path(__file__).with_name('gen_oc_beauty.szablon.html')
 URL = 'https://beautypolisa.eu/ubezpieczenia/oc-beauty'
-KONTAKT = 'makieta-v3.html?produkt=oc-beauty#kontakt'
 OPIS_STRONY = ('OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, '
                'sumy 100–300 tys. zł, stała taryfa. Oblicz składkę.')  # = meta description i og:description (plan, rozdz. 3; check())
 
@@ -67,7 +71,7 @@ K = load('klauzula-ochrona-prawna.json')
 S = load('schema-produkt-oc-beauty.json')
 H = load('schema-home.json')
 F = load('faq-oc-beauty.json')
-LISTY_NUM = [l for l in Z['listy'] if l.get('numer')]           # listy nr 1 i 2 (numery pozycji z PDF)
+LISTY_NUM = [l for l in Z['listy'] if l.get('numer')]           # listy nr 1, 2 i 3 (numery pozycji z PDF)
 ANKIETA = zm.ankieta(Z)                                         # jedna mapa a–h: litera, id, nazwa, slug
 LICZBY = {l['klucz']: len(zm.pozycje_listy(Z, l['klucz'])) for l in Z['listy']}
 
@@ -188,6 +192,22 @@ def _alias(i, ind):
     return f'{ind}<span class="z-alias" id="{e(i)}"></span>'
 
 
+# opis pod nazwą listy (poza nagłówkiem z PDF)
+OPIS_LISTY = {
+    'ankieta': 'Przy tych zabiegach całą składkę wycenia indywidualnie ubezpieczyciel na podstawie ankiety.',
+    'lista-3': 'Aneks nr 5 tej listy nie zmienił – zmienił tylko listy nr 1 i 2. Zabieg z listy nr 3 wymaga rodzaju działalności '
+               '„Gabinet podologiczny” (taryfa pełna).',
+}
+
+
+def przypis_pdf(p):
+    """Q4 (WYJATKI_PDF): przypis z brzmieniem pozycji w PDF – na stronie nazwa poprawiona, obok brzmienie dokumentu."""
+    if 'nazwa_pdf' not in p:
+        return ''
+    return (f' <span class="z-pdf" data-nazwa-pdf="{e(p["nazwa_pdf"])}">'
+            f'{ty.esc("(w PDF programu: »%s«)" % p["nazwa_pdf"])}</span>')
+
+
 def block_listy():
     kot, poz = _wystapienia()
     pierwsze = {z['id']: z['slug'] for z in Z['zabiegi']}
@@ -201,7 +221,7 @@ def block_listy():
         dok = ' zlista--dokument' if not n else ''
         out.append(f'<section class="zlista{dok} glass glass--tint" id="{e(a)}" aria-labelledby="{e(a)}-tytul"{etyk}>')
         out += [_alias(d, '  ') for d in l.get('dawne_kotwice', [])]
-        if k == 'podologia':  # aliasy slugów wycofanych pozycji podologicznych (archiwum) – prowadzą do tej sekcji
+        if a == zm.KOTWICA_WYCOFANYCH:  # aliasy slugów pozycji z archiwum wycofanych – prowadzą do sekcji listy nr 3 (#podologia)
             out += [_alias(w['slug'], '  ') for w in WYC['wycofane']]
         out.append('  <div class="zlista-head">')
         out.append('    <div class="zlista-title">')
@@ -214,15 +234,14 @@ def block_listy():
         else:
             out.append('      <p class="eyebrow">Dokumenty programu</p>')
         out.append(f'      <h3 id="{e(a)}-tytul">{ty.esc(l["nazwa"])}</h3>')
-        if k == 'ankieta':
-            out.append('      <p class="zlista-desc">%s</p>' % ty.esc('Przy tych zabiegach całą składkę wycenia indywidualnie ubezpieczyciel na podstawie ankiety.'))
-        elif not n:  # podologia (decyzja Q1): bez listy pozycji – informacja i kontakt
-            out.append('      <p class="zlista-desc">Lista zabiegów podologicznych jest w&nbsp;dokumentach programu. '
-                       f'<a href="{KONTAKT}">Zapytaj doradcę o&nbsp;listę zabiegów podologicznych</a>.</p>')
+        if k in OPIS_LISTY:
+            out.append('      <p class="zlista-desc">%s</p>' % ty.esc(OPIS_LISTY[k]))
         out.append('    </div>')
         if l.get('dokument'):
             nr = ('&nbsp;nr&nbsp;%d' % l['numer']) if l.get('numer') else ''  # spacje twarde: „nr 2” i „nr 5” bez łamania (390 px)
-            out.append(f'    <p class="zlista-doc"><a class="link-lux" href="{e(l["dokument"])}">Pobierz listę{nr} (PDF, Aneks&nbsp;nr&nbsp;5)</a></p>')
+            # „Aneks nr 5” tylko przy listach w brzmieniu aneksu (nr 1 i 2); lista nr 3 – Załącznik nr 3 bez zmian (Q1)
+            aneks = ', Aneks&nbsp;nr&nbsp;5' if l['dokument'].endswith('-aneks-5.pdf') else ''
+            out.append(f'    <p class="zlista-doc"><a class="link-lux" href="{e(l["dokument"])}">Pobierz listę{nr} (PDF{aneks})</a></p>')
         out.append('  </div>')
         if n:
             litery = l.get('numeracja') == 'litery'
@@ -232,6 +251,7 @@ def block_listy():
             out.append('    <ol class="zlist"%s>' % (' type="a"' if litery else ''))
             for idx, (nr, nazwa, z) in enumerate(items, 1):
                 kotw = kot[(z['id'], k)]
+                poz_k = next(p for p in z['pozycje'] if p['lista'] == k)
                 aliasy = ''.join(f'<span class="z-alias" id="{e(s)}"></span>' for s in z.get('dawne_slugi', []) if kotw == pierwsze[z['id']])
                 znak = f'{nr})' if litery else f'{nr}.'
                 inne = ''
@@ -240,7 +260,7 @@ def block_listy():
                         inne += (f' <a class="z-inna" href="#{e(kot[(z["id"], lst)])}">także na liście nr&nbsp;{L[lst]["numer"]}, '
                                  f'poz.&nbsp;{nr2}</a>')
                 out.append(f'      <li id="{e(kotw)}" value="{idx if litery else nr}">{aliasy}<span class="z-nr">{znak}</span> '
-                           f'<span class="z-name">{ty.esc(nazwa)}</span>{inne}</li>')
+                           f'<span class="z-name">{ty.esc(nazwa)}</span>{przypis_pdf(poz_k)}{inne}</li>')
             out.append('    </ol>')
             out.append('    <p class="zback"><a class="link-quiet" href="#zabiegi">Wróć na początek listy</a></p>')
             out.append('  </details>')
@@ -336,7 +356,7 @@ def block_jsonld():
 BLOCKS = {'jsonld': block_jsonld, 'zabiegi-skok': block_jump, 'zabiegi': block_listy,
           'zabiegi-reguly': block_rules, 'taryfa': block_taryfa, 'klauzula': block_clause, 'faq': block_faq}
 # data-gen="…" → liczba pozycji listy; minimalna liczba znaczników na stronie
-LICZNIKI = {'liczba-lista-1': ('lista-1', 2), 'liczba-lista-2': ('lista-2', 2), 'liczba-ankieta': ('ankieta', 1)}
+LICZNIKI = {'liczba-lista-1': ('lista-1', 2), 'liczba-lista-2': ('lista-2', 2), 'liczba-lista-3': ('lista-3', 2), 'liczba-ankieta': ('ankieta', 1)}
 
 
 def inject(src):
@@ -357,7 +377,7 @@ def inject(src):
         if k < minimum:
             sys.exit(f'za mało znaczników data-gen="{dg}" ({k}, minimum {minimum})')
     # data-gen="pozycje-<lista>" – słowo „pozycja” w formie uzgodnionej z liczbą pozycji tej listy (np. tekst dla czytnika ekranu
-    # po „49 + 63” w hero: rzeczownik uzgadnia się z ostatnią liczbą – „63 pozycje”)
+    # po „49 + 63 + 41” w hero: rzeczownik uzgadnia się z ostatnią liczbą – „41 pozycji”)
     for lst, n in LICZBY.items():
         src = re.sub(r'(<[a-z]+ data-gen="pozycje-%s"[^>]*>)[^<]*(</[a-z]+>)' % re.escape(lst),
                      lambda m, n=n: f'{m.group(1)} {plural(n, "pozycja", "pozycje", "pozycji")}{m.group(2)}', src)
@@ -406,6 +426,14 @@ def check(src):
         ocz = [(str(i if isinstance(nr, str) else nr), (f'{nr})' if isinstance(nr, str) else f'{nr}.'), ty.esc(n))
                for i, (nr, n, _) in enumerate(zm.pozycje_listy(Z, l['klucz']), 1)]
         assert li == ocz, f'lista {l["klucz"]}: pozycje na stronie ≠ JSON'
+        # Q4: przypis z brzmieniem PDF przy pozycjach z nazwa_pdf (i tylko przy nich)
+        for _, _, z in zm.pozycje_listy(Z, l['klucz']):
+            p = next(q for q in z['pozycje'] if q['lista'] == l['klucz'])
+            ma = f'data-nazwa-pdf="{e(p["nazwa_pdf"])}">{ty.esc("(w PDF programu: »%s«)" % p["nazwa_pdf"])}</span>' if 'nazwa_pdf' in p else None
+            if ma:
+                assert ma in sek.group(1), f'Q4: brak przypisu „w PDF programu” przy {z["id"]}'
+        assert sek.group(1).count('class="z-pdf"') == sum(1 for _, _, z in zm.pozycje_listy(Z, l['klucz'])
+                                                         for p in z['pozycje'] if p['lista'] == l['klucz'] and 'nazwa_pdf' in p)
         assert 'bp-termin' not in sek.group(1), f'lista {l["klucz"]}: oznaczenie pojęcia w nazwie pozycji (K3)'
     assert 'data-syn' not in src and 'z-via' not in src, 'lista 1:1: bez synonimów'
     # klauzula słowo w słowo (z polską typografią – twarde spacje nie zmieniają brzmienia)
@@ -414,7 +442,7 @@ def check(src):
         for w in p.get('wyliczenie', []):
             assert ty.esc(w) in src
     # zakazane frazy (6.8, K7) w blokach generatora; wyjątki: dawne brzmienia ankiety, nazwy z archiwum wycofanych
-    wyjatki = [n for z in Z['zabiegi'] for n in z.get('dawne_nazwy', [])] + [w['nazwa'] for w in WYC['wycofane']]
+    wyjatki = zm.wyjatki_fraz(Z, WYC)
     traf = [(n, t) for n, b in B.items() for t in sprawdz(tekst_html(b), wyjatki)]
     assert not traf, '\n'.join(raport('oc-beauty.html GEN:' + n, [t]) for n, t in traf)
     # cała strona – słowa, których nie było już przed Aneksem nr 5 (dawny zestaw)

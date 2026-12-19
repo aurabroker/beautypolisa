@@ -2,7 +2,7 @@
 
 > **Zakres i metoda.** Pliki w katalogu głównym repozytorium `aurabroker/beautypolisa`; kod niezmieniony od commitu `91a5f88` (7.10.2026), przegląd wykonany na rewizji `eec7a28` (8.11.2026) – wszystkie numery linii odnoszą się do tego stanu. Metoda: lektura statyczna i `grep`, bez uruchamiania stron w przeglądarce (stąd K6 oznaczone jako hipoteza); konfiguracja Supabase i Cloudflare oceniana wyłącznie wg `01-audyt-stanu-obecnego.md`. Pracochłonności oraz koszty wdrożenia i infrastruktury w dokumencie są szacunkami; składki podajemy wg taryfy programu.
 >
-> **Uwaga (15.11.2026, OC po Aneksie nr 5):** reguła grup ryzyka zabiegów, lista 117 zabiegów w czterech grupach i zaokrąglenie składki OC do złotówki, opisane w tym dokumencie, są zastąpione przez decyzję D43 w 00 (listy zabiegów nr 1 i 2 oraz zabiegi wymagające ankiety w brzmieniu Aneksu nr 5, taryfa według rodzaju działalności jak w CRM, kwota do grosza; zmienione 16.11.2026 (00, D45): kategoria przy rodzajach z obu list – pełna taryfa). Treść poniżej zostaje bez zmian jako zapis stanu z dnia przeglądu.
+> **Uwaga (15.11.2026, OC po Aneksie nr 5):** reguła grup ryzyka zabiegów, lista 117 zabiegów w czterech grupach i zaokrąglenie składki OC do złotówki, opisane w tym dokumencie, są zastąpione przez decyzję D43 w 00 (listy zabiegów nr 1 i 2 oraz zabiegi wymagające ankiety w brzmieniu Aneksu nr 5, taryfa według rodzaju działalności jak w CRM, kwota do grosza; zmienione 16.11.2026 (00, D45): kategoria przy rodzajach z obu list – pełna taryfa; od 18.11.2026 (00, Q1, D43 c) także lista nr 3 – podologia, 41 pozycji z Załącznika nr 3, którego Aneks nr 5 nie zmienił – dawna gr. 3 nie jest wycofana). Treść poniżej zostaje bez zmian jako zapis stanu z dnia przeglądu.
 
 **TL;DR**
 

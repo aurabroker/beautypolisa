@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Generuje w strefa/dam-prace.html bloki zabiegów z snippets/zabiegi-oc-beauty.json (wersja 2, Aneks nr 5)
-i archiwum snippets/zabiegi-oc-beauty-wycofane.json (bez ręcznego przepisywania):
+"""Generuje w strefa/dam-prace.html bloki zabiegów z snippets/zabiegi-oc-beauty.json (wersja 2: listy nr 1 i 2 – Aneks nr 5,
+lista nr 3 – podologia, Q1 z 18.11.2026) i archiwum snippets/zabiegi-oc-beauty-wycofane.json (bez ręcznego przepisywania):
   <!-- gen:zabiegi-data -->              <script type="application/json" id="zabiegi-data"> –
-                                         {"listy":[{klucz,nazwa,liczba}],"zabiegi":[{id,nazwa,listy}],"wycofane":[{id,nazwa}]}
-                                         (zabiegi – kolejność pierwszego wystąpienia: lista nr 1, lista nr 2, ankieta a–h;
-                                         wycofane – tylko do wyświetlania nazw w ogłoszeniach, które już je mają)
+                                         {"listy":[{klucz,nazwa,liczba}],"zabiegi":[{id,nazwa,listy[,nazwa_pdf]}],"wycofane":[{id,nazwa}]}
+                                         (zabiegi – kolejność pierwszego wystąpienia: lista nr 1, 2, 3, ankieta a–h; nazwa_pdf –
+                                         brzmienie PDF przy wyjątku Q4, wyszukiwarka okna szuka też po nim; wycofane – tylko do
+                                         wyświetlania nazw w ogłoszeniach, które już je mają; id przywrócone na listę nr 3 są aktywne)
   <!-- gen:zabiegi-checkboxy:KLUCZ [checked="g1-01 g2-13"] -->
                                          statyczne checkboxy (name="zabieg", value=id) w <details> per lista – lista nr 1,
-                                         lista nr 2, zabiegi wymagające ankiety; pozycja z obu list jest w obu sekcjach z tym
+                                         lista nr 2, lista nr 3, zabiegi wymagające ankiety; pozycja z list nr 1 i 2 jest w obu sekcjach z tym
                                          samym value (skrypt strony synchronizuje zaznaczenie, serwer usuwa powtórzenia);
                                          działają bez JS jako zwykły formularz (GET ?zabieg=g2-12&zabieg=… albo POST);
                                          checked = wybór w makiecie (zaznacza każde wystąpienie); wycofanych nie ma w wyborze
@@ -33,7 +34,7 @@ ROOT = str(pathlib.Path(__file__).resolve().parents[2] / 'docs/koncepcja')  # re
 PAGE = ROOT + '/design/v3/strefa/dam-prace.html'
 MAX_W_OGLOSZENIU = 30
 DOPISEK_WYCOFANE = 'pozycja wycofana z listy'
-LISTY_WYBORU = ('lista-1', 'lista-2', 'ankieta')  # podologia – bez pozycji (dokument programu)
+LISTY_WYBORU = ('lista-1', 'lista-2', 'lista-3', 'ankieta')  # lista nr 3 – podologia (Q1, 18.11.2026)
 
 
 def esc(s):
@@ -70,10 +71,18 @@ def load():
     return J, W, sekcje
 
 
+def wiersz_zabiegu(z):
+    """{id, nazwa, listy} (+ nazwa_pdf przy wyjątku Q4 – zabiegi_model.WYJATKI_PDF)."""
+    r = {'id': z['id'], 'nazwa': z['nazwa'], 'listy': [p['lista'] for p in z['pozycje']]}
+    pdf = [p['nazwa_pdf'] for p in z['pozycje'] if 'nazwa_pdf' in p]
+    if pdf:
+        r['nazwa_pdf'] = pdf[0]
+    return r
+
+
 def data_block(J, W, sekcje):
     listy = [{'klucz': s['klucz'], 'nazwa': s['nazwa'], 'liczba': len(s['pozycje'])} for s in sekcje]
-    rows = [json.dumps({'id': z['id'], 'nazwa': z['nazwa'], 'listy': [p['lista'] for p in z['pozycje']]},
-                       ensure_ascii=False, separators=(',', ':')) for z in J['zabiegi']]
+    rows = [json.dumps(wiersz_zabiegu(z), ensure_ascii=False, separators=(',', ':')) for z in J['zabiegi']]
     wyc = [json.dumps({'id': w['id'], 'nazwa': w['nazwa']}, ensure_ascii=False, separators=(',', ':')) for w in W['wycofane']]
     body = ('{"listy":' + json.dumps(listy, ensure_ascii=False, separators=(',', ':'))
             + ',\n"zabiegi":[\n' + ',\n'.join(rows) + '\n],\n"wycofane":[\n' + ',\n'.join(wyc) + '\n]}')
@@ -179,7 +188,7 @@ def main():
     # spójność tekstów pisanych ręcznie z danymi
     assert 'maks.&nbsp;%d' % MAX_W_OGLOSZENIU in new, 'limit zabiegów w etykiecie pól formularzy'
     # zakazane frazy (plan 6.8, K7) – tylko w blokach tego generatora; wyjątki: nazwy z archiwum wycofanych, dawne brzmienia ankiety
-    wyjatki = list(wycofane.values()) + [n for z in J['zabiegi'] for n in z.get('dawne_nazwy', [])]
+    wyjatki = zm.wyjatki_fraz(J, W)
     traf = [t for b in bloki_gen(new) for t in sprawdz(tekst_html(b), wyjatki)]
     assert not traf, raport('dam-prace.html (bloki gen)', traf)
     if check:

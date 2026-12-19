@@ -8,8 +8,9 @@ zasada IDD, „do potwierdzenia” w innych produktach) – dlatego tego modułu
 
 Wyjątki (K7 i 6.8):
   * aliasy kotwic (dawne slugi, #grupa-N) – atrybuty id, nie tekst; funkcja tekst_html() usuwa znaczniki z atrybutami;
-  * dawne brzmienia pozycji ankiety (pole dawne_nazwy) i nazwy pozycji z archiwum wycofanych (np. g3-25 „Profilaktyka
-    i zabiegi u osób z grup ryzyka”) – przekazywane jako `wyjatki` (dokładne napisy, wycinane przed sprawdzeniem);
+  * brzmienie pozycji list (1:1 z PDF – np. lista nr 3 poz. 31 „Profilaktyka, edukacja i zabiegi u osób z grup ryzyka”),
+    dawne brzmienia pozycji ankiety (pole dawne_nazwy) i nazwy pozycji z archiwum (wycofane i przywrócone) – przekazywane jako
+    `wyjatki` (dokładne napisy, wycinane przed sprawdzeniem; zabiegi_model.wyjatki_fraz);
   * zwroty przeczące: „bez rekomendacji”, „nie rekomendujemy”, „nie polecamy”;
   * „podgrupa N” (EZB) – wzorzec grup wymaga początku wyrazu.
 

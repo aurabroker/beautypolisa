@@ -2,8 +2,8 @@
  "$comment": "Dokumenty przedumowne i pomocnicze produktów portalu BeautyPolisa zebrane 13.11.2026 z publicznych repozytoriów zleceniodawcy (płytkie klony, tylko odczyt) i z publicznego serwisu utratadochodu.pl. Pliki leżą w docs/koncepcja/design/v3/dokumenty/<produkt>/ pod nazwami ASCII. „dokumenty” zawiera wyłącznie pliki skopiowane do repozytorium (laczna_liczba_plikow = długość tej tablicy; sciezka, sha256 i rozmiar_bajty zawsze niepuste). Dokumenty, których nie kopiujemy (np. OWU NNW – zostaje przekierowanie), są w „linki_zewnetrzne”: bez sciezka/sha256/rozmiaru, tylko opis i publiczny adres. sha256 i rozmiar dotyczą kopii w repozytorium (identycznej ze źródłem). „zrodlo” to repo/ścieżka (branzowe – gałąź ezb-najnowsza) albo publiczny URL. Typy: owu | karta-produktu | ipid | lista-zabiegow | ankieta | informacja-o-dystrybutorze | inne. obowiazuje_od: pełna data ISO (RRRR-MM-DD) z treści dokumentu; null, gdy dokument jej nie podaje albo podaje tylko miesiąc – wtedy oznaczenie z dokumentu jest w polu data_dokumentu (np. „lipiec 2026”). „brakujace” ma tę samą kolejność co tabela w §5 opisu. Opis, braki i rozbieżności: docs/koncepcja/13-przeniesienie-formularzy/dokumenty-produktowe.md.",
  "stan_na": "2026-11-13",
  "katalog": "docs/koncepcja/design/v3/dokumenty",
- "laczna_liczba_plikow": 24,
- "laczny_rozmiar_bajty": 11009607,
+ "laczna_liczba_plikow": 25,
+ "laczny_rozmiar_bajty": 11104486,
  "dokumenty": [
   {
    "produkt": "ergo-razem",
@@ -389,6 +389,22 @@
   },
   {
    "produkt": "oc-beauty",
+   "typ": "lista-zabiegow",
+   "tytul": "Załącznik nr 3 do Programu Ubezpieczenia OC nr WA50/003353/24/A – Lista zabiegów – podologia",
+   "kod_wersja": "Program WA50/003353/24/A, zał. nr 3 (Aneks nr 5 go nie zmienił)",
+   "ubezpieczyciel": "Sopockie Towarzystwo Ubezpieczeń ERGO Hestia S.A.",
+   "obowiazuje_od": null,
+   "sciezka": "docs/koncepcja/design/v3/dokumenty/oc-beauty/lista-zabiegow-nr-3-podologia.pdf",
+   "zrodlo": "plik przekazany przez zleceniodawcę 18.11.2026 („Lista 3 – podologia”)",
+   "zrodlo_url_publiczny": null,
+   "rozmiar_bajty": 94879,
+   "sha256": "def66687874f80b64c7cfbc293a1d9f801c0da4db3d1e3b98a9f287971267e34",
+   "strony": 2,
+   "pdf_utworzono": "Wed Oct 15 09:04:13 2025 UTC",
+   "uwagi": "41 pozycji. Lista bez zmian w Aneksie nr 5 – aneks zmienił tylko listy nr 1 i 2 (decyzja zleceniodawcy z 18.11.2026: 00, Q1 i D43 lit. c). Nagłówek w PDF: „Lista zabiegów - podologia” (z łącznikiem; w portalu z półpauzą). W samym PDF daty brak. W CRM tylko odnośnik do dokumentu „Lista zabiegów – podologiczne” w zewnętrznym narzędziu mailingowym (crmaura/src/lib/server/plikiPubliczne.ts:54). Metadane autora zawierają nazwisko – wyczyścić przed publikacją."
+  },
+  {
+   "produkt": "oc-beauty",
    "typ": "ankieta",
    "tytul": "Ankieta ubezpieczeniowa do Programu Ubezpieczenia Odpowiedzialności Cywilnej nr WA50/003353/24/A dla gabinetów kosmetologicznych wnioskujących o objęcie zakresem ubezpieczenia szkód wyrządzonych w następstwie wykonywania zabiegów, o których mowa w p 2.",
    "kod_wersja": "Program WA50/003353/24/A, ankieta pkt 2 (brzmienie sprzed Aneksu nr 5)",
@@ -441,14 +457,6 @@
    "gdzie_szukano": "crmaura/src/lib/server/plikiPubliczne.ts:60 (zrodlo: null)",
    "od_kogo": "Zleceniodawca",
    "blokuje": true
-  },
-  {
-   "produkt": "oc-beauty",
-   "typ": "lista-zabiegow",
-   "dokument": "Lista zabiegów – podologiczne",
-   "gdzie_szukano": "crmaura/src/lib/server/plikiPubliczne.ts:54 – tylko adres w zewnętrznym narzędziu mailingowym; pliku w repo brak; pliki.auraexpert.pl niedostępny z tego środowiska",
-   "od_kogo": "Zleceniodawca",
-   "blokuje": false
   },
   {
    "produkt": "oc-beauty",

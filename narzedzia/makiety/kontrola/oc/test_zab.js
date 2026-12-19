@@ -1,6 +1,7 @@
 // Kalkulator OC na makieta-v3.html po Aneksie nr 5 (krok 4): wyszukiwarka zabiegów (combobox ARIA 1.2: klawiatura, mysz, Esc,
-// brak wyników), chipy „Wybrane zabiegi” (wybór z list nr 1 i 2 nie zaznacza rodzaju i nie zmienia składki), pozycja a–h
-// z wyszukiwarki, przekazanie do formularza kontaktu, dialog klauzuli słowo w słowo, odnośnik z FAQ, bez JS.
+// brak wyników), chipy „Wybrane zabiegi” (wybór z list nr 1–3 nie zaznacza rodzaju i nie zmienia składki), pozycja a–h
+// z wyszukiwarki, lista nr 3 (Q1 z 18.11.2026: „pedicure podolog” → plakietka „Lista nr 3”), Q4 („metaterapia” → „Mezoterapia”
+// z brzmieniem z PDF), przekazanie do formularza kontaktu, dialog klauzuli słowo w słowo, odnośnik z FAQ, bez JS.
 // Szerokości 1440 i 390. Zrzuty: kontrola/wyniki/oc/. Uruchom: node narzedzia/makiety/kontrola/oc/test_zab.js (kod 1 przy błędzie)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -56,7 +57,19 @@ const bledy = [];
     ma('„laminowanie wlosow” → Laminowanie włosów', (await p.locator('#zab-lista [role=option]').allTextContents()).some((o) => o.replace(/\u00a0/g, ' ').startsWith('Laminowanie włosów')));
     // weryfikacja, runda 2: odnośniki poza listą podpowiedzi; Tab zamyka listę (wzorzec APG combobox) i nie zostawia aktywnej opcji
     ma('odnośniki poza listą podpowiedzi', (await p.locator('#zab-pop a').count()) === 0 && (await p.locator('#zab-wszystkie').count()) === 0);
-    ma('odnośnik do sekcji Podologia pod polem', (await p.locator('#zab-search > .zab-more #zab-podologia').getAttribute('href')) === 'oc-beauty.html#podologia');
+    // Q1 (18.11.2026): lista nr 3 jest w wyszukiwarce – bez dawnego odnośnika „Zabiegi podologiczne – lista w dokumentach programu”
+    ma('bez dawnego odnośnika do sekcji Podologia pod polem', (await p.locator('#zab-podologia, #zab-search .zab-more').count()) === 0);
+    await p.locator('#zab-q').fill(''); await p.keyboard.type('pedicure podolog');
+    const pod = (await p.locator('#zab-lista [role=option]').allTextContents()).map((x) => x.replace(/\u00a0/g, ' '));
+    ma('„pedicure podolog” → Pedicure podologiczny (medyczny) całościowy, plakietka „Lista nr 3”', pod.some((o) => o.startsWith('Pedicure podologiczny (medyczny) całościowy') && o.endsWith('Lista nr 3')));
+    // Q4: „metaterapia” (brzmienie z PDF) → „Mezoterapia” z brzmieniem z PDF w opcji; „mezoterapia” → bez dopisku
+    await p.locator('#zab-q').fill(''); await p.keyboard.type('metaterapia');
+    const met = (await p.locator('#zab-lista [role=option]').allTextContents()).map((x) => x.replace(/\u00a0/g, ' '));
+    ma('„metaterapia” → Mezoterapia (w PDF programu: »Metaterapia«), Lista nr 2', met.length === 1 && met[0].startsWith('Mezoterapia (w PDF programu: »Metaterapia«)') && met[0].endsWith('Lista nr 2'));
+    await p.locator('#zab-q').fill(''); await p.keyboard.type('mezoterapia');
+    const mez = (await p.locator('#zab-lista [role=option]').allTextContents()).map((x) => x.replace(/\u00a0/g, ' '));
+    ma('„mezoterapia” → także „Mezoterapia” (bez dopisku z PDF)', mez.includes('Mezoterapia, Lista nr 2'));
+    await p.locator('#zab-q').fill(''); await p.keyboard.type('laminowanie wlosow');
     await p.keyboard.press('ArrowDown');
     await p.keyboard.press('Tab');
     const poTab = await p.evaluate(() => { const q = document.getElementById('zab-q'), pop = document.getElementById('zab-pop'), a = document.activeElement;
@@ -79,9 +92,9 @@ const bledy = [];
     await p.waitForTimeout(600);
     const brak = await p.locator('#zab-brak').textContent();
     log('brak', brak);
-    ma('brak wyników: komunikat i odnośniki', (await p.locator('#zab-brak').isVisible()) && brak.startsWith('Zabiegu „xyzzy” nie ma na listach zabiegów programu.') && (await p.locator('#zab-brak a').count()) === 3);
-    // Q1: zabiegów podologicznych nie ma w wyszukiwarce – stałe zdanie i odnośnik do sekcji Podologia (bez oceny zakresu)
-    ma('brak wyników: zdanie o liście podologicznej i odnośnik', brak.replace(/\u00a0/g, ' ').includes('Lista zabiegów podologicznych jest w dokumentach programu') && (await p.locator('#zab-brak a[href="oc-beauty.html#podologia"]').count()) === 1);
+    ma('brak wyników: komunikat i odnośniki', (await p.locator('#zab-brak').isVisible()) && brak.startsWith('Zabiegu „xyzzy” nie ma na listach zabiegów programu.') && (await p.locator('#zab-brak a').count()) === 2);
+    // Q1 rozstrzygnięte (18.11.2026): lista nr 3 jest w wyszukiwarce – bez zdania „Zabiegów podologicznych nie ma w wyszukiwarce”
+    ma('brak wyników: bez zdania o liście podologicznej', !/podologi/i.test(brak) && (await p.locator('#zab-brak a[href="oc-beauty.html#podologia"]').count()) === 0);
     // „zapytaj doradcę” ustawia temat formularza (a[data-produkt] – jak inne odnośniki kalkulatora do #kontakt)
     ma('brak wyników: „zapytaj doradcę” z tematem OC', (await p.locator('#zab-brak a[href="#kontakt"]').getAttribute('data-produkt')) === 'oc-beauty');
     await p.locator('#zab-brak a[href="#kontakt"]').click(); await p.waitForTimeout(300);
