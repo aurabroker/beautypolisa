@@ -1,4 +1,7 @@
 // Strona główna (makieta-v3.html) – stan kalkulatorów i formularza kontaktu (raport 16, rozdz. 3.3; 17.11.2026):
+//   0. hero (00, Q14 (8) – decyzja zleceniodawcy z 21.12.2026 „zostaje 400”): widoczny tekst mówi wyłącznie o OC gabinetu – lead „OC gabinetu
+//      w programie z ERGO Hestią od 400 zł rocznie.”, liczby „od 400 zł” i „100–300 tys. zł” (taryfa-oc-beauty.json), bez najniższej składki OC
+//      (wariant bez działalności); trzecia liczba bez „stałej” taryfy (00, Q6); najniższa składka OC zostaje na kaflu i w przełączniku;
 //   1. powrót „wstecz” bez bfcache: pola przywrócone bez zdarzenia change → pageshow przelicza OC i Tax (wynik = zaznaczenie),
 //      a formularz kontaktu dostaje właściwy tekst „co dalej” (syncCalc); od 21.12.2026 (Q14) także odpowiedź „Nie” na pytanie
 //      o działalność gospodarczą (kwota wariantu, pola gabinetu ukryte);
@@ -11,6 +14,7 @@
 //      role=alert z następnym krokiem), podziękowanie po sukcesie; długi tekst bez spacji nie rozpycha strony (320 px).
 // Uruchom: node narzedzia/makiety/kontrola/strony/t_glowna_stan.js (kod 1 przy błędzie). Bez zrzutów.
 const { chromium } = require('playwright');
+const fs = require('fs');
 const path = require('path');
 // MAKIETA=<ścieżka> – inna kopia strony głównej (np. test mutacyjny); domyślnie makieta z repozytorium
 const URL = 'file://' + (process.env.MAKIETA ? path.resolve(process.env.MAKIETA) : path.resolve(__dirname, '../../../../docs/koncepcja/design/v3/makieta-v3.html'));
@@ -23,6 +27,24 @@ const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+
+  // 0. hero – wyłącznie OC gabinetu (Q14 (8)), bez „stałej” taryfy (Q6); oczekiwania z taryfy, nie ze strony
+  const T = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../../docs/koncepcja/snippets/taryfa-oc-beauty.json'), 'utf8'));
+  const odGab = Math.min(...T.kategorie.flatMap((k) => Object.values(k.skladka))), odOc = T.bez_dzialalnosci.skladka;
+  const sumy = `${Math.min(...T.sumy) / 1000}–${Math.max(...T.sumy) / 1000}${NB}tys.${NB}zł`;
+  await p.goto(URL, { waitUntil: 'load' });
+  const h = await p.evaluate(() => {
+    const e = document.querySelector('main .scene--hero');
+    return { h1: e.querySelector('h1').textContent, eyebrow: e.querySelector('.eyebrow').textContent, lead: e.querySelector('.lead').textContent, tekst: e.innerText,
+      liczby: [...e.querySelectorAll('.figures > div')].map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent]),
+      kafel: document.querySelector('#oc-beauty .product-price').textContent, tab: document.getElementById('tab-oc').textContent };
+  });
+  ok(h.lead.replace(/\u00a0/g, ' ') === `OC gabinetu w programie z ERGO Hestią od ${odGab} zł rocznie.`, '0. lead hero – OC gabinetu z taryfy: ' + h.lead);
+  ok(h.liczby.length === 3 && h.liczby[0][1] === `od ${odGab}${NB}zł` && h.liczby[1][1] === sumy && /gabinetu/.test(h.liczby[0][0]) && /gabinetu/.test(h.liczby[1][0]), '0. liczby hero – OC gabinetu: ' + JSON.stringify(h.liczby));
+  ok(odGab === 400 && odOc === 350 && !new RegExp('\\b' + odOc + '\\b').test(h.tekst), '0. hero bez najniższej składki OC (wariant bez działalności): ' + h.tekst);
+  ok(!/stał/i.test(h.tekst), '0. hero bez „stałej” taryfy / składki (warunek o ankiecie – przy kalkulatorze i w FAQ): ' + h.tekst);
+  ok(h.h1 === 'Ochrona szyta na miarę Twojego salonu' && /^OC dla salonów beauty/.test(h.eyebrow), '0. hero mówi do salonów (eyebrow, H1): ' + h.eyebrow + ' / ' + h.h1);
+  ok(h.kafel.includes(String(odOc)) && h.tab.includes(`od ${odOc}${NB}zł`), '0. najniższa składka OC na kaflu produktu i w przełączniku kalkulatora: ' + h.kafel + ' / ' + h.tab);
 
   // 1. pola przywrócone bez change (jak przeglądarka po powrocie bez bfcache) → pageshow
   await p.goto(URL, { waitUntil: 'load' });

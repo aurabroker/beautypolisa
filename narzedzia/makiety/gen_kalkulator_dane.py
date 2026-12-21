@@ -310,11 +310,14 @@ def klauzula_block():
     return '\n'.join(out), d['skladka_dodatkowa_zl_rocznie']
 
 
-# data-gen (oc_taryfa.DATA_GEN) → minimalna liczba elementów na stronie głównej: hero (lead, figura), przełącznik kalkulatora, kafel produktu,
-# OC gabinetu w leadzie hero, sumy w hero, cena wariantu w FAQ „Od czego zależy składka OC?”
-# Q14 – poprawki po weryfikacji: liczby w hero (dla salonu) – OC gabinetu (oc-gabinet-od, oc-sumy-gabinet), FAQ „Od czego zależy
-# składka OC?” – ochrona prawna wariantu (bd-ochrona)
-DATA_GEN_MIN = {'oc-od': 2, 'oc-od-kwota': 1, 'oc-gabinet-od': 2, 'oc-sumy-gabinet': 1, 'bd-cena': 1, 'bd-ochrona': 1}
+# data-gen (oc_taryfa.DATA_GEN) → minimalna liczba elementów na stronie głównej: najniższa składka OC w przełączniku kalkulatora (oc-od)
+# i na kaflu produktu (oc-od-kwota), OC gabinetu w leadzie i liczbach hero (oc-gabinet-od), sumy gabinetu w hero (oc-sumy-gabinet), cena
+# i ochrona prawna wariantu w FAQ „Od czego zależy składka OC?” (bd-cena, bd-ochrona).
+# Q14 – poprawki po weryfikacji: liczby w hero (dla salonu) – OC gabinetu; Q14 (8), decyzja zleceniodawcy z 21.12.2026 („zostaje 400”):
+# hero strony głównej pokazuje wyłącznie OC gabinetu – lead bez najniższej składki OC (oc-od: 2 → 1; asercja hero w main())
+# Q6 (21.12.2026): składka OC stała tylko bez ankiety indywidualnej oceny ryzyka – pełne zdanie w nocie kalkulatora i w FAQ (oc-stala),
+# krótkie w atucie „Taryfa programu OC” (oc-stala-krotko)
+DATA_GEN_MIN = {'oc-od': 1, 'oc-od-kwota': 1, 'oc-gabinet-od': 2, 'oc-sumy-gabinet': 1, 'bd-cena': 1, 'bd-ochrona': 1, 'oc-stala': 2, 'oc-stala-krotko': 1}
 
 
 def put(page, name, block):
@@ -445,6 +448,18 @@ def main():
         for el_id in ('cena', 'calc-peek-cena'):
             m = re.search(r'<strong id="%s">(.*?)</strong>' % el_id, new)
             assert m and m.group(1) == start, 'Q14: stan startowy #%s ≠ oc_taryfa BRAK_DZIALALNOSC (%r)' % (el_id, m and m.group(1))
+        # Q14 (8) – decyzja zleceniodawcy z 21.12.2026 („zostaje 400”): hero strony głównej mówi do salonów i pokazuje wyłącznie OC gabinetu –
+        # lead „OC gabinetu … od 400 zł rocznie.” i liczby z data-gen oc-gabinet-od / oc-sumy-gabinet; bez najniższej składki OC (oc-od,
+        # oc-od-kwota, kwota wariantu bez działalności gospodarczej) – ta zostaje w menu, na kaflu produktu i w przełączniku kalkulatora
+        hero = re.search(r'<section class="scene scene--hero hero".*?</section>', new, re.S)
+        assert hero, 'Q14 (8): brak hero strony głównej (section.scene--hero)'
+        hero = hero.group(0)
+        lead_h = re.search(r'<p class="lead">(.*?)</p>', hero, re.S)
+        assert lead_h and lead_h.group(1).startswith('OC gabinetu ') and re.findall(r'data-gen="([\w-]+)"', lead_h.group(1)) == ['oc-gabinet-od'], \
+            'Q14 (8): lead hero strony głównej nie mówi wyłącznie o OC gabinetu („OC gabinetu …”, data-gen="oc-gabinet-od")'
+        assert set(re.findall(r'data-gen="([\w-]+)"', hero)) == {'oc-gabinet-od', 'oc-sumy-gabinet'} \
+            and not re.search(r'\b%d(?:&nbsp;|\s)*zł' % ot.SKLADKA_OD_OC, hero), \
+            'Q14 (8): hero strony głównej z najniższą składką OC (%d zł) – decyzja „zostaje 400”: wyłącznie OC gabinetu' % ot.SKLADKA_OD_OC
     else:
         assert 'Dodaj ochronę prawną: +%d&nbsp;zł rocznie' % doplata in new, 'dopłata przy checkboxie'
 

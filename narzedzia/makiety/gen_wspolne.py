@@ -30,7 +30,7 @@ NNW_URL = 'https://bit.ly/szkolneNNW2026'
 # id = slug strony / wartość ?produkt= w formularzu kontaktu na stronie głównej
 PRODUKTY = [
     dict(id='oc-beauty', plik='oc-beauty.html', ikona='lux-oc-beauty', nazwa='OC dla branży beauty',
-         zdanie='OC za szkody wyrządzone klientom podczas zabiegów – składka ze stałej taryfy ERGO Hestia.',
+         zdanie='OC za szkody wyrządzone klientom podczas zabiegów – składka z taryfy programu ERGO Hestia.',   # Q6 (21.12.2026): bez „stałej” – na warunek o ankiecie nie ma tu miejsca
          # OC dla branży beauty ogólnie – najniższa składka programu z wariantem bez działalności gospodarczej (00, Q14, D48; 21.12.2026:
          # 350 zł); OC gabinetu – od 400 zł (taryfa-oc-beauty.json, oc_taryfa.SKLADKA_OD_OC / SKLADKA_OD_GABINETU)
          cena=['od %d&nbsp;zł rocznie' % oc_taryfa.SKLADKA_OD_OC], krotko='od %d&nbsp;zł rocznie' % oc_taryfa.SKLADKA_OD_OC),

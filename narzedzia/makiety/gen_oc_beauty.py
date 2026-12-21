@@ -51,7 +51,7 @@ SCHEMA_FAQ = SNIP / 'schema-faq-oc-beauty.json'
 TEMPLATE = Path(__file__).with_name('gen_oc_beauty.szablon.html')
 URL = 'https://beautypolisa.eu/ubezpieczenia/oc-beauty'
 OPIS_STRONY = ('OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, '
-               'sumy 100–300 tys. zł, stała taryfa. Oblicz składkę.')  # = meta description i og:description (plan, rozdz. 3; check())
+               'sumy 100–300 tys. zł. Oblicz składkę z taryfy.')  # = meta description i og:description (plan, rozdz. 3; check())
 
 NB = ' '
 e = lambda s: html.escape(str(s), quote=True)
@@ -116,6 +116,8 @@ def pole(k):
         return ot.reguly_kategorii()
     if k == 'zasada_jednej_listy':
         return ot.ZASADA_JEDNEJ_LISTY
+    if k == 'oc.stala':          # Q6 (21.12.2026): kiedy składka OC jest stała (warunek o ankiecie indywidualnej oceny ryzyka)
+        return ot.SKLADKA_STALA
     # Q14 (3/3): wariant bez działalności gospodarczej – teksty z oc_taryfa (TEKSTY_BEZ_DZIALALNOSCI), kwoty z taryfy (bez_dzialalnosci)
     if p[0] == 'bd' and len(p) == 2:
         B = ot.BEZ_DZIALALNOSCI
@@ -428,7 +430,8 @@ def inject(src):
 
 
 # data-gen (oc_taryfa.DATA_GEN) → minimalna liczba elementów na stronie OC: lead i figura w hero, OC gabinetu w leadzie, sumy, wariant w nocie
-DATA_GEN_MIN = {'oc-od': 2, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1}
+# i warunek stałości składki w leadzie sekcji taryfy (oc-stala – Q6)
+DATA_GEN_MIN = {'oc-od': 2, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1, 'oc-stala': 1}
 
 
 def init():

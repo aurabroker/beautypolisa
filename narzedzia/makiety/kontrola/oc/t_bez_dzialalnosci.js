@@ -27,6 +27,8 @@
 //   * lead (#lead, #kontakt-wynik) po przycisku: dzialalnosc=nie, rodzaje / osoby / suma puste (OcCalcInput z lead-schema.ts: variant
 //     "bez_dzialalnosci" bez businessTypes, teamSize i sumy gabinetu), zdanie wyniku wariantu, „co dalej” bez linku do APK; lead idzie
 //     za kalkulatorem („Tak” → wynik gabinetu i znowu link do APK); kafelek „Dla kogo” przy „Nie” nie zaznacza ukrytego rodzaju;
+//   * od 21.12.2026 (00, Q6 – składka OC stała tylko bez ankiety indywidualnej oceny ryzyka): przy kwocie wariantu nota #calc-note ze zdaniem
+//     oc_taryfa.SKLADKA_STALA; przy a–h i przy zabiegu z listy nr 3 widoczny panel wyniku bez kwoty w zł i bez słowa „stała”;
 //   * bez JS: pytanie i opis wariantu (kwoty stałe wariantu) widoczne, w polu wyniku bez kwoty;
 //   * 320 / 360 / 390 / 1280 px: brak przewijania w poziomie (obie ścieżki), Tak / Nie obok siebie, axe (WCAG 2.2 AA) przy 320 i 1280 px
 //     (start, „Nie”, „Nie” + lista nr 3), bez błędów JS; zrzuty 390 i 1280 px obu ścieżek (ZRZUTY=<katalog>, domyślnie kontrola/wyniki/oc).
@@ -48,7 +50,7 @@ const B = T.bez_dzialalnosci;
 // teksty wariantu z oc_taryfa.py (z typografią – U+00A0), niezależnie od strony
 const TX = JSON.parse(execFileSync('python3', ['-I', '-c',
   'import sys, json; sys.path.insert(0, sys.argv[1]); import oc_taryfa as o; '
-  + 'print(json.dumps({k: o.tekst_bez_dzialalnosci(k, False) for k in o.TEKSTY_BEZ_DZIALALNOSCI}, ensure_ascii=False))',
+  + 'print(json.dumps({k: o.tekst_bez_dzialalnosci(k, False) for k in o.TEKSTY_BEZ_DZIALALNOSCI} | {"stala": o.tekst_data_gen("oc-stala")}, ensure_ascii=False))',
   path.join(REPO, 'narzedzia/makiety')], { encoding: 'utf8' }));
 const NB = '\u00a0';
 const zl = (k) => { const gr = Math.round(k * 100), c = String(Math.floor(gr / 100)), g = String(gr % 100).padStart(2, '0'); return c.replace(/\B(?=(\d{3})+(?!\d))/g, NB) + ',' + g + NB + 'zł'; };
@@ -98,6 +100,11 @@ const nasluch = (p) => p.evaluate(() => {
 });
 const ogl = (p) => p.evaluate(() => window.__ogl.slice());
 const war = (p) => p.evaluate(() => window.__war.filter(Boolean));
+// Q6: widoczny panel wyniku (innerText pomija ukryte) – bez kwoty w zł i bez „stałej” składki albo taryfy, gdy wynik nie jest z taryfy
+const bezKwotyIStalej = async (p, opis) => {
+  const t = await p.evaluate(() => document.getElementById('wynik').innerText);
+  ok(!/\d[\s\u00a0]*(?:tys\.[\s\u00a0]*)?zł/i.test(t) && !/stał/i.test(t), `${opis}: panel wyniku bez kwoty i bez „stałej”: ${sp(t)}`);
+};
 const klik = async (p, id) => { await p.evaluate((i) => document.getElementById(i).click(), id); await p.waitForTimeout(650); };
 const szukaj = async (p, fraza) => {
   await p.fill('#zab-q', fraza); await p.waitForTimeout(150);
@@ -275,6 +282,7 @@ const nowa = async (b, opt = {}) => {
     ok(!o.some((t) => t.includes(TX.lista_3)), '#calc-status nie powtarza zdania #zab-wariant');
     rowne('#zab-wariant: wpis tylko przy zmianie treści', await war(p), [TX.listy, TX.lista_3 + ' ' + TX.doradca]);
     ok(s.peek.txt === 'poza wariantem', 'pasek ceny: „poza wariantem”: ' + s.peek.txt);
+    await bezKwotyIStalej(p, 'Q6: „Nie” + lista nr 3');
     // lead z wynikiem „poza wariantem”
     await cta(p); await p.waitForTimeout(300);
     s = await stan(p);
@@ -290,6 +298,7 @@ const nowa = async (b, opt = {}) => {
     s = await stan(p);
     // nota #calc-ankieta (e-mail z linkiem do APK) – tylko w ścieżce gabinetu (poprawka po weryfikacji: CRM wariantu nie zna – 00 Q14 (7))
     rowne('a–h w wariancie: wycena indywidualna, bez noty z linkiem do APK', [s.cena, s.stanW, sp(s.taryfa), s.cta, s.calcAnk], ['Składka do indywidualnej wyceny', 'individual', B.nazwa, `Poproś o${NB}wycenę indywidualną`, false]);
+    await bezKwotyIStalej(p, 'Q6: „Nie” + a–h');
     const apk = await p.evaluate(() => document.getElementById('wynik').innerText + ' | ' + document.getElementById('ankieta-info').innerText);
     ok(!/APK|osobistym linkiem/.test(apk), 'a–h w wariancie: w panelu wyniku i w nocie a–h bez obietnicy linku do APK: ' + apk);
     ok(s.wariant === TX.listy, 'po usunięciu zabiegu z listy nr 3: zdanie o zakresie list: ' + s.wariant);
@@ -308,6 +317,8 @@ const nowa = async (b, opt = {}) => {
     await klik(p, 'ankieta');
     s = await stan(p);
     ok(s.cena === KWOTA && s.stanW === 'price', 'bez a–h: kwota wariantu: ' + s.cena);
+    const nota6 = await p.evaluate(() => document.getElementById('calc-note').innerText);
+    ok(sp(nota6).includes(sp(TX.stala)), 'Q6: przy kwocie wariantu nota ze zdaniem o stałej składce i warunkiem o ankiecie: ' + sp(nota6));
     ok(!/orientacyjn|szacunkow|około|najczęściej|polecan|rekomend|do potwierdzenia/i.test(s.tekst), 'kalkulator OC w ścieżce „Nie”: bez słów o niepewności kwoty i rekomendacji');
     ok(!/zrobiłaś|zrobiłeś|(?<!\p{L})prowadząc[ay](?!\p{L})|\(-?[ay]\)/u.test(s.tekst), 'kalkulator OC w ścieżce „Nie”: formy neutralne');
     ok(p._errs.length === 0, '2: błędy JS: ' + p._errs.join('; '));

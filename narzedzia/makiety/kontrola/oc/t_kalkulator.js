@@ -21,6 +21,9 @@
 //     Poprawka po weryfikacji (21.12.2026): bez odpowiedzi i bez pól gabinetu (bieżący krok 1 – pytanie) w stanie „brak” pole wyniku
 //     i fokus po kliknięciu nieaktywnego przycisku dotyczą pierwszego pytania (oc_taryfa: brak; fokus na „Tak”) – np. F1; ze ścieżką
 //     gabinetu zaczętą (np. F4) i z odpowiedzią „Tak” – komunikat z OcSkladka jak dotąd; stan startowy (z JS i bez JS) – oc_taryfa: brak.
+//   * od 21.12.2026 (00, Q6 – składka OC stała tylko bez ankiety indywidualnej oceny ryzyka): w każdym przypadku z wyceną indywidualną
+//     (pozycje a–h, więcej niż 8 osób) widoczny panel wyniku (#wynik – z notami) bez żadnej kwoty w zł i bez słowa „stała”; przy kwocie
+//     i bez odpowiedzi nota #calc-note ze zdaniem oc_taryfa.SKLADKA_STALA (warunek o ankiecie).
 //   * zmiany po kliknięciu przycisku (weryfikacja, runda 1): pola #lead i zdanie #kontakt-wynik idą za kalkulatorem (ankieta, suma,
 //     ochrona prawna, chip w wyszukiwarce), stan „brak” je czyści i wyłącza; bez przycisku kalkulatora pola OC nie idą z formularzem
 //     (02: LeadInput.calc opcjonalne), także przy temacie z adresu ?produkt=oc-beauty. Runda 2: powiązanie z kalkulatorem trwa po
@@ -44,7 +47,7 @@ const NB = ' ';
 // Q14 – teksty pierwszego pytania z oc_taryfa.py (U+00A0), niezależnie od strony
 const TX = JSON.parse(execFileSync('python3', ['-I', '-c',
   'import sys, json; sys.path.insert(0, sys.argv[1]); import oc_taryfa as o; '
-  + 'print(json.dumps({k: o.tekst_bez_dzialalnosci(k, False) for k in ("brak", "brak_cta")}, ensure_ascii=False))',
+  + 'print(json.dumps({k: o.tekst_bez_dzialalnosci(k, False) for k in ("brak", "brak_cta")} | {"stala": o.tekst_data_gen("oc-stala")}, ensure_ascii=False))',
   path.join(REPO, 'narzedzia/makiety')], { encoding: 'utf8' }));
 
 // --- dane pomocnicze z plików (nie z kodu strony) ---
@@ -106,6 +109,8 @@ async function stan(p) {
       ankietaBrak: $('ankieta-brak').hidden ? null : $('ankieta-brak').textContent,
       ankietaInfo: !$('ankieta-info').hidden,
       calcAnkieta: !$('calc-ankieta').hidden,
+      // Q6: widoczny tekst panelu wyniku (innerText pomija elementy ukryte) i noty pod wynikiem
+      wynikWidoczny: $('wynik').innerText, notaKalk: $('calc-note').innerText,
       rodzaje: [...document.querySelectorAll('input[name="rodzaj"]:checked')].map((i) => i.value),
       ankieta: [...document.querySelectorAll('input[name="ankieta"]:checked')].map((i) => i.value),
       ankietaTak: $('ankieta').checked,
@@ -212,6 +217,9 @@ async function przypadek(b, c, tak = false) {
     rowne(`${id}: opis (powód)`, sp(s.opis), o.powod.charAt(0).toUpperCase() + o.powod.slice(1) + '. Doradca przygotuje wycenę i skontaktuje się z Tobą.');
     rowne(`${id}: przycisk`, [sp(s.cta), s.ctaDis], przycisk || ['Poproś o wycenę indywidualną', false]);
     rowne(`${id}: nota o ankiecie w panelu`, s.calcAnkieta, o.powod.startsWith('zabiegi'));
+    // Q6: wycena indywidualna – w widocznym wyniku i notach żadnej kwoty ani „stałej” składki / taryfy
+    rowne(`${id}: Q6 – panel wyniku bez kwoty i bez „stałej”`, [/\d[\s\u00a0]*(?:tys\.[\s\u00a0]*)?zł/i.test(s.wynikWidoczny), /stał/i.test(s.wynikWidoczny)], [false, false]);
+    rowne(`${id}: Q6 – nota bez zdań o taryfie`, sp(s.notaKalk), 'Zakres i wyłączenia określają warunki ubezpieczenia programu.');
   } else {
     rowne(`${id}: komunikat braku`, s.cena, pytanie ? TX.brak : o.komunikat);
     if (pytanie) rowne(`${id}: przycisk – pierwsze pytanie`, s.cta, TX.brak_cta);
@@ -219,6 +227,7 @@ async function przypadek(b, c, tak = false) {
     rowne(`${id}: przycisk nieaktywny`, s.ctaDis, true);
     rowne(`${id}: taryfa`, s.taryfa, kat ? NAZWA_KAT[kat] : null);
   }
+  if (o.stan !== 'indywidualna') rowne(`${id}: Q6 – nota: składka stała tylko z warunkiem o ankiecie`, sp(s.notaKalk).includes(sp(TX.stala)), true);
   // przycisk → formularz kontaktu (albo fokus na brakującym polu)
   await p.click('#cta-oferta', { force: true });  // aria-disabled: Playwright bez force czeka na „enabled”
   await p.waitForTimeout(50);

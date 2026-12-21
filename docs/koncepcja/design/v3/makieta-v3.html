@@ -1553,7 +1553,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <div class="mega" id="menu-produkty" hidden>
               <div class="mega-head"><p class="mega-title">Ubezpieczenia dla branży beauty</p><a class="mega-all" href="#ubezpieczenia">Wszystkie ubezpieczenia</a></div>
               <ul class="mega-grid">
-                <li><a class="mega-item" href="oc-beauty.html" aria-labelledby="mp-oc-beauty-n" aria-describedby="mp-oc-beauty-d mp-oc-beauty-c"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-oc-beauty"/></svg><span class="mega-text"><span class="mega-name" id="mp-oc-beauty-n">OC dla branży beauty</span><span class="mega-desc" id="mp-oc-beauty-d">OC za szkody wyrządzone klientom podczas zabiegów&nbsp;– składka ze stałej taryfy <span translate="no">ERGO&nbsp;Hestia</span>.</span><span class="mega-price" id="mp-oc-beauty-c"><span class="mega-cena">od 350&nbsp;zł rocznie</span></span></span></a></li>
+                <li><a class="mega-item" href="oc-beauty.html" aria-labelledby="mp-oc-beauty-n" aria-describedby="mp-oc-beauty-d mp-oc-beauty-c"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-oc-beauty"/></svg><span class="mega-text"><span class="mega-name" id="mp-oc-beauty-n">OC dla branży beauty</span><span class="mega-desc" id="mp-oc-beauty-d">OC za szkody wyrządzone klientom podczas zabiegów&nbsp;– składka z&nbsp;taryfy programu <span translate="no">ERGO&nbsp;Hestia</span>.</span><span class="mega-price" id="mp-oc-beauty-c"><span class="mega-cena">od 350&nbsp;zł rocznie</span></span></span></a></li>
                 <li><a class="mega-item" href="tax-protect.html" aria-labelledby="mp-tax-protect-n" aria-describedby="mp-tax-protect-d mp-tax-protect-c"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-tax-protect"/></svg><span class="mega-text"><span class="mega-name" id="mp-tax-protect-n"><span translate="no">Tax Protect</span></span><span class="mega-desc" id="mp-tax-protect-d">Ochrona karnoskarbowa dla właściciela i&nbsp;podatkowa dla salonu (<span translate="no">Colonnade</span>).</span><span class="mega-price" id="mp-tax-protect-c"><span class="mega-cena">od 1&nbsp;532&nbsp;zł rocznie</span></span></span></a></li>
                 <li><a class="mega-item" href="utrata-dochodu.html" aria-labelledby="mp-utrata-dochodu-n" aria-describedby="mp-utrata-dochodu-d mp-utrata-dochodu-c"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-utrata-dochodu"/></svg><span class="mega-text"><span class="mega-name" id="mp-utrata-dochodu-n">Utrata dochodu</span><span class="mega-desc" id="mp-utrata-dochodu-d">Prywatne L4: miesięczne świadczenie, gdy choroba lub wypadek wyłączą Cię z&nbsp;pracy&nbsp;– <span translate="no">Lloyd’s</span> przez <span translate="no">Leadenhall</span> i&nbsp;<span translate="no">CEU</span>.</span><span class="mega-price" id="mp-utrata-dochodu-c"><span class="mega-cena">Składkę wylicza ubezpieczyciel po ocenie ryzyka</span></span></span></a></li>
                 <li><a class="mega-item" href="nnw-dzieci.html" aria-labelledby="mp-nnw-dzieci-n" aria-describedby="mp-nnw-dzieci-d mp-nnw-dzieci-c"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-nnw-dzieci"/></svg><span class="mega-text"><span class="mega-name" id="mp-nnw-dzieci-n">NNW dla dzieci</span><span class="mega-desc" id="mp-nnw-dzieci-d">Ochrona dziecka od następstw nieszczęśliwych wypadków&nbsp;– całą dobę (<span translate="no">Colonnade</span>).</span><span class="mega-price" id="mp-nnw-dzieci-c"><span class="mega-cena">od 40&nbsp;zł rocznie za osobę</span><span class="mega-dop">Zakup online u&nbsp;<span translate="no">Colonnade</span></span></span></span></a></li>
@@ -1607,16 +1607,19 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
 <main id="tresc">
 
   <!-- PROLOG · hero: zdjęcie jako <img fetchpriority=high>; przybycie animuje tylko dekorację.
-       Q14 – poprawka po weryfikacji (21.12.2026): hero mówi o salonie („Twojego salonu”), więc liczby (dl.figures) to OC gabinetu
-       (data-gen oc-gabinet-od, oc-sumy-gabinet); wariant bez działalności gospodarczej (najniższa składka OC – od 350 zł) – w leadzie.
-       Wariant roboczy; czy hero ma mówić do całej branży (eyebrow, H1) – 00, Q14 (8), otwarte. -->
+       Q14 (8) – rozstrzygnięte 21.12.2026, decyzja zleceniodawcy „zostaje 400” (00, Q14 i D48): hero mówi do salonów (eyebrow i H1
+       bez zmian) i pokazuje wyłącznie OC gabinetu – lead i liczby (dl.figures) z taryfy przez data-gen oc-gabinet-od („od 400 zł”)
+       i oc-sumy-gabinet („100–300 tys. zł”). Najniższej składki OC (wariant bez działalności gospodarczej) w hero nie ma – zostaje
+       w menu, na kaflu produktu, w przełączniku kalkulatora i na stronie OC. Wcześniej (poprawki po weryfikacji Q14) wariant stał w leadzie.
+       Q6 (21.12.2026): trzecia liczba bez słowa „stała” – składka jest stała tylko bez ankiety indywidualnej oceny ryzyka (warunek przy
+       kalkulatorze, w „Jak to działa” i w FAQ – oc_taryfa.SKLADKA_STALA). -->
   <section class="scene scene--hero hero" aria-labelledby="hero-title">
     <div class="hero-media" aria-hidden="true"><picture><source media="(max-width:767px)" srcset="img/hero-salon-1024.webp"><img src="img/hero-salon.webp" width="2048" height="1152" alt="" fetchpriority="high" decoding="async"></picture></div>
     <div class="container">
       <div class="hero-panel glass frame">
         <p class="eyebrow">OC dla salonów beauty · program z&nbsp;ERGO&nbsp;Hestią</p>
         <h1 id="hero-title">Ochrona szyta <em>na miarę</em> Twojego salonu</h1>
-        <p class="lead">OC w&nbsp;programie z&nbsp;ERGO&nbsp;Hestią <span data-gen="oc-od">od 350&nbsp;zł</span> rocznie (gabinet <span data-gen="oc-gabinet-od">od 400&nbsp;zł</span>).</p>
+        <p class="lead">OC gabinetu w&nbsp;programie z&nbsp;ERGO&nbsp;Hestią <span data-gen="oc-gabinet-od">od 400&nbsp;zł</span> rocznie.</p>
         <div class="hero-actions">
           <a class="btn btn-navy" href="#kalkulator" data-calc="oc">Oblicz składkę OC</a>
           <a class="btn btn-ghost" href="#ubezpieczenia">Poznaj ubezpieczenia</a>
@@ -1625,7 +1628,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <dl class="figures">
           <div><dt>Składka OC gabinetu rocznie</dt><dd data-gen="oc-gabinet-od">od 400&nbsp;zł</dd></div>
           <div><dt>Sumy gwarancyjne gabinetu</dt><dd data-gen="oc-sumy-gabinet">100–300&nbsp;tys.&nbsp;zł</dd></div>
-          <div><dt>Taryfa programu</dt><dd>stała</dd></div>
+          <div><dt>Składka w&nbsp;kalkulatorze</dt><dd>z&nbsp;taryfy</dd></div>
         </dl>
       </div>
       <!-- Lista partnerów i zgody na użycie nazw/logotypów – do potwierdzenia (00, rozdz. 13). Lista pomija Lloyd’s Insurance Company S.A.
@@ -1675,7 +1678,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
        w makiecie pliki *.html stron produktowych (produkcyjnie /ubezpieczenia/* z mapy URL – 04), także opieka medyczna (opieka-medyczna.html
        od 15.11.2026, jak menu, szuflada i stopka; produkcyjnie /ubezpieczenia/opieka-medyczna). Druga akcja (.product-actions) leży nad warstwą linku i jest osobnym celem:
        „Oblicz składkę” → kalkulator (data-calc), „Kup online u Colonnade” → strona ubezpieczyciela (nowa karta),
-       „Zapytaj doradcę” → #kontakt (data-produkt ustawia temat w formularzu). Linia ceny (.product-price) – składki stałe z taryf programów;
+       „Zapytaj doradcę” → #kontakt (data-produkt ustawia temat w formularzu). Linia ceny (.product-price) – najniższe składki z taryf programów;
        opieka medyczna bez kwoty („Cenę przygotuje doradca” – jak w menu; stawki na podstronie to wyłącznie przykłady, decyzja 13.11.2026). -->
   <section class="section section--flush-top" id="ubezpieczenia" aria-labelledby="prod-title">
     <div class="container">
@@ -1686,7 +1689,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <p class="lead rv-rise">Każde ubezpieczenie ma własnego partnera i&nbsp;własne warunki, a&nbsp;Ty&nbsp;– jednego doradcę w&nbsp;Aura&nbsp;Expert.</p>
       </div>
       <div class="ledger ledger--light ledger--kafle">
-        <article class="product rv-rise" id="oc-beauty"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-oc-beauty"/></svg><span class="tag">ERGO&nbsp;Hestia</span></div><h3><a class="product-link" href="oc-beauty.html">OC dla branży beauty<span class="product-go" aria-hidden="true"></span></a></h3><p>OC za szkody wyrządzone klientom podczas zabiegów. Stała taryfa dla gabinetów i&nbsp;wariant bez działalności gospodarczej.</p><p class="product-price"><span class="pp-pre">od</span> <strong data-gen="oc-od-kwota">350</strong> <span class="pp-unit">zł rocznie</span></p><div class="product-actions"><a class="link-lux" href="#kalkulator" data-calc="oc">Oblicz składkę<span class="sr-only"> OC</span></a></div></article>
+        <article class="product rv-rise" id="oc-beauty"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-oc-beauty"/></svg><span class="tag">ERGO&nbsp;Hestia</span></div><h3><a class="product-link" href="oc-beauty.html">OC dla branży beauty<span class="product-go" aria-hidden="true"></span></a></h3><p>OC za szkody wyrządzone klientom podczas zabiegów. Taryfa programu dla gabinetów i&nbsp;wariant bez działalności gospodarczej.</p><p class="product-price"><span class="pp-pre">od</span> <strong data-gen="oc-od-kwota">350</strong> <span class="pp-unit">zł rocznie</span></p><div class="product-actions"><a class="link-lux" href="#kalkulator" data-calc="oc">Oblicz składkę<span class="sr-only"> OC</span></a></div></article>
         <article class="product rv-rise" id="tax-protect"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-tax-protect"/></svg><span class="tag">Colonnade</span></div><h3><a class="product-link" href="tax-protect.html">Tax Protect<span class="product-go" aria-hidden="true"></span></a></h3><p>Ochrona karnoskarbowa dla właściciela i&nbsp;podatkowa dla salonu&nbsp;– jeden pełny spór podatkowy w&nbsp;roku.</p><p class="product-price"><span class="pp-pre">od</span> <strong>1&nbsp;532</strong> <span class="pp-unit">zł rocznie</span></p><div class="product-actions"><a class="link-lux" href="#kalkulator-tax" data-calc="tax">Oblicz składkę<span class="sr-only"> Tax Protect</span></a></div></article>
         <article class="product rv-rise" id="utrata-dochodu"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-utrata-dochodu"/></svg><span class="tag">Oferta indywidualna</span></div><h3><a class="product-link" href="utrata-dochodu.html">Utrata dochodu<span class="product-go" aria-hidden="true"></span></a></h3><p>Prywatne L4: miesięczne świadczenie, gdy choroba lub wypadek wyłączą Cię z&nbsp;pracy&nbsp;– przy działalności, B2B i&nbsp;na etacie.</p><p class="product-price product-price--text"><strong>Składkę wylicza ubezpieczyciel</strong> <span class="pp-unit">po ocenie ryzyka</span></p><div class="product-actions"><a class="link-lux" href="#kontakt" data-produkt="utrata-dochodu">Zapytaj doradcę<span class="sr-only"> o&nbsp;ubezpieczenie utraty dochodu</span></a></div></article>
         <article class="product rv-rise" id="nnw-dzieci"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-nnw-dzieci"/></svg><span class="tag">Colonnade</span></div><h3><a class="product-link" href="nnw-dzieci.html">NNW dla dzieci<span class="product-go" aria-hidden="true"></span></a></h3><p>Ochrona dziecka od następstw nieszczęśliwych wypadków&nbsp;– przez całą dobę, na całym świecie.</p><p class="product-price"><span class="pp-pre">od</span> <strong>40</strong> <span class="pp-unit">zł rocznie za osobę</span></p><div class="product-actions"><a class="link-lux" href="https://bit.ly/szkolneNNW2026" target="_blank" rel="noopener">Kup online u&nbsp;Colonnade<svg class="pa-zewn-k" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5 6 18"/></svg><span class="sr-only"> – NNW dla dzieci, strona ubezpieczyciela otworzy się w&nbsp;nowej karcie</span></a></div></article>
@@ -1705,7 +1708,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <span class="chapter-no" aria-hidden="true">III</span>
         <p class="eyebrow"><span class="no" aria-hidden="true">III</span>Składka</p>
         <h2 id="calc-title" class="rv-curtain">Sprawdź składkę <em>w&nbsp;dwie minuty</em></h2>
-        <p class="lead rv-rise"><a class="bp-termin" href="slownik.html#haslo-odpowiedzialnosc-cywilna" data-termin="odpowiedzialnosc-cywilna">OC</a> dla branży beauty albo Tax Protect: wybierz warianty, a&nbsp;składkę roczną zobaczysz od razu. Kwoty wynikają ze stałych taryf programu.</p>
+        <p class="lead rv-rise"><a class="bp-termin" href="slownik.html#haslo-odpowiedzialnosc-cywilna" data-termin="odpowiedzialnosc-cywilna">OC</a> dla branży beauty albo Tax Protect: wybierz warianty, a&nbsp;składkę roczną zobaczysz od razu. Kwoty wynikają z&nbsp;taryf programów.</p>
       </div>
       <!-- Zakładki ARIA (tablist/tab/tabpanel) nadaje skrypt; bez JS przełącznik jest ukryty, a oba kalkulatory stoją jeden pod drugim z własnymi nagłówkami.
            #kalkulator-tax (np. z księgi produktów) otwiera zakładkę Tax Protect. -->
@@ -1731,7 +1734,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                działalności, liczbę osób, sumy, podpowiedź list i opis wyszukiwarki (dotyczą rodzaju działalności) – ukryte pola nie liczą się
                do wyniku ani do leadu; wynik od razu (OcSkladka.skladkaOc z dzialalnosc: 'nie'). Bloki gen:kalk-dzialalnosc i
                gen:kalk-bez-dzialalnosci – gen_kalkulator_dane.py (teksty: oc_taryfa.py, kwoty: taryfa-oc-beauty.json → bez_dzialalnosci).
-               Opis wariantu (#bez-dzialalnosci) bez JS widoczny pod pytaniem (stałe kwoty wariantu, kalkulator nie liczy), ze skryptem – po „Nie”. -->
+               Opis wariantu (#bez-dzialalnosci) bez JS widoczny pod pytaniem (kwoty wariantu z taryfy, kalkulator nie liczy), ze skryptem – po „Nie”. -->
           <fieldset id="kalk-dzialalnosc">
 <!-- gen:kalk-dzialalnosc -->
             <legend>Prowadzisz działalność gospodarczą?</legend>
@@ -1892,7 +1895,10 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <p id="co-dalej">Przy OC gabinetu doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. We wniosku podasz m.in.&nbsp;NIP, REGON, szkodowość z&nbsp;ostatnich 3&nbsp;lat i&nbsp;kwalifikacje zespołu.</p>
             <p id="co-dalej-bez" hidden>Doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek.</p>
           </div>
-          <p class="note" id="calc-note">Stała taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. Przy działalności gospodarczej składka zależy od rodzaju działalności, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
+          <!-- Q6 (21.12.2026): składka stała tylko bez ankiety indywidualnej oceny ryzyka (oc_taryfa.SKLADKA_STALA). Zdania o taryfie
+               (#calc-note-taryfa) skrypt ukrywa, gdy wynik nie ma kwoty z taryfy: wycena indywidualna (a–h, więcej niż 8 osób) i zabieg poza
+               wariantem – nota nie przeczy wtedy wynikowi ani #calc-ankieta. Bez JS widoczna cała nota. -->
+          <p class="note" id="calc-note"><span id="calc-note-taryfa">Taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. <span data-gen="oc-stala">Składka jest stała, gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka; przy zabiegach z&nbsp;ankiety (pozycje a–h) ustala ją indywidualnie ERGO&nbsp;Hestia.</span> Przy działalności gospodarczej składka zależy od rodzaju działalności, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej; więcej niż 8&nbsp;osób&nbsp;– wycena indywidualna.</span> Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
           <p class="note" id="calc-ankieta" hidden>Zabiegi wymagające ankiety wycenia ERGO&nbsp;Hestia na podstawie ankiety. Doradca Aura&nbsp;Expert wyśle Ci e-&#8288;mail z&nbsp;osobistym linkiem w&nbsp;serwisie portal.beautypolisa.eu&nbsp;– wypełnisz w&nbsp;nim ankietę razem z&nbsp;analizą potrzeb (APK) i&nbsp;wnioskiem.</p>
         </div>
         <p class="sr-only" id="calc-status" role="status" aria-atomic="true"></p>
@@ -2123,7 +2129,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           <li class="step rv-rise"><span class="numeral" aria-hidden="true">3</span><h3>Podpisz i&nbsp;odbierz polisę</h3><p>Przy OC gabinetu pod linkiem wypełniasz analizę potrzeb i&nbsp;wniosek, a&nbsp;potem je podpisujesz. Link zawsze prowadzi do portal.beautypolisa.eu, jest osobisty i&nbsp;ma datę ważności&nbsp;– nie przekazuj go innym. Z&nbsp;polisą masz konto w&nbsp;Strefie Klienta&nbsp;– polisy i&nbsp;dokumenty, „Dam&nbsp;pracę” i&nbsp;Szkolenia.</p></li>
         </ol>
         <div class="feats">
-          <div class="feat rv-rise"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-w-zakresie"/></svg><div><strong>Stała taryfa programu</strong><p>Składka zależy od rodzaju działalności gabinetu.</p></div></div>
+          <div class="feat rv-rise"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-w-zakresie"/></svg><div><strong>Taryfa programu OC</strong><p data-gen="oc-stala-krotko">Składka jest stała, gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka.</p></div></div>
           <div class="feat rv-rise"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-dokumenty"/></svg><div><strong>OWU przed decyzją</strong><p>Ogólne warunki przeczytasz przed podpisem.</p></div></div>
           <div class="feat rv-rise"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-bezpieczenstwo"/></svg><div><strong>Minimum danych</strong><p>Tylko dane potrzebne do przygotowania <a class="bp-termin" href="slownik.html#haslo-polisa" data-termin="polisa">polisy</a>.</p></div></div>
           <div class="feat rv-rise"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-szybka-wycena"/></svg><div><strong>Składka od razu</strong><p>Kwota z&nbsp;taryfy w&nbsp;kalkulatorze, polisa po <a class="bp-termin" href="slownik.html#haslo-apk" data-termin="apk">analizie potrzeb</a>, wniosku i&nbsp;podpisie.</p></div></div>
@@ -2229,7 +2235,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <li><strong>Zgłoś szkodę niezwłocznie</strong>&nbsp;– przez BeautyPolisa, która przekaże zgłoszenie do ERGO&nbsp;Hestii, albo bezpośrednio u&nbsp;ubezpieczyciela. Terminy określają warunki ubezpieczenia programu.</li>
             <li><strong>Przekaż komplet dokumentów</strong>&nbsp;– numer polisy, roszczenie klienta, dokumentację zabiegu i&nbsp;korespondencję z&nbsp;klientem.</li>
           </ol></details>
-        <details><summary>Od czego zależy składka OC?</summary><p>Przy działalności gospodarczej&nbsp;– od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100, 200 albo 300&nbsp;tys.&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Bez działalności gospodarczej (wariant dla kosmetyczek/kosmetologów) składka jest jedna: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>. <span data-gen="bd-ochrona">Możesz dokupić klauzulę ochrony prawnej&nbsp;– taką samą jak w&nbsp;OC gabinetu: +92&nbsp;zł rocznie, razem 442&nbsp;zł.</span> Kwoty wynikają ze stałej taryfy programu&nbsp;– pełną taryfę znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>.</p></details>
+        <details><summary>Od czego zależy składka OC?</summary><p>Przy działalności gospodarczej&nbsp;– od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100, 200 albo 300&nbsp;tys.&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Bez działalności gospodarczej (wariant dla kosmetyczek/kosmetologów) składka jest jedna: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>. <span data-gen="bd-ochrona">Możesz dokupić klauzulę ochrony prawnej&nbsp;– taką samą jak w&nbsp;OC gabinetu: +92&nbsp;zł rocznie, razem 442&nbsp;zł.</span> Kwoty wynikają z&nbsp;taryfy programu&nbsp;– pełną taryfę znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>. <span data-gen="oc-stala">Składka jest stała, gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka; przy zabiegach z&nbsp;ankiety (pozycje a–h) ustala ją indywidualnie ERGO&nbsp;Hestia.</span> Więcej niż 8&nbsp;osób wykonujących zabiegi&nbsp;– wycena indywidualna.</p></details>
         <details><summary>Jak sprawdzić, czy mój zabieg jest na liście programu?</summary><p>Wpisz nazwę zabiegu w&nbsp;wyszukiwarce w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a>&nbsp;– zobaczysz, na której liście programu jest zabieg. Lista nr&nbsp;1 (gabinety kosmetyczne i&nbsp;fryzjerskie) ma <span data-gen="liczba-lista-1">49</span>&nbsp;pozycji, lista nr&nbsp;2 (gabinety kosmetyczne i&nbsp;kosmetologiczne)&nbsp;– <span data-gen="liczba-lista-2">63</span>, lista nr&nbsp;3 (podologia)&nbsp;– <span data-gen="liczba-lista-3">41</span>; część zabiegów jest na listach nr&nbsp;1 i&nbsp;2. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. <!-- gen:faq-zasada-listy -->
 Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Rodzaje z&nbsp;kilku list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na jednej liście, a&nbsp;część wyłącznie na innej (np. nr&nbsp;1 i&nbsp;nr&nbsp;2)&nbsp;– wtedy obowiązuje taryfa pełna.
 <!-- /gen:faq-zasada-listy --> Zabieg z&nbsp;listy nr&nbsp;3 wymaga rodzaju działalności „Gabinet podologiczny”&nbsp;– taryfa pełna. Wszystkie pozycje w&nbsp;brzmieniu z&nbsp;załączników do programu znajdziesz na <a href="oc-beauty.html#zabiegi">liście zabiegów na stronie OC</a>. Zabiegi wymagające ankiety ERGO&nbsp;Hestii podlegają ocenie ubezpieczyciela. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu. Nie ma Twojego zabiegu na liście? <a href="#kontakt">Zapytaj doradcę</a>.</p></details>
@@ -3163,6 +3169,8 @@ function przewodnikKrokow(cfg){
     /* nota o ankiecie z linkiem do APK – tylko w ścieżce gabinetu (wariant bez działalności: CRM go nie zna, bez APK – 00 Q14 (7);
        zakres a–h wariantu podaje #bez-dz-ankieta) */
     el('calc-ankieta').hidden=r.powodKlucz!=='ankieta'||!!r.wariantOc;
+    /* Q6 (21.12.2026): zdania o taryfie i stałej składce w nocie tylko wtedy, gdy wynik jest z taryfy (kwota) albo jeszcze go nie ma */
+    var nt=el('calc-note-taryfa');if(nt)nt.hidden=r.stan!=='kwota'&&r.stan!=='brak';
     var k=P.stan(odp);
     peek(k.nr);
     var now=el('cena').textContent;if(prevPrice!==null&&now!==prevPrice)tick();prevPrice=now;
@@ -4200,7 +4208,7 @@ function przewodnikKrokow(cfg){
  },
  "stala-taryfa": {
   "t": "Stała taryfa",
-  "d": "Tabela, z której wprost wynika składka – bez indywidualnego wyliczania. Wybierasz parametry (np. rodzaj działalności i sumę), a kwota jest z góry znana i taka sama dla każdego, kto wybierze te same parametry.",
+  "d": "Tabela, z której wprost wynika składka – bez indywidualnego wyliczania. Wybierasz parametry (np. rodzaj działalności i sumę), a kwota jest z góry znana i taka sama dla każdego, kto wybierze te same parametry – chyba że potrzebna jest indywidualna ocena ryzyka.",
   "u": "slownik.html#haslo-stala-taryfa",
   "o": 1
  },
