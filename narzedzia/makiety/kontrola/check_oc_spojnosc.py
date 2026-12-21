@@ -33,8 +33,9 @@ C. Dane i liczby (źródło: zabiegi-oc-beauty.json, taryfa-oc-beauty.json):
    enumy = klucze CRM z taryfy, sumy, powody wyceny indywidualnej, pola opcjonalne przy wycenie indywidualnej (K10);
    schema.sql i strefa-klienta.sql – klucze w CHECK i wartości domyślne = taryfa, opis migracji (K17); dokument 02 – bloki
    kodu z lead-schema.ts i schema.sql identyczne z plikami; 00 – decyzja D43 (z oznaczeniem zmiany przez D45), decyzja D45
-   (reguła kategorii, odstępstwo od kategoriaZRodzajow w CRM) i pytania Q1–Q14 (Q3 rozstrzygnięte; Q1 i Q4 – 18.11.2026; Q5 – 21.12.2026:
-   Aneks nr 5 – wyciąg, nazwa_crm, WYJATKI_ANEKS; Q14 – wariant bez działalności gospodarczej, czeka na taryfę); teksty publikowane
+   (reguła kategorii, odstępstwo od kategoriaZRodzajow w CRM) i pytania Q1–Q15 (Q3 rozstrzygnięte; Q1 i Q4 – 18.11.2026; Q5 – 21.12.2026:
+   Aneks nr 5 – wyciąg, nazwa_crm, WYJATKI_ANEKS; Q14 – wariant bez działalności gospodarczej, czeka na taryfę; Q15 – potoczne nazwy
+   zabiegów w wyszukiwarce, bez synonimów do odpowiedzi); teksty publikowane
    (llms.txt, schema-faq-oc-beauty.json, slownik.json, makieta-v3, oc-beauty, slownik.html, design-preview) – bez opisów
    reguły kategorii sprzed D45 (STARE_OPISY_D45), a każda para „rodzaj z listy nr 1 + rodzaj z listy nr 2” (kosmetyczny, fryzjerski,
    masaż × kosmetologiczny, tatuaż; „z”, „razem z”, „i”, „oraz”, „+”, w dowolnej kolejności) zawsze z taryfą z oc_taryfa.kategoria() –
@@ -51,14 +52,18 @@ F. Zasada jednej listy (D47, decyzja zleceniodawcy 18.11.2026): zdanie oc_taryfa
    w tekstach publikowanych i w dokumentach jest częścią pełnego zdania (bez parafraz – test mutacyjny MUTACJE_ZASADY), bez dawnego
    brzmienia dla dwóch list (DAWNE_ZASADY – od Q1 trzy listy: „Rodzaje z kilku list…”); lead „Dla kogo”
    bez „kolejne rodzaje możesz dodać samodzielnie”; 00 – D47 i Q2 rozstrzygnięte.
-H. Pusty wzór ankiety ERGO Hestii tylko po zalogowaniu (00, Q5 c – decyzja zleceniodawcy 21.12.2026): żadna strona makiet
-   design/v3/**/*.html poza strefa/panel.html (także strefa/logowanie.html, dam-prace.html i szkolenia.html – mają widoki publiczne)
-   ani tekst publikowany ze snippets/ (llms.txt, robots.txt, schema-*.json, slownik.json, faq-oc-beauty.json, legal-*.json) nie
-   linkuje pliku ankiety: atrybut z adresem *ankiet*.pdf (href, src, action, data-*), nazwa pliku ankiety-oceny-ryzyka albo publiczny
-   adres ankiety w CRM; panel.html – plik dokładnie w kartach #wzory (pulpit właściciela) i #wzory-prac (pulpit pracownika), z download,
-   plik istnieje, a wpis w dokumenty-produktowe.json ma dostep „strefa-klienta”; przy pozycjach a–h zdanie oc_taryfa.ZDANIE_WZOR_ANKIETY
-   z odnośnikiem do logowania – makieta-v3 (#ankieta-wzor w #ankieta-pozycje) i oc-beauty (#ankieta-wzor w sekcji #ankieta); test
-   mutacyjny MUTACJE_WZORU.
+H. Pusty wzór ankiety ERGO Hestii tylko po zalogowaniu (00, Q5 c – decyzja zleceniodawcy 21.12.2026: każde konto Strefy Klienta –
+   poprawka po weryfikacji 21.12.2026): plik ankiety linkują wyłącznie karty „Wzory dokumentów” w widokach Strefy (KARTY_WZORU):
+   strefa/panel.html #wzory (pulpit właściciela) i #wzory-prac (pulpit pracownika), strefa/dam-prace.html #wzory-pracodawcy (pulpit
+   pracodawcy, data-ctx="employer") i #wzory-szukam („Twoje ogłoszenie”, data-ctx="seeker"), strefa/szkolenia.html #wzory-org (widok
+   organizatora, data-role-view="organizer") – każda w widoku strefy (nie w widoku publicznym), z download, plik istnieje i = ścieżka
+   wpisu ankiety w dokumenty-produktowe.json (dostep „strefa-klienta”); żadna inna strona makiet design/v3/**/*.html (także
+   strefa/logowanie.html i publiczne widoki dam-prace.html i szkolenia.html) ani tekst publikowany ze snippets/ (llms.txt, robots.txt,
+   schema-*.json, slownik.json, faq-oc-beauty.json, legal-*.json) nie linkuje pliku ankiety: atrybut z adresem *ankiet*.pdf (href,
+   src, action, data-*), nazwa pliku ankiety-oceny-ryzyka albo publiczny adres ankiety w CRM; przy pozycjach a–h zdanie
+   oc_taryfa.ZDANIE_WZOR_ANKIETY z odnośnikiem do logowania – makieta-v3 (#ankieta-wzor w #ankieta-pozycje) i oc-beauty (#ankieta-wzor
+   w sekcji #ankieta); test mutacyjny MUTACJE_WZORU. W dokumentach (01, 03, 00–14, 13/*, do-crm/*) propozycja publicznego miejsca
+   dla pliku ankiety („/dokumenty”, gating, „swobodnie”) tylko z odnośnikiem do rozstrzygnięcia Q5 c (03, pyt. 11).
 E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC, opisy schema, odpowiedzi FAQPage, hasła OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
    zdanie CRM albo wpis z DOZWOLONE_CYTATY (nazwa pozycji – także brzmienie z PDF przy wyjątku Q4, pozycje[].nazwa_pdf).
@@ -731,7 +736,12 @@ def brzmienia_aneksu():
 
 # ------------------------------------------------------------------ H. pusty wzór ankiety tylko po zalogowaniu (Q5 c, 21.12.2026)
 STRONA_Z_WZOREM = 'design/v3/strefa/panel.html'
-KARTY_WZORU = ('wzory', 'wzory-prac')
+# karty „Wzory dokumentów” w widokach Strefy: strona → {id karty: wymagany atrybut widoku strefy (section.view), w którym leży karta}
+KARTY_WZORU = {
+    'design/v3/strefa/panel.html': {'wzory': 'data-role-view="owner"', 'wzory-prac': 'data-role-view="employee"'},
+    'design/v3/strefa/dam-prace.html': {'wzory-pracodawcy': 'data-ctx="employer"', 'wzory-szukam': 'data-ctx="seeker"'},
+    'design/v3/strefa/szkolenia.html': {'wzory-org': 'data-role-view="organizer"'},
+}
 RE_ADRES_ATR = re.compile(r"""(?:href|src|action|srcset|poster|data-[\w-]+)\s*=\s*["']([^"']*)["']""", re.I)
 RE_PDF_ANKIETY = re.compile(r"""ankiet[^/"'\s]*\.pdf""", re.I)
 SNIPPETY_PUBLIKOWANE = ['llms.txt', 'robots.txt', 'slownik.json', 'faq-oc-beauty.json', 'legal-consents.json', 'legal-distributor.json']
@@ -778,12 +788,17 @@ def sprawdz_wzor_ankiety(strony, snippety, manifest):
     out = []
     for rel, t in strony:
         o = odnosniki_ankiety(t)
-        if rel == STRONA_Z_WZOREM:
+        if rel in KARTY_WZORU:
+            karty = KARTY_WZORU[rel]
             linki = re.findall(r'<a\b[^>]*\bhref="([^"]*ankiet[^"]*\.pdf)"[^>]*>', t)
-            if len(linki) != len(KARTY_WZORU) or len(o) != len(KARTY_WZORU) * 2:   # atrybut + nazwa pliku w każdej karcie
-                out.append('%s: plik ankiety ma być w %d kartach „Wzory dokumentów” – odnośniki: %s' % (rel, len(KARTY_WZORU), linki))
-            for k in KARTY_WZORU:
+            if len(linki) != len(karty) or len(o) != len(karty) * 2:   # atrybut + nazwa pliku w każdej karcie
+                out.append('%s: plik ankiety ma być w %d kartach „Wzory dokumentów” – odnośniki: %s' % (rel, len(karty), linki))
+            for k, widok in karty.items():
                 sek = re.search(r'<section\b[^>]*\bid="%s"[^>]*>(.*?)</section>' % k, t, re.S)
+                # widok strefy, w którym leży karta: ostatni <section class="view" …> przed kartą (nie widok publiczny)
+                w = sek and [m.group(0) for m in re.finditer(r'<section class="view"[^>]*>', t[:sek.start()])]
+                if sek and (not w or widok not in w[-1]):
+                    out.append('%s: karta #%s poza widokiem strefy z %s (Q5 c: tylko po zalogowaniu): %s' % (rel, k, widok, w[-1] if w else 'brak'))
                 a = re.search(r'<a\b[^>]*\bhref="([^"]*ankiet[^"]*\.pdf)"([^>]*)>', sek.group(1)) if sek else None
                 if not a:
                     out.append('%s: karta #%s bez odnośnika do pustego wzoru ankiety' % (rel, k))
@@ -798,7 +813,8 @@ def sprawdz_wzor_ankiety(strony, snippety, manifest):
                 if 'data-zakladka' in sek.group(0).split('>', 1)[0]:
                     out.append('%s: #%s z data-zakladka – zniknęłaby przy ukrytych zakładkach (D44)' % (rel, k))
         elif o:
-            out.append('%s: odnośnik do pliku ankiety poza Strefą Klienta (Q5 c: tylko po zalogowaniu – %s): %s' % (rel, STRONA_Z_WZOREM, o))
+            out.append('%s: odnośnik do pliku ankiety poza kartami „Wzory dokumentów” w Strefie (Q5 c: tylko po zalogowaniu – %s): %s'
+                       % (rel, ', '.join(sorted(KARTY_WZORU)), o))
     for n, t in snippety:
         o = odnosniki_ankiety(t) + (['adres ankiety w CRM'] if re.search(r'ankiet[^/"\s]*\.pdf', t, re.I) else [])
         if o:
@@ -823,6 +839,7 @@ def MUTACJE_WZORU(strony, snippety, manifest):
         return [(r, f(t) if r == rel else t) for r, t in strony]
     pdf = 'dokumenty/oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf'
     mk, oc, pn = 'design/v3/makieta-v3.html', 'design/v3/oc-beauty.html', STRONA_Z_WZOREM
+    dp, sz = 'design/v3/strefa/dam-prace.html', 'design/v3/strefa/szkolenia.html'
     return [
         ('odnośnik do PDF w zdaniu kalkulatora', zm(mk, lambda t: t.replace('href="%s">po zalogowaniu' % ot.LOGOWANIE_STREFY,
                                                                           'href="%s" download>po zalogowaniu' % pdf, 1)), snippety, manifest),
@@ -840,6 +857,13 @@ def MUTACJE_WZORU(strony, snippety, manifest):
         ('wzór do nieistniejącego pliku', zm(pn, lambda t: t.replace('24-a.pdf" download', '24-b.pdf" download', 1)), snippety, manifest),
         ('trzeci odnośnik w panelu poza kartą', zm(pn, lambda t: t.replace('<aside class="mock-annot"', '<a href="../%s">x</a><aside class="mock-annot"' % pdf, 1)),
          snippety, manifest),
+        # poprawka po weryfikacji (każde konto Strefy): karty w dam-prace.html i szkolenia.html – tylko w widokach strefy
+        ('karta pracodawcy przeniesiona do widoku publicznego (#oferty)', zm(dp, lambda t: t.replace(
+            'id="pulpit-pracodawcy" data-ctx="employer"', 'id="pulpit-pracodawcy" data-ctx="public"', 1)), snippety, manifest),
+        ('odnośnik do pliku w publicznym widoku ofert', zm(dp, lambda t: t.replace(
+            '<section class="view" id="oferta" data-ctx="public"', '<a href="../%s">x</a><section class="view" id="oferta" data-ctx="public"' % pdf, 1)),
+         snippety, manifest),
+        ('brak karty organizatora', zm(sz, lambda t: t.replace('id="wzory-org"', 'id="wzory-orgx"', 1)), snippety, manifest),
         ('brak zdania przy a–h na stronie OC', zm(oc, lambda t: t.replace('id="ankieta-wzor"', 'id="ankieta-wzor-x"', 1)), snippety, manifest),
         ('zdanie kalkulatora poza #ankieta-pozycje', zm(mk, lambda t: t.replace('<div class="ankieta-pozycje" id="ankieta-pozycje">', '<div class="ankieta-pozycje" id="ankieta-poz">', 1)),
          snippety, manifest),
@@ -861,6 +885,31 @@ def wzor_ankiety():
             blad('test mutacyjny Q5 c: mutacja „%s” nic nie zmieniła' % opis)
         elif not sprawdz_wzor_ankiety(st, sn, mf):
             blad('test mutacyjny Q5 c: mutacja „%s” nie dała błędu' % opis)
+
+
+# Dokumenty (00–16, 13/*, do-crm/*): propozycja publicznego miejsca dla pliku ankiety („/dokumenty”, gating formularzem,
+# „swobodnie”) tylko z odnośnikiem do rozstrzygnięcia Q5 c (pusty wzór tylko po zalogowaniu w Strefie Klienta) – 03, pyt. 11
+RE_ANKIETA_PUBLICZNIE = re.compile(r'(AnkietaBPEH|ankiet\w* PDF|wzór ankiety|wzoru ankiety).*(`/dokumenty`|gating|swobodnie)'
+                                   r'|(`/dokumenty`|gating|swobodnie).*(AnkietaBPEH|ankiet\w* PDF|wzór ankiety|wzoru ankiety)', re.I)
+
+
+def ankieta_publicznie(nazwa, t):
+    """Wiersze dokumentu, które proponują publiczne miejsce dla pliku ankiety bez rozstrzygnięcia Q5 c."""
+    return ['%s:%d: plik ankiety „/dokumenty” albo gating bez rozstrzygnięcia Q5 c (pusty wzór tylko po zalogowaniu): %s'
+            % (nazwa, i, w.strip()[:120]) for i, w in enumerate(t.split('\n'), 1) if RE_ANKIETA_PUBLICZNIE.search(w) and 'Q5 c' not in w]
+
+
+def wzor_ankiety_dokumenty():
+    # także 01 i 03 (audyt i przegląd starego kodu – spoza DOKUMENTY, bo opisują stan sprzed D43) i briefy do CRM
+    for f in DOKUMENTY + ['01-audyt-stanu-obecnego.md', '03-code-review-obecnego-kodu.md'] + sorted(
+            str(x.relative_to(K)) for x in (K / 'do-crm').glob('*.md')):
+        for b in ankieta_publicznie(f, czytaj(K / f)):
+            blad(b)
+    # test mutacyjny: dawne brzmienie 03 (propozycja „/dokumenty + gating”, pytanie 11 otwarte) musi dać błąd
+    for opis, t in (('03: „/dokumenty + opcjonalnie gating”', '| Ankieta `AnkietaBPEH.pdf` | x | `/dokumenty` + opcjonalnie gating przez formularz | y |'),
+                    ('03: pytanie 11 otwarte', '11. **Ankieta PDF:** czy pobranie `AnkietaBPEH.pdf` ma wymagać danych, czy ma być dostępne swobodnie w `/dokumenty`?')):
+        if not ankieta_publicznie('mutacja', t):
+            blad('test mutacyjny Q5 c (dokumenty): mutacja „%s” nie dała błędu' % opis)
 
 
 def dane():
@@ -1052,7 +1101,7 @@ def dane():
     test_mutacje_d45()
     for b in sprawdz_d45(teksty_reguly_d45()):
         blad(b)
-    # 00 – D43, D45 i rejestr Q1–Q13
+    # 00 – D43, D45 i rejestr Q1–Q15
     d00 = czytaj(K / '00-koncepcja-portalu-beautypolisa.md')
     if not re.search(r'^\| D43 \|', d00, re.M):
         blad('00: brak decyzji D43 w tabeli decyzji')
@@ -1092,6 +1141,11 @@ def dane():
     m = re.search(r'^\| Q14 \|.*$', d00, re.M)
     if not m or 'czeka na taryfę' not in m.group(0) or 'pkt 3' not in m.group(0):
         blad('00: brak pytania Q14 (Aneks nr 5 pkt 3 – wariant bez działalności gospodarczej, decyzja czeka na taryfę)')
+    # Q15 (poprawki po weryfikacji Q5, 21.12.2026): potoczne nazwy zabiegów (np. „botoks” → poz. h) – pytanie do zleceniodawcy,
+    # do odpowiedzi bez synonimów (D29, D41) i z niekategorycznym komunikatem braku wyniku
+    m = re.search(r'^\| Q15 \|.*$', d00, re.M)
+    if not m or not all(x in m.group(0) for x in ('botoks', 'D29', 'Zabieg może być na liście pod inną nazwą')):
+        blad('00: brak pytania Q15 (potoczne nazwy zabiegów w wyszukiwarce: „botoks”, bez synonimów – D29, komunikat braku wyniku)')
     m43 = re.search(r'^\| D43 \|.*$', d00, re.M)
     if m43 and ('Q5 a' not in m43.group(0) or 'nazwa_crm' not in m43.group(0)):
         blad('00: D43 lit. b bez zmiany z 21.12.2026 (Q5 a – brzmienie a–h z Aneksu nr 5, nazwa_crm do CRM)')
@@ -1120,6 +1174,7 @@ def main():
     if not tylko_snip:
         for f in DOKUMENTY:
             sprawdz_dokument(K / f, f)
+        wzor_ankiety_dokumenty()
     if SZCZEGOLY:
         for w in WYJATKI:
             print('wyjątek (stan sprzed D43, oznaczony): %s:%d „%s” – …%s…' % w)

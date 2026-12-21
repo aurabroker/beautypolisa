@@ -4,17 +4,24 @@
 //  - Strefa (strefa/panel.html): karta „Wzory dokumentów” na pulpicie właściciela (#wzory) i pracownika (#wzory-prac) – pozycja
 //    „Ankieta ERGO Hestii – zabiegi wymagające ankiety (Aneks nr 5, pkt 2 lit. a–h)”, „Pusty wzór · PDF”; odnośnik z atrybutem
 //    download do istniejącego pliku, sha256 = wpis typu „ankieta” w snippets/dokumenty-produktowe.json (dostep „strefa-klienta”),
-//    rozmiar w tekście odnośnika = rozmiar pliku (KB), pobranie działa (zdarzenie download, nazwa i rozmiar pliku); opis
+//    rozmiar w tekście odnośnika = rozmiar pliku (KB), pobranie działa (zdarzenie download, nazwa i rozmiar pliku); plik to kopia do
+//    publikacji bez danych osobowych w metadanych (pdfinfo: bez pola Author i bez strumienia XMP; w bajtach bez /Author, dc:creator,
+//    x:xmpmeta; sha256 ≠ zrodlo_sha256 – poprawka po weryfikacji 21.12.2026, narzedzia/makiety/pdf_bez_autora.py); opis
 //    (aria-describedby) – kiedy ankieta jest potrzebna i że wypełnienie i podpis są pod osobistym linkiem od doradcy, nie w Strefie;
 //    karta bez data-zakladka – widoczna przy ukrytych zakładkach Praca i Szkolenia (?zakladki=bez-pracy,bez-szkolen) u właściciela
 //    i pracownika (także obok pustego stanu), w widoku pracownika (#pracownik, ?rola=pracownik) i bez JS; axe (WCAG 2.2 AA)
 //    i brak przewijania w poziomie przy 320 i 1280 px;
+//  - pozostałe konta Strefy (poprawka po weryfikacji 21.12.2026 – „tylko po zalogowaniu” = każde konto Strefy): ta sama karta na
+//    pulpicie pracodawcy (dam-prace.html#pulpit-pracodawcy, #wzory-pracodawcy), w widoku osoby szukającej pracy („Twoje ogłoszenie”,
+//    dam-prace.html#szukam-moje, #wzory-szukam) i organizatora (szkolenia.html#organizator, #wzory-org) – te same asercje karty, axe,
+//    320 i 1280 px, pobranie; w widokach publicznych tych stron (#oferty, katalog) karty są niewidoczne;
 //  - strony publiczne (makieta-v3, 6 stron produktów, słownik, design-preview, strefa/logowanie, dam-prace, szkolenia – widoki
 //    publiczne): w DOM po wczytaniu i po interakcjach żadnego odnośnika ani atrybutu z adresem pliku ankiety (*ankiet*.pdf,
-//    „ankieta-oceny-ryzyka”);
+//    „ankieta-oceny-ryzyka”) poza kartami „Wzory dokumentów” w widokach strefy (KARTY_STREFY); logowanie – w „Załóż konto” zdanie,
+//    że każde konto (także pracodawcy i „Szukam pracy”) daje dostęp do pustych wzorów (#rejestracja-wzory);
 //  - kalkulator (makieta-v3): zdanie #ankieta-wzor pod pozycjami a–h (w #ankieta-pozycje, za #ankieta-info) – ukryte do zaznaczenia
 //    „Wykonuję…”, potem widoczne (także przed wyborem pozycji), bez JS widoczne; odnośnik prowadzi do strefa/logowanie.html
-//    („Załóż konto” jest na tej stronie); zdanie nie stoi w regionie aria-live i nie trafia do #calc-status ani do podpowiedzi list
+//    („Załóż konto” jest na tej stronie); zdanie mówi, że wzór pobierze każde konto, także założone samodzielnie; zdanie nie stoi w regionie aria-live i nie trafia do #calc-status ani do podpowiedzi list
 //    (żaden region aria-live go nie powtarza); axe w #ankieta-pozycje;
 //  - strona OC (oc-beauty): zdanie #ankieta-wzor w nagłówku sekcji #ankieta, odnośnik do logowania, axe sekcji, 320 i 1280 px.
 // Tylko odczyt makiet (file://), nic nie zapisuje w repozytorium; zrzuty – kontrola/wyniki/strefa/.
@@ -22,6 +29,7 @@
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const REPO = path.resolve(__dirname, '../../../..');
 const V3 = REPO + '/docs/koncepcja/design/v3/';
@@ -34,7 +42,9 @@ const MANIFEST = JSON.parse(fs.readFileSync(REPO + '/docs/koncepcja/snippets/dok
 const WPIS = MANIFEST.dokumenty.find(d => d.typ === 'ankieta');
 const PLIK = WPIS && path.join(REPO, WPIS.sciezka);
 const LOGOWANIE = 'strefa/logowanie.html';
-const ZDANIE = 'Pusty wzór ankiety pobierzesz po zalogowaniu w Strefie Klienta.';
+const ZDANIE = 'Pusty wzór ankiety pobierzesz po zalogowaniu w Strefie Klienta – z każdego konta, także założonego samodzielnie.';
+// karty „Wzory dokumentów” w widokach strefy stron mieszanych (widoki publiczne i strefy w jednym pliku makiety)
+const KARTY_STREFY = { 'strefa/dam-prace.html': ['wzory-pracodawcy', 'wzory-szukam'], 'strefa/szkolenia.html': ['wzory-org'] };
 const PUBLICZNE = ['makieta-v3.html', 'oc-beauty.html', 'tax-protect.html', 'utrata-dochodu.html', 'nnw-dzieci.html', 'grupowe-ergo.html',
   'opieka-medyczna.html', 'slownik.html', 'design-preview.html', 'strefa/logowanie.html', 'strefa/dam-prace.html', 'strefa/szkolenia.html'];
 
@@ -63,17 +73,19 @@ async function axe(p, label, include) {
 }
 const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.checkVisibility(); }, sel);
 const poziomo = p => p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-/* odnośniki i atrybuty z adresem pliku ankiety w bieżącym DOM (także w skryptach danych i atrybutach data-*) */
-const linkiAnkiety = p => p.evaluate(() => {
+/* odnośniki i atrybuty z adresem pliku ankiety w bieżącym DOM (także w skryptach danych i atrybutach data-*);
+   bez – elementy wewnątrz dozwolonych kart „Wzory dokumentów” (id) w widokach strefy */
+const linkiAnkiety = (p, bez = []) => p.evaluate(bez => {
   const out = [];
   for (const e of document.querySelectorAll('*')) {
+    if (bez.some(id => { const k = document.getElementById(id); return k && k.contains(e); })) { continue; }
     for (const a of e.attributes) {
       if (/ankiet[^/"'\s]*\.pdf/i.test(a.value) || /ankieta-oceny-ryzyka/.test(a.value)) { out.push(e.tagName + '[' + a.name + '=' + a.value + ']'); }
     }
   }
   for (const s of document.querySelectorAll('script')) { if (/ankieta-oceny-ryzyka|ankiet[^/"'\s]*\.pdf/i.test(s.textContent)) { out.push('script'); } }
   return out;
-});
+}, bez);
 
 async function kartaWzoru(p, id, label) {
   const k = '#' + id;
@@ -114,6 +126,14 @@ async function kartaWzoru(p, id, label) {
   const b = await chromium.launch();
   ok(WPIS && WPIS.dostep === 'strefa-klienta' && fs.existsSync(PLIK), 'manifest: wpis ankiety z dostep „strefa-klienta”, plik istnieje');
   ok(!/sprzed-aneksu-5/.test(WPIS.sciezka), 'manifest: nazwa pliku bez „sprzed-aneksu-5”');
+  // kopia do publikacji (client-forms, podgląd): bez imienia i nazwiska w metadanych – nazwiska nie wypisujemy
+  {
+    const info = execFileSync('pdfinfo', [PLIK]).toString(), raw = fs.readFileSync(PLIK);
+    ok(!/^Author:/m.test(info) && /^Metadata Stream:\s+no$/m.test(info), 'plik wzoru: bez pola Author i bez strumienia XMP (pdfinfo)');
+    ok(!raw.includes('/Author') && !raw.includes('dc:creator') && !raw.includes('x:xmpmeta'), 'plik wzoru: w bajtach bez /Author, dc:creator i XMP');
+    ok(/^[0-9a-f]{64}$/.test(WPIS.zrodlo_sha256 || '') && WPIS.zrodlo_sha256 !== WPIS.sha256 && fs.statSync(PLIK).size === WPIS.rozmiar_bajty,
+      'manifest: sha256 i rozmiar kopii do publikacji, zrodlo_sha256 źródła (inny plik)');
+  }
 
   // ---------- 1. Strefa: pulpit właściciela i pracownika, 320 i 1280 px ----------
   for (const w of [1280, 320]) {
@@ -168,15 +188,50 @@ async function kartaWzoru(p, id, label) {
     await p.context().close();
   }
 
-  // ---------- 2. strony publiczne: bez odnośników do pliku ankiety ----------
+  // ---------- 1b. pozostałe konta Strefy: pracodawca, osoba szukająca pracy, organizator (każde konto – poprawka po weryfikacji) ----------
+  for (const w of [1280, 320]) {
+    console.log(`-- pozostałe konta ${w} px`);
+    for (const [u, id, label, widok] of [['strefa/dam-prace.html#pulpit-pracodawcy', 'wzory-pracodawcy', 'pracodawca', '#pulpit-pracodawcy'],
+      ['strefa/dam-prace.html#szukam-moje', 'wzory-szukam', 'osoba szukająca pracy', '#szukam-moje'],
+      ['strefa/szkolenia.html#organizator', 'wzory-org', 'organizator', '#organizator']]) {
+      const p = await open(b, u, { w });
+      await kartaWzoru(p, id, `${label} ${w}`);
+      ok(await p.evaluate(([i, v]) => { const k = document.getElementById(i), s = k && k.closest('section.view'); return !!s && '#' + s.id === v && s.getAttribute('data-ctx') !== 'public'; }, [id, widok]),
+        `${label} ${w}: karta w widoku strefy ${widok}`);
+      ok(await poziomo(p), `${label} ${w}: bez przewijania w poziomie`);
+      await axe(p, `${label} #${id} ${w}`, [['#' + id]]);
+      if (w === 1280) {
+        const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click(`#${id} a[download]`)]);
+        ok(d && d.suggestedFilename() === path.basename(PLIK), `pobranie (${label}): zdarzenie download, plik ${d && d.suggestedFilename()}`);
+        if (d) { ok(fs.statSync(await d.path()).size === WPIS.rozmiar_bajty, `pobranie (${label}): rozmiar = manifest`); }
+        await p.screenshot({ path: OUT + `ankieta-${id}-${w}.png`, fullPage: false, clip: await p.$eval('#' + id, e => { e.scrollIntoView(); const r = e.getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 8), width: innerWidth, height: Math.min(innerHeight - Math.max(0, r.top - 8), r.height + 16) }; }) });
+      }
+      ok(!p.errs.length, `${label} ${w}: bez błędów JS: ${p.errs.join(' | ')}`);
+      await p.context().close();
+    }
+  }
+
+  // ---------- 2. strony publiczne: bez odnośników do pliku ankiety (poza kartami w widokach strefy) ----------
   console.log('-- strony publiczne');
   for (const s of PUBLICZNE) {
     const p = await open(b, s);
-    const l = await linkiAnkiety(p);
-    ok(!l.length, `${s}: bez odnośnika do pliku ankiety (Q5 c): ${l.join(', ')}`);
+    const karty = KARTY_STREFY[s] || [];
+    const l = await linkiAnkiety(p, karty);
+    ok(!l.length, `${s}: bez odnośnika do pliku ankiety poza kartami w widokach strefy (Q5 c): ${l.join(', ')}`);
+    for (const id of karty) {
+      ok(!(await vis(p, '#' + id)), `${s}: widok publiczny (${await p.evaluate(() => location.hash || 'domyślny')}) – karta #${id} niewidoczna`);
+    }
     await p.context().close();
   }
-  ok(fs.existsSync(V3 + LOGOWANIE) && /Załóż konto/.test(fs.readFileSync(V3 + LOGOWANIE, 'utf8')), 'strefa/logowanie.html istnieje i ma „Załóż konto”');
+  {
+    const t = fs.existsSync(V3 + LOGOWANIE) ? fs.readFileSync(V3 + LOGOWANIE, 'utf8') : '';
+    ok(/Załóż konto/.test(t), 'strefa/logowanie.html istnieje i ma „Załóż konto”');
+    const p = await open(b, LOGOWANIE + '#s-rej');
+    const r = await p.evaluate(() => { const e = document.getElementById('rejestracja-wzory'); return e && { t: e.textContent, a: e.querySelectorAll('a').length }; });
+    ok(r && /Każde konto w Strefie Klienta/.test(nb(r.t)) && /konto pracodawcy i konto „Szukam pracy”/.test(nb(r.t)) && /pustych wzorów dokumentów/.test(nb(r.t)) && r.a === 0,
+      `logowanie: zdanie o pustych wzorach dla każdego konta w „Załóż konto”, bez odnośnika do pliku: ${r && nb(r.t)}`);
+    await p.context().close();
+  }
 
   // ---------- 3. kalkulator (makieta-v3): zdanie pod pozycjami a–h ----------
   for (const w of [1280, 320]) {

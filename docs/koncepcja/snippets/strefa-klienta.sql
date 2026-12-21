@@ -2546,26 +2546,33 @@ create policy client_documents_staff_read on storage.objects
   for select to authenticated
   using (bucket_id = 'client-documents' and public.app_is_staff());
 
--- 00, Q5 c (decyzja zleceniodawcy 21.12.2026): puste wzory dokumentów programów do pobrania tylko po zalogowaniu – dziś pusty wzór
--- ankiety ERGO Hestii do zabiegów a–h (OC beauty, Aneks nr 5 pkt 2; 11 §10.1a). Prywatny kubełek, tylko PDF; ścieżka
--- <produkt>/<nazwa>.pdf (oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf), plik = kopia z repozytorium (sha256 w
--- snippets/dokumenty-produktowe.json, dostep „strefa-klienta”). Wgrywa i podmienia wyłącznie serwer (service_role) po zmianie
--- wzoru u ubezpieczyciela – brak polityk INSERT/UPDATE/DELETE dla authenticated. Odczyt (= podpisany URL na 60 s z download,
--- tworzony SESJĄ użytkownika w trasie /strefa-klienta/wzory/<wzór>): aktywny członek aktywnego konta salonu (kind = 'client') –
--- właściciel w sesji aal2, pracownik jak w client_account_ids() – i personel; konto pracodawcy z rejestracji, organizator
--- i osoba szukająca pracy – bez dostępu (w Strefie kartę „Wzory dokumentów” ma tylko pulpit salonu; rozszerzenie – decyzja
--- zleceniodawcy). Wzór nie zawiera danych osobowych ani danych salonu; odpowiedzi ankiety portal nie przechowuje (wypełnianie
--- i podpis – osobisty link w CRM, 00 D32 c). Testy: narzedzia/sql-testy/testy/wzory.sql.
+-- 00, Q5 c (decyzja zleceniodawcy 21.12.2026: „tak, tylko po zalogowaniu”): puste wzory dokumentów programów do pobrania tylko
+-- po zalogowaniu – dziś pusty wzór ankiety ERGO Hestii do zabiegów a–h (OC beauty, Aneks nr 5 pkt 2; 11 §10.1a). Prywatny kubełek,
+-- tylko PDF; ścieżka <produkt>/<nazwa>.pdf (oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf), plik = kopia do publikacji
+-- z repozytorium: metadane bez autora (Info /Author i XMP usunięte – check_zabiegi_pdf.py), sha256 i rozmiar w
+-- snippets/dokumenty-produktowe.json (dostep „strefa-klienta”). Wgrywa i podmienia wyłącznie serwer (service_role) po zmianie wzoru
+-- u ubezpieczyciela – brak polityk INSERT/UPDATE/DELETE dla authenticated. Odczyt (= podpisany URL na 60 s z download, tworzony
+-- SESJĄ użytkownika w trasie /strefa-klienta/wzory/<wzór>): każde aktywne konto Strefy Klienta wywołującego – członek aktywnego
+-- konta salonu albo konta pracodawcy z rejestracji (client_account_ids(): właściciel w sesji aal2, pracownik bez TOTP także
+-- w aal1), członek aktywnego, zweryfikowanego organizatora szkoleń (organizer_ids(), aal2) albo aktywna osoba szukająca pracy
+-- (job_seekers.status = 'active'; własny wiersz – polityka job_seekers_self_read) – i personel. Nie widzą: anon, zalogowany bez
+-- konta, zawieszone konto, odebrany dostęp, sesja aal1 właściciela albo organizatora. Poprawka po weryfikacji 21.12.2026: dawniej
+-- tylko członek salonu (kind = 'client'), a strony publiczne obiecywały wzór „po zalogowaniu” także osobom bez polisy, które mogą
+-- założyć tylko konto pracodawcy albo „Szukam pracy”. Treść wzoru bez danych osobowych i bez danych klienta; metadane czyszczone
+-- przed wgraniem; odpowiedzi ankiety portal nie przechowuje (wypełnianie i podpis – osobisty link w CRM, 00 D32 c).
+-- Testy: narzedzia/sql-testy/testy/wzory.sql.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('client-forms', 'client-forms', false, 5242880, array['application/pdf'])
 on conflict (id) do update
   set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
-create policy client_forms_member_read on storage.objects
+create policy client_forms_account_read on storage.objects
   for select to authenticated
   using (bucket_id = 'client-forms'
-         and exists (select 1 from public.client_accounts a
-                     where a.id in (select public.client_account_ids()) and a.kind = 'client'));
+         and (exists (select 1 from public.client_account_ids())
+              or exists (select 1 from public.organizer_ids())
+              or exists (select 1 from public.job_seekers s
+                         where s.user_id = (select auth.uid()) and s.status = 'active')));
 create policy client_forms_staff_read on storage.objects
   for select to authenticated
   using (bucket_id = 'client-forms' and public.app_is_staff());

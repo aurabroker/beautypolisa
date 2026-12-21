@@ -1,8 +1,10 @@
 -- Wzory dokumentów w Strefie Klienta (00, Q5 c – decyzja zleceniodawcy 21.12.2026; snippets/strefa-klienta.sql, sekcja 9;
 -- dok. 11 §10.1a): prywatny kubełek client-forms z pustym wzorem ankiety ERGO Hestii (zabiegi a–h, Aneks nr 5 pkt 2).
--- Odczyt (= możliwość wygenerowania podpisanego URL sesją użytkownika) tylko dla aktywnego członka aktywnego konta salonu
--- (właściciel w sesji aal2; pracownik bez TOTP – aal1, z TOTP – aal2) i personelu; konto pracodawcy z rejestracji, zawieszony
--- salon, odebrany dostęp, użytkownik bez konta i anon – bez odczytu. Bez polityk zapisu dla authenticated.
+-- Odczyt (= możliwość wygenerowania podpisanego URL sesją użytkownika) dla każdego aktywnego konta Strefy Klienta („tylko po
+-- zalogowaniu” – poprawka po weryfikacji 21.12.2026): członek aktywnego salonu (właściciel w sesji aal2; pracownik bez TOTP – aal1,
+-- z TOTP – aal2), właściciel konta pracodawcy z rejestracji (aal2), członek aktywnego zweryfikowanego organizatora (aal2), aktywna
+-- osoba szukająca pracy – i personel; zawieszony salon, odebrany dostęp, zawieszona osoba szukająca pracy, sesja aal1 właściciela
+-- albo organizatora, użytkownik bez konta i anon – bez odczytu. Bez polityk zapisu dla authenticated.
 -- Dane wyłącznie przykładowe (example.com / .example).
 \set ON_ERROR_STOP 0
 \pset tuples_only on
@@ -40,6 +42,7 @@ revoke update, delete, truncate on client_audit_log from service_role;
 -- ===================== fikstury =====================
 -- a = właścicielka salonu A, e1 = pracownica A bez TOTP, e2 = pracownica A z TOTP, r1 = pracownica A z odebranym dostępem,
 -- s3 = właścicielka salonu C (zawieszony), d1 = właściciel konta pracodawcy D (rejestracja P1b), x1 = zalogowany bez konta,
+-- j1 = osoba szukająca pracy (aktywna), j2 = osoba szukająca pracy (zawieszona), o1 = członek organizatora O (aktywny, zweryfikowany),
 -- f1 = admin, f2 = agent
 \set A '''aaaaaaaa-0000-0000-0000-000000000001'''
 \set C '''cccccccc-0000-0000-0000-000000000001'''
@@ -51,6 +54,9 @@ revoke update, delete, truncate on client_audit_log from service_role;
 \set us3 '''00000000-0000-0000-0000-0000000000a3'''
 \set ud '''00000000-0000-0000-0000-0000000000d1'''
 \set ux '''00000000-0000-0000-0000-0000000000b1'''
+\set uj1 '''00000000-0000-0000-0000-0000000000c1'''
+\set uj2 '''00000000-0000-0000-0000-0000000000c2'''
+\set uo1 '''00000000-0000-0000-0000-0000000000c3'''
 \set uf1 '''00000000-0000-0000-0000-0000000000f1'''
 \set uf2 '''00000000-0000-0000-0000-0000000000f2'''
 insert into auth.users values
@@ -58,6 +64,8 @@ insert into auth.users values
  ('00000000-0000-0000-0000-0000000000e2','emp2@example.com'),   ('00000000-0000-0000-0000-0000000000e3','emp3@example.com'),
  ('00000000-0000-0000-0000-0000000000a3','ownerc@example.com'), ('00000000-0000-0000-0000-0000000000d1','pracodawca1@example.com'),
  ('00000000-0000-0000-0000-0000000000b1','bezkonta@example.com'),
+ ('00000000-0000-0000-0000-0000000000c1','szukam1@example.com'), ('00000000-0000-0000-0000-0000000000c2','szukam2@example.com'),
+ ('00000000-0000-0000-0000-0000000000c3','org1@example.com'),
  ('00000000-0000-0000-0000-0000000000f1','admin@example.com'),  ('00000000-0000-0000-0000-0000000000f2','agent@example.com');
 insert into admin_users(user_id, role) values ('00000000-0000-0000-0000-0000000000f1','admin'),('00000000-0000-0000-0000-0000000000f2','agent');
 insert into client_accounts(id, display_name, nip, city) values
@@ -83,6 +91,13 @@ update client_accounts set status = 'suspended', suspended_at = now() where id =
 insert into client_accounts(id, kind, display_name, legal_name, nip, city, status, activated_at, employer_verified_at)
  values (:D, 'employer', 'Studio Przykładowe', 'Studio Przykładowe sp. z o.o.', '2223334443', 'Poznań', 'active', now(), now());
 insert into client_members(account_id, user_id, role, status) values (:D, :ud, 'owner', 'active');
+-- osoby szukające pracy (P1a) i organizator szkoleń – wprost (backend_only_guard dopuszcza postgres), bo test dotyczy tylko odczytu
+insert into job_seekers(user_id, adult_confirmed, terms_version, notice_version) values
+ (:uj1, true, 'reg-v1', 'iod-v1'), (:uj2, true, 'reg-v1', 'iod-v1');
+update job_seekers set status = 'suspended', suspended_at = now() where user_id = :uj2;
+insert into training_organizers(id, kind, display_name, legal_name, nip, city, status, verified_at, verified_by, terms_version) values
+ ('eeeeeeee-0000-0000-0000-000000000001','firma','Organizator przykładowy','Organizator Przykładowy sp. z o.o.','5556667776','Kraków','active',now(),:uf1,'org-v1');
+insert into organizer_members(organizer_id, user_id, role, status) values ('eeeeeeee-0000-0000-0000-000000000001', :uo1, 'owner', 'active');
 -- obiekty: pusty wzór ankiety (client-forms) i dokument polisy salonu A bez wpisu w client_policy_documents (client-documents)
 insert into storage.objects(bucket_id, name) values
  ('client-forms', 'oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf'),
@@ -95,7 +110,7 @@ select t.eq('kubełek client-forms: prywatny, tylko PDF, 5 MB',
 select t.eq('polityki client-forms: tylko SELECT (2)',
   (select string_agg(policyname || ':' || cmd, ',' order by policyname) from pg_policies
     where schemaname = 'storage' and tablename = 'objects' and coalesce(qual, '') || coalesce(with_check, '') like '%client-forms%'),
-  'client_forms_member_read:SELECT,client_forms_staff_read:SELECT');
+  'client_forms_account_read:SELECT,client_forms_staff_read:SELECT');
 select t.eq('polityki client-forms: tylko dla authenticated',
   (select bool_and(roles = '{authenticated}') from pg_policies
     where schemaname = 'storage' and tablename = 'objects' and coalesce(qual, '') || coalesce(with_check, '') like '%client-forms%'),
@@ -122,7 +137,18 @@ select t.eq('pracownica A z odebranym dostępem: nie widzi', t.widzi('client-for
 select t.as_user('00000000-0000-0000-0000-0000000000a3', 'aal2');
 select t.eq('właścicielka zawieszonego salonu C: nie widzi', t.widzi('client-forms'), 0::bigint);
 select t.as_user('00000000-0000-0000-0000-0000000000d1', 'aal2');
-select t.eq('właściciel konta pracodawcy D (rejestracja): nie widzi', t.widzi('client-forms'), 0::bigint);
+select t.eq('właściciel konta pracodawcy D (rejestracja, aal2): widzi wzór', t.widzi('client-forms'), 1::bigint);
+select t.eq('właściciel konta pracodawcy D: dokumenty polis niewidoczne', t.widzi('client-documents'), 0::bigint);
+select t.as_user('00000000-0000-0000-0000-0000000000d1', 'aal1');
+select t.eq('właściciel konta pracodawcy D w sesji aal1: nie widzi', t.widzi('client-forms'), 0::bigint);
+select t.as_user('00000000-0000-0000-0000-0000000000c1', 'aal1');
+select t.eq('osoba szukająca pracy (aktywna, aal1): widzi wzór', t.widzi('client-forms'), 1::bigint);
+select t.as_user('00000000-0000-0000-0000-0000000000c2', 'aal1');
+select t.eq('osoba szukająca pracy (zawieszona): nie widzi', t.widzi('client-forms'), 0::bigint);
+select t.as_user('00000000-0000-0000-0000-0000000000c3', 'aal2');
+select t.eq('członek organizatora (aktywny, zweryfikowany, aal2): widzi wzór', t.widzi('client-forms'), 1::bigint);
+select t.as_user('00000000-0000-0000-0000-0000000000c3', 'aal1');
+select t.eq('członek organizatora w sesji aal1: nie widzi', t.widzi('client-forms'), 0::bigint);
 select t.as_user('00000000-0000-0000-0000-0000000000b1', 'aal2');
 select t.eq('zalogowany bez konta: nie widzi', t.widzi('client-forms'), 0::bigint);
 select t.as_user('00000000-0000-0000-0000-0000000000f1', 'aal2');

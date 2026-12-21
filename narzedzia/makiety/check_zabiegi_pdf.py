@@ -10,16 +10,23 @@
   3. PDF ankiety (pusty wzór – AKTUALNY: zleceniodawca 21.12.2026 „w ankiecie nie zmieniło się nic, poza uszczegółowieniem opisów
      procedur”, 00 Q5): pkt 2 wzoru wymienia te same 8 zabiegów co Aneks nr 5 pkt 2, w innym brzmieniu – jawna mapa pozycja wzoru ↔
      litera Aneksu (ANKIETA_WZOR; różnica brzmienia to nie błąd), a dla kontroli mapy brzmienie pozycji wzoru = nazwa_crm albo
-     dawne brzmienie (dawne_nazwy) pozycji o tej literze (bez wielkości liter); sha256 = wpis typu „ankieta” w dokumenty-produktowe.json
-     z dostep = „strefa-klienta” (Q5 c, 21.12.2026: pusty wzór tylko po zalogowaniu w Strefie Klienta), plików pod dawnymi nazwami
-     (DAWNE_PDF_ANKIETY) w repozytorium nie ma;
+     dawne brzmienie (dawne_nazwy) pozycji o tej literze (bez wielkości liter); sha256 i rozmiar = wpis typu „ankieta”
+     w dokumenty-produktowe.json z dostep = „strefa-klienta” (Q5 c, 21.12.2026: pusty wzór tylko po zalogowaniu w Strefie Klienta),
+     plików pod dawnymi nazwami (DAWNE_PDF_ANKIETY) w repozytorium nie ma; plik to kopia do publikacji bez danych osobowych
+     w metadanych (poprawka po weryfikacji 21.12.2026): bez pola Info /Author i bez XMP (pdf_bez_autora.bledy_metadanych), sha256
+     tekstu (pdftotext -raw) = tekst_sha256 wpisu (ten sam tekst co źródło od ubezpieczyciela), a pliku źródłowego z nazwiskiem
+     w metadanych (zrodlo_sha256) w makietach design/v3 nie ma;
   4. Aneks nr 5 (Q5, 21.12.2026; PDF poza repozytorium – podpis i pieczęć imienna pracownika ubezpieczyciela): wyciąg
      snippets/aneks-5-wa50-003353-24-a.json – struktura (pkt 1–3, pkt 2 lit. a–h, data 06.11.2026, sha256), pozycje a–h z JSON =
      pkt 2 lit. a–h 1:1 (zabiegi_model.waliduj_aneks; wyjątek WYJATKI_ANEKS – przecinek końca wyliczenia po „Toksyna botulinowa,”),
-     PDF o sha256 Aneksu nie leży w repozytorium; z --aneks ŚCIEŻKA także PDF: sha256 i liczba stron = wyciąg, każdy fragment wyciągu
-     w tekście PDF (pdftotext -raw, białe znaki złączone) w tej samej kolejności, pkt 2 z PDF = wyliczenie wyciągu; bez --aneks ta część
-     jest pominięta (z komunikatem), --wymagaj-aneksu zamienia pominięcie w błąd; test mutacyjny (MUTACJE_ANEKS) – każda mutacja
-     danych, wyciągu albo mapy wzoru ankiety musi dać błąd;
+     PDF o sha256 Aneksu nie leży w repozytorium; kompletność wyciągu także bez PDF: fragmenty wyciągu w kolejności dokumentu
+     z pominiętym tekstem bloku podpisu (pominiete_w_tekscie – dziś słowo „Ubezpieczyciel”) złączone spacją = cała warstwa tekstowa
+     PDF (pdftotext -raw, białe znaki złączone), sha256 tego tekstu = pdf.tekst_sha256 (tekst_wyciagu); z --aneks ŚCIEŻKA także PDF:
+     sha256 pliku i liczba stron = wyciąg, sha256 tekstu PDF = pdf.tekst_sha256, tekst PDF = tekst_wyciagu co do znaku, każdy fragment
+     wyciągu w tekście PDF w tej samej kolejności, a reszta tekstu po wycięciu fragmentów = pominiete_w_tekscie (miejsce i brzmienie),
+     pkt 2 z PDF = wyliczenie wyciągu; bez --aneks porównanie z plikiem jest pominięte (z komunikatem), --wymagaj-aneksu zamienia
+     pominięcie w błąd; test mutacyjny (MUTACJE_ANEKS) – każda mutacja danych, wyciągu albo mapy wzoru ankiety musi dać błąd, a z --aneks
+     każda mutacja tekstu wyciągu – także błąd porównania z tekstem PDF (porownaj_tekst, bez sha256);
   5. CRM (crmaura/src/lib/renewals/program.ts jako tekst): ZABIEGI_LISTA_1/2 = brzmienie PDF list (CRM = PDF, także „Metaterapia”),
      ZABIEGI_ANKIETA = nazwa_crm pozycji a–h (brzmienie wysyłane w leadzie; listy nr 3 CRM nie ma – tylko odnośnik do dokumentu),
      ZABIEGI_ANKIETA_DAWNE = dawne_nazwy → nazwa_crm, ZABIEGI_ANKIETA_PODSTAWA = podstawa, ZABIEGI_LISTY (suma bez powtórzeń,
@@ -37,6 +44,7 @@ Uruchom: python3 -I narzedzia/makiety/check_zabiegi_pdf.py [--crm KATALOG] [--wy
 import copy, hashlib, json, pathlib, re, subprocess, sys, unicodedata
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # python3 -I nie dodaje katalogu skryptu
 import crm_tekst
+import pdf_bez_autora
 import zabiegi_model as zm
 
 DOKUMENTY = zm.SN / 'dokumenty-produktowe.json'
@@ -113,11 +121,23 @@ def mapa_wzoru(J, pdf_ank, mapa):
 
 
 def waliduj_wyciag(A):
-    """Struktura wyciągu Aneksu nr 5 (snippets/aneks-5-wa50-003353-24-a.json)."""
+    """Struktura wyciągu Aneksu nr 5 (snippets/aneks-5-wa50-003353-24-a.json) i kompletność: tekst_wyciagu(A) ma sha256 = pdf.tekst_sha256
+    (sha256 warstwy tekstowej PDF – obcięty albo pusty fragment, brakujący punkt czy inny pominięty tekst dają błąd także bez PDF)."""
     e = []
     pdf = A.get('pdf', {})
-    if not SHA_HEX.match(pdf.get('sha256', '')) or pdf.get('strony') != 1 or pdf.get('w_repozytorium') is not False:
-        e.append('wyciąg Aneksu: pole pdf (sha256 64 znaki hex, strony 1, w_repozytorium false)')
+    if (not SHA_HEX.match(pdf.get('sha256', '')) or not SHA_HEX.match(pdf.get('tekst_sha256', '')) or pdf.get('strony') != 1
+            or pdf.get('w_repozytorium') is not False):
+        e.append('wyciąg Aneksu: pole pdf (sha256 i tekst_sha256 – 64 znaki hex, strony 1, w_repozytorium false)')
+    klucze = [k for k, _ in fragmenty_wyciagu(A)] if not _bledna_struktura(A) else []
+    pom = A.get('pominiete_w_tekscie')
+    if (not isinstance(pom, list) or not pom
+            or any(not isinstance(x, dict) or x.get('przed') not in klucze + ['koniec'] or not str(x.get('tekst', '')).strip() for x in pom)):
+        e.append('wyciąg Aneksu: pominiete_w_tekscie – lista {przed: klucz fragmentu albo „koniec”, tekst: niepusty}')
+    if _bledna_struktura(A):
+        e.append('wyciąg Aneksu: brak albo pusty fragment (%s)' % _bledna_struktura(A))
+    elif not e and hashlib.sha256(tekst_wyciagu(A).encode('utf-8')).hexdigest() != pdf['tekst_sha256']:
+        e.append('wyciąg Aneksu: fragmenty z pominiętym tekstem ≠ warstwa tekstowa PDF (sha256 tekstu ≠ pdf.tekst_sha256) – wyciąg niepełny '
+                 'albo zmieniony (porównaj z PDF: --aneks ŚCIEŻKA)')
     if [p.get('nr') for p in A.get('punkty', [])] != [1, 2, 3]:
         e.append('wyciąg Aneksu: punkty ≠ 1, 2, 3')
     if A.get('obowiazuje_od') != '2026-11-06' or A.get('miejsce_i_data') != 'Warszawa, dnia 06.11.2026 r.' or 'z dniem 06.11.2026 r.' not in A.get('wstep', ''):
@@ -127,13 +147,62 @@ def waliduj_wyciag(A):
     return e
 
 
+def _bledna_struktura(A):
+    """Pola tekstowe wyciągu, których brakuje albo są puste (nazwy pól) – wtedy tekstu wyciągu nie składamy."""
+    zle = [k for k in ('ubezpieczyciel', 'wstep', 'zakonczenie', 'miejsce_i_data', 'stopka') if not str(A.get(k) or '').strip()]
+    if not A.get('naglowek') or any(not str(x).strip() for x in A['naglowek']):
+        zle.append('naglowek')
+    for p in A.get('punkty') or []:
+        if not str(p.get('tekst') or '').strip() or any(not str(w.get('tekst') or '').strip() for w in p.get('wyliczenie', [])):
+            zle.append('punkty[%s]' % p.get('nr'))
+    return ', '.join(zle)
+
+
 def fragmenty_wyciagu(A):
-    """Fragmenty wyciągu w kolejności dokumentu (tak jak w tekście PDF: „1. …”, „a. …”)."""
-    f = list(A['naglowek']) + [A['ubezpieczyciel'], A['wstep']]
+    """Fragmenty wyciągu w kolejności dokumentu (tak jak w tekście PDF: „1. …”, „a. …”) jako (klucz, tekst)."""
+    f = [('naglowek[%d]' % i, t) for i, t in enumerate(A['naglowek'])] + [('ubezpieczyciel', A['ubezpieczyciel']), ('wstep', A['wstep'])]
     for p in A['punkty']:
-        f.append('%d. %s' % (p['nr'], p['tekst']))
-        f += ['%s. %s' % (w['lit'], w['tekst']) for w in p.get('wyliczenie', [])]
-    return f + [A['zakonczenie'], A['miejsce_i_data'], A['stopka']]
+        f.append(('pkt %d' % p['nr'], '%d. %s' % (p['nr'], p['tekst'])))
+        f += [('pkt %d lit. %s' % (p['nr'], w['lit']), '%s. %s' % (w['lit'], w['tekst'])) for w in p.get('wyliczenie', [])]
+    return f + [('zakonczenie', A['zakonczenie']), ('miejsce_i_data', A['miejsce_i_data']), ('stopka', A['stopka'])]
+
+
+def tekst_wyciagu(A):
+    """Cała warstwa tekstowa PDF odtworzona z wyciągu: fragmenty w kolejności dokumentu, a przed fragmentem „przed” – pominięty tekst
+    (pominiete_w_tekscie: blok podpisu), złączone spacją. Dla Aneksu nr 5 = tekst PDF (pdftotext -raw, białe znaki złączone)."""
+    pom = A.get('pominiete_w_tekscie') or []
+    out = []
+    for k, t in fragmenty_wyciagu(A):
+        out += [x['tekst'] for x in pom if x.get('przed') == k] + [t]
+    return ' '.join(out + [x['tekst'] for x in pom if x.get('przed') == 'koniec'])
+
+
+def porownaj_tekst(A, n):
+    """Tekst PDF (n – białe znaki złączone) ↔ wyciąg bez sha256: fragmenty w kolejności, reszta po ich wycięciu = pominiete_w_tekscie
+    (brzmienie i miejsce), całość = tekst_wyciagu(A). Lista błędów."""
+    e = []
+    poz, luki = 0, []
+    for k, f in fragmenty_wyciagu(A):
+        i = n.find(f, poz) if f.strip() else -1
+        if i < 0:
+            e.append('Aneks nr 5 (PDF): fragmentu wyciągu nie ma w tekście PDF (albo stoi w innej kolejności): %s „%s…”' % (k, f[:70]))
+            continue
+        if n[poz:i].strip():
+            luki.append({'przed': k, 'tekst': n[poz:i].strip()})
+        poz = i + len(f)
+    if n[poz:].strip():
+        luki.append({'przed': 'koniec', 'tekst': n[poz:].strip()})
+    if not e and luki != A.get('pominiete_w_tekscie'):
+        e.append('Aneks nr 5 (PDF): tekst PDF spoza wyciągu %s ≠ pominiete_w_tekscie %s – wyciąg niepełny (np. obcięty fragment)'
+                 % (luki, A.get('pominiete_w_tekscie')))
+    if not e and n != tekst_wyciagu(A):
+        e.append('Aneks nr 5 (PDF): tekst PDF ≠ tekst_wyciagu (fragmenty z pominiętym tekstem)')
+    return e
+
+
+def tekst_pdf(t):
+    """pdftotext -raw → jeden wiersz: białe znaki (także podział strony) złączone w spację."""
+    return re.sub(r'\s+', ' ', t.replace('\f', ' ')).strip()
 
 
 def aneks_pdf(A, sciezka):
@@ -148,14 +217,10 @@ def aneks_pdf(A, sciezka):
     if not m or int(m.group(1)) != A['pdf']['strony']:
         e.append('Aneks nr 5 (PDF): liczba stron ≠ wyciąg')
     t = zm.pdf_tekst(sciezka)
-    n = re.sub(r'\s+', ' ', t.replace('\f', ' ')).strip()
-    poz = 0
-    for f in fragmenty_wyciagu(A):
-        i = n.find(f, poz)
-        if i < 0:
-            e.append('Aneks nr 5 (PDF): fragmentu wyciągu nie ma w tekście PDF (albo stoi w innej kolejności): „%s…”' % f[:70])
-        else:
-            poz = i + len(f)
+    n = tekst_pdf(t)
+    if hashlib.sha256(n.encode('utf-8')).hexdigest() != A['pdf'].get('tekst_sha256'):
+        e.append('Aneks nr 5 (PDF): sha256 warstwy tekstowej ≠ pdf.tekst_sha256 wyciągu')
+    e += porownaj_tekst(A, n)
     pkt2 = [(a, b.strip()) for a, b in re.findall(r'^([a-z])\. (.+)$', t, re.M)]
     if pkt2 != zm.aneks_pkt2(A):
         e.append('Aneks nr 5 (PDF): pkt 2 lit. a–h z PDF %s ≠ wyciąg %s' % (pkt2, zm.aneks_pkt2(A)))
@@ -192,6 +257,14 @@ def MUTACJE_ANEKS(J, A):
         ('wyciąg: 7 pozycji pkt 2', J, _mut_wyciag(A, lambda x: _pkt2(x).pop()), ANKIETA_WZOR),
         ('wyciąg: inna data', J, _mut_wyciag(A, lambda x: x.__setitem__('obowiazuje_od', '2026-11-07')), ANKIETA_WZOR),
         ('wyciąg: PDF „w repozytorium”', J, _mut_wyciag(A, lambda x: x['pdf'].__setitem__('w_repozytorium', True)), ANKIETA_WZOR),
+        ('wyciąg: pkt 3 obcięty do „Rozszerza się wariant ubezpieczenia”', J,
+         _mut_wyciag(A, lambda x: x['punkty'][2].__setitem__('tekst', 'Rozszerza się wariant ubezpieczenia')), ANKIETA_WZOR),
+        ('wyciąg: pusta stopka', J, _mut_wyciag(A, lambda x: x.__setitem__('stopka', '')), ANKIETA_WZOR),
+        ('wyciąg: stopka obcięta o ostatnie zdanie', J,
+         _mut_wyciag(A, lambda x: x.__setitem__('stopka', x['stopka'].split(' Spółka posiada')[0])), ANKIETA_WZOR),
+        ('wyciąg: bez pominiętego „Ubezpieczyciel”', J, _mut_wyciag(A, lambda x: x.__setitem__('pominiete_w_tekscie', [])), ANKIETA_WZOR),
+        ('wyciąg: pominięty tekst w innym miejscu', J,
+         _mut_wyciag(A, lambda x: x.__setitem__('pominiete_w_tekscie', [{'przed': 'miejsce_i_data', 'tekst': 'Ubezpieczyciel'}])), ANKIETA_WZOR),
         ('mapa wzoru: poz. 1 → c (zamiast d)', J, A, [('zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal '
                                                      'ultradźwiękowych o dużym natężeniu)', 'c')] + ANKIETA_WZOR[1:]),
         ('mapa wzoru: lasery → g', J, A, ANKIETA_WZOR[:7] + [('zabiegi laserem ablacyjnym', 'g')]),
@@ -199,12 +272,20 @@ def MUTACJE_ANEKS(J, A):
     ]
 
 
-def test_mutacyjny(J, A, pdf_ank):
+def test_mutacyjny(J, A, pdf_ank, n_aneksu=None):
+    """n_aneksu – tekst PDF Aneksu (z --aneks): mutacja tekstu wyciągu musi dać też błąd porownaj_tekst (bez sha256 tekstu)."""
     e = []
     for opis, Jm, Am, mapa in MUTACJE_ANEKS(J, A):
         bl = zm.waliduj(Jm) + zm.waliduj_aneks(Jm, Am) + waliduj_wyciag(Am) + mapa_wzoru(Jm, pdf_ank, mapa)
         if not bl:
             e.append('test mutacyjny Q5: mutacja „%s” nie dała błędu' % opis)
+        if (n_aneksu is not None and not _bledna_struktura(Am) and tekst_wyciagu(Am) != tekst_wyciagu(A)
+                and not porownaj_tekst(Am, n_aneksu)):
+            e.append('test mutacyjny Q5: mutacja tekstu „%s” nie dała błędu porównania z tekstem PDF' % opis)
+        if n_aneksu is not None and _bledna_struktura(Am) and not porownaj_tekst(Am, n_aneksu):
+            e.append('test mutacyjny Q5: mutacja „%s” (pusty fragment) nie dała błędu porównania z tekstem PDF' % opis)
+    if porownaj_tekst(A, n_aneksu) if n_aneksu is not None else False:
+        e.append('test mutacyjny Q5: wyciąg bez mutacji ≠ tekst PDF')
     return e
 
 
@@ -258,6 +339,29 @@ def main(argv):
         bledy.append('PDF ankiety: sha256 ≠ dokumenty-produktowe.json')
     elif wpis.get('dostep') != 'strefa-klienta':
         bledy.append('PDF ankiety: dokumenty-produktowe.json – dostep ≠ „strefa-klienta” (Q5 c: tylko po zalogowaniu)')
+    elif wpis.get('rozmiar_bajty') != (zm.V3 / PDF_ANKIETY).stat().st_size:
+        bledy.append('PDF ankiety: rozmiar_bajty ≠ rozmiar pliku')
+    # kopia do publikacji (poprawka po weryfikacji Q5 c, 21.12.2026): bez danych osobowych w metadanych, tekst = źródło
+    if wpis:
+        meta = pdf_bez_autora.bledy_metadanych(zm.V3 / PDF_ANKIETY)
+        if meta:
+            bledy.append('PDF ankiety: metadane z danymi osobowymi (%s) – wydawany plik ma być kopią bez autora '
+                         '(narzedzia/makiety/pdf_bez_autora.py)' % ', '.join(meta))
+        if wpis.get('tekst_sha256') != hashlib.sha256(pdf_bez_autora.tekst(zm.V3 / PDF_ANKIETY)).hexdigest():
+            bledy.append('PDF ankiety: sha256 tekstu (pdftotext -raw) ≠ tekst_sha256 wpisu – treść inna niż źródło')
+        if not SHA_HEX.match(wpis.get('zrodlo_sha256') or '') or not wpis.get('metadane'):
+            bledy.append('PDF ankiety: wpis bez zrodlo_sha256 (plik źródłowy) albo bez opisu metadane')
+        else:
+            # w makietach (design/v3 – stąd pliki trafiają na strony i do podglądu); AnkietaBPEH.pdf w katalogu głównym to plik
+            # starej strony (indeksowt.html, 03) – poza makietami, opis w dokumenty-produktowe.json (pole zrodlo)
+            zr = sorted(str(p.relative_to(zm.REPO)) for p in zm.V3.rglob('*.pdf')
+                        if hashlib.sha256(p.read_bytes()).hexdigest() == wpis['zrodlo_sha256'])
+            if zr:
+                bledy.append('PDF ankiety: plik źródłowy z nazwiskiem w metadanych (zrodlo_sha256) w makietach: %s' % zr)
+            # test kontroli metadanych: plik źródłowy (ten sam wzór z nazwiskiem w metadanych – AnkietaBPEH.pdf starej strony) musi dać błąd
+            st = zm.REPO / 'AnkietaBPEH.pdf'
+            if st.is_file() and hashlib.sha256(st.read_bytes()).hexdigest() == wpis['zrodlo_sha256'] and not pdf_bez_autora.bledy_metadanych(st):
+                bledy.append('test kontroli metadanych: plik źródłowy (zrodlo_sha256) nie dał błędu pdf_bez_autora.bledy_metadanych')
     stare = sorted(str(p.relative_to(zm.REPO)) for p in zm.REPO.rglob('*.pdf') if p.name in DAWNE_PDF_ANKIETY
                    and '.git' not in p.parts and 'node_modules' not in p.parts)
     if stare:
@@ -266,7 +370,8 @@ def main(argv):
     m = re.search(r'zaznaczenie zabiegów.*?:\n(.*?)\nInny', t, re.S)
     pdf_ank = [s.strip() for s in m.group(1).split('\n') if s.strip()] if m else []
     bledy.extend(mapa_wzoru(J, pdf_ank, ANKIETA_WZOR))
-    info.append('PDF ankiety (wzór aktualny, 00 Q5): pkt 2 – %d pozycji, mapa pozycja wzoru ↔ litera Aneksu nr 5: %s'
+    info.append('PDF ankiety (wzór aktualny, 00 Q5): pkt 2 – %d pozycji, mapa pozycja wzoru ↔ litera Aneksu nr 5: %s; kopia do publikacji '
+                'bez pola autora i XMP, tekst = źródło (tekst_sha256)'
                 % (len(pdf_ank), ', '.join('%d→%s)' % (i, l) for i, (_, l) in enumerate(ANKIETA_WZOR, 1))))
 
     # 4. Aneks nr 5 – wyciąg (PDF poza repozytorium) i zgodność a–h
@@ -281,16 +386,18 @@ def main(argv):
     info.append('Aneks nr 5: wyciąg %s – pozycje a–h = pkt 2 lit. a–h %s (wyjątek WYJATKI_ANEKS: %s)'
                 % (zm.ANEKS.name, 'zgodne' if len(bledy) == przed else 'RÓŻNICE (BŁĄD wyżej)', ', '.join(sorted(zm.WYJATKI_ANEKS))))
     sciezka_aneksu = argv[argv.index('--aneks') + 1] if '--aneks' in argv and argv.index('--aneks') + 1 < len(argv) else None
+    n_aneksu = tekst_pdf(zm.pdf_tekst(pathlib.Path(sciezka_aneksu))) if sciezka_aneksu and pathlib.Path(sciezka_aneksu).is_file() else None
     if sciezka_aneksu:
         przed = len(bledy)
         bledy.extend(aneks_pdf(A, pathlib.Path(sciezka_aneksu)))
-        info.append('Aneks nr 5 (PDF): sha256, liczba stron, tekst i pkt 2 = wyciąg – %s'
+        info.append('Aneks nr 5 (PDF): sha256 pliku i tekstu, liczba stron, tekst (fragmenty, reszta = pominiete_w_tekscie) i pkt 2 = wyciąg – %s'
                     % ('zgodne' if len(bledy) == przed else 'RÓŻNICE (BŁĄD wyżej)'))
     elif '--wymagaj-aneksu' in argv:
         bledy.append('brak PDF Aneksu nr 5 (podaj --aneks ŚCIEŻKA)')
     else:
         info.append('Aneks nr 5 (PDF): pominięto porównanie wyciągu z PDF – PDF poza repozytorium (podaj --aneks ŚCIEŻKA)')
-    bledy.extend(test_mutacyjny(J, A, pdf_ank))
+    bledy.extend(test_mutacyjny(J, A, pdf_ank, n_aneksu))
+    info.append('test mutacyjny Q5: %d mutacji%s' % (len(MUTACJE_ANEKS(J, A)), ' (z porównaniem z tekstem PDF Aneksu)' if n_aneksu else ''))
 
     # 5. CRM
     crm = crm_tekst.katalog_crm(argv)

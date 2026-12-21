@@ -57,7 +57,7 @@ prywatnym nadaj prawo przejścia (np. `chmod 711`) każdemu katalogowi nadrzędn
 | `platnosci` | płatności za szkolenia (00, D42; dok. 11 §12a.15 pkt 20) | ok 149 |
 | `platnosci-redteam` | przegląd red team płatności (pkt 21) | ok 86 |
 | `zakladki` | zakładki w Strefie salonu (00, D44; snippet 10.7a; TEST-21 pkt 22) | ok 86 |
-| `wzory` | wzory dokumentów w Strefie (00, Q5 c, 21.12.2026; snippet, sekcja 9; dok. 11 §10.1a): prywatny kubełek `client-forms` z pustym wzorem ankiety ERGO Hestii | ok 22 (nowy, 21.12.2026) |
+| `wzory` | wzory dokumentów w Strefie (00, Q5 c, 21.12.2026; snippet, sekcja 9; dok. 11 §10.1a): prywatny kubełek `client-forms` z pustym wzorem ankiety ERGO Hestii – odczyt dla każdego aktywnego konta Strefy | ok 28 (nowy 21.12.2026: ok 22; po weryfikacji tego samego dnia – ok 28) |
 | `wyscigi` | równoległe sesje: 5 osób o 1 miejsce, ten sam klucz idempotencji, webhook 3 × naraz, dwie zakładki naraz (R4), zawieszenie salonu (R5) i odebranie roli właściciela (R6) w trakcie zmiany zakładki, `app_revoke_member()` (R7) i `app_accept_terms()` (R8) w trakcie zmiany zakładki – bez zakleszczenia | ok 23 |
 
 `zakladki` sprawdza: domyślne `{}`; właściciel ukrywa i pokazuje „Pracę” i „Szkolenia” (powtórzenie – ten sam stan,
@@ -81,10 +81,22 @@ tworzony tylko w bazie testowej (działa w sesji z ustawieniem `testy.pauza_s`).
 kubełek `client-forms` prywatny, tylko PDF, 5 MB; na `storage.objects` dla tego kubełka wyłącznie dwie polityki `SELECT` dla
 `authenticated` (bez zapisu – wgrywa serwer) i żadna nie czyta `ukryte_zakladki` (D44); wzór widzi właścicielka salonu w sesji
 `aal2` (w `aal1` – nie), pracownica bez TOTP w `aal1`, pracownica z TOTP tylko w `aal2`, admin i agent w `aal2`; nie widzą:
-pracownica z odebranym dostępem, właścicielka zawieszonego salonu, właściciel konta pracodawcy z rejestracji (`kind = 'employer'`),
-zalogowany użytkownik bez konta, `anon`; wgranie i podmiana pliku przez użytkownika – `42501`; dokument polisy bez wpisu
+pracownica z odebranym dostępem, właścicielka zawieszonego salonu, [do 21.12.2026, przed poprawką niżej: właściciel konta
+pracodawcy z rejestracji (`kind = 'employer'`)], zalogowany użytkownik bez konta, `anon`; wgranie i podmiana pliku przez użytkownika – `42501`; dokument polisy bez wpisu
 w `client_policy_documents` dalej niewidoczny dla właścicielki i pracownicy. Pozostałe wzorce bez zmian – nowy kubełek i jego
 polityki nie zmieniają wyników innych zestawów.
+
+Zmiana wzorca `wzory` 21.12.2026 (poprawki po weryfikacji Q5 c; jedyny zmieniony wzorzec): decyzja zleceniodawcy brzmi „tak, tylko
+po zalogowaniu”, a strony publiczne odsyłają przy pozycjach a–h do logowania i „Załóż konto” – osoba bez polisy może założyć tylko
+konto pracodawcy albo „Szukam pracy”. Dawna polityka `client_forms_member_read` (tylko członek salonu, `kind = 'client'`) zawężała
+dostęp bez decyzji zleceniodawcy i obietnica ze stron publicznych była dla tych osób nieprawdziwa. Nowa polityka
+`client_forms_account_read` – każde aktywne konto Strefy: członek aktywnego konta salonu albo pracodawcy (`client_account_ids()` –
+właściciel w `aal2`, pracownik bez TOTP także w `aal1`), członek aktywnego, zweryfikowanego organizatora (`organizer_ids()`, `aal2`)
+albo aktywna osoba szukająca pracy (`job_seekers.status = 'active'`, własny wiersz). Bez nowej funkcji `SECURITY DEFINER`, więc
+listy funkcji w `strefa-p1` i `platnosci-redteam` się nie zmieniają. W zestawie: nowa nazwa polityki, właściciel konta pracodawcy
+w `aal2` widzi wzór (dawniej – nie) i nie widzi dokumentów polis, w `aal1` – nie widzi; nowe fikstury i przypadki: osoba szukająca
+pracy aktywna (widzi, `aal1`) i zawieszona (nie widzi), członek organizatora w `aal2` (widzi) i `aal1` (nie widzi); w wyniku
+`INSERT 0 12` zamiast `INSERT 0 9` (3 nowych użytkowników Auth) i 4 wiersze poleceń fikstur. Pozostałe przypadki bez zmian.
 
 ### Znane błędy we wzorcach (sprzed zmiany 16.11.2026, do odświeżenia osobno)
 

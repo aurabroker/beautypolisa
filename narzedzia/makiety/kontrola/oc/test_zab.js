@@ -2,7 +2,11 @@
 // brak wyników), chipy „Wybrane zabiegi” (wybór z list nr 1–3 nie zaznacza rodzaju i nie zmienia składki), pozycja a–h
 // z wyszukiwarki, lista nr 3 (Q1 z 18.11.2026: „pedicure podolog” → plakietka „Lista nr 3”), Q4 („metaterapia” → „Mezoterapia”
 // z brzmieniem z PDF), przekazanie do formularza kontaktu, dialog klauzuli słowo w słowo, odnośnik z FAQ, bez JS.
-// Szerokości 1440 i 390. Zrzuty: kontrola/wyniki/oc/. Uruchom: node narzedzia/makiety/kontrola/oc/test_zab.js (kod 1 przy błędzie)
+// Po weryfikacji Q5 (21.12.2026): dopasowanie jak filtr listy na stronie OC (każde słowo frazy – początek wyrazu, słowa od 5 znaków
+// bez ostatniej litery: „kwas hialuronowy” → a), „toksyny” → h)); każda pozycja, którą filtr strony OC znajduje dla fraz FRAZY_OC,
+// jest też w podpowiedziach kalkulatora; komunikat braku wyniku bez stwierdzenia, że zabiegu „nie ma” (00 Q15 – bez synonimów);
+// przy 320 i 360 px plakietka („Ankieta, poz. c)”, „Lista nr 2”) mieści się w opcji – także z dopiskiem dawnego brzmienia.
+// Szerokości 1440 i 390 (oraz 320 i 360 – plakietki; 1280 – spójność z filtrem strony OC). Zrzuty: kontrola/wyniki/oc/. Uruchom: node narzedzia/makiety/kontrola/oc/test_zab.js (kod 1 przy błędzie)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -59,7 +63,10 @@ const bledy = [];
     for (const [fraza, ocz, dop] of [['toksyna', 'Toksyna botulinowa', 'Ankieta, poz. h)'], ['hifu', 'HIFU', 'Ankieta, poz. d)'],
       ['zabiegi laserami', 'Lasery ablacyjne i frakcyjno-ablacyjne (dawne brzmienie: »Zabiegi laserami ablacyjnymi i frakcyjno-ablacyjnymi«)', 'Ankieta, poz. f)'],
       ['laserem ablacyjnym', 'Lasery ablacyjne i frakcyjno-ablacyjne (dawne brzmienie: »Zabiegi laserem ablacyjnym«)', 'Ankieta, poz. f)'],
-      ['technologie plasma', 'Plasma (dawne brzmienie: »Zabiegi z użyciem urządzeń wykorzystujących technologię PLASMA«)', 'Ankieta, poz. e)']]) {
+      ['technologie plasma', 'Plasma (dawne brzmienie: »Zabiegi z użyciem urządzeń wykorzystujących technologię PLASMA«)', 'Ankieta, poz. e)'],
+      // weryfikacja Q5: odmiana jak w filtrze strony OC (początek wyrazu, słowa od 5 znaków bez ostatniej litery)
+      ['kwas hialuronowy', 'Wypełniacze na bazie kwasu hialuronowego', 'Ankieta, poz. a)'], ['toksyny', 'Toksyna botulinowa', 'Ankieta, poz. h)'],
+      ['osocza', 'Fibryna, osocze bogatopłytkowe, wypełniacze autologiczne', 'Ankieta, poz. c)']]) {
       await p.locator('#zab-q').fill(''); await p.keyboard.type(fraza);
       const op = (await p.locator('#zab-lista [role=option]').allTextContents()).map((o) => o.replace(/\u00a0/g, ' '));
       ma(`Q5: „${fraza}” → ${ocz} (podpowiedzi: ${op.slice(0, 3).join(' | ')})`, op.some((o) => o === ocz + ', ' + dop));
@@ -104,7 +111,11 @@ const bledy = [];
     await p.waitForTimeout(600);
     const brak = await p.locator('#zab-brak').textContent();
     log('brak', brak);
-    ma('brak wyników: komunikat i odnośniki', (await p.locator('#zab-brak').isVisible()) && brak.startsWith('Zabiegu „xyzzy” nie ma na listach zabiegów programu.') && (await p.locator('#zab-brak a').count()) === 2);
+    // bez stwierdzenia „zabiegu nie ma” – wyszukiwarka zna tylko brzmienie list (synonimy potoczne – 00 Q15)
+    ma('brak wyników: komunikat i odnośniki', (await p.locator('#zab-brak').isVisible())
+      && brak.replace(/\u00a0/g, ' ') === 'Na listach programu nie ma pozycji w brzmieniu „xyzzy”. Zabieg może być na liście pod inną nazwą – przejrzyj listy zabiegów albo zapytaj doradcę.'
+      && (await p.locator('#zab-brak a').count()) === 2);
+    ma('brak wyników: bez kategorycznego „nie ma na listach zabiegów”', !/^Zabiegu|nie ma na listach zabiegów/.test(brak));
     // Q1 rozstrzygnięte (18.11.2026): lista nr 3 jest w wyszukiwarce – bez zdania „Zabiegów podologicznych nie ma w wyszukiwarce”
     ma('brak wyników: bez zdania o liście podologicznej', !/podologi/i.test(brak) && (await p.locator('#zab-brak a[href="oc-beauty.html#podologia"]').count()) === 0);
     // „zapytaj doradcę” ustawia temat formularza (a[data-produkt] – jak inne odnośniki kalkulatora do #kontakt)
@@ -146,6 +157,43 @@ const bledy = [];
     ma('bez przewijania w poziomie', sw <= w);
     ma('bez błędów JS', errs.length === 0);
     await p.close();
+  }
+  // weryfikacja Q5: plakietka wyniku mieści się w opcji przy 320 i 360 px (dawniej przy dopisku dawnego brzmienia a–h i długich
+  // wyrazach plakietka wychodziła poza listę i była ucinana: „Ankieta,” zamiast „Ankieta, poz. c)”)
+  for (const w of [320, 360]) {
+    const p = await b.newPage({ viewport: { width: w, height: 800 } });
+    await p.goto(file, { waitUntil: 'load' });
+    for (const fraza of ['skupiona', 'zabiegi z użyciem toksyny', 'laserów nieablacyjnych', 'zabiegi z', 'hifu', 'mani']) {
+      await p.locator('#zab-q').fill(''); await p.locator('#zab-q').focus(); await p.keyboard.type(fraza); await p.waitForTimeout(150);
+      const r = await p.evaluate(() => {
+        const l = document.getElementById('zab-lista'), lr = l.getBoundingClientRect();
+        return { n: l.children.length, przewija: l.scrollWidth > l.clientWidth, zle: [...l.querySelectorAll('[role=option]')].map((o) => {
+          const a = o.getBoundingClientRect(), bd = o.querySelector('.zab-badge').getBoundingClientRect(), nm = o.firstElementChild.getBoundingClientRect();
+          return (bd.right > a.right + 0.5 || bd.left < a.left - 0.5 || bd.right > lr.right + 0.5 || nm.right > a.right + 0.5) ? o.textContent.slice(0, 50) + ` (${Math.round(bd.right)}/${Math.round(a.right)})` : null;
+        }).filter(Boolean) };
+      });
+      if (!r.n || r.przewija || r.zle.length) bledy.push(`${w}: „${fraza}” – plakietka albo nazwa poza opcją: ${JSON.stringify(r)}`);
+    }
+    await p.close();
+  }
+  // weryfikacja Q5: spójność z filtrem listy na stronie OC – pozycje znalezione tam są też w podpowiedziach kalkulatora (≤ 8 wyników)
+  {
+    const FRAZY_OC = ['kwas hialuronowy', 'toksyny', 'botulinowej', 'osocze', 'hialuronowego', 'lipolizy', 'ablacyjne', 'nici pdo', 'przedłużanie rzęs', 'pedicure', 'henny', 'mezoterapia igłowa'];
+    const po = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    await po.goto('file://' + REPO + '/docs/koncepcja/design/v3/oc-beauty.html', { waitUntil: 'load' });
+    const pk = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    await pk.goto(file, { waitUntil: 'load' });
+    const sp = (t) => t.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
+    for (const fraza of FRAZY_OC) {
+      await po.fill('#z-szukaj', fraza); await po.waitForTimeout(450);
+      const oc = [...new Set((await po.evaluate(() => [...document.querySelectorAll('.zlist > li')].filter((l) => !l.hidden && l.checkVisibility())
+        .map((l) => l.querySelector('.z-name').textContent))).map(sp))];
+      await pk.locator('#zab-q').fill(''); await pk.locator('#zab-q').focus(); await pk.keyboard.type(fraza); await pk.waitForTimeout(150);
+      const kal = (await pk.locator('#zab-lista [role=option] > span:first-child').allTextContents()).map(sp);
+      const brak = oc.filter((n) => !kal.some((k) => k === n || k.startsWith(n + ' (')));
+      if (!oc.length || oc.length > 8 || brak.length) bledy.push(`spójność z filtrem OC: „${fraza}” – strona OC ${JSON.stringify(oc)}, kalkulator ${JSON.stringify(kal)}`);
+    }
+    await po.close(); await pk.close();
   }
   // bez JS: wyszukiwarka ukryta, link do list, klauzula jako odnośnik, pozycje a–h widoczne, żadne pole nie zaznaczone
   const ctx = await b.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });

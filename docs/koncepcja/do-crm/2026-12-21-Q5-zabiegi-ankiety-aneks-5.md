@@ -30,7 +30,7 @@ Aneks nr 5 pkt 2: „Aktualizuje się listę zabiegów podlegającą indywidualn
 - Lit. h w Aneksie kończy się przecinkiem („Toksyna botulinowa,”) – to znak końca wyliczenia, nie część nazwy. Portal pisze „Toksyna botulinowa” bez przecinka i tego samego brzmienia oczekuje od CRM.
 - `ZABIEGI_ANKIETA_DAWNE`: dopisać 8 par „dzisiejsze brzmienie → nowe brzmienie” (kolumny tabeli), a trzy wpisy, które już tam są (brzmienia sprzed Aneksu nr 5: „Zabiegi z użyciem osocza bogatopłytkowego”, „Zabiegi z użyciem nici PDO”, „Zabiegi laserem ablacyjnym”), przepiąć na nowe brzmienie lit. c, g i f – tak, żeby każde dawne brzmienie prowadziło do jednego bieżącego.
 - `ZABIEGI_ANKIETA_PODSTAWA` („Aneks nr 5 z 06.11.2026 r.”) bez zmian – data i podstawa zgadzają się z Aneksem.
-- Do sprawdzenia w CRM: gdzie jeszcze CRM porównuje lub wyświetla te nazwy (walidacja ankiety, wniosek, PDF wniosku i ankiety, szablony e-maili, zapisane szkice i wnioski z dawnymi brzmieniami). Wzór ankiety ERGO Hestii się nie zmienił (zleceniodawca 21.12.2026: „w ankiecie nie zmieniło się nic, poza uszczegółowieniem opisów procedur”) – jeśli PDF ankiety w CRM bierze pozycje z `ZABIEGI_ANKIETA`, trzeba zdecydować, czy pokazuje brzmienie Aneksu (jak portal), czy brzmienie wzoru – decyzja zleceniodawcy. Portal od 21.12.2026 (00, Q5 c) udostępnia pusty wzór ankiety (ten sam PDF wzoru, `ankieta-oceny-ryzyka-wa50-003353-24-a.pdf`) **tylko po zalogowaniu w Strefie Klienta** – do wglądu; wypełnianie, podpis i odpowiedzi zostają w osobistym linku CRM, portal ich nie zbiera. Gdy CRM zmieni wzór ankiety, portal potrzebuje nowego pliku (sha256 do `snippets/dokumenty-produktowe.json`).
+- Do sprawdzenia w CRM: gdzie jeszcze CRM porównuje lub wyświetla te nazwy (walidacja ankiety, wniosek, PDF wniosku i ankiety, szablony e-maili, zapisane szkice i wnioski z dawnymi brzmieniami). Wzór ankiety ERGO Hestii się nie zmienił (zleceniodawca 21.12.2026: „w ankiecie nie zmieniło się nic, poza uszczegółowieniem opisów procedur”) – jeśli PDF ankiety w CRM bierze pozycje z `ZABIEGI_ANKIETA`, trzeba zdecydować, czy pokazuje brzmienie Aneksu (jak portal), czy brzmienie wzoru – decyzja zleceniodawcy. Portal od 21.12.2026 (00, Q5 c) udostępnia pusty wzór ankiety (ten sam PDF wzoru, `ankieta-oceny-ryzyka-wa50-003353-24-a.pdf`; kopia do publikacji bez metadanych autora) **tylko po zalogowaniu w Strefie Klienta** (każde aktywne konto Strefy) – do wglądu; wypełnianie, podpis i odpowiedzi zostają w osobistym linku CRM, portal ich nie zbiera. Gdy CRM zmieni wzór ankiety, portal potrzebuje nowego pliku (sha256 do `snippets/dokumenty-produktowe.json`).
 
 ## 2. Portal do czasu zmiany w CRM wysyła dotychczasowe brzmienie
 
@@ -63,3 +63,16 @@ Zleceniodawca wybrał (21.12.2026) pełny wariant w kalkulatorze portalu i przek
 - skąd CRM weźmie taryfę wariantu (ta sama, którą zleceniodawca przekaże portalowi – stałe muszą być wspólne, jak dziś `taryfa-oc-beauty.json` = `program.ts`).
 
 Dane, o które portal prosi zleceniodawcę (00, Q14): kto kwalifikuje się do wariantu, składki według sum gwarancyjnych, ochrona prawna, zakres list nr 1 i 2 (i czy lista nr 3 oraz pozycje a–h), liczba osób, dokumenty (warunki / OWU wariantu, zakres na certyfikacie).
+
+## 4. Publiczny adres pustego wzoru ankiety w CRM (00, Q5 c) – do decyzji zleceniodawcy
+
+Zleceniodawca zdecydował (21.12.2026, 00 Q5 c), że pusty wzór ankiety ERGO Hestii jest do pobrania **tylko po zalogowaniu**. Portal tak to wdrożył: plik leży w prywatnym kubełku i jest wydawany przez podpisany URL po sprawdzeniu sesji, a strony publiczne go nie linkują (kontrola `narzedzia/makiety/kontrola/check_oc_spojnosc.py`, część H – także publiczny adres CRM niżej).
+
+CRM publikuje jednak ten sam pusty formularz pod stałym, publicznym adresem `https://pliki.auraexpert.pl/media/beautypolisa/ankieta-oceny-ryzyka.pdf` (`crmaura/src/lib/server/plikiPubliczne.ts:28-37` i `:55`; opis w `docs/koncepcja/snippets/dokumenty-produktowe.json`, wpis ankiety, pole `zrodlo_url_publiczny`). Dopóki ten adres jest publiczny, ograniczenie „tylko po zalogowaniu” działa tylko w portalu – każdy, kto zna adres, pobierze wzór bez logowania.
+
+Do decyzji zleceniodawcy (portal nie zmienia niczego w CRM):
+
+- czy adres w CRM zostaje publiczny (np. bo CRM wysyła go w e-mailach albo w osobistym linku `/w/<kod>`), czy wzór ma być wydawany tylko w osobistym linku (i w Strefie Klienta portalu) – wtedy CRM wyłącza publiczny adres albo wydaje plik po sprawdzeniu sprawy;
+- jeśli adres zostaje – czy plik w CRM ma metadane bez danych osobowych (pole autora i XMP; portal publikuje kopię bez nich, 13/dokumenty-produktowe.md, „Metadane”).
+
+Portal tego adresu nie linkuje i nie przepisuje go do stron ani do `llms.txt`.

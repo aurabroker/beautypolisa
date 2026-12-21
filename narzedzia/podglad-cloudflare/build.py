@@ -5,13 +5,19 @@ Wyjście: public/ obok skryptu – pełne dokumenty HTML (z własnym <head>), li
 Strony: makieta-v3.html (jako index.html), strony z listy STRONY (produkty, opieka medyczna, słownik pojęć) i wszystkie
 strefa/*.html (logowanie, panel, Dam pracę, szkolenia). PDF-y z design/v3/dokumenty/ – tylko te, do których prowadzą linki
 ze stron (od 19.12.2026: 3 listy zabiegów z oc-beauty.html – także lista nr 3, podologia – ok. 290 KB; od 21.12.2026 pusty wzór
-ankiety ERGO Hestii – wyłącznie jako cel odnośnika z karty „Wzory dokumentów” w strefa/panel.html, 00 Q5 c; podgląd jest za hasłem,
-a strony publiczne pliku nie linkują – asercja niżej); całego katalogu (25 plików, ok. 10,6 MB) nie – limit
-rozmiaru Workera, patrz README, „Rozmiar paczki”. --bez-pdf: paczka bez PDF-ów.
+ankiety ERGO Hestii – wyłącznie jako cel odnośnika z kart „Wzory dokumentów” w widokach Strefy, 00 Q5 c: strefa/panel.html, od poprawek
+po weryfikacji 21.12.2026 także strefa/dam-prace.html i strefa/szkolenia.html – każde konto Strefy; podgląd jest za hasłem, a strony
+publiczne pliku nie linkują – asercja niżej); całego katalogu (25 plików, ok. 10,6 MB) nie – limit rozmiaru Workera, patrz README,
+„Rozmiar paczki”. --bez-pdf: paczka bez PDF-ów.
 Na końcu raport: złe ścieżki (repozytorium, makieta-v3.html), linki względne do plików, których nie ma w paczce, i strony
-z odnośnikiem do pliku ankiety (Q5 c: tylko strefa/panel.html – inaczej kod 1)."""
-import re, shutil, sys, pathlib
+z odnośnikiem do pliku ankiety – dokładnie STRONY_Z_WZOREM (inaczej kod 1, także gdy karta zniknie); plik ankiety w paczce to kopia
+do publikacji bez pola autora i bez XMP (narzedzia/makiety/pdf_bez_autora.py; sha256 = wpis w snippets/dokumenty-produktowe.json)."""
+import hashlib, json, re, shutil, sys, pathlib
 REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / 'narzedzia/makiety'))   # python3 -I nie dodaje ścieżek
+import pdf_bez_autora
+# Q5 c (00): strony Strefy z kartą „Wzory dokumentów” (odnośnik do pliku ankiety; w produkcji – trasa z podpisanym URL, 11 §10.1a)
+STRONY_Z_WZOREM = ['strefa/dam-prace.html', 'strefa/panel.html', 'strefa/szkolenia.html']
 V3 = REPO / 'docs/koncepcja/design/v3'
 OUT = pathlib.Path(__file__).resolve().parent / 'public'
 Z_PDF = '--bez-pdf' not in sys.argv
@@ -78,8 +84,17 @@ print('linki do plików spoza paczki (w podglądzie: 404 „Nie ma takiej strony
 # Q5 c (21.12.2026): pusty wzór ankiety ERGO Hestii – tylko po zalogowaniu; w paczce wyłącznie jako cel odnośnika ze Strefy
 ankieta = sorted({str(p.relative_to(OUT)) for p in OUT.rglob('*.html') for t in wzgledne(p)
                   if t.suffix == '.pdf' and 'ankiet' in t.name.lower()})
-print('strony z odnośnikiem do pliku ankiety (Q5 c – tylko strefa/panel.html):', ankieta)
+print('strony z odnośnikiem do pliku ankiety (Q5 c – tylko karty „Wzory dokumentów” w Strefie):', ankieta)
 pliki = sorted(p for p in OUT.rglob('*') if p.is_file())
 print(len(pliki), 'plików,', sum(p.stat().st_size for p in pliki), 'B:', [str(p.relative_to(OUT)) for p in pliki])
-if ankieta not in ([], ['strefa/panel.html']):   # [] – tylko przy --bez-pdf (linki zostają, plików nie ma)
-    sys.exit('BŁĄD Q5 c: plik ankiety linkuje strona spoza Strefy: %s' % ankieta)
+# lista nie zależy od --bez-pdf (wzgledne() zwraca cele odnośników także bez plików); inna lista – strona spoza Strefy linkuje plik
+# albo karta „Wzory dokumentów” zniknęła ze strony Strefy
+if ankieta != STRONY_Z_WZOREM:
+    sys.exit('BŁĄD Q5 c: strony z odnośnikiem do pliku ankiety %s ≠ %s (strona spoza Strefy albo brak karty wzoru)' % (ankieta, STRONY_Z_WZOREM))
+# plik ankiety w paczce: kopia do publikacji (bez imienia i nazwiska w metadanych), sha256 = manifest
+wpis = next(d for d in json.loads((REPO / 'docs/koncepcja/snippets/dokumenty-produktowe.json').read_text(encoding='utf-8'))['dokumenty']
+            if d['typ'] == 'ankieta')
+for f in sorted(OUT.rglob('*ankiet*.pdf')):
+    if pdf_bez_autora.bledy_metadanych(f) or hashlib.sha256(f.read_bytes()).hexdigest() != wpis['sha256']:
+        sys.exit('BŁĄD Q5 c: %s – nie kopia do publikacji (metadane: %s; sha256 ≠ manifest?)'
+                 % (f.relative_to(OUT), pdf_bez_autora.bledy_metadanych(f) or 'bez uwag'))

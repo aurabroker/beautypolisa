@@ -13,7 +13,7 @@ GRANT
 GRANT
 GRANT
 REVOKE
-INSERT 0 9
+INSERT 0 12
 INSERT 0 2
 INSERT 0 2
 INSERT 0 2
@@ -39,13 +39,17 @@ INSERT 0 2
 
 INSERT 0 1
 UPDATE 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
 UPDATE 1
 INSERT 0 1
 INSERT 0 1
 INSERT 0 2
  ok   kubełek client-forms: prywatny, tylko PDF, 5 MB = false {application/pdf} 5242880
 
- ok   polityki client-forms: tylko SELECT (2) = client_forms_member_read:SELECT,client_forms_staff_read:SELECT
+ ok   polityki client-forms: tylko SELECT (2) = client_forms_account_read:SELECT,client_forms_staff_read:SELECT
 
  ok   polityki client-forms: tylko dla authenticated = true
 
@@ -86,7 +90,29 @@ SET
 
  
 
- ok   właściciel konta pracodawcy D (rejestracja): nie widzi = 0
+ ok   właściciel konta pracodawcy D (rejestracja, aal2): widzi wzór = 1
+
+ ok   właściciel konta pracodawcy D: dokumenty polis niewidoczne = 0
+
+ 
+
+ ok   właściciel konta pracodawcy D w sesji aal1: nie widzi = 0
+
+ 
+
+ ok   osoba szukająca pracy (aktywna, aal1): widzi wzór = 1
+
+ 
+
+ ok   osoba szukająca pracy (zawieszona): nie widzi = 0
+
+ 
+
+ ok   członek organizatora (aktywny, zweryfikowany, aal2): widzi wzór = 1
+
+ 
+
+ ok   członek organizatora w sesji aal1: nie widzi = 0
 
  
 

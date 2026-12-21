@@ -694,7 +694,10 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .zab-input[aria-expanded="true"]{border-color:var(--color-navy);border-bottom-left-radius:0;border-bottom-right-radius:0}
 .zab-pop{position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:-1px;border:1px solid var(--color-navy);border-radius:0 0 var(--radius-btn) var(--radius-btn);background:var(--color-ivory);box-shadow:0 22px 44px -22px rgba(20,28,51,.5)}
 .zab-list{list-style:none;margin:0;padding:6px 0;max-height:min(440px,58vh);overflow-y:auto;overscroll-behavior:contain}
-.zab-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 14px;font-size:var(--text-sm);line-height:1.35;color:var(--color-ink);cursor:pointer}
+.zab-opt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:48px;padding:8px 14px;font-size:var(--text-sm);line-height:1.35;color:var(--color-ink);cursor:pointer}
+/* nazwa zajmuje wiersz, a plakietka schodzi pod nią, gdy obok nie ma miejsca (320–360 px, długi wyraz albo dopisek dawnego
+   brzmienia a–h); min-width:0 i overflow-wrap – najdłuższy wyraz nie wypycha plakietki poza listę (przycinaną przez overflow-y) */
+.zab-opt>span:first-child{flex:1 1 9rem;min-width:0;overflow-wrap:anywhere}
 .zab-opt small{display:block;font-size:var(--text-xs);color:var(--color-taupe)}
 .zab-opt:hover{background:var(--color-parchment)}
 .zab-opt.is-active{background:var(--color-navy);color:var(--color-ivory)}
@@ -1793,7 +1796,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                 </div>
                 <!-- 00, Q5 c: pusty wzór ankiety tylko po zalogowaniu w Strefie Klienta – tu odnośnik do logowania, nie do pliku (bez aria-live) -->
 <!-- gen:kalk-ankieta-wzor -->
-                <p class="ankieta-wzor" id="ankieta-wzor">Pusty wzór ankiety pobierzesz <a href="strefa/logowanie.html">po zalogowaniu w&nbsp;Strefie Klienta</a>.</p>
+                <p class="ankieta-wzor" id="ankieta-wzor">Pusty wzór ankiety pobierzesz <a href="strefa/logowanie.html">po zalogowaniu w&nbsp;Strefie Klienta</a>&nbsp;– z&nbsp;każdego konta, także założonego samodzielnie.</p>
 <!-- /gen:kalk-ankieta-wzor -->
               </div>
             </div>
@@ -3032,7 +3035,15 @@ function przewodnikKrokow(cfg){
       var i=t.indexOf(qn);
       if(i===0)return 0;
       if(i>0)return /[\s(\/,-]/.test(t.charAt(i-1))?1:2;
-      return toks.length>1&&toks.every(function(k){return t.indexOf(k)>-1})?3:-1;
+      if(toks.length>1&&toks.every(function(k){return t.indexOf(k)>-1}))return 3;
+      return pocz(' '+slowa(t),toks)?4:-1;
+    }
+    /* jak filtr listy na stronie OC (oc-beauty.html, #z-szukaj): każde słowo frazy pasuje do początku wyrazu, słowa od 5 znaków
+       bez ostatniej litery – odmiana: „kwas hialuronowy” → „…kwasu hialuronowego”, „toksyny” → „Toksyna botulinowa” */
+    function slowa(s){return s.replace(/[^a-z0-9]+/g,' ').trim()}
+    function pocz(w,toks){
+      var k=toks.map(slowa).join(' ').split(' ').filter(Boolean);
+      return k.length>0&&k.every(function(t){return w.indexOf(' '+(t.length>=5?t.slice(0,-1):t))>-1});
     }
     function find(raw){
       var qn=norm(raw);if(qn.length<2)return null;
@@ -3042,6 +3053,8 @@ function przewodnikKrokow(cfg){
         if(pdf)s=sp;
         /* dawne brzmienie pozycji a–h – tylko gdy nazwa (i brzmienie z PDF) nie pasuje; wynik z najlepszym dopasowaniem */
         if(s<0)z._a.forEach(function(a,i){var sa=score(a,qn,toks);if(sa>-1&&(s<0||sa<s)){s=sa;alias=z.aliasy[i]}});
+        /* słowa frazy rozłożone na nazwę, brzmienie z PDF i dawne brzmienia razem – jak filtr strony OC (bez dopisku) */
+        if(s<0&&pocz(' '+slowa([z._n,z._p||''].concat(z._a).join(' ')),toks))s=5;
         if(s>-1)out.push({z:z,s:s,ix:ix,pdf:pdf,alias:alias});
       });
       return out.sort(function(a,b){return a.s-b.s||a.ix-b.ix});
@@ -3060,7 +3073,8 @@ function przewodnikKrokow(cfg){
       setActive(-1);list.textContent='';hits=[];brak.hidden=true;
       if(!res){close();return}
       if(!res.length){
-        close();brak.textContent='Zabiegu „'+q.value.trim()+'” nie ma na listach zabiegów programu. Przejrzyj ';
+        /* bez oceny zakresu i bez stwierdzenia, że zabiegu „nie ma” – wyszukiwarka zna tylko brzmienie list (bez synonimów, 00 Q15) */
+        close();brak.textContent=tw('Na listach programu nie ma pozycji w brzmieniu')+' „'+q.value.trim()+'”. '+tw('Zabieg może być na liście pod inną nazwą')+NB+'– przejrzyj ';
         var full=document.createElement('a');full.href='oc-beauty.html#zabiegi';full.textContent='listy zabiegów';
         var a=document.createElement('a');a.href='#kontakt';a.setAttribute('data-produkt','oc-beauty');a.textContent='zapytaj doradcę';
         brak.appendChild(full);brak.appendChild(document.createTextNode(' albo '));brak.appendChild(a);brak.appendChild(document.createTextNode('.'));

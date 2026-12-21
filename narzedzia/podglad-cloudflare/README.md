@@ -34,10 +34,14 @@ Usunięcie podglądu: `npx -y wrangler@4.155.0 delete beautypolisa-podglad`.
   (stan 17.11.2026: brak; przed dodaniem `strefa.js` do `build.py` – 4 strony Strefy bez tego skryptu).
 - PDF-y: tylko te, do których prowadzą linki ze stron – dziś 3 listy zabiegów z `oc-beauty.html` (ok. 290 KB; od 19.12.2026 także
   lista nr 3 – podologia, 00 Q1) i od 21.12.2026 pusty wzór ankiety ERGO Hestii (`dokumenty/oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf`,
-  240 KB) – **wyłącznie jako cel odnośnika z karty „Wzory dokumentów” w `strefa/panel.html`** (00 Q5 c: wzór tylko po zalogowaniu;
-  podgląd jest za hasłem, strony publiczne pliku nie linkują). `build.py` wypisuje strony z odnośnikiem do pliku ankiety i kończy się
-  błędem, gdy jest wśród nich inna strona niż `strefa/panel.html`. Stan 21.12.2026: 33 pliki, 4 326 475 B, „złe ścieżki: []”, bez
-  linków do plików spoza paczki. Całego katalogu `design/v3/dokumenty/` (25 plików, 10,6 MiB, po gzip ok. 7,9 MiB) nie dodajemy: pliki są wbudowane w skrypt Workera, a limit rozmiaru
+  254 KB – kopia do publikacji bez pola autora i bez XMP, `narzedzia/makiety/pdf_bez_autora.py`) – **wyłącznie jako cel odnośnika z kart
+  „Wzory dokumentów” w widokach Strefy**: `strefa/panel.html`, a od poprawek po weryfikacji 21.12.2026 także `strefa/dam-prace.html`
+  (pulpit pracodawcy, „Twoje ogłoszenie”) i `strefa/szkolenia.html` (widok organizatora) – 00 Q5 c: wzór tylko po zalogowaniu, z każdego
+  konta Strefy; podgląd jest za hasłem, widoki publiczne pliku nie pokazują. `build.py` wypisuje strony z odnośnikiem do pliku ankiety
+  i kończy się błędem, gdy lista ≠ `STRONY_Z_WZOREM` (strona spoza Strefy albo brak karty – lista nie zależy od `--bez-pdf`), a także
+  gdy plik ankiety w paczce ma pole autora albo XMP albo sha256 inny niż w `snippets/dokumenty-produktowe.json`. Listy zabiegów nr 1–3
+  pakowane są bez zmian (ich metadane też podają autora – do decyzji, poprawki po weryfikacji Q5, „otwarte”). Stan 21.12.2026 po
+  poprawkach: 33 pliki, 4 350 109 B, „złe ścieżki: []”, bez linków do plików spoza paczki. Całego katalogu `design/v3/dokumenty/` (25 plików, 10,6 MiB, po gzip ok. 7,9 MiB) nie dodajemy: pliki są wbudowane w skrypt Workera, a limit rozmiaru
   skryptu po kompresji to 3 MB w planie Workers Free i 10 MB w Workers Paid – z całym katalogiem paczka miałaby ok. 9,1 MiB po gzip
   (trzykrotnie ponad limit Free, tuż pod limitem Paid; planu konta nie udało się odczytać – brak uprawnień do subskrypcji w API). Gdyby podgląd miał pokazywać wszystkie dokumenty, trzeba przejść na Workers Assets
   (pliki poza skryptem) albo R2.

@@ -1425,7 +1425,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
               <h3 id="ankieta-tytul">Zabiegi wymagające ankiety ERGO&nbsp;Hestii</h3>
               <p class="zlista-desc">Lista zabiegów podlegających indywidualnej ocenie&nbsp;– Aneks nr&nbsp;5 z&nbsp;06.11.2026, pkt&nbsp;2 lit. a–h. Przy tych zabiegach całą składkę wycenia indywidualnie ubezpieczyciel na podstawie ankiety.</p>
             </div>
-            <p class="zlista-doc zlista-doc--strefa" id="ankieta-wzor">Pusty wzór ankiety pobierzesz <a href="strefa/logowanie.html">po zalogowaniu w&nbsp;Strefie Klienta</a>.</p>
+            <p class="zlista-doc zlista-doc--strefa" id="ankieta-wzor">Pusty wzór ankiety pobierzesz <a href="strefa/logowanie.html">po zalogowaniu w&nbsp;Strefie Klienta</a>&nbsp;– z&nbsp;każdego konta, także założonego samodzielnie.</p>
           </div>
           <details class="zdetails" open>
             <summary><span>Pozycje a–h (<span data-z-ile>8</span>)</span></summary>
@@ -1813,7 +1813,8 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
     clear.hidden=!raw;
     if(toks.length&&!found){
       empty.textContent='';
-      empty.append('Zabiegu „'+raw.trim()+'” nie ma na listach programu. Sprawdź pisownię albo ');
+      /* bez stwierdzenia, że zabiegu „nie ma” – filtr zna tylko brzmienie list (bez synonimów, 00 Q15) */
+      empty.append('Na listach programu nie ma pozycji w\u00a0brzmieniu „'+raw.trim()+'”. Zabieg może być na liście pod inną nazwą: sprawdź pisownię albo ');
       var a=document.createElement('a');a.href='makieta-v3.html?produkt=oc-beauty#kontakt';a.textContent='zapytaj doradcę';empty.append(a,'\u00a0– sprawdzi, czy i\u00a0jak program obejmuje Twój zabieg.');
       empty.hidden=false;
     } else empty.hidden=true;

@@ -1,5 +1,5 @@
 {
- "$comment": "Wyciąg treści Aneksu nr 5 do Programu nr WA50/003353/24/A – wierny, 1:1 z warstwy tekstowej PDF przekazanego przez zleceniodawcę 21.12.2026 (pdftotext -raw; wiersze złamane w PDF sklejone spacją, pisownia, interpunkcja i wielkość liter bez zmian), bez bloku podpisu i pieczęci ubezpieczyciela. PDF NIE jest w repozytorium: na stronie są podpis i pieczęć imienna pracownika ubezpieczyciela (dane osobowe), a metadane PDF podają nazwisko autora – repozytorium jest publiczne. Źródło identyfikuje pole pdf (sha256, rozmiar, liczba stron, data utworzenia z metadanych). Kto używa: narzedzia/makiety/check_zabiegi_pdf.py – pkt 2 lit. a–h = pozycje listy „ankieta” w zabiegi-oc-beauty.json (pole nazwa; wyjątek przecinka – zabiegi_model.WYJATKI_ANEKS), z --aneks ŚCIEŻKA także wyciąg = tekst PDF i sha256; zabiegi_model.py (ta sama zgodność); gen_oc_beauty.py (data i punkt Aneksu w opisie źródła sekcji #ankieta). Decyzje: 00, Q5 (rozstrzygnięte 21.12.2026: brzmienie a–h na stronach 1:1 z pkt 2), Q14 (pkt 3 – wariant bez działalności gospodarczej, czeka na taryfę), D43 lit. b. Opis dokumentu: snippets/dokumenty-produktowe.json → poza_repozytorium, 13-przeniesienie-formularzy/dokumenty-produktowe.md §2 i §3.5.",
+ "$comment": "Wyciąg treści Aneksu nr 5 do Programu nr WA50/003353/24/A – wierny, 1:1 z warstwy tekstowej PDF przekazanego przez zleceniodawcę 21.12.2026 (pdftotext -raw; wiersze złamane w PDF sklejone spacją, pisownia, interpunkcja i wielkość liter bez zmian), bez bloku podpisu i pieczęci ubezpieczyciela. PDF NIE jest w repozytorium: na stronie są podpis i pieczęć imienna pracownika ubezpieczyciela (dane osobowe), a metadane PDF podają nazwisko autora – repozytorium jest publiczne. Źródło identyfikuje pole pdf (sha256, rozmiar, liczba stron, data utworzenia z metadanych). Kto używa: narzedzia/makiety/check_zabiegi_pdf.py – pkt 2 lit. a–h = pozycje listy „ankieta” w zabiegi-oc-beauty.json (pole nazwa; wyjątek przecinka – zabiegi_model.WYJATKI_ANEKS), kompletność wyciągu: fragmenty w kolejności dokumentu z pominiętym tekstem bloku podpisu (pominiete_w_tekscie) = cała warstwa tekstowa PDF (białe znaki złączone) – sha256 tego tekstu w pdf.tekst_sha256 sprawdzany także bez PDF; z --aneks ŚCIEŻKA także sha256 pliku, tekst PDF = wyciąg co do znaku i reszta po wycięciu fragmentów = pominiete_w_tekscie; zabiegi_model.py (ta sama zgodność); gen_oc_beauty.py (data i punkt Aneksu w opisie źródła sekcji #ankieta). Decyzje: 00, Q5 (rozstrzygnięte 21.12.2026: brzmienie a–h na stronach 1:1 z pkt 2), Q14 (pkt 3 – wariant bez działalności gospodarczej, czeka na taryfę), D43 lit. b. Opis dokumentu: snippets/dokumenty-produktowe.json → poza_repozytorium, 13-przeniesienie-formularzy/dokumenty-produktowe.md §2 i §3.5.",
  "dokument": "Aneks nr 5 do Programu nr WA50/003353/24/A",
  "numer_programu": "WA50/003353/24/A",
  "obowiazuje_od": "2026-11-06",
@@ -8,6 +8,7 @@
   "nazwa_pliku_od_zleceniodawcy": "ANEKS_NR_5_PROGRAMU.pdf",
   "przekazano": "2026-12-21",
   "sha256": "c8f4776df230ebb6b238e715d7d763cf46557eefa73aaa4fb6fd0d53f91f21b7",
+  "tekst_sha256": "b5133ee1c58f615a577bb864ada8d1480923d044e55988482890665d1971d444",
   "rozmiar_bajty": 426862,
   "strony": 1,
   "pdf_utworzono": "Fri Nov  6 07:46:42 2026 UTC",
@@ -73,5 +74,11 @@
  ],
  "zakonczenie": "Niniejszy Aneks nr 5 zostaje włączony do Programu nr WA50/003353/24/A dla gabinetów kosmetycznych, kosmetologicznych, fryzjerskich, podologicznych - użytkowników Platformy Beauty Razem i stanowi jej integralną część.",
  "stopka": "Sopockie Towarzystwo Ubezpieczeń ERGO Hestia SA, 81-731 Sopot, ul. Hestii 1, KRS 0000024812 (Sąd Rejonowy Gdańsk-Północ w Gdańsku, VIII Wydział Gospodarczy KRS), NIP: 585-000-16-90. Kapitał zakładowy, opłacony w całości: 196.580.900 zł. Spółka posiada status dużego przedsiębiorcy w rozumieniu ustawy z dnia 8 marca 2013r. o przeciwdziałaniu nadmiernym opóźnieniom w transakcjach handlowych.",
+ "pominiete_w_tekscie": [
+  {
+   "przed": "stopka",
+   "tekst": "Ubezpieczyciel"
+  }
+ ],
  "pominiete": "blok podpisu: słowo „Ubezpieczyciel” nad podpisem, podpis i pieczęć imienna pracownika ubezpieczyciela (obraz) – dane osobowe, poza repozytorium"
 }
