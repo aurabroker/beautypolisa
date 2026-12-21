@@ -20,6 +20,7 @@ import pathlib, re, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import typografia  # noqa: E402
+import oc_taryfa  # noqa: E402 – najniższa składka OC z taryfy (Q14: wariant bez działalności gospodarczej – 350 zł)
 
 V3 = pathlib.Path(__file__).resolve().parents[2] / 'docs/koncepcja/design/v3'
 HOME = 'makieta-v3.html'
@@ -30,7 +31,9 @@ NNW_URL = 'https://bit.ly/szkolneNNW2026'
 PRODUKTY = [
     dict(id='oc-beauty', plik='oc-beauty.html', ikona='lux-oc-beauty', nazwa='OC dla branży beauty',
          zdanie='OC za szkody wyrządzone klientom podczas zabiegów – składka ze stałej taryfy ERGO Hestia.',
-         cena=['od 400&nbsp;zł rocznie'], krotko='od 400&nbsp;zł rocznie'),
+         # OC dla branży beauty ogólnie – najniższa składka programu z wariantem bez działalności gospodarczej (00, Q14, D48; 21.12.2026:
+         # 350 zł); OC gabinetu – od 400 zł (taryfa-oc-beauty.json, oc_taryfa.SKLADKA_OD_OC / SKLADKA_OD_GABINETU)
+         cena=['od %d&nbsp;zł rocznie' % oc_taryfa.SKLADKA_OD_OC], krotko='od %d&nbsp;zł rocznie' % oc_taryfa.SKLADKA_OD_OC),
     dict(id='tax-protect', plik='tax-protect.html', ikona='lux-tax-protect', nazwa='Tax Protect',
          zdanie='Ochrona karnoskarbowa dla właściciela i&nbsp;podatkowa dla salonu (Colonnade).',
          cena=['od 1&nbsp;532&nbsp;zł rocznie'], krotko='od 1&nbsp;532&nbsp;zł rocznie'),

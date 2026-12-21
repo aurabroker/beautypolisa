@@ -37,7 +37,7 @@ C. Dane i liczby (źródło: zabiegi-oc-beauty.json, taryfa-oc-beauty.json):
    w pricing_oc_params = taryfa, strefa-klienta.sql – oc_wariant, suma 50000 w CHECK, client_policies_oc_wariant; dokument 02 – bloki
    kodu z lead-schema.ts i schema.sql identyczne z plikami; 00 – decyzja D43 (z oznaczeniem zmiany przez D45), decyzja D45
    (reguła kategorii, odstępstwo od kategoriaZRodzajow w CRM) i pytania Q1–Q15 (Q3 rozstrzygnięte; Q1 i Q4 – 18.11.2026; Q5 – 21.12.2026:
-   Aneks nr 5 – wyciąg, nazwa_crm, WYJATKI_ANEKS; Q14 – wariant bez działalności gospodarczej, czeka na taryfę; Q15 – potoczne nazwy
+   Aneks nr 5 – wyciąg, nazwa_crm, WYJATKI_ANEKS; Q14 – wariant bez działalności gospodarczej, rozstrzygnięte 21.12.2026 – część I; Q15 – potoczne nazwy
    zabiegów w wyszukiwarce, bez synonimów do odpowiedzi); teksty publikowane
    (llms.txt, schema-faq-oc-beauty.json, slownik.json, makieta-v3, oc-beauty, slownik.html, design-preview) – bez opisów
    reguły kategorii sprzed D45 (STARE_OPISY_D45), a każda para „rodzaj z listy nr 1 + rodzaj z listy nr 2” (kosmetyczny, fryzjerski,
@@ -67,9 +67,25 @@ H. Pusty wzór ankiety ERGO Hestii tylko po zalogowaniu (00, Q5 c – decyzja zl
    oc_taryfa.ZDANIE_WZOR_ANKIETY z odnośnikiem do logowania – makieta-v3 (#ankieta-wzor w #ankieta-pozycje) i oc-beauty (#ankieta-wzor
    w sekcji #ankieta); test mutacyjny MUTACJE_WZORU. W dokumentach (01, 03, 00–14, 13/*, do-crm/*) propozycja publicznego miejsca
    dla pliku ankiety („/dokumenty”, gating, „swobodnie”) tylko z odnośnikiem do rozstrzygnięcia Q5 c (03, pyt. 11).
+I. Wariant bez działalności gospodarczej (00, Q14 rozstrzygnięte 21.12.2026, D48; stałe – taryfa-oc-beauty.json → bez_dzialalnosci,
+   teksty – oc_taryfa.py): oc_taryfa.kontrola_bez_dzialalnosci(); twierdzenia „od N zł” o OC (ceny_oc) na wszystkich stronach makiet
+   design/v3/**/*.html (widoczny tekst w segmentach – elementy blokowe i „;”), w llms.txt, słowniku, schema-faq i schema-produkt:
+   „od 400 zł” (najniższa stawka gabinetu) tylko w segmencie o gabinecie, w segmencie o OC tylko „od 350 zł” (OC ogólnie – wariant)
+   albo „od 400 zł” przy gabinecie; elementy data-gen (oc_taryfa.DATA_GEN) na stronie głównej i OC = taryfa (z minimalną liczbą);
+   tabela wariantu (div.tariff-bd: nazwa, suma, składka, składka z ochroną prawną) na makieta-v3, oc-beauty i design-preview; hero strony OC
+   z „dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej” (oc_taryfa.DLA_KOGO_BEZ_DZIALALNOSCI); pytanie FAQ
+   o wariant i zdanie w zasadach pod listami na stronie OC, JSON-LD Service lowPrice = 350; llms.txt (cena, razem 442 zł, pierwsze
+   pytanie, nazwa, najniższa składka OC), FAQPage, opis schema-produkt, hasła słownika „Suma gwarancyjna” i „Składka”; Strefa –
+   opis polisy wariantu w strefa/panel.html (zakres = nazwa wariantu, suma, składka); 00 – Q14 „Rozstrzygnięte 21.12.2026” z cytatami
+   decyzji (CYTATY_Q14), wariantem roboczym, D48 i otwartymi (1), (6), (7) i „inny zawód”, D48 w tabeli decyzji (kwoty z taryfy, nazwa,
+   pytanie, lista dokumentów), Q5, D43, nagłówek i wstęp do Q1–Q15 bez „czeka na taryfę”; test mutacyjny MUTACJE_BEZ_DZIALALNOSCI
+   (17 mutacji: „od 400 zł” o OC ogólnie w menu i w hero, „od 360 zł” przy OC, data-gen, tabela wariantu, hero bez „dla kogo”, JSON-LD, FAQ, llms.txt,
+   schema-faq, słownik, Strefa, 00 – Q14, cytat, D48, nagłówek). W dokumentach (00–14, 13/*, 10, DESIGN.md, README makiet) „od 400 zł”
+   tylko przy OC gabinetu albo w opisie stanu sprzed 21.12.2026 („wcześniej”, „dawn…”, „do 21.12.2026”, „sprzed”).
 E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC, opisy schema, odpowiedzi FAQPage, hasła OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
-   zdanie CRM albo wpis z DOZWOLONE_CYTATY (nazwa pozycji – także brzmienie z PDF przy wyjątku Q4, pozycje[].nazwa_pdf).
+   zdanie CRM albo wpis z DOZWOLONE_CYTATY (nazwa pozycji – także brzmienie z PDF przy wyjątku Q4, pozycje[].nazwa_pdf); od Q14 także
+   pierwsze pytanie kalkulatora „Prowadzisz działalność gospodarczą?” i odpowiedzi „Tak” / „Nie”.
 
 Uruchomienie: python3 -I narzedzia/makiety/kontrola/check_oc_spojnosc.py [--snippets | --dokumenty] [-v]
 """
@@ -170,7 +186,8 @@ NAZWY_POZYCJI = ({z['nazwa'] for z in Z['zabiegi']} | {p['nazwa'] for z in Z['za
                  | {p['nazwa_pdf'] for z in Z['zabiegi'] for p in z['pozycje'] if 'nazwa_pdf' in p})   # Q4: brzmienie z PDF
 DOZWOLONE = (NAZWY_POZYCJI | {l['nazwa'] for l in Z['listy']} | {k['nazwa'] for k in T['kategorie']}
              | {r['nazwa'] for r in T['rodzaje_gabinetu']} | {v for k, v in T['pytania'].items()} | DOZWOLONE_CYTATY
-             | {ot.zdanie_z_innej_listy()} | set(ot.teksty_crm('dokumenty_przy_zabiegach_z_ankiety')))
+             | {ot.zdanie_z_innej_listy()} | set(ot.teksty_crm('dokumenty_przy_zabiegach_z_ankiety'))
+             | {ot.PYTANIE_DZIALALNOSC} | {e for _, e in ot.ODPOWIEDZI_DZIALALNOSC})   # Q14: pierwsze pytanie kalkulatora, Tak / Nie
 
 
 KAT_NAZWA = {k['klucz']: k['nazwa'] for k in T['kategorie']}
@@ -972,7 +989,9 @@ def dane():
     # schema-produkt
     sp = json_plik(SN / 'schema-produkt-oc-beauty.json')['offers']
     st = [v for k in T['kategorie'] for v in k['skladka'].values()]
-    for pole, oczekiwane in (('lowPrice', min(st)), ('highPrice', max(st)), ('offerCount', len(T['kategorie']) * len(T['sumy']))):
+    # Q14 (D48): oferta wariantu bez działalności gospodarczej (jedna składka, jedna suma) też jest w AggregateOffer – lowPrice = 350
+    for pole, oczekiwane in (('lowPrice', min(st + [T['bez_dzialalnosci']['skladka']])), ('highPrice', max(st)),
+                             ('offerCount', len(T['kategorie']) * len(T['sumy']) + 1)):
         if sp.get(pole) != oczekiwane:
             blad('schema-produkt-oc-beauty.json: offers.%s = %s, z taryfy %s' % (pole, sp.get(pole), oczekiwane))
     for o in ('25%', '92 zł'):
@@ -1157,7 +1176,7 @@ def dane():
         m = re.search(r'^\| %s \|.*$' % q, d00, re.M)
         if not m or 'rozstrzygnięte 18.11.2026' not in m.group(0).lower() or not all(x in m.group(0) for x in slowa):
             blad('00: %s nie jest oznaczone jako rozstrzygnięte 18.11.2026 (z %s)' % (q, ', '.join(slowa)))
-    # Q5 (Aneks nr 5 od zleceniodawcy, decyzje a–c z 21.12.2026) i Q14 (Aneks nr 5 pkt 3 – wariant bez działalności, czeka na taryfę)
+    # Q5 (Aneks nr 5 od zleceniodawcy, decyzje a–c z 21.12.2026) i Q14 (Aneks nr 5 pkt 3 – wariant bez działalności; rozstrzygnięte 21.12.2026 – część I)
     m = re.search(r'^\| Q5 \|.*$', d00, re.M)
     if not m or 'rozstrzygnięte 21.12.2026' not in m.group(0).lower() or not all(
             x in m.group(0) for x in ('aneks-5-wa50-003353-24-a.json', 'nazwa_crm', 'WYJATKI_ANEKS', 'Q14', 'Strefie Klienta')):
@@ -1165,8 +1184,8 @@ def dane():
     if not m or '(c) wdrożone 21.12.2026' not in m.group(0) or 'w kolejnym etapie**' in m.group(0) or 'client-forms' not in m.group(0):
         blad('00: Q5 c nie jest oznaczone jako wdrożone 21.12.2026 (pusty wzór ankiety w Strefie, kubełek client-forms)')
     m = re.search(r'^\| Q14 \|.*$', d00, re.M)
-    if not m or 'czeka na taryfę' not in m.group(0) or 'pkt 3' not in m.group(0):
-        blad('00: brak pytania Q14 (Aneks nr 5 pkt 3 – wariant bez działalności gospodarczej, decyzja czeka na taryfę)')
+    if not m or 'pkt 3' not in m.group(0):
+        blad('00: brak pytania Q14 (Aneks nr 5 pkt 3 – wariant bez działalności gospodarczej; rozstrzygnięcie 21.12.2026 – część I)')
     # Q15 (poprawki po weryfikacji Q5, 21.12.2026): potoczne nazwy zabiegów (np. „botoks” → poz. h) – pytanie do zleceniodawcy,
     # do odpowiedzi bez synonimów (D29, D41) i z niekategorycznym komunikatem braku wyniku
     m = re.search(r'^\| Q15 \|.*$', d00, re.M)
@@ -1178,6 +1197,233 @@ def dane():
     m43 = re.search(r'^\| D43 \|.*$', d00, re.M)
     if m43 and ('Załącznik nr 3' not in m43.group(0) or 'błędn' not in m43.group(0)):
         blad('00: D43 lit. c bez poprawki z 18.11.2026 (lista nr 3 obowiązuje; błędne założenie z 15.11.2026 zaznaczone)')
+
+
+# ------------------------------------------------------------------ I. wariant bez działalności gospodarczej (Q14 rozstrzygnięte 21.12.2026, D48)
+BDZ = T['bez_dzialalnosci']
+OD_OC, OD_GABINETU = ot.SKLADKA_OD_OC, ot.SKLADKA_OD_GABINETU          # 350 / 400 (taryfa-oc-beauty.json)
+RE_OD = re.compile(r'\bod\s+(\d{1,3}(?: \d{3})*)\s*zł')
+BLOKI_TEKSTU = (r'p|li|div|td|th|tr|section|article|h[1-6]|summary|details|header|footer|nav|ul|ol|table|caption|dl|button|figure|aside|'
+                r'main|form|fieldset|legend|label|option|select|dialog|br')
+# cytaty decyzji zleceniodawcy z 21.12.2026 – w 00, Q14 (dosłownie)
+CYTATY_Q14 = ('Pełny wariant – podam taryfę', '350 zł rocznie, suma gwarancyjna 50.000 zł', 'mogą dokupić do tych 350 zł',
+              'Jak w OC gabinetu: 92 zł', 'Listy nr 1 i 2', 'Pierwsze pytanie')
+
+
+def segmenty_tekstu(t, html_=True):
+    """Tekst → segmenty: HTML – widoczny tekst (bez komentarzy, script, style) podzielony na granicach elementów blokowych, potem ';';
+    tekst zwykły – wiersze i ';'. Twarde spacje, encje i łączniki słów (U+2060) znormalizowane."""
+    if html_:
+        t = re.sub(r'<!--.*?-->', ' ', t, flags=re.S)
+        t = re.sub(r'<(script|style|template)\b.*?</\1>', ' ', t, flags=re.S | re.I)
+        t = re.sub(r'</?(?:%s)\b[^>]*>' % BLOKI_TEKSTU, '\n', t, flags=re.I)
+        t = re.sub(r'<[^>]+>', '', t)
+        t = html_unescape(t)
+    t = t.replace(NB, ' ').replace('\u2060', '').replace('\u202f', ' ')
+    return [re.sub(r'\s+', ' ', x).strip() for x in re.split(r'[\n;]', t) if x.strip()]
+
+
+def ceny_oc(nazwa, segmenty, oc_kontekst=True, historia=False):
+    """Q14 (3/3): twierdzenia „od N zł” o OC. „od 400 zł” (najniższa stawka gabinetu) tylko w segmencie, który mówi o gabinecie;
+    w segmencie o OC (\bOC\b) – tylko „od 350 zł” (najniższa składka OC: wariant bez działalności) albo „od 400 zł” przy gabinecie."""
+    out = []
+    for sg in segmenty:
+        for m in RE_OD.finditer(sg):
+            n = int(m.group(1).replace(' ', ''))
+            gab = re.search(r'[Gg]abinet', sg)
+            if historia and (re.search(r'wcześniej|dawn|do 21\.12\.2026|sprzed', sg)        # dokumenty: opis stanu sprzed D48
+                             or re.search(r'„[^”]*$', sg[:m.start()])):                       # albo wzmianka w cudzysłowie
+                continue
+            if n == OD_GABINETU and not gab:
+                out.append('%s: „od %d zł” bez wskazania OC gabinetu – najniższa składka OC to %d zł (Q14, D48): „%s”' % (nazwa, n, OD_OC, sg[:160]))
+            elif oc_kontekst and re.search(r'\bOC\b', sg) and n not in (OD_OC, OD_GABINETU):
+                out.append('%s: „od %d zł” przy OC – najniższa składka OC %d zł, OC gabinetu %d zł (taryfa): „%s”' % (nazwa, n, OD_OC, OD_GABINETU, sg[:160]))
+    return out
+
+
+def data_gen_oc(nazwa, t, minimum):
+    """Elementy data-gen z oc_taryfa.DATA_GEN = taryfa (tekst po rozwinięciu encji); minimum = {klucz: liczba}."""
+    out = []
+    for k in ot.DATA_GEN:
+        tr = re.findall(r'<([a-z]+) data-gen="%s"[^>]*>(.*?)</\1>' % re.escape(k), t, re.S)
+        for _, w in tr:
+            if html_unescape(w) != ot.tekst_data_gen(k):
+                out.append('%s: data-gen="%s" = „%s”, z taryfy „%s” (oc_taryfa.DATA_GEN)' % (nazwa, k, html_unescape(w).replace(NB, ' '),
+                                                                                             ot.tekst_data_gen(k).replace(NB, ' ')))
+        if len(tr) < minimum.get(k, 0):
+            out.append('%s: za mało elementów data-gen="%s" (%d, minimum %d)' % (nazwa, k, len(tr), minimum[k]))
+    return out
+
+
+def tekst_tabeli_wariantu(t):
+    """Tekst tabeli wariantu (div.tariff-bd) albo None."""
+    m = re.search(r'<div class="table-scroll tariff-bd"[^>]*>(.*?)</div>', t, re.S)
+    return ' '.join(segmenty_tekstu(m.group(1))) if m else None
+
+
+def sprawdz_bez_dzialalnosci(strony, snip, d00):
+    """Część I (Q14, D48). strony – {ścieżka względem design/v3: HTML}, snip – {plik snippets: tekst}, d00 – tekst 00. Zwraca błędy."""
+    out = []
+    cena = ot.ZDANIE_CENY_BEZ_DZIALALNOSCI          # „350 zł rocznie, suma gwarancyjna 50 000 zł”
+    razem = '%d zł' % ot.KWOTA_BEZ_DZIALALNOSCI_OP   # „442 zł”
+    nazwa_w = BDZ['nazwa']
+    # (1) twierdzenia „od N zł” o OC – wszystkie strony makiet i teksty publikowane
+    for n, t in strony.items():
+        out += ceny_oc('design/v3/' + n, segmenty_tekstu(t))
+    for n in ('llms.txt',):
+        out += ceny_oc(n, segmenty_tekstu(snip[n], html_=False))
+    for n in ('slownik.json', 'schema-faq-oc-beauty.json', 'schema-produkt-oc-beauty.json'):
+        out += ceny_oc(n, [x for v in napisy(json.loads(snip[n]), pomin=('$comment',)) for x in segmenty_tekstu(v[1], html_=False)])
+    # (2) strony = taryfa: data-gen, tabela wariantu, FAQ, zasady pod listami, JSON-LD
+    oc, mk, dp = strony.get('oc-beauty.html', ''), strony.get('makieta-v3.html', ''), strony.get('design-preview.html', '')
+    out += data_gen_oc('oc-beauty.html', oc, {'oc-od': 2, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1})
+    out += data_gen_oc('makieta-v3.html', mk, {'oc-od': 3, 'oc-od-kwota': 1, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1})
+    for n, t in (('oc-beauty.html', oc), ('makieta-v3.html', mk), ('design-preview.html', dp)):
+        tb = tekst_tabeli_wariantu(t)
+        ocz = [nazwa_w, '%d tys. zł' % (BDZ['suma'] // 1000), '%d zł' % BDZ['skladka'], razem]
+        if tb is None or not all(o in tb.replace('/ ', '/') for o in ocz):
+            out.append('%s: tabela wariantu bez działalności (div.tariff-bd) bez nazwy, sumy, składki albo kwoty z ochroną prawną z taryfy (%s)'
+                       % (n, ', '.join(ocz)))
+    oc_txt = ' '.join(segmenty_tekstu(oc))
+    hero = re.search(r'<section class="[^"]*page-hero[^"]*".*?</section>', oc, re.S)
+    if not hero or ot.DLA_KOGO_BEZ_DZIALALNOSCI.lower() not in ' '.join(segmenty_tekstu(hero.group(0))).lower():
+        out.append('oc-beauty.html: hero bez „%s” (dla kogo jest wariant – słowa Aneksu nr 5 pkt 3)' % ot.DLA_KOGO_BEZ_DZIALALNOSCI)
+    if ot.PYTANIE_FAQ_BEZ_DZIALALNOSCI not in oc_txt or ot.regula_bez_dzialalnosci() not in oc_txt:
+        out.append('oc-beauty.html: brak pytania FAQ o wariant bez działalności albo zdania o wariancie w zasadach pod listami (oc_taryfa)')
+    ld = re.findall(r'<script type="application/ld\+json">(.*?)</script>', oc, re.S)
+    try:
+        sv = [x for b in ld for x in json.loads(b.replace('<\\/', '</')).get('@graph', []) if x.get('@type') == 'Service']
+    except ValueError:
+        sv = []
+    if not sv or sv[0].get('offers', {}).get('lowPrice') != OD_OC:
+        out.append('oc-beauty.html: JSON-LD Service offers.lowPrice ≠ %d (najniższa składka OC – wariant bez działalności, D48)' % OD_OC)
+    # (3) snippets: llms.txt, FAQPage, schema produktu, słownik
+    ll = ' '.join(segmenty_tekstu(snip['llms.txt'], html_=False))
+    for o in (cena, 'razem ' + razem, ot.PYTANIE_DZIALALNOSC, nazwa_w, 'Najniższa składka OC w programie: %d zł rocznie' % OD_OC):
+        if o not in ll:
+            out.append('llms.txt: brak „%s” (wariant bez działalności – taryfa, oc_taryfa)' % o)
+    fq = json.loads(snip['schema-faq-oc-beauty.json'])
+    pyt = {q['name']: q['acceptedAnswer']['text'] for q in fq.get('mainEntity', [])}
+    if ot.PYTANIE_FAQ_BEZ_DZIALALNOSCI not in pyt or cena not in pyt.get(ot.PYTANIE_FAQ_BEZ_DZIALALNOSCI, ''):
+        out.append('schema-faq-oc-beauty.json: brak pytania „%s” z ceną wariantu' % ot.PYTANIE_FAQ_BEZ_DZIALALNOSCI)
+    sp = json.loads(snip['schema-produkt-oc-beauty.json'])
+    if cena not in sp.get('description', '').replace(NB, ' ') or '%d zł' % BDZ['skladka'] not in sp['offers']['description']:
+        out.append('schema-produkt-oc-beauty.json: opis usługi albo oferty bez wariantu bez działalności (%s)' % cena)
+    sl = {h['id']: h for h in json.loads(snip['slownik.json'])['hasla']}
+    if ot.suma_pelna(BDZ['suma']).replace(NB, ' ') not in sl.get('suma-gwarancyjna', {}).get('definicja', '') \
+            or '%d zł' % BDZ['skladka'] not in sl.get('skladka', {}).get('przyklad', ''):
+        out.append('slownik.json: hasła „Suma gwarancyjna” / „Składka” bez sumy albo składki wariantu bez działalności (taryfa)')
+    # (4) Strefa Klienta: etykieta polisy wariantu (zakres = nazwa wariantu, suma, składka z ochroną prawną) – panel.html
+    pn = ' '.join(segmenty_tekstu(strony.get('strefa/panel.html', '')))
+    if not all(o in pn for o in (nazwa_w, ot.suma_pelna(BDZ['suma']).replace(NB, ' '), "oc_wariant = 'bez_dzialalnosci'",
+                                 '%s,00 zł' % ot.KWOTA_BEZ_DZIALALNOSCI_OP)):
+        out.append('strefa/panel.html: brak opisu polisy wariantu bez działalności (zakres = nazwa wariantu, suma, składka – Q14, D48)')
+    # (5) 00 – Q14 rozstrzygnięte, D48, Q5 b, D43, nagłówek i wstęp do Q1–Q15 bez „czeka na taryfę”
+    q14 = re.search(r'^\| Q14 \|.*$', d00, re.M)
+    q = q14.group(0) if q14 else ''
+    odp = q.split(' | ')[-1] if q else ''
+    if not odp.startswith('**Rozstrzygnięte 21.12.2026'):
+        out.append('00: Q14 nie zaczyna odpowiedzi od „**Rozstrzygnięte 21.12.2026” (decyzje zleceniodawcy z 21.12.2026)')
+    for c in CYTATY_Q14:
+        if '„%s”' % c not in q:
+            out.append('00: Q14 bez cytatu decyzji „%s”' % c)
+    for o in ('(1)', '(6)', '(7)', 'wariant roboczy', 'D48', 'inny zawód'):
+        if o not in q.lower() and o not in q:
+            out.append('00: Q14 bez „%s” (otwarte punkty i wariant roboczy)' % o)
+    if 'czeka na taryfę' in q.split('Dawny wariant roboczy')[0]:
+        out.append('00: Q14 nadal „czeka na taryfę” (poza opisem dawnego wariantu roboczego)')
+    d48 = re.search(r'^\| D48 \|.*$', d00, re.M)
+    if not d48:
+        out.append('00: brak decyzji D48 (wariant bez działalności gospodarczej) w tabeli decyzji')
+    else:
+        w = d48.group(0)
+        for o in ('%d zł' % BDZ['skladka'], ot.suma_pelna(BDZ['suma']).replace(NB, ' '), '%d zł' % T['ochrona_prawna']['skladka'], razem,
+                  ot.PYTANIE_DZIALALNOSC, nazwa_w):
+            if o not in w:
+                out.append('00: D48 bez „%s” (taryfa-oc-beauty.json → bez_dzialalnosci, oc_taryfa)' % o)
+        if not re.search(r'\| (?:\d\d|DESIGN\.md)(?:, (?:\d\d|DESIGN\.md|do-crm))+ \|$', w):
+            out.append('00: D48 bez listy dokumentów, których dotyczy (ostatnia kolumna, jak D43–D47)')
+    for wz, opis in ((r'^\| Q5 \|.*$', 'Q5'), (r'^\| D43 \|.*$', 'D43'), (r'^\| Data \|.*$', 'nagłówek'),
+                     (r'^\*\*OC po Aneksie nr 5 \(D43\) – pytania Q1–Q15\*\*.*$', 'wstęp do Q1–Q15')):
+        m = re.search(wz, d00, re.M)
+        if m and 'czeka na taryfę' in m.group(0):
+            out.append('00: %s nadal z „czeka na taryfę” – Q14 rozstrzygnięte 21.12.2026' % opis)
+        if not m:
+            out.append('00: brak wiersza %s' % opis)
+    return out
+
+
+def MUTACJE_BEZ_DZIALALNOSCI(strony, snip, d00):
+    """Test mutacyjny części I: każda mutacja musi dać co najmniej jeden błąd."""
+    def zm(d, k, a, b, ile=1):
+        if a not in d.get(k, ''):
+            return None                          # brak punktu zaczepienia – zgłaszane jako błąd testu mutacyjnego
+        d2 = dict(d)
+        d2[k] = d2[k].replace(a, b, ile)
+        return d2
+    nb = '&nbsp;'
+    oc, mk = 'oc-beauty.html', 'makieta-v3.html'
+    return [
+        ('„od 400 zł” o OC ogólnie w menu (gen_wspolne)', zm(strony, 'tax-protect.html', 'od %d%szł rocznie' % (OD_OC, nb), 'od %d%szł rocznie' % (OD_GABINETU, nb)), snip, d00),
+        ('„od 400 zł” w hero strony OC (bez gabinetu)', zm(strony, oc, '<dd data-gen="oc-od">od %d%szł</dd>' % (OD_OC, nb), '<dd>od %d%szł</dd>' % (OD_GABINETU, nb)), snip, d00),
+        ('„od 360 zł” przy OC na stronie głównej', zm(strony, mk, '<small aria-hidden="true"><span data-gen="oc-od">od %d%szł</span>' % (OD_OC, nb),
+                                                  '<small aria-hidden="true"><span>od 360%szł</span>' % nb), snip, d00),
+        ('data-gen sum z dawnym zakresem', zm(strony, mk, '<dd data-gen="oc-sumy">', '<dd data-gen="oc-sumy">1'), snip, d00),
+        ('tabela wariantu z 360 zł', zm(strony, oc, '<td>%d%szł</td>' % (BDZ['skladka'], nb), '<td>360%szł</td>' % nb), snip, d00),
+        ('hero strony OC bez „dla kosmetyczek/kosmetologów…”', zm(strony, oc, 'Dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej:',
+                                                                   'Bez działalności gospodarczej:'), snip, d00),
+        ('JSON-LD lowPrice 400', zm(strony, oc, '"lowPrice": %d' % OD_OC, '"lowPrice": %d' % OD_GABINETU), snip, d00),
+        ('bez pytania FAQ o wariant', zm(strony, oc, ot.PYTANIE_FAQ_BEZ_DZIALALNOSCI.replace(' –', '&nbsp;–'), 'Inne pytanie', 1), snip, d00),
+        ('llms.txt bez ceny wariantu', strony, zm(snip, 'llms.txt', ot.ZDANIE_CENY_BEZ_DZIALALNOSCI, '360 zł rocznie, suma gwarancyjna 50 000 zł', 9), d00),
+        ('llms.txt: „OC od 400 zł rocznie”', strony, zm(snip, 'llms.txt', 'Najniższa składka OC w programie: %d zł rocznie' % OD_OC,
+                                                       'Najniższa składka OC w programie: %d zł rocznie, OC od %d zł' % (OD_OC, OD_GABINETU)), d00),
+        ('schema-faq bez pytania o wariant', strony, zm(snip, 'schema-faq-oc-beauty.json', ot.PYTANIE_FAQ_BEZ_DZIALALNOSCI, 'Inne pytanie'), d00),
+        ('słownik: suma gwarancyjna bez 50 000 zł', strony, zm(snip, 'slownik.json', 'suma gwarancyjna wynosi 50 000 zł', 'suma gwarancyjna wynosi 60 000 zł'), d00),
+        ('Strefa: polisa wariantu bez nazwy', zm(strony, 'strefa/panel.html', BDZ['nazwa'], 'Wariant'), snip, d00),
+        ('00: Q14 „czeka na taryfę”', strony, snip, re.sub(r'^(\| Q14 \|.*?\| )\*\*Rozstrzygnięte 21\.12\.2026', r'\1**Czeka na taryfę – 21.12.2026', d00,
+                                                            count=1, flags=re.M)),
+        ('00: Q14 bez cytatu „Pierwsze pytanie”', strony, snip, d00.replace('„Pierwsze pytanie”', '„Pierwsze”')),
+        ('00: D48 z 360 zł', strony, snip, re.sub(r'^\| D48 \|.*$', lambda m: m.group(0).replace('%d zł' % BDZ['skladka'], '360 zł'), d00,
+                                                   count=1, flags=re.M)),
+        ('00: nagłówek „czeka na taryfę”', strony, snip, re.sub(r'^(\| Data \|[^\n]*?)Q14', r'\1Q14 – czeka na taryfę', d00, count=1, flags=re.M)),
+    ]
+
+
+def wczytaj_bez_dzialalnosci():
+    v3 = K / 'design/v3'
+    strony = {str(p.relative_to(v3)): czytaj(p) for p in sorted(v3.rglob('*.html'))}
+    snip = {n: czytaj(SN / n) for n in ('llms.txt', 'slownik.json', 'schema-faq-oc-beauty.json', 'schema-produkt-oc-beauty.json')}
+    return strony, snip, czytaj(K / '00-koncepcja-portalu-beautypolisa.md')
+
+
+def bez_dzialalnosci():
+    """Część I – strony, snippety i 00 (Q14, D48); test mutacyjny MUTACJE_BEZ_DZIALALNOSCI."""
+    strony, snip, d00 = wczytaj_bez_dzialalnosci()
+    for b in ot.kontrola_bez_dzialalnosci():
+        blad('oc_taryfa.py: ' + b)
+    for b in sprawdz_bez_dzialalnosci(strony, snip, d00):
+        blad(b)
+    for opis, st, sn, d in MUTACJE_BEZ_DZIALALNOSCI(strony, snip, d00):
+        if st is None or sn is None or d == d00 and st is strony and sn is snip:
+            blad('test mutacyjny części I (Q14) – mutacja bez punktu zaczepienia (tekst się zmienił?): %s' % opis)
+        elif not sprawdz_bez_dzialalnosci(st, sn, d):
+            blad('test mutacyjny części I (Q14) – mutacja niewykryta: %s' % opis)
+
+
+def bez_dzialalnosci_dokumenty():
+    """Część I w dokumentach: „od 400 zł” tylko przy OC gabinetu (00–14, 13/*, do-crm/*, DESIGN.md, README makiet), 00 – Q14 i D48."""
+    pliki = DOKUMENTY + ['10-design-v3-old-money.md']
+    for f in sorted(set(pliki)):
+        for b in ceny_oc(f, segmenty_tekstu(czytaj(K / f), html_=False), oc_kontekst=False, historia=True):
+            blad(b)
+    for f in (REPO / 'DESIGN.md', MAKIETY / 'README.md'):
+        if f.is_file():
+            for b in ceny_oc(f.name, segmenty_tekstu(czytaj(f), html_=False), oc_kontekst=False, historia=True):
+                blad(b)
+    strony, snip, d00 = wczytaj_bez_dzialalnosci()
+    for b in sprawdz_bez_dzialalnosci(strony, snip, d00):
+        if b.startswith('00:'):
+            blad(b)
 
 
 def main():
@@ -1197,10 +1443,12 @@ def main():
         zasada_jednej_listy()
         brzmienia_aneksu()
         wzor_ankiety()
+        bez_dzialalnosci()
     if not tylko_snip:
         for f in DOKUMENTY:
             sprawdz_dokument(K / f, f)
         wzor_ankiety_dokumenty()
+        bez_dzialalnosci_dokumenty()
     if SZCZEGOLY:
         for w in WYJATKI:
             print('wyjątek (stan sprzed D43, oznaczony): %s:%d „%s” – …%s…' % w)

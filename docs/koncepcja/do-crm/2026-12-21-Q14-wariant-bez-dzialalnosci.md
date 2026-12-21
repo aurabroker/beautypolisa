@@ -67,8 +67,8 @@ Etap B – wdrożenie wariantu w CRM:
 
 1. Portal (21.12.2026, etap 1): dane, wycena, kontrakt leadu i baza – gotowe; wariant w leadzie jak w p. 3.
 2. CRM: punkt przyjęcia przyjmuje `dane.wariant` i lead bez `rodzaje` / `osoby` (etap A) – **przed** startem formularzy portalu z kalkulatorem wariantu.
-3. Portal (kolejne etapy): kalkulator z pierwszym pytaniem, treści stron, dokumenty.
-4. CRM: stałe wariantu, APK, wniosek, certyfikat, import polis (etap B); zespół CRM daje znać portalowi (commit lub wersja).
+3. Portal (21.12.2026, etapy 2 i 3): kalkulator z pierwszym pytaniem, strona OC (tabela wariantu, FAQ, JSON-LD), najniższa składka OC na stronach „od 350 zł”, `llms.txt`, słownik, Strefa Klienta (zakres polisy wariantu = nazwa wariantu), dokumenty – gotowe; 00 Q14 rozstrzygnięte, decyzja D48.
+4. CRM: stałe wariantu, APK, wniosek, certyfikat, import polis (etap B); zespół CRM daje znać portalowi (commit lub wersja). Przekaz polisy wariantu do Strefy Klienta – `oc_wariant = "bez_dzialalnosci"`, bez rodzajów, kategorii i liczby osób, suma 50000 (14 P1-14).
 5. Portal: porównanie stałych w `check_zgodnosc_crm.py` (`w_crm: true`), z leadu znika zdanie „CRM nie obsługuje jeszcze tego wariantu…” z `notatka_dla_doradcy`.
 
 ## 6. Otwarte (00, Q14)
@@ -77,3 +77,4 @@ Etap B – wdrożenie wariantu w CRM:
 - (6) dokumenty wariantu – warunki / OWU, zakres na certyfikacie, czy to ten sam program WA50/003353/24/A;
 - (7) czy i kiedy wariant obsłuży CRM (etap B) i jak do tego czasu doradca prowadzi taki lead;
 - inny zawód bez działalności gospodarczej (np. fryzjer) – nierozstrzygnięte; portal najwyżej neutralnie odsyła do doradcy.
+- konto w Strefie Klienta dla osoby z polisą wariantu (bez NIP i nazwy salonu) – razem z (7); pytanie do zespołu CRM: 14 C18.

@@ -103,12 +103,73 @@ ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI = ' '.join((ZDANIE_LISTY_BEZ_DZIALALNOSCI, ZDANI
 # i bez warunków kwalifikacji – kto i jak potwierdza brak działalności, inny zawód bez działalności: 00, Q14, otwarte). „Zapytaj doradcę”
 # generator (gen_kalkulator_dane.py) zamienia na odnośnik do formularza kontaktu (#kontakt, temat OC).
 ZDANIE_DORADCA_BEZ_DZIALALNOSCI = 'Masz pytania o zakres wariantu? Zapytaj doradcę.'
+# Q14 (3/3, strona OC i treści): nota pod tabelami taryfy, pytanie FAQ strony OC i zdanie, jak policzyć składkę wariantu w kalkulatorze
+NOTA_BEZ_DZIALALNOSCI = ('W wariancie bez działalności gospodarczej zabiegi z listy nr 3 (podologia) nie są objęte, a zabiegi wymagające '
+                         'ankiety ERGO Hestii – tak jak w OC gabinetu – wycenia indywidualnie ubezpieczyciel.')
+PYTANIE_FAQ_BEZ_DZIALALNOSCI = 'Nie prowadzę działalności gospodarczej – czy mogę się ubezpieczyć?'
+ZDANIE_KALKULATOR_BEZ_DZIALALNOSCI = ('W kalkulatorze OC odpowiedz „Nie” na pierwsze pytanie „%s” – składkę wariantu zobaczysz od razu.'
+                                      % PYTANIE_DZIALALNOSC)
 TEKSTY_BEZ_DZIALALNOSCI = {
     'pytanie': PYTANIE_DZIALALNOSC, 'tak': ODPOWIEDZI_DZIALALNOSC[0][1], 'nie': ODPOWIEDZI_DZIALALNOSC[1][1],
     'nazwa': NAZWA_BEZ_DZIALALNOSCI, 'dla_kogo': DLA_KOGO_BEZ_DZIALALNOSCI, 'cena': ZDANIE_CENY_BEZ_DZIALALNOSCI,
     'ochrona': ZDANIE_OCHRONY_BEZ_DZIALALNOSCI, 'listy': ZDANIE_LISTY_BEZ_DZIALALNOSCI, 'lista_3': ZDANIE_LISTA_3_BEZ_DZIALALNOSCI,
     'ankieta': ZDANIE_ANKIETA_BEZ_DZIALALNOSCI, 'zakres': ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI, 'doradca': ZDANIE_DORADCA_BEZ_DZIALALNOSCI,
+    'nota': NOTA_BEZ_DZIALALNOSCI, 'faq_pytanie': PYTANIE_FAQ_BEZ_DZIALALNOSCI, 'kalkulator': ZDANIE_KALKULATOR_BEZ_DZIALALNOSCI,
 }
+
+
+# Q14 (3/3): najniższa składka i zakres sum OC w treściach stron (decyzja z 21.12.2026: wariant za 350 zł). Gdzie mowa o OC dla branży
+# beauty ogólnie – najniższa składka programu z wariantem („od 350 zł”), gdzie mowa wyraźnie o OC gabinetu – najniższa stawka taryfy
+# gabinetu („od 400 zł”). Teksty pisane ręcznie na stronach biorą te wartości z elementów <… data-gen="KLUCZ">…</…> (wypelnij_data_gen –
+# gen_oc_beauty.py, gen_kalkulator_dane.py), menu produktów – gen_wspolne.py (PRODUKTY), JSON-LD – schema-produkt-oc-beauty.json
+# (lowPrice, offerCount; kontrola/check_oc_spojnosc.py, część I).
+SKLADKA_OD_GABINETU = min(v for k in T['kategorie'] for v in k['skladka'].values())          # 400 – najniższa stawka taryfy gabinetu
+SKLADKA_OD_OC = min(SKLADKA_OD_GABINETU, BEZ_DZIALALNOSCI['skladka'])                       # 350 – najniższa składka OC (wariant)
+SUMA_OD_OC = min(min(T['sumy']), BEZ_DZIALALNOSCI['suma'])                                   # 50 000 zł
+SUMA_DO_OC = max(T['sumy'])                                                                   # 300 000 zł
+KWOTA_BEZ_DZIALALNOSCI_OP = BEZ_DZIALALNOSCI['skladka'] + T[BEZ_DZIALALNOSCI['ochrona_prawna']]['skladka']   # 442
+
+
+def sumy_od_do():
+    """Zakres sum gwarancyjnych OC (gabinet i wariant): „50–300 tys. zł”."""
+    return '%d–%d%stys.%szł' % (SUMA_OD_OC // 1000, SUMA_DO_OC // 1000, NB, NB)
+
+
+# klucz data-gen → tekst (U+00A0 w środku; w HTML – &nbsp; przez ty.esc)
+DATA_GEN = {
+    'oc-od': 'od ' + '%d%szł' % (SKLADKA_OD_OC, NB),                       # „od 350 zł” – OC dla branży beauty ogólnie
+    'oc-od-kwota': str(SKLADKA_OD_OC),                                      # „350” (kafel produktu: „od <strong>350</strong> zł rocznie”)
+    'oc-gabinet-od': 'od ' + '%d%szł' % (SKLADKA_OD_GABINETU, NB),          # „od 400 zł” – OC gabinetu
+    'oc-sumy': None,                                                        # „50–300 tys. zł” (sumy_od_do)
+    'bd-cena': None,                                                        # „350 zł rocznie, suma gwarancyjna 50 000 zł”
+}
+
+
+def tekst_data_gen(klucz):
+    if klucz == 'oc-sumy':
+        return sumy_od_do()
+    if klucz == 'bd-cena':
+        return ty.tekst(ZDANIE_CENY_BEZ_DZIALALNOSCI)
+    return DATA_GEN[klucz]
+
+
+def wypelnij_data_gen(src, minimum=None):
+    """Treść elementów <tag data-gen="KLUCZ" …>…</tag> (KLUCZ z DATA_GEN, treść bez znaczników) = tekst_data_gen(KLUCZ) w HTML (&nbsp;).
+    minimum = {klucz: najmniejsza liczba elementów na stronie} – mniej to błąd (ValueError)."""
+    licz = {}
+    for k in DATA_GEN:
+        wart = html.escape(tekst_data_gen(k), quote=False).replace(NB, '&nbsp;')
+        src, n = re.subn(r'(<([a-z]+) data-gen="%s"[^>]*>)[^<]*(</\2>)' % re.escape(k), lambda m: m.group(1) + wart + m.group(3), src)
+        licz[k] = n
+    for k, n in (minimum or {}).items():
+        if licz.get(k, 0) < n:
+            raise ValueError('za mało elementów data-gen="%s" (%d, minimum %d)' % (k, licz.get(k, 0), n))
+    return src
+
+
+def regula_bez_dzialalnosci():
+    """Zdanie o wariancie bez działalności gospodarczej do zasad pod listami zabiegów (strona OC, GEN:zabiegi-reguly)."""
+    return '%s: %s. %s' % (NAZWA_BEZ_DZIALALNOSCI, ZDANIE_CENY_BEZ_DZIALALNOSCI, ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI)
 
 
 def tekst_bez_dzialalnosci(klucz, html_=True):
@@ -223,11 +284,39 @@ def zdanie_z_innej_listy():
     return z
 
 
-def tabela_taryfy(aria_label):
-    """Linie HTML: przewijana tabela taryfy (bez groszy) + nota. Sumy jak dotąd („100 tys. zł”)."""
+def nota_bez_dzialalnosci():
+    """Q14: zdanie pod tabelami taryfy – lista nr 3 poza wariantem bez działalności, a–h jak w OC gabinetu (HTML)."""
+    return tekst_bez_dzialalnosci('nota')
+
+
+def tabela_bez_dzialalnosci(aria_label):
+    """Q14: tabela wariantu bez działalności gospodarczej (jedna suma, jedna składka; bez groszy jak tabela gabinetu): suma, składka,
+    składka z klauzulą ochrony prawnej (ta sama dopłata co w OC gabinetu), listy zabiegów. Nazwa wariantu (słowa Aneksu) w podpisie,
+    łamana po ukośniku (<wbr>)."""
     e = lambda s: html.escape(s, quote=True)
     nb = lambda s: e(s).replace(NB, '&nbsp;')
-    out = ['<div class="table-scroll" role="region" tabindex="0" aria-label="%s">' % e(aria_label),
+    B, op = BEZ_DZIALALNOSCI, T[BEZ_DZIALALNOSCI['ochrona_prawna']]
+    numery = ' i '.join(str(l['numer']) for l in LISTY_ZABIEGOW if l['lista'] in B['listy'])
+    wiersze = [('Suma gwarancyjna', nb(suma_tys(B['suma']))),
+               ('Składka roczna', nb(zl(B['skladka']))),
+               ('Z klauzulą ochrony prawnej (+%s)' % zl(op['skladka']), nb(zl(KWOTA_BEZ_DZIALALNOSCI_OP))),
+               ('Zabiegi', ty.html(e('z list nr %s' % numery)))]
+    return (['<div class="table-scroll tariff-bd" role="region" tabindex="0" aria-label="%s">' % e(aria_label),
+             '<table>',
+             '  <caption id="taryfa-bez-dzialalnosci">%s</caption>' % ty.esc(NAZWA_BEZ_DZIALALNOSCI).replace('/', '/<wbr>'),
+             '  <tbody>']
+            + ['    <tr><th scope="row">%s</th><td>%s</td></tr>' % (ty.html(nb(k)), v) for k, v in wiersze]
+            + ['  </tbody>', '</table>', '</div>'])
+
+
+def tabela_taryfy(aria_label):
+    """Linie HTML: przewijana tabela taryfy gabinetu (bez groszy) i obok (od 75em; węższe okna – pod nią) tabela wariantu bez działalności
+    gospodarczej (Q14, 3/3) w div.tariff-grid + nota (gabinet, potem lista nr 3 i a–h w wariancie). Sumy jak dotąd („100 tys. zł”).
+    Jedna implementacja dla obu stron (makieta-v3.html gen:taryfa w „Pełna taryfa OC”, oc-beauty.html GEN:taryfa)."""
+    e = lambda s: html.escape(s, quote=True)
+    nb = lambda s: e(s).replace(NB, '&nbsp;')
+    out = ['<div class="tariff-grid">',
+           '<div class="table-scroll" role="region" tabindex="0" aria-label="%s">' % e(aria_label),
            '<table>',
            '  <caption>%s</caption>' % ty.html('Składka roczna według taryfy programu OC z ERGO Hestią – do 5 osób wykonujących zabiegi'),
            '  <thead><tr><th scope="col">Taryfa (zakres na certyfikacie)</th>'
@@ -237,7 +326,9 @@ def tabela_taryfy(aria_label):
         out.append('    <tr><th scope="row">%s<small>%s</small></th>%s</tr>'
                    % (ty.html(e(k['nazwa'])), ty.html(e(OPIS_KATEGORII[k['klucz']])),
                       ''.join('<td>%s</td>' % nb(zl(k['skladka'][str(s)])) for s in T['sumy'])))
-    out += ['  </tbody>', '</table>', '</div>', '<p class="tariff-note">%s</p>' % nota_taryfy()]
+    out += ['  </tbody>', '</table>', '</div>']
+    out += tabela_bez_dzialalnosci('%s – bez działalności gospodarczej' % aria_label)
+    out += ['</div>', '<p class="tariff-note">%s %s</p>' % (nota_taryfy(), nota_bez_dzialalnosci())]
     return out
 
 

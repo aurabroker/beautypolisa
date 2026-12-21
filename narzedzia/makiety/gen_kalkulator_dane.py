@@ -299,6 +299,11 @@ def klauzula_block():
     return '\n'.join(out), d['skladka_dodatkowa_zl_rocznie']
 
 
+# data-gen (oc_taryfa.DATA_GEN) → minimalna liczba elementów na stronie głównej: hero (lead, figura), przełącznik kalkulatora, kafel produktu,
+# OC gabinetu w leadzie hero, sumy w hero, cena wariantu w FAQ „Od czego zależy składka OC?”
+DATA_GEN_MIN = {'oc-od': 3, 'oc-od-kwota': 1, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1}
+
+
 def put(page, name, block):
     pat = re.compile(r'(<!-- gen:%s -->\n).*?(<!-- /gen:%s -->)' % (name, name), re.S)
     assert len(pat.findall(page)) == 1, 'znacznik gen:%s musi wystąpić dokładnie raz' % name
@@ -342,6 +347,9 @@ def main():
                             ('kalk-dzialalnosc', dzialalnosc_block()), ('kalk-bez-dzialalnosci', bez_dzialalnosci_block())):
             new = put(new, name, block)
         new = liczby(new, J)
+        # Q14 (3/3): najniższa składka OC („od 350 zł” – OC ogólnie, „od 400 zł” – OC gabinetu), sumy i cena wariantu bez działalności
+        # w tekstach pisanych ręcznie (hero, kafel produktu, przełącznik kalkulatora, FAQ) – z taryfy (oc_taryfa.DATA_GEN)
+        new = ot.wypelnij_data_gen(new, DATA_GEN_MIN)
         brak_ikon = [IKONY[r] for r in IKONY if ('<symbol id="%s"' % IKONY[r]) not in new]
         if brak_ikon:
             print('uwaga: brak ikon w makiecie (pola bez ikony): %s' % ', '.join(brak_ikon))

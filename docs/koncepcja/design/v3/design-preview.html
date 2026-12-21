@@ -273,6 +273,18 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .tariff-table th[scope="row"] small{display:block;font-weight:400;font-size:var(--text-xs);color:var(--color-ink)}
 .tariff-table td{white-space:nowrap;color:var(--color-ink)}
 .tariff-note{padding-bottom:22px;font-size:var(--text-sm);color:var(--color-ink)}
+/* Q14 (3/3): tabela taryfy gabinetu i tabela wariantu bez działalności gospodarczej (oc_taryfa.tabela_taryfy) – od 75em obok siebie,
+   węższe okna – jedna pod drugą; tabela wariantu: nazwa wariantu w podpisie (łamana po ukośniku), wiersze suma / składka / klauzula / listy */
+.tariff-grid{display:grid;gap:0 clamp(24px,3vw,40px)}
+@media (min-width:75em){.tariff-grid{grid-template-columns:minmax(0,1fr) minmax(17rem,22rem);align-items:start}}
+.tariff-bd th[scope="row"]{font-weight:400}
+/* Q14: opis wariantu bez działalności gospodarczej pod pytaniem „Prowadzisz działalność gospodarczą?” (kopie reguł z makiety) */
+.bez-dz{display:grid;gap:6px;padding:12px 14px;background:var(--bp-notka-tlo,rgba(237,229,216,.55));border-left:2px solid var(--bp-notka-kreska,var(--color-gold));color:var(--color-ink);overflow-wrap:anywhere}
+.bez-dz-nazwa{font:600 var(--text-serif-sm)/1.3 var(--font-serif);color:var(--color-navy)}
+.bez-dz-cena{font-size:var(--text-sm);line-height:1.4;color:var(--color-navy)}
+.bez-dz-cena strong{font:600 1.35rem/1.2 var(--font-serif);font-variant-numeric:lining-nums}
+.bez-dz-opis{font-size:var(--text-xs);line-height:1.6}
+.bez-dz a{color:var(--color-navy);text-decoration:underline;text-decoration-color:var(--color-gold);text-decoration-thickness:1px;text-underline-offset:4px}
 
 /* [makieta-v3.html:771, 773–778] nagłówek tabeli taryfy (details.tariff-table > summary) – selektory .faq jak w źródle */
 .faq summary,.tariff-table summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:18px;cursor:pointer;color:var(--color-navy)}
@@ -858,7 +870,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
     <div>
       <p class="kat-podpis">Księga produktów · <code>.ledger.ledger--light.glass.glass--strong</code> na jedwabiu <code>.scene--silk</code></p>
       <div class="ledger ledger--light glass glass--strong">
-        <article class="product" id="oc-beauty"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-oc-beauty"/></svg><span class="tag">ERGO&nbsp;Hestia</span></div><h3><a class="product-link" href="oc-beauty.html">OC dla branży beauty<span class="product-go" aria-hidden="true"></span></a></h3><p>OC za szkody wyrządzone klientom podczas zabiegów. Składka ze stałej taryfy&nbsp;– według rodzaju działalności i&nbsp;sumy.</p><p class="product-price"><span class="pp-pre">od</span> <strong>400</strong> <span class="pp-unit">zł rocznie</span></p><div class="product-actions"><a class="link-lux" href="#kat-kalkulator">Oblicz składkę<span class="sr-only"> OC</span></a></div></article>
+        <article class="product" id="oc-beauty"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-oc-beauty"/></svg><span class="tag">ERGO&nbsp;Hestia</span></div><h3><a class="product-link" href="oc-beauty.html">OC dla branży beauty<span class="product-go" aria-hidden="true"></span></a></h3><p>OC za szkody wyrządzone klientom podczas zabiegów. Stała taryfa dla gabinetów i&nbsp;wariant bez działalności gospodarczej.</p><p class="product-price"><span class="pp-pre">od</span> <strong>350</strong> <span class="pp-unit">zł rocznie</span></p><div class="product-actions"><a class="link-lux" href="#kat-kalkulator">Oblicz składkę<span class="sr-only"> OC</span></a></div></article>
         <article class="product" id="tax-protect"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-tax-protect"/></svg><span class="tag">Colonnade</span></div><h3><a class="product-link" href="tax-protect.html">Tax Protect<span class="product-go" aria-hidden="true"></span></a></h3><p>Ochrona karnoskarbowa dla właściciela i&nbsp;podatkowa dla salonu&nbsp;– jeden pełny spór podatkowy w&nbsp;roku.</p><p class="product-price"><span class="pp-pre">od</span> <strong>1&nbsp;532</strong> <span class="pp-unit">zł rocznie</span></p><div class="product-actions"><a class="link-lux" href="tax-protect.html">Oblicz składkę<span class="sr-only"> Tax Protect</span></a></div></article>
         <article class="product" id="utrata-dochodu"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-utrata-dochodu"/></svg><span class="tag">Oferta indywidualna</span></div><h3><a class="product-link" href="utrata-dochodu.html">Utrata dochodu<span class="product-go" aria-hidden="true"></span></a></h3><p>Prywatne L4: miesięczne świadczenie, gdy choroba lub wypadek wyłączą Cię z&nbsp;pracy&nbsp;– przy działalności, B2B i&nbsp;na etacie.</p><p class="product-price product-price--text"><strong>Składkę wylicza ubezpieczyciel</strong> <span class="pp-unit">po ocenie ryzyka</span></p><div class="product-actions"><a class="link-lux" href="#kat-kontakt">Zapytaj doradcę<span class="sr-only"> o&nbsp;ubezpieczenie utraty dochodu</span></a></div></article>
         <article class="product" id="nnw-dzieci"><div class="product-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-nnw-dzieci"/></svg><span class="tag">Colonnade</span></div><h3><a class="product-link" href="nnw-dzieci.html">NNW dla dzieci<span class="product-go" aria-hidden="true"></span></a></h3><p>Ochrona dziecka od następstw nieszczęśliwych wypadków&nbsp;– przez całą dobę, na całym świecie.</p><p class="product-price"><span class="pp-pre">od</span> <strong>40</strong> <span class="pp-unit">zł rocznie za osobę</span></p><div class="product-actions"><a class="link-lux" href="https://bit.ly/szkolneNNW2026" target="_blank" rel="noopener">Kup online u&nbsp;Colonnade<svg class="pa-zewn-k" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5 6 18"/></svg><span class="sr-only"> – NNW dla dzieci, strona ubezpieczyciela otworzy się w&nbsp;nowej karcie</span></a></div></article>
@@ -884,6 +896,20 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       <p class="kat-podpis">Kalkulator · <code>.calc.glass.frame</code> + <code>.result</code> (kryjący granat, nie szkło)</p>
       <div class="calc glass frame" id="kat-kalkulator">
         <div class="calc-form">
+          <fieldset>
+            <legend>Prowadzisz działalność gospodarczą?</legend>
+            <div class="opt-grid opt-grid--2">
+              <div class="opt opt--center"><input type="radio" id="k-d-tak" name="k-dzialalnosc" value="tak"><label for="k-d-tak">Tak</label></div>
+              <div class="opt opt--center"><input type="radio" id="k-d-nie" name="k-dzialalnosc" value="nie"><label for="k-d-nie">Nie</label></div>
+            </div>
+            <div class="bez-dz">
+              <p class="bez-dz-nazwa">Wariant ubezpieczenia dla kosmetyczek/<wbr>kosmetologów nieprowadzących działalności gospodarczej</p>
+              <p class="bez-dz-cena"><strong>350&nbsp;zł</strong> rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</p>
+              <p class="bez-dz-opis">Możesz dokupić klauzulę ochrony prawnej&nbsp;– taką samą jak w&nbsp;OC gabinetu: +92&nbsp;zł rocznie, razem 442&nbsp;zł.</p>
+              <p class="bez-dz-opis"><span>Wariant obejmuje zabiegi z&nbsp;list nr&nbsp;1 i&nbsp;2.</span> <span>Zabiegi z&nbsp;listy nr&nbsp;3 (podologia) nie są objęte tym wariantem.</span> <span>Przy zabiegach wymagających ankiety ERGO&nbsp;Hestii (pozycje a–h)&nbsp;– tak jak w&nbsp;OC gabinetu&nbsp;– składkę ustala indywidualnie ubezpieczyciel na podstawie ankiety.</span></p>
+              <p class="bez-dz-opis">Masz pytania o&nbsp;zakres wariantu? <a href="#kat-kontakt">Zapytaj doradcę</a>.</p>
+            </div>
+          </fieldset>
           <fieldset>
             <legend>Jaką działalność prowadzisz?<small>możesz zaznaczyć kilka</small></legend>
             <div class="opt-grid opt-grid--2">
@@ -928,7 +954,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <p class="label">Co dalej?</p>
             <p>Stan pusty: bez kwoty wybranej za klienta, przycisk nieaktywny (<code>aria-disabled=„true”</code>, obrys gold light .5). Nieaktywny przycisk zawsze podaje brakujące pole&nbsp;– teksty <code>CTA_BRAK</code> z&nbsp;makiety („Najpierw zaznacz rodzaj działalności”, „Najpierw podaj liczbę osób”, „Najpierw wybierz sumę gwarancyjną”); po wyborze wraca „Poproś o&nbsp;polisę”. Próbka nie przelicza wyboru&nbsp;– kwota z&nbsp;taryfy jest w&nbsp;sekcji VII.</p>
           </div>
-          <p class="note">Stała taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. Składka zależy od rodzaju działalności, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej.</p>
+          <p class="note">Stała taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. Przy działalności gospodarczej składka zależy od rodzaju działalności, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej.</p>
         </div>
       </div>
     </div>
@@ -936,6 +962,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       <p class="kat-podpis">Tabela taryfy · <code>details.tariff-table.glass.glass--tint</code> (bez rozmycia)</p>
       <details class="tariff-table glass glass--tint" open>
         <summary>Pełna taryfa OC</summary>
+        <div class="tariff-grid">
         <div class="table-scroll" role="region" tabindex="0" aria-label="Pełna taryfa OC">
         <table>
           <caption>Składka roczna według taryfy programu OC z&nbsp;ERGO&nbsp;Hestią&nbsp;– do 5&nbsp;osób wykonujących zabiegi</caption>
@@ -947,7 +974,19 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           </tbody>
         </table>
         </div>
-        <p class="tariff-note">6–&#8288;8&nbsp;osób wykonujących zabiegi&nbsp;– składka z&nbsp;taryfy wyższa o&nbsp;25% (klauzula ochrony prawnej +92&nbsp;zł bez tej dopłaty). Więcej niż 8&nbsp;osób albo zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– wycena indywidualna.</p>
+        <div class="table-scroll tariff-bd" role="region" tabindex="0" aria-label="Pełna taryfa OC – bez działalności gospodarczej">
+        <table>
+          <caption id="taryfa-bez-dzialalnosci">Wariant ubezpieczenia dla kosmetyczek/<wbr>kosmetologów nieprowadzących działalności gospodarczej</caption>
+          <tbody>
+            <tr><th scope="row">Suma gwarancyjna</th><td>50&nbsp;tys.&nbsp;zł</td></tr>
+            <tr><th scope="row">Składka roczna</th><td>350&nbsp;zł</td></tr>
+            <tr><th scope="row">Z&nbsp;klauzulą ochrony prawnej (+92&nbsp;zł)</th><td>442&nbsp;zł</td></tr>
+            <tr><th scope="row">Zabiegi</th><td>z&nbsp;list nr&nbsp;1 i&nbsp;2</td></tr>
+          </tbody>
+        </table>
+        </div>
+        </div>
+        <p class="tariff-note">6–&#8288;8&nbsp;osób wykonujących zabiegi&nbsp;– składka z&nbsp;taryfy wyższa o&nbsp;25% (klauzula ochrony prawnej +92&nbsp;zł bez tej dopłaty). Więcej niż 8&nbsp;osób albo zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– wycena indywidualna. W&nbsp;wariancie bez działalności gospodarczej zabiegi z&nbsp;listy nr&nbsp;3 (podologia) nie są objęte, a&nbsp;zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– tak jak w&nbsp;OC gabinetu&nbsp;– wycenia indywidualnie ubezpieczyciel.</p>
       </details>
     </div>
     <div>

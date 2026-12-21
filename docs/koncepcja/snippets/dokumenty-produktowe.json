@@ -453,7 +453,7 @@
    "strony": 1,
    "pdf_utworzono": "Fri Nov  6 07:46:42 2026 UTC",
    "wyciag": "docs/koncepcja/snippets/aneks-5-wa50-003353-24-a.json",
-   "uwagi": "PDF nie jest w repozytorium – na stronie są podpis i pieczęć imienna pracownika ubezpieczyciela (dane osobowe), a repozytorium jest publiczne; metadane PDF podają nazwisko autora. Do repozytorium trafił tylko wierny wyciąg treści bez bloku podpisu i pieczęci (pole wyciag) z sha256 źródła. Treść: pkt 1 – aktualizacja list zabiegów nr 1 i 2; pkt 2 lit. a–h – lista zabiegów podlegająca indywidualnej ocenie (portal: zabiegi wymagające ankiety ERGO Hestii, brzmienie 1:1 – 00, Q5 a); pkt 3 – rozszerzenie wariantu dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej o listę nr 2 (00, Q14 – czeka na taryfę). Zgodność wyciągu z PDF: narzedzia/makiety/check_zabiegi_pdf.py --aneks ŚCIEŻKA."
+   "uwagi": "PDF nie jest w repozytorium – na stronie są podpis i pieczęć imienna pracownika ubezpieczyciela (dane osobowe), a repozytorium jest publiczne; metadane PDF podają nazwisko autora. Do repozytorium trafił tylko wierny wyciąg treści bez bloku podpisu i pieczęci (pole wyciag) z sha256 źródła. Treść: pkt 1 – aktualizacja list zabiegów nr 1 i 2; pkt 2 lit. a–h – lista zabiegów podlegająca indywidualnej ocenie (portal: zabiegi wymagające ankiety ERGO Hestii, brzmienie 1:1 – 00, Q5 a); pkt 3 – rozszerzenie wariantu dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej o listę nr 2 (00, Q14 – rozstrzygnięte 21.12.2026: wariant za 350 zł rocznie, suma gwarancyjna 50 000 zł, zabiegi z list nr 1 i 2 – D48; OWU i zakres na certyfikacie wariantu – otwarte, Q14 pkt (6)). Zgodność wyciągu z PDF: narzedzia/makiety/check_zabiegi_pdf.py --aneks ŚCIEŻKA."
   }
  ],
  "brakujace": [

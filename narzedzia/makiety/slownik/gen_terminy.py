@@ -256,6 +256,8 @@ def zakazany(nazwa, a):
         return True
     if a.get('data-przyklad') == 'tak':          # opieka medyczna: przykładowe stawki (cennika programu jeszcze nie ma)
         return True
+    if 'data-gen' in a:                           # treść z danych (liczby pozycji list, składki i sumy OC – Q14), podmieniana przez generatory
+        return True
     if a.get('aria-hidden') == 'true' or 'hidden' in a or 'aria-live' in a or a.get('role') in ('status', 'alert', 'log', 'dialog', 'search', 'navigation', 'listbox', 'option', 'combobox', 'menu', 'tablist', 'tab'):
         return True
     if a.get('id') in ZAKAZANE_ID:

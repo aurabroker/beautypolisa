@@ -116,6 +116,17 @@ def pole(k):
         return ot.reguly_kategorii()
     if k == 'zasada_jednej_listy':
         return ot.ZASADA_JEDNEJ_LISTY
+    # Q14 (3/3): wariant bez działalności gospodarczej – teksty z oc_taryfa (TEKSTY_BEZ_DZIALALNOSCI), kwoty z taryfy (bez_dzialalnosci)
+    if p[0] == 'bd' and len(p) == 2:
+        B = ot.BEZ_DZIALALNOSCI
+        if p[1] == 'skladka':
+            return ot.zl(B['skladka'])
+        if p[1] == 'suma':
+            return ot.suma_pelna(B['suma'])
+        if p[1] == 'razem':
+            return ot.zl(ot.KWOTA_BEZ_DZIALALNOSCI_OP)
+        if p[1] in ot.TEKSTY_BEZ_DZIALALNOSCI:
+            return ot.TEKSTY_BEZ_DZIALALNOSCI[p[1]]
     if p[0] in L and len(p) == 2:
         if p[1] == 'liczba':
             return str(LICZBY[p[0]])
@@ -139,9 +150,16 @@ def pole(k):
     raise KeyError('faq-oc-beauty.json: nieznane pole {%s}' % k)
 
 
+# pola z odnośnikiem (HTML): odesłanie do doradcy w wariancie bez działalności – „Zapytaj doradcę” → formularz kontaktu z tematem OC
+# (jak w kalkulatorze – gen_kalkulator_dane.ODESLANIE_A); tekst pola = oc_taryfa.ZDANIE_DORADCA_BEZ_DZIALALNOSCI
+ODESLANIE = 'Zapytaj doradcę'
+POLA_HTML = {'bd.doradca_link': lambda: eh(ot.ZDANIE_DORADCA_BEZ_DZIALALNOSCI).replace(
+    ODESLANIE, '<a href="makieta-v3.html?produkt=oc-beauty#kontakt">%s</a>' % ODESLANIE)}
+
+
 def wypelnij(s):
-    """Tekst HTML z polami {…} → HTML (wartości escapowane, twarda spacja jako &nbsp;)."""
-    return re.sub(r'\{([a-z0-9_.-]+)\}', lambda m: eh(pole(m.group(1))), s)
+    """Tekst HTML z polami {…} → HTML (wartości escapowane, twarda spacja jako &nbsp;; pola z POLA_HTML – gotowy HTML z odnośnikiem)."""
+    return re.sub(r'\{([a-z0-9_.-]+)\}', lambda m: POLA_HTML[m.group(1)]() if m.group(1) in POLA_HTML else eh(pole(m.group(1))), s)
 
 
 def teksty_crm(klucz):
@@ -171,7 +189,8 @@ def faq():
                 items = teksty_crm(b['crm'])
                 h.append('<ul>' + ' '.join('<li>%s</li>' % ty.html(eh(i)) for i in items) + '</ul>')
                 t.append(bez_pauzy(' '.join(items)))
-        out.append((q['pytanie'], ' '.join(h), ' '.join(t)))  # spacja między blokami: tekst DOM = tekst FAQPage
+        pyt = re.sub(r'\{([a-z0-9_.-]+)\}', lambda m: pole(m.group(1)), q['pytanie'])   # pytanie z polem (Q14: {bd.faq_pytanie})
+        out.append((pyt, ' '.join(h), ' '.join(t)))  # spacja między blokami: tekst DOM = tekst FAQPage
     return out
 
 
@@ -293,6 +312,7 @@ def block_rules():
         % (ot.doplata_proc(), T['ochrona_prawna']['skladka']),
         'Więcej niż 8&nbsp;osób wykonujących zabiegi – wycena indywidualna.',
         'Zabiegi wymagające ankiety ERGO Hestii – cała składka do indywidualnej wyceny.',
+        eh(ot.regula_bez_dzialalnosci()),   # Q14 (3/3): wariant bez działalności gospodarczej – cena, suma, zakres list, a–h (oc_taryfa)
     ]
     return ['<ul>'] + [f'  <li>{ty.html(s)}</li>' for s in zdania] + ['</ul>']
 
@@ -398,7 +418,17 @@ def inject(src):
     for lst, n in LICZBY.items():
         src = re.sub(r'(<[a-z]+ data-gen="pozycje-%s"[^>]*>)[^<]*(</[a-z]+>)' % re.escape(lst),
                      lambda m, n=n: f'{m.group(1)} {plural(n, "pozycja", "pozycje", "pozycji")}{m.group(2)}', src)
+    # Q14 (3/3): najniższa składka OC, zakres sum i cena wariantu bez działalności w tekstach pisanych ręcznie (hero) – z taryfy
+    # (oc_taryfa.DATA_GEN: OC ogólnie „od 350 zł”, OC gabinetu „od 400 zł”, sumy „50–300 tys. zł”, wariant „350 zł rocznie, suma …”)
+    try:
+        src = ot.wypelnij_data_gen(src, DATA_GEN_MIN)
+    except ValueError as x:
+        sys.exit('oc-beauty.html: %s' % x)
     return src
+
+
+# data-gen (oc_taryfa.DATA_GEN) → minimalna liczba elementów na stronie OC: lead i figura w hero, OC gabinetu w leadzie, sumy, wariant w nocie
+DATA_GEN_MIN = {'oc-od': 2, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1}
 
 
 def init():
@@ -493,6 +523,33 @@ def check(src):
     assert any(ot.ZASADA_JEDNEJ_LISTY in t for _, _, t in FAQ), 'D47: brak zasady jednej listy w FAQPage'
     # FAQ: widoczne pytania = FAQPage
     assert len(re.findall(r'<details id="pytanie-\d+">', B['faq'])) == len(F['pytania'])
+    # Q14 (3/3, decyzje zleceniodawcy z 21.12.2026): wariant bez działalności gospodarczej na stronie OC – tabela wariantu w GEN:taryfa
+    # (nazwa słowami Aneksu, suma, składka, składka z ochroną prawną = taryfa), zdanie w zasadach pod listami, pytanie FAQ (= FAQPage) i cena
+    # w FAQ „Ile kosztuje…”; najniższa składka OC w tekstach ręcznych z data-gen (bez „od 400 zł” poza OC gabinetu)
+    tb = re.search(r'<div class="table-scroll tariff-bd"[^>]*>(.*?)</div>', B['taryfa'], re.S)
+    assert tb, 'Q14: brak tabeli wariantu bez działalności w GEN:taryfa'
+    tbt = html.unescape(re.sub(r'<[^>]+>', ' ', tb.group(1))).replace(NB, ' ')
+    BD = ot.BEZ_DZIALALNOSCI
+    for o in (BD['nazwa'].replace('/', '/ '), '%d tys. zł' % (BD['suma'] // 1000), '%d zł' % BD['skladka'], '%d zł' % ot.KWOTA_BEZ_DZIALALNOSCI_OP):
+        assert o in re.sub(r'/\s+', '/ ', re.sub(r'\s+', ' ', tbt)), 'Q14: tabela wariantu bez „%s” (taryfa-oc-beauty.json → bez_dzialalnosci)' % o
+    reg = html.unescape(re.sub(r'<[^>]+>', '', B['zabiegi-reguly'])).replace(NB, ' ')
+    assert ot.regula_bez_dzialalnosci() in reg, 'Q14: brak zdania o wariancie bez działalności w zasadach pod listami'
+    pyt = [q for q, _, _ in FAQ]
+    assert ot.PYTANIE_FAQ_BEZ_DZIALALNOSCI in pyt and pyt[-1] == ot.PYTANIE_FAQ_BEZ_DZIALALNOSCI, \
+        'Q14: pytanie FAQ o wariant bez działalności – ostatnie (dawne kotwice #pytanie-1…5 bez zmian)'
+    odp_bd = FAQ[-1][2]
+    for k in ('cena', 'ochrona', 'zakres', 'kalkulator', 'doradca'):
+        assert ot.TEKSTY_BEZ_DZIALALNOSCI[k] in odp_bd, 'Q14: odpowiedź FAQ o wariant bez działalności bez zdania „%s” (oc_taryfa)' % k
+    assert ot.DLA_KOGO_BEZ_DZIALALNOSCI in odp_bd, 'Q14: odpowiedź FAQ bez nazwy wariantu słowami Aneksu nr 5 pkt 3'
+    koszt = next(t for q, _, t in FAQ if q.startswith('Ile kosztuje'))
+    assert ot.ZDANIE_CENY_BEZ_DZIALALNOSCI in koszt and ot.DLA_KOGO_BEZ_DZIALALNOSCI in koszt, \
+        'Q14: FAQ „Ile kosztuje…” bez ceny wariantu bez działalności (oc_taryfa.ZDANIE_CENY_BEZ_DZIALALNOSCI)'
+    widoczny = html.unescape(re.sub(r'<[^>]+>', '', re.sub(r'<(script|style)\b.*?</\1>', '', src, flags=re.S))).replace(NB, ' ')
+    for m in re.finditer(r'od (\d[\d ]*) zł', widoczny):
+        kw = int(m.group(1).replace(' ', ''))
+        if kw == ot.SKLADKA_OD_GABINETU:   # „od 400 zł” – tylko wyraźnie o OC gabinetu (zdanie z „gabinet”)
+            zd = widoczny[max(0, widoczny.rfind('.', 0, m.start()) + 1):widoczny.find('.', m.end()) + 1]
+            assert re.search(r'[Gg]abinet', zd), 'Q14: „od %d zł” poza zdaniem o OC gabinetu: %r' % (kw, zd.strip()[:160])
 
 
 def main():
