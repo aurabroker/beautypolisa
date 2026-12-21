@@ -90,8 +90,8 @@ I. Wariant bez działalności gospodarczej (00, Q14 rozstrzygnięte 21.12.2026, 
    i wniosku tylko w segmencie o gabinecie (wyjątek: zdania o ankiecie a–h) na stronach publicznych, w llms.txt i słowniku, zdanie
    o wariancie (doradca „poprowadzi wniosek”) w „Jak kupić” (oc-beauty), „Jak to działa” (makieta-v3, design-preview), FAQ o danych
    do wniosku i #lead-next, krok 1 – pierwsze pytanie, wiersz OC w „Jak kupić” llms.txt; 00 – w Q14 i D48 wnioski robocze (ROBOCZE_00)
-   tylko w części „Wariant roboczy portalu (wnioski, nie decyzje zleceniodawcy)”, Q14 z otwartym punktem (8); test mutacyjny – 14
-   kolejnych mutacji (31 razem; 2 o leadzie hero – Q14 (8)).
+   tylko w części „Wariant roboczy portalu (wnioski, nie decyzje zleceniodawcy)”; test mutacyjny – 13 kolejnych mutacji (30 razem;
+   2 o leadzie hero – Q14 (8)). Punkt (8) z Q14 w 00 (rozstrzygnięty 21.12.2026) – część K.
 J. Stałość składki OC (00, Q6 – decyzja zleceniodawcy z 21.12.2026: „składki są sztywne dla programu tylko jeśli salon nie musi
    wypełniać ankiety indywidualnej oceny ryzyka.”): każde twierdzenie o stałości („stała taryfa”, „składki są stałe”, „sztywne”,
    „z góry znana”, „tyle samo dla każdego”, „gwarantowana” przy taryfie, składce, stawce, cenie albo kwocie w tym samym zdaniu) na
@@ -109,6 +109,13 @@ E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
    zdanie CRM albo wpis z DOZWOLONE_CYTATY (nazwa pozycji – także brzmienie z PDF przy wyjątku Q4, pozycje[].nazwa_pdf); od Q14 także
    pierwsze pytanie kalkulatora „Prowadzisz działalność gospodarczą?” i odpowiedzi „Tak” / „Nie”.
+K. Decyzje zleceniodawcy z 21.12.2026 w dokumentach (tryb --dokumenty): 00 – Q14 (8) rozstrzygnięte z cytatem „zostaje 400”, z interpretacją
+   wykonawcy oznaczoną jako nie cytat, i nieobecne w częściach otwartych Q14 i D48; Q6 rozstrzygnięte 21.12.2026 z dosłownym cytatem (CYTAT_Q6),
+   z regułą, z zasadą „więcej niż 8 osób” jako istniejącą (nie treść odpowiedzi), ze zmianą w CRM jako wnioskiem wykonawcy i briefem;
+   D49 w tabeli decyzji (cytat, doprecyzowanie zapisu z 11.11.2026 i D43, lista dokumentów); D43 i wstęp do Q1–Q15 z odesłaniem; brief
+   do-crm/2026-12-21-Q6-slowa-przy-skladce.md (cytat, commit CRM, D45 najpierw, przykład 980 / 790 zł z fixture) i 14 P1-15 z zależnością
+   od P1-11. Zapisy o „sztywnych” albo „stałych” składkach i taryfie OC w dokumentach (DOKUMENTY_STALOSCI) tylko z odesłaniem do D49 albo
+   z warunkiem o ankiecie w tym samym wierszu (wyjątki: inne produkty). Test mutacyjny MUTACJE_DECYZJI.
 
 Uruchomienie: python3 -I narzedzia/makiety/kontrola/check_oc_spojnosc.py [--snippets | --dokumenty] [-v]
 """
@@ -1430,8 +1437,6 @@ def sprawdz_bez_dzialalnosci(strony, snip, d00):
             out.append('00: Q14 bez „%s” (otwarte punkty i wariant roboczy)' % o)
     if 'czeka na taryfę' in q.split('Dawny wariant roboczy')[0]:
         out.append('00: Q14 nadal „czeka na taryfę” (poza opisem dawnego wariantu roboczego)')
-    if '(8) przekaz hero strony głównej' not in q:
-        out.append('00: Q14 bez otwartego punktu (8) – przekaz hero strony głównej (liczby gabinetu – wariant roboczy)')
     d48 = re.search(r'^\| D48 \|.*$', d00, re.M)
     for nz, wiersz in (('Q14', odp), ('D48', d48.group(0) if d48 else '')):
         if ZNACZNIK_ROBOCZY not in wiersz:
@@ -1515,7 +1520,6 @@ def MUTACJE_BEZ_DZIALALNOSCI(strony, snip, d00):
         ('00: Q14 – „zaznaczona domyślnie” pod decyzjami', strony, snip, d00.replace('(Tak / Nie); „Nie” ukrywa', '(Tak / Nie, żadna odpowiedź nie jest zaznaczona domyślnie); „Nie” ukrywa', 1)),
         ('00: D48 – „ścieżka gabinetu bez zmian” pod decyzjami', strony, snip, d00.replace('„Prowadzisz działalność gospodarczą?” (Tak / Nie); „Nie” – bez',
                                                                                            '„Prowadzisz działalność gospodarczą?” (Tak / Nie); brak odpowiedzi – ścieżka gabinetu bez zmian; „Nie” – bez', 1)),
-        ('00: Q14 bez punktu (8)', strony, snip, d00.replace('(8) przekaz hero strony głównej', '(8) hero')),
     ]
 
 
@@ -1778,6 +1782,158 @@ def stalosc_skladki():
                 blad('test mutacyjny części J (Q6) – fałszywe trafienie (%s): %s' % (opis, b))
 
 
+# ------------------------------------------------------------------ K. decyzje zleceniodawcy z 21.12.2026 w dokumentach: Q14 (8), Q6, D49
+CYTAT_Q6 = 'składki są sztywne dla programu tylko jeśli salon nie musi wypełniać ankiety indywidualnej oceny ryzyka.'
+CYTAT_HERO = 'zostaje 400'
+BRIEF_Q6 = 'do-crm/2026-12-21-Q6-slowa-przy-skladce.md'
+# dokumenty z zapisami o taryfie OC, także historyczne: przy słowach o stałości – odesłanie do D49 albo warunek o ankiecie w tym samym wierszu
+DOKUMENTY_STALOSCI = ['00-koncepcja-portalu-beautypolisa.md', '01-audyt-stanu-obecnego.md', '02-architektura-i-bezpieczenstwo.md',
+                      '03-code-review-obecnego-kodu.md', '04-seo-geo-i-schema.md', '05-strategia-tresci.md', '06-lead-magnety-lejki-i-kampania.md',
+                      '07-design-ux-i-glass-widget.md', '09-design-v2-bloom.md', '10-design-v3-old-money.md', '11-strefa-klienta.md',
+                      '14-integracja-wnioskow-z-crm.md', '../../DESIGN.md']
+RE_STALOSC_DOK = re.compile(r'(?:składk|staw|kwot|cen)\w*[^.;|]{0,40}?\b(?:sztywn\w+|(?:są|jest|jako) stał\w+)|\bstał(?:a|ej|ą)(?:, jawn\w+)? taryf\w*|\btaryf\w*[^.;|]{0,20}?sztywn\w+'
+                            r'|\bsztywn\w+ taryf\w*', re.I)
+RE_INNY_PRODUKT_DOK = re.compile(r'Tax Protect|Colonnade|tax-protect|\bNNW\b|ERGO Życie|[Pp]akiet|abonament|[Uu]trat\w+ dochodu|\bUD\b|spór|przychod')
+
+
+def czesc_otwarta(wiersz, poczatek, koniec):
+    """Fragment wiersza tabeli od znacznika otwartych spraw do znacznika końca (albo do końca wiersza)."""
+    i = wiersz.find(poczatek)
+    if i < 0:
+        return None
+    j = wiersz.find(koniec, i + len(poczatek))
+    return wiersz[i:j if j >= 0 else len(wiersz)]
+
+
+def stalosc_w_dokumencie(nazwa, t):
+    """Wiersze dokumentu, które mówią o stałej składce albo taryfie OC bez D49 i bez warunku o ankiecie."""
+    out = []
+    for nr, w in enumerate(t.split('\n'), 1):
+        w = _norm_j(w)
+        if 'D49' in w or 'ankiety indywidualnej oceny ryzyka' in w:
+            continue
+        for s in zdania_j(w):
+            m = RE_STALOSC_DOK.search(s)
+            if m and RE_OC.search(w) and not RE_INNY_PRODUKT_DOK.search(s):
+                out.append('%s:%d: „%s” o OC bez odesłania do D49 i bez warunku o ankiecie w tym wierszu (decyzja z 21.12.2026)' % (nazwa, nr, m.group(0)))
+    return out
+
+
+def sprawdz_decyzje(dok):
+    """Część K. dok – {ścieżka względem docs/koncepcja: tekst}. Zwraca błędy."""
+    out = []
+    d00 = dok['00-koncepcja-portalu-beautypolisa.md']
+
+    def wiersz(id_):
+        m = re.search(r'^\| %s \|.*$' % id_, d00, re.M)
+        return m.group(0) if m else ''
+
+    def wymagaj(nazwa, tekst, slowa):
+        for x in slowa:
+            if x not in tekst:
+                out.append('00: %s bez „%s”' % (nazwa, x))
+    q14, q6, d43, d48, d49 = (wiersz(x) for x in ('Q14', 'Q6', 'D43', 'D48', 'D49'))
+    # Q14 (8) – hero strony głównej: „zostaje 400”
+    m = re.search(r'\*\*Rozstrzygnięty 21\.12\.2026 – punkt \(8\), hero strony głównej:\*\*(.*?)(?: Punkty \(2\)|$)', q14)
+    if not m:
+        out.append('00: Q14 – punkt (8) (hero strony głównej) nie jest oznaczony jako rozstrzygnięty 21.12.2026')
+    else:
+        wymagaj('Q14 (8)', m.group(1), ('„%s”' % CYTAT_HERO, 'Interpretacja wykonawcy (nie cytat)', 'OC gabinetu'))
+    for nz, w, a, b in (('Q14', q14, '**Otwarte – do zleceniodawcy:**', '**Rozstrzygnięty'), ('D48', d48, '(h) **otwarte**', 'Kontrole:')):
+        o = czesc_otwarta(w, a, b)
+        if o is None:
+            out.append('00: %s bez części „%s”' % (nz, a))
+        elif '(8)' in o or not all(x in o for x in ('(1)', '(6)', '(7)')):
+            out.append('00: %s – w otwartych mają być (1), (6) i (7), bez (8) (hero rozstrzygnięte „%s”)' % (nz, CYTAT_HERO))
+    # Q6 i D49 – kiedy składka OC jest stała
+    odp = q6.split(' | ')[-1] if q6 else ''
+    if not odp.startswith('**Rozstrzygnięte 21.12.2026 (D49)'):
+        out.append('00: Q6 nie zaczyna odpowiedzi od „**Rozstrzygnięte 21.12.2026 (D49)”')
+    wymagaj('Q6', odp, ('„%s”' % CYTAT_Q6, '**Reguła z tej odpowiedzi:**', '**Istniejąca reguła, nie treść tej odpowiedzi:** więcej niż 8 osób',
+                        '**Wniosek wykonawcy, nie cytat:** CRM', BRIEF_Q6, 'P1-15', 'D45'))
+    if not d49:
+        out.append('00: brak decyzji D49 (składka OC stała tylko bez ankiety indywidualnej oceny ryzyka) w tabeli decyzji')
+    else:
+        wymagaj('D49', d49, ('„%s”' % CYTAT_Q6, 'Q6', 'z 11.11.2026', 'D43', ot.SKLADKA_STALA, BRIEF_Q6, 'P1-15', 'P1-11',
+                             '**Bez zmian (istniejąca reguła, nie treść tej odpowiedzi):** więcej niż 8 osób', '**Wniosek wykonawcy dla CRM (nie cytat):**'))
+        if not re.search(r'\| (?:\d\d|DESIGN\.md)(?:, (?:\d\d|DESIGN\.md|do-crm))+ \|$', d49):
+            out.append('00: D49 bez listy dokumentów, których dotyczy (ostatnia kolumna, jak D43–D48)')
+    if 'D49' not in d43:
+        out.append('00: D43 lit. f bez oznaczenia, że doprecyzowała ją D49')
+    m = re.search(r'^\*\*OC po Aneksie nr 5 \(D43\) – pytania Q1–Q15\*\*.*$', d00, re.M)
+    if not m or not re.search(r'Q5, Q6 i Q14 – 21\.12\.2026', m.group(0)):
+        out.append('00: wstęp do Q1–Q15 nie wymienia Q6 wśród rozstrzygniętych 21.12.2026')
+    # brief do CRM i 14 P1-15
+    br = dok.get(BRIEF_Q6, '')
+    a7 = next(p for p in FIXTURE['przypadki'] if p['id'] == 'A7')
+    przyklad = (a7['oczekiwane']['tekst_crm'], a7['odstepstwo_D45']['tekst_crm']) if a7.get('odstepstwo_D45') else ()   # znika po D45 w CRM
+    for x in ('„%s”' % CYTAT_Q6, 'e11c8d2', '2026-11-16-D45-kategoria-taryfy-oc.md', 'ADNOTACJA_OCENY_RYZYKA', 'nie cytat zleceniodawcy') + przyklad:
+        if x not in br:
+            out.append('%s: brak „%s”' % (BRIEF_Q6, x))
+    m = re.search(r'^\| P1-15 \|.*$', dok['14-integracja-wnioskow-z-crm.md'], re.M)
+    if not m or not all(x in m.group(0) for x in ('„%s”' % CYTAT_Q6, 'P1-11', 'D45', BRIEF_Q6)):
+        out.append('14: brak wymagania P1-15 (słowa przy składce: cytat, zależność od P1-11 / D45, brief)')
+    for n in DOKUMENTY_STALOSCI:
+        out += stalosc_w_dokumencie(n, dok[n])
+    return out
+
+
+def MUTACJE_DECYZJI(dok):
+    """[(opis, dok)] – każda mutacja musi dać nowy błąd części K."""
+    n00, n14 = '00-koncepcja-portalu-beautypolisa.md', '14-integracja-wnioskow-z-crm.md'
+
+    def zm(n, a, b, ile=-1):
+        return {**dok, n: dok[n].replace(a, b, ile)} if a in dok[n] else None
+
+    def zw(n, id_, f):
+        """Zmiana w jednym wierszu tabeli."""
+        m = re.search(r'^\| %s \|.*$' % id_, dok[n], re.M)
+        return {**dok, n: dok[n][:m.start()] + f(m.group(0)) + dok[n][m.end():]} if m and f(m.group(0)) != m.group(0) else None
+    return [
+        ('Q14 (8) bez cytatu „zostaje 400”', zw(n00, 'Q14', lambda w: w.replace('„zostaje 400”', '„od 400 zł”'))),
+        ('Q14 (8) znowu otwarte', zw(n00, 'Q14', lambda w: w.replace('**Rozstrzygnięty 21.12.2026 – punkt (8), hero strony głównej:**', '(8) przekaz hero strony głównej –'))),
+        ('Q14: (8) także w otwartych', zw(n00, 'Q14', lambda w: w.replace('**Otwarte – do zleceniodawcy:** (1)', '**Otwarte – do zleceniodawcy:** (8) hero; (1)'))),
+        ('Q14: interpretacja wykonawcy jako decyzja', zw(n00, 'Q14', lambda w: w.replace('Interpretacja wykonawcy (nie cytat)', 'Decyzja zleceniodawcy'))),
+        ('D48: (8) w otwartych', zw(n00, 'D48', lambda w: w.replace('(7) obsługa w CRM. Kontrole', '(7) obsługa w CRM; (8) przekaz hero strony głównej. Kontrole'))),
+        ('Q6 nierozstrzygnięte', zw(n00, 'Q6', lambda w: w.replace('**Rozstrzygnięte 21.12.2026 (D49):**', '**Do odpowiedzi:**'))),
+        ('Q6: cytat bez „tylko”', zw(n00, 'Q6', lambda w: w.replace('dla programu tylko jeśli', 'dla programu, jeśli'))),
+        ('Q6: więcej niż 8 osób jako treść decyzji', zw(n00, 'Q6', lambda w: w.replace('**Istniejąca reguła, nie treść tej odpowiedzi:** więcej', '(4) więcej'))),
+        ('Q6: zmiana słów w CRM jako decyzja zleceniodawcy', zw(n00, 'Q6', lambda w: w.replace('**Wniosek wykonawcy, nie cytat:** CRM', 'Decyzja zleceniodawcy: CRM'))),
+        ('bez D49', zw(n00, 'D49', lambda w: w.replace('| D49 |', '| D50 |'))),
+        ('D49: cytat zmieniony', zw(n00, 'D49', lambda w: w.replace('składki są sztywne dla programu', 'składki są sztywne'))),
+        ('D49: brzmienie na stronach inne niż oc_taryfa', zw(n00, 'D49', lambda w: w.replace(ot.SKLADKA_STALA, 'Składka jest stała.'))),
+        ('D43 bez odesłania do D49', zw(n00, 'D43', lambda w: w.replace('D49', 'Q6'))),
+        ('wstęp do Q1–Q15 bez Q6', zm(n00, 'Q5, Q6 i Q14 – 21.12.2026', 'Q5 i Q14 – 21.12.2026')),
+        ('brief bez kolejności D45', zm(BRIEF_Q6, '2026-11-16-D45-kategoria-taryfy-oc.md', 'inny brief')),
+        ('brief bez cytatu', zm(BRIEF_Q6, CYTAT_Q6, 'składki są stałe')),
+        ('14: P1-15 bez zależności od P1-11', zw(n14, 'P1-15', lambda w: w.replace('P1-11', 'P1-12'))),
+        ('10: „Składki są stałe (taryfa programu)” bez warunku', zm('10-design-v3-old-money.md', '## 9. Kalkulator OC\n', '## 9. Kalkulator OC\n\nSkładki są stałe (taryfa programu), więc kalkulator OC podaje kwotę.\n')),
+        ('DESIGN.md: „składki OC ze stałej taryfy programu”', {**dok, '../../DESIGN.md': dok['../../DESIGN.md'] + '\n- Podawaj składki OC ze stałej taryfy programu.\n'}),
+        ('06: odesłanie do D49 usunięte', zm('06-lead-magnety-lejki-i-kampania.md', '; składka OC jest stała, gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka, a przy zabiegach z ankiety ustala ją indywidualnie ERGO Hestia i kwoty nie podajemy – 00, D49)', '; dotyczy OC)')),
+    ]
+
+
+FIXTURE = json_plik(MAKIETY / 'kontrola/kalkulator-przypadki.json')
+
+
+def decyzje_dokumenty():
+    """Część K – dokumenty (Q14 (8), Q6, D49) i test mutacyjny MUTACJE_DECYZJI."""
+    dok = {n: czytaj(K / n) for n in DOKUMENTY_STALOSCI + [BRIEF_Q6]}
+    bazowe = sprawdz_decyzje(dok)
+    for b in bazowe:
+        blad(b)
+    for opis, d in MUTACJE_DECYZJI(dok):
+        if d is None:
+            blad('test mutacyjny części K – mutacja bez punktu zaczepienia (tekst się zmienił?): %s' % opis)
+        elif not set(sprawdz_decyzje(d)) - set(bazowe):
+            blad('test mutacyjny części K – mutacja niewykryta: %s' % opis)
+    # zdania poprawne: inne produkty mają stałe stawki bez warunku
+    for s in ('Tax Protect ma stałą taryfę, a OC gabinetu – taryfę programu.', 'Składki NNW są stałe; OC liczy kalkulator.',
+              'Składka OC jest stała, %s.' % ot.WARUNEK_STALOSCI):
+        for b in stalosc_w_dokumencie('przykład', s):
+            blad('test mutacyjny części K – fałszywe trafienie: %s' % b)
+
+
 def main():
     tylko_snip = '--snippets' in sys.argv
     tylko_dok = '--dokumenty' in sys.argv
@@ -1802,6 +1958,7 @@ def main():
             sprawdz_dokument(K / f, f)
         wzor_ankiety_dokumenty()
         bez_dzialalnosci_dokumenty()
+        decyzje_dokumenty()
     if SZCZEGOLY:
         for w in WYJATKI:
             print('wyjątek (stan sprzed D43, oznaczony): %s:%d „%s” – …%s…' % w)

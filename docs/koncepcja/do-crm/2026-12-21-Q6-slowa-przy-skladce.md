@@ -1,0 +1,206 @@
+# Zmiana dla CRM: słowa przy składce OC – kwota bez zastrzeżeń, gdy salon nie wypełnia ankiety (Q6, D49)
+
+| | |
+|---|---|
+| Dla | zespołu CRM Aura Expert (repozytorium `crmaura`) |
+| Data | 21.12.2026 |
+| Źródło decyzji | zleceniodawca, 21.12.2026; rejestr decyzji portalu: `docs/koncepcja/00-koncepcja-portalu-beautypolisa.md`, Q6 i D49 |
+| Stan kodu CRM, do którego odnosi się ten opis | `crmaura` @ `e11c8d2` (v1.104.0, 2.12.2026) – numery linii z tego commita; przeszukane całe `src/`, a poza nim `supabase/`, `docs/`, `scripts/`, `static/` i pliki README |
+| Stan portalu | strony od 21.12.2026: składka OC jest „stała” tylko z warunkiem o ankiecie, przy pozycjach a–h bez kwoty (`narzedzia/makiety/oc_taryfa.py`, `SKLADKA_STALA`) |
+| **Zależność** | **najpierw (albo w tym samym wdrożeniu) D45** – `2026-11-16-D45-kategoria-taryfy-oc.md`, 14 P1-11 (p. 2 niżej) |
+
+Plik możesz w całości wkleić jako zadanie do sesji pracującej na repozytorium `crmaura`.
+
+## 1. Decyzja i wniosek z niej
+
+Pytanie do zleceniodawcy: czy CRM ma usunąć słowa „Składka orientacyjna wg programu… Ostateczną składkę potwierdzi doradca”, skoro portal mówi o stałej taryfie programu. Odpowiedź (dosłownie, 21.12.2026):
+
+> „składki są sztywne dla programu tylko jeśli salon nie musi wypełniać ankiety indywidualnej oceny ryzyka.”
+
+Reguła z tej odpowiedzi:
+
+1. Bez ankiety indywidualnej oceny ryzyka (żadnej pozycji a–h) składka OC z taryfy programu jest stała – bez zastrzeżeń.
+2. Z ankietą (pozycje a–h z Aneksu nr 5) składka nie jest stała – ustala ją indywidualnie ERGO Hestia na podstawie ankiety; kwoty nie pokazujemy.
+
+Bez zmian, bo zleceniodawca tego nie ruszał: więcej niż 8 osób wykonujących zabiegi to nadal wycena indywidualna (istniejąca reguła CRM i portalu). Reguła dotyczy tylko programu OC ERGO Hestii.
+
+**Zmiany w CRM opisane niżej to wniosek wykonawcy z tej reguły, nie cytat zleceniodawcy.** Liczenie jest już zgodne z regułą: `wycenaNowej` i `wycenaWniosku` (`src/lib/renewals/program.ts:569-579`, `:681-710`) przy zabiegach z ankiety zwracają `rodzaj: 'indywidualna'`, a kwotę podają tylko bez ankiety. Zmieniają się same słowa przy kwocie.
+
+## 2. Najpierw D45 – inaczej klient zobaczy za niską kwotę jako pewną
+
+CRM na `e11c8d2` nadal liczy kategorię taryfy według dawnej reguły (`kategoriaZRodzajow`, `src/lib/renewals/program.ts:58-65`). W 9 połączeniach rodzajów działalności daje przez to niższą składkę niż portal i niż decyzja D45. Dziś łagodzi to słowo „orientacyjna”. Bez niego klient dostanie zaniżoną kwotę jako stałą.
+
+Przykład (`narzedzia/makiety/check_zgodnosc_crm.py`, przypadek A7): gabinet kosmetyczny + gabinet kosmetologiczny, 1–5 osób, suma 200 000 zł – portal liczy taryfę pełną, 980,00 zł, a CRM daje 790,00 zł.
+
+Dlatego: D45 wdrożyć przed tą zmianą albo razem z nią. Samej zmiany słów nie wdrażać.
+
+## 3. Skąd jest kwota – trzy przypadki, nie jeden
+
+Dzisiejszy tekst „wg programu” stoi także przy kwotach, które z taryfy nie wynikają. Nowe słowa muszą je rozróżniać:
+
+| Stan | Kod | Skąd kwota |
+|---|---|---|
+| Pierwsza polisa | `program.ts:578` | taryfa programu |
+| Odnowienie: nowa działalność albo nowa suma | `program.ts:697`, `:704` | taryfa programu |
+| Odnowienie: tylko ochrona prawna | `program.ts:706-708` | obecna składka + 92 zł. Obecna składka pochodzi z polisy i nie zawsze jest stawką z tabeli (`program.test.ts:106` – certyfikat 55,89 zł „spoza taryfy”) |
+| Odnowienie: tylko adres albo „Inne zmiany”; odnowienie bez zmian | `program.ts:709`; `+server.ts:370-374` | obecna składka bez zmian |
+| Zabiegi a–h, więcej niż 8 osób, brak danych | `program.ts:573`, `:577`, `:690`, `:696`, `:703`, `:73` | brak kwoty – wycena indywidualna |
+
+Proponowana funkcja (kolejność jak w `wycenaWniosku`; `skladkaProgramu` i `wycenaNowej` zostają bez zmian):
+
+```ts
+// Skąd jest kwota we wniosku: taryfa programu (pierwsza polisa, nowa suma, nowa działalność) albo obecna składka
+// (odnowienie bez zmian, zmiana adresu, dopisana ochrona prawna). Przy wycenie indywidualnej kwoty nie ma.
+export type ZrodloKwoty = 'taryfa' | 'obecna';
+export function zrodloKwoty(w: Pick<Wniosek, 'decyzja' | 'zmiany'> | null): ZrodloKwoty | null {
+	if (!w || w.decyzja === 'nie') return null;
+	if (w.decyzja === 'nowa') return 'taryfa';
+	const z = w.decyzja === 'zmiany' ? w.zmiany : null;
+	return z && (z.zmiana_dzialalnosci || z.wyzsza_suma) ? 'taryfa' : 'obecna';
+}
+```
+
+## 4. Teksty: było → ma być
+
+W tabelach „certyfikat” to certyfikat programu i pierwsza polisa (`polisa_indywidualna = false`). Polisa zawarta indywidualnie (seria 436…) ma osobne brzmienie – p. 5.
+
+### 4.1 Strona klienta
+
+| Plik:linia | Było | Ma być (certyfikat) |
+|---|---|---|
+| `src/lib/components/renewal/WycenaInfo.svelte:17` | „Składka orientacyjna wg programu: **X zł** ({opis})” | kwota z taryfy: „Składka wg taryfy programu: **X zł** ({opis})”; obecna składka + ochrona prawna: „Składka po zmianach: **X zł** (obecna składka + 92 zł ochrona prawna)” |
+| `WycenaInfo.svelte:26` | „Ostateczną składkę potwierdzi doradca.” | usunąć (zostaje tylko przy polisie 436…, p. 5) |
+| `KrokWniosek.svelte:149` | „Składki orientacyjne według taryfy programu[, z ochroną prawną]. Ostateczną składkę potwierdzimy przed wystawieniem certyfikatu.” | „Składki według taryfy programu[, z ochroną prawną].” |
+| `KrokWniosekNowy.svelte:187` | jw. | „Składki według taryfy programu[, z ochroną prawną].” |
+| `KrokWniosekNowy.svelte:36` | „Podaj dane gabinetu, początek ochrony i sumę gwarancyjną — od razu zobaczysz orientacyjną składkę.” | „Podaj dane gabinetu, początek ochrony i sumę gwarancyjną — od razu zobaczysz składkę albo informację o indywidualnej wycenie.” |
+| `KrokWniosekNowy.svelte:281` | „Wybierz sumę gwarancyjną, żeby zobaczyć orientacyjną składkę.” | „Wybierz sumę gwarancyjną, żeby zobaczyć składkę.” (to samo zdanie co w kalkulatorze portalu) |
+| `src/routes/odnowienie/[klucz]/+page.svelte:188` | „…suma gwarancyjna i ochrona prawna — od razu zobaczysz orientacyjną składkę według taryfy programu.” | „…suma gwarancyjna i ochrona prawna — od razu zobaczysz składkę według taryfy programu albo informację o indywidualnej wycenie.” |
+| `+page.svelte:265` | „Przy zmianach od razu zobaczysz orientacyjną składkę.” | „Przy zmianach od razu zobaczysz składkę albo informację o indywidualnej wycenie.” |
+| `+page.svelte:328` (pierwsza polisa, po wysłaniu) | „Składka orientacyjna: **X zł**. Doradca potwierdzi ostateczną składkę i sposób płatności.” | „Składka wg taryfy programu: **X zł**. Doradca potwierdzi sposób płatności.” |
+| `+page.svelte:355` (odnowienie ze zmianami, po wysłaniu) | „Składka orientacyjna: **X zł**. Doradca potwierdzi ostateczną składkę.” | kwota z taryfy: „Składka wg taryfy programu: **X zł**.”; tylko ochrona prawna: „Składka po zmianach: **X zł**.”; bez zmiany składki (np. adres): „Składka bez zmian: **X zł** rocznie.” |
+
+`WycenaInfo` potrzebuje informacji, skąd jest kwota (np. `zTaryfy={zrodloKwoty(s.wniosek) === 'taryfa'}`) – używają go `KrokWniosek.svelte:348`, `KrokWniosekNowy.svelte:279` i `KrokPodsumowanie.svelte:184`. Na ekranie po wysłaniu (`+page.svelte`) `s.wniosek` jest jeszcze w stanie strony.
+
+Zdanie „Składki według taryfy programu…” pod kafelkami sum pokazywać tylko wtedy, gdy kafelki mają kwoty (np. `Object.keys(s.skladkiSum).length > 0`). Dziś stoi także przy więcej niż 8 osobach, obok „składka do wyceny”.
+
+### 4.2 E-maile
+
+| Plik:linia | Było | Ma być |
+|---|---|---|
+| `src/lib/server/renewalDocs.ts:234` (zaproszenie, HTML) | „…i ochrona prawna — od razu z orientacyjną składką,” | „…i ochrona prawna — od razu ze składką według taryfy programu (zabiegi wymagające ankiety — wycena indywidualna),” |
+| `renewalDocs.ts:245` (zaproszenie, tekst) | „…suma gwarancyjna i ochrona prawna z orientacyjną składką, podpis.” | „…suma gwarancyjna i ochrona prawna ze składką według taryfy programu (zabiegi wymagające ankiety — wycena indywidualna), podpis.” |
+| `renewalDocs.ts:438` (potwierdzenie, pierwsza polisa) | „Doradca sprawdzi wniosek, potwierdzi składkę i przygotuje certyfikat na okres …” | gdy `skladka_nowa != null`: „Doradca sprawdzi wniosek i przygotuje certyfikat na okres …”; bez kwoty – jak dziś |
+| `renewalDocs.ts:445` (potwierdzenie, odnowienie ze zmianami) | „Doradca sprawdzi zmiany i potwierdzi zakres oraz składkę przed wystawieniem certyfikatu na okres …” | gdy `skladka_nowa != null` i to certyfikat: „Doradca sprawdzi zmiany i przygotuje certyfikat na okres …”; bez kwoty i przy polisie 436… – jak dziś |
+| `renewalDocs.ts:375` → `:530` (powiadomienie biura, wiersz „Składka”) | „X zł (orientacyjnie wg programu, potwierdzi doradca)” | z `opisSkladki`, p. 4.3 |
+
+### 4.3 PDF i opisy dla doradcy
+
+| Plik:linia | Było | Ma być |
+|---|---|---|
+| `renewalDocs.ts:271` (PDF APK, „Warianty sumy gwarancyjnej”; `wariantySum`) | „Składki orientacyjne według taryfy programu.” | „Składki według taryfy programu — stałe, gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka. Przy zabiegach wymagających ankiety składkę ustala indywidualnie STU Ergo Hestia SA.” (nazwa z `UBEZPIECZYCIEL`) |
+| `renewalDocs.ts:370-381` (`opisSkladki`) | „X zł (orientacyjnie wg programu, potwierdzi doradca)” | kwota z taryfy: „X zł (wg taryfy programu)”; obecna składka, także z dopisaną ochroną prawną: „X zł” |
+
+W PDF APK warunek jest potrzebny: APK powstaje przed wnioskiem, więc klient nie wskazał jeszcze zabiegów a–h, a kwoty już w dokumencie są.
+
+`opisSkladki` trafia do PDF wniosku (`:671`, `:683`), e-maila do biura (`:530`), notatki w leadzie (`renewalFlow.ts:427`) i zadania dla doradcy (`renewalFlow.ts:473`) – wystarczy zmiana w jednym miejscu:
+
+```ts
+export function opisSkladki(r: Pick<RenewalRow, 'decyzja' | 'skladka_nowa'> & Partial<Pick<RenewalRow, 'nr_polisy' | 'wniosek'>>): string {
+	if (r.decyzja === 'nie') return '—';
+	if (r.skladka_nowa == null) return 'do indywidualnej wyceny przez doradcę';
+	const uwagi = [
+		...(zrodloKwoty(r.wniosek ?? null) === 'taryfa' ? ['wg taryfy programu'] : []),
+		...(r.decyzja !== 'nowa' && polisaIndywidualna(r) ? [ADNOTACJA_OCENY_RYZYKA] : [])
+	];
+	return formatZl(Number(r.skladka_nowa)) + (uwagi.length ? ` (${uwagi.join('; ')})` : '');
+}
+```
+
+### 4.4 Oświadczenie klienta przy pierwszej polisie – treść do akceptacji zleceniodawcy
+
+`src/lib/renewals/program.ts:379` (`OSWIADCZENIA_NOWEJ[1]`) – pole do zaznaczenia (`KrokWniosekNowy.svelte:290`) i PDF wniosku (`renewalDocs.ts:704`).
+
+- Było: „…które otrzymam przed wystawieniem certyfikatu, a ostateczną składkę potwierdza doradca.”
+- Propozycja: „…które otrzymam przed wystawieniem certyfikatu. Wiem też, że przy zabiegach wymagających ankiety ERGO Hestii i przy więcej niż 8 osobach wykonujących zabiegi składkę ustala indywidualnie ubezpieczyciel.”
+
+To oświadczenie, które klient składa, więc brzmienie zatwierdza zleceniodawca. Podpisany skrót treści zawiera tylko `oswiadczenia: true`, bez brzmienia (`src/lib/server/podpis.ts:112-124`): stare podpisy i zapisane PDF-y się nie zmienią, ale CRM nie wykaże ze skrótu, które brzmienie klient zaznaczył. Można to rozwiązać jak przy ankiecie (`oswiadczenie_tresc`, migawka tekstu we wniosku) – opcja, nie warunek odbioru.
+
+### 4.5 Komentarze w kodzie
+
+Bez wpływu na klienta, ale opisują dawną zasadę: `program.ts:71` („Wynik jest orientacyjny: ostateczną składkę potwierdza doradca.”), `WycenaInfo.svelte:4`, `stan.svelte.ts:235`, `KrokWniosek.svelte:21` i `:112`, `KrokWniosekNowy.svelte:23`, `renewalDocs.ts:259`. Propozycja dla `program.ts:71`: „Składka wg tabeli programu – stała, gdy salon nie musi wypełniać ankiety indywidualnej oceny ryzyka (decyzja zleceniodawcy z 21.12.2026). Zabiegi z ankiety i więcej niż 8 osób – wycena indywidualna.”
+
+### 4.6 Trafienia, które nie dotyczą składki
+
+`src/lib/server/renewals.ts:443` („orientacyjnie” o dacie początku okresu), `src/lib/gwarancje.ts:37` i `supabase/migrations/20261012000001_sprzedaz_leady_zgloszenia.sql:309` („w ostateczności”), `renewalFlow.ts:351` i `README.md:348` („do potwierdzenia” o załączniku i odnowieniu). Testów z tymi słowami nie ma; `docs/`, `scripts/`, `static/` i `supabase/functions/` nie mają ich wcale.
+
+## 5. Polisa zawarta indywidualnie (seria 436…) – zastrzeżenie zostaje
+
+Taka polisa powstała po ocenie ryzyka (`polisaIndywidualna`, `program.ts:660-675`), więc według reguły z p. 1 jej składka nie jest stała. `ADNOTACJA_OCENY_RYZYKA` („może ulec zmianie po ocenie ryzyka”) zostaje bez zmian. Kwota pojawia się przy niej w czterech stanach:
+
+| Stan przy `polisa_indywidualna = true` | Dziś | Ma być |
+|---|---|---|
+| Nowa suma albo nowa działalność – kwota z taryfy | „Składka orientacyjna wg programu: X zł (…)” + adnotacja + „Ostateczną składkę potwierdzi doradca.” | „Proponowana składka wg taryfy programu: X zł (…)” + „Proponowana składka może ulec zmianie po ocenie ryzyka.” + „Ostateczną składkę potwierdzi doradca.” |
+| Tylko ochrona prawna – „obecna składka + 92 zł ochrona prawna” | jw. | „Proponowana składka po zmianach: X zł (obecna składka + 92 zł ochrona prawna)” + te same dwa zdania |
+| „Składka bez zmian: X zł rocznie.” (np. zmiana adresu; `WycenaInfo.svelte:30-36`) | + „Proponowana składka może ulec zmianie po ocenie ryzyka.” | bez zmian |
+| Odnowienie bez zmian (`KrokWniosek.svelte:36`, `+page.svelte:248-249` i `:360-363`, e-mail zaproszenia `renewalDocs.ts:116-118`) | składka z dopiskiem „może ulec zmianie po ocenie ryzyka” | bez zmian |
+
+Pozostałe miejsca przy polisie 436…:
+
+- `KrokWniosek.svelte:149-150` – „Składki według taryfy programu[, z ochroną prawną].” i bez zmian zdanie „Twoja polisa była zawarta indywidualnie, po ocenie ryzyka, dlatego proponowana składka może ulec zmianie po ocenie ryzyka.”;
+- `+page.svelte:355` – „Proponowana składka [wg taryfy programu | po zmianach]: X zł, może ulec zmianie po ocenie ryzyka. Doradca potwierdzi ostateczną składkę.”;
+- `opisSkladki` – „X zł (wg taryfy programu; może ulec zmianie po ocenie ryzyka)” albo „X zł (może ulec zmianie po ocenie ryzyka)”;
+- **do dopisania:** `wariantySum` (`renewalDocs.ts:261-281`, PDF APK) nie sprawdza dziś `polisaIndywidualna(r)`. Po usunięciu słowa „orientacyjne” pokazałaby przy polisie 436… kwoty z taryfy bez żadnego zastrzeżenia. Gdy `polisaIndywidualna(r)`, w miejscu zdania z p. 4.3: „Składki według taryfy programu. Obecna polisa była zawarta indywidualnie, po ocenie ryzyka, dlatego proponowana składka może ulec zmianie po ocenie ryzyka.”
+
+## 6. Czego nie zmieniać
+
+- „**Składka do indywidualnej wyceny** — {powód}.” i „Doradca przygotuje wycenę i skontaktuje się z Tobą.” (`WycenaInfo.svelte:28-29`) – zabiegi a–h, więcej niż 8 osób, brak danych do wyceny.
+- „Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.” (`KrokWniosek.svelte:147`, `KrokWniosekNowy.svelte:185`).
+- „składka do wyceny” na kafelkach sum (`KrokWniosek.svelte:136`, `KrokWniosekNowy.svelte:174`), „Składkę ustala indywidualnie … (więcej niż 8 osób wykonujących zabiegi).” (`renewalDocs.ts:273`), „do indywidualnej wyceny przez doradcę” (`:380`), „Składka zostanie wyceniona indywidualnie — doradca skontaktuje się z Tobą.” (`+page.svelte:326`, `:353`).
+- „Doradca potwierdzi składkę i zakres…” (`+page.svelte:330`, `:357`) – stoi tylko wtedy, gdy kwoty nie ma.
+- `ADNOTACJA_OCENY_RYZYKA` i wszystkie jej użycia (p. 5).
+- „Dopisanie zabiegów z innej listy zmienia rodzaj działalności i składkę według taryfy programu — nową składkę widzisz niżej.” (`KrokWniosek.svelte:293`) – portal cytuje to zdanie dosłownie.
+- Tytuł zadania „Odnowienie ze zmianami: sprawdź i potwierdź składkę” (`renewalFlow.ts:465`) – tekst wewnętrzny, klient go nie widzi.
+- Liczenie: `skladkaProgramu`, `wycenaNowej`, `wycenaWniosku` – poza zmianą kategorii z D45.
+- `data-testid` w zmienianych miejscach (`wycena`, `wycena-adnotacja`, `wycena-obecna`, `wynik-skladka`).
+
+## 7. Przypadki brzegowe – do decyzji zleceniodawcy
+
+Reguła z p. 1 ich nie rozstrzyga. Do odpowiedzi proponuję wariant z ostatniej kolumny.
+
+| # | Przypadek | Propozycja |
+|---|---|---|
+| a | Klient wpisał „Inne zmiany” albo „Uwagi do wniosku” (podpowiedź w polu: „np. zabiegi spoza list programu, pytania do doradcy”, `KrokWniosekNowy.svelte:274`). CRM pokazuje wtedy kwotę, choć opis może zmienić zakres | przy niepustym `zmiany.inne` pod kwotą: „Kwota dotyczy zakresu zaznaczonego we wniosku. Opisane uwagi sprawdzi doradca.” |
+| b | Zaznaczone „Wykonuję zabiegi wymagające ankiety”, ale żadna pozycja a–h. Kwota nadal jest widoczna, a wysłanie blokuje walidacja (`stan.svelte.ts:384`). Portal działa tak samo | bez zmian do odpowiedzi; jeśli kwota ma znikać – zmienić razem w CRM i w portalu |
+| c | Odnowienie salonu, który w poprzednim okresie miał zabiegi a–h na certyfikacie 472… z osobnym potwierdzeniem ERGO Hestii (`policyImport/wniosek.ts:199-206`). `polisaIndywidualna` go nie rozpozna, a klient może nie zaznaczyć zabiegów ponownie – zobaczy kwotę bez zastrzeżeń | sprawdzić, czy takie certyfikaty istnieją (14 C19); jeśli tak – traktować je przy odnowieniu jak polisę 436… |
+
+## 8. Kryteria odbioru
+
+1. D45 wdrożone: pierwsza polisa, gabinet kosmetyczny + kosmetologiczny, 1–5 osób, 200 000 zł, bez ochrony prawnej → „Składka wg taryfy programu: 980,00 zł”.
+2. Certyfikat, bez pozycji a–h, do 8 osób: na stronie klienta, w e-mailach i w PDF nie ma słów „orientacyjna”, „ostateczna składka”, „potwierdzi doradca” przy kwocie.
+3. Ta sama ścieżka z jedną pozycją a–h: „Składka do indywidualnej wyceny — zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela.”, żadnej kwoty składki po zmianach, w PDF wniosku „do indywidualnej wyceny przez doradcę”. Więcej niż 8 osób – wycena indywidualna, jak dziś.
+4. Certyfikat, odnowienie tylko z ochroną prawną (obecnie 500 zł) → „Składka po zmianach: 592,00 zł (obecna składka + 92 zł ochrona prawna)”, bez słów „wg taryfy programu”.
+5. Polisa 436…, nowa suma → „Proponowana składka wg taryfy programu: …”, adnotacja „może ulec zmianie po ocenie ryzyka” i zdanie o potwierdzeniu przez doradcę; tak samo adnotacja w PDF APK (p. 5).
+6. PDF APK z kwotami ma zdanie o zabiegach wymagających ankiety.
+7. `grep -rniE "orientacyjn|ostateczn\w+ składk|potwierdzi doradca|potwierdzimy przed wystawieniem" src` zwraca tylko: `renewals.ts:443` (data) oraz gałęzie polisy 436… w `WycenaInfo.svelte` i `+page.svelte`. Do akceptacji nowej treści (p. 4.4) zostaje też oświadczenie w `program.ts:379` – dotyczy to również kryterium 2.
+8. Test jednostkowy `zrodloKwoty` (pierwsza polisa, nowa suma, nowa działalność, sama ochrona prawna, sam adres, bez zmian, rezygnacja).
+
+## 9. Co zmieni się w kontrolach portalu
+
+- `snippets/taryfa-oc-beauty.json` → `teksty_crm` nie zawiera żadnego z usuwanych zdań – bez zmian.
+- `narzedzia/makiety/check_zabiegi_pdf.py` ich nie sprawdza – bez zmian.
+- `narzedzia/makiety/check_zgodnosc_crm.py` sprawdza **jedno**: „Wybierz sumę gwarancyjną, żeby zobaczyć orientacyjną składkę.” w `KrokWniosekNowy.svelte`. Po wdrożeniu kontrola zgłosi błąd `komunikaty_brakow.suma`. Portal usuwa wtedy zamianę słów z warunku (`kb['suma'].replace('zobaczyć składkę', 'zobaczyć orientacyjną składkę')` → `kb['suma']`), a w `taryfa-oc-beauty.json` skraca komentarz przy `komunikaty_brakow`. Sprawdzone 21.12.2026 na kopii kodu z podmienionymi tekstami: to jedyny nowy błąd obu kontroli.
+- Wdrożenie D45 zmienia te kontrole osobno (brief D45, p. 5).
+
+## 10. Kolejność wdrożenia
+
+1. CRM: D45 (`kategoriaZRodzajow`) razem z ustaleniem, od kiedy obowiązuje (brief D45, p. 4; 14 C16).
+2. Zleceniodawca: akceptacja treści oświadczenia (p. 4.4) i odpowiedzi na p. 7 a–c.
+3. CRM: słowa przy składce (p. 3–5) – w tym samym wdrożeniu co D45 albo po nim. Oświadczenie z p. 4.4 dopiero po akceptacji; reszta może iść wcześniej.
+4. CRM daje znać portalowi (commit lub wersja).
+5. Portal: zmiana warunku w `check_zgodnosc_crm.py` (p. 9), odnotowanie w 14 (P1-15) i w 00 (Q6).
+
+Wnioski złożone przed wdrożeniem: zapisane PDF-y i wysłane e-maile zostają. Wyjątek: gdy brakuje PDF APK i ktoś utworzy go później z panelu (`renewalFlow.ts:100`), dostanie nowe brzmienie i kwoty według bieżącej reguły.
+
+## 11. Uwaga poboczna (poza zakresem tej zmiany)
+
+CRM nadal oznacza sumę 200 000 zł jako „najczęściej wybierany” (`KrokWniosek.svelte:139`, `KrokWniosekNowy.svelte:177`, PDF APK `renewalDocs.ts:264`); portal tej plakietki nie używa. Pytanie jest w rejestrze portalu: 00, Q7 (otwarte); w 14 i w pozostałych briefach dla CRM go nie ma. Ten brief niczego tu nie zmienia.

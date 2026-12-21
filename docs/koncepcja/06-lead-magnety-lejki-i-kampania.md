@@ -571,7 +571,7 @@ Budżet jest szacunkiem [hipoteza]; limity i koszty zależą od planu Canva i za
 
 ### 3.5 Copy
 
-Wszystkie ceny wyłącznie z cennika programu, opisane jako „składka wg taryfy programu” (składki są sztywne – bez dopisków „orientacyjna” czy „do potwierdzenia”); zastrzeżenie art. 66 KC i odwołanie do OWU – w nocie dystrybutora. Treści o dokumentach (zgoda, checklista) publikowane dopiero po zatwierdzeniu prawnym.
+Wszystkie ceny wyłącznie z cennika programu, opisane jako „składka wg taryfy programu” (składki są sztywne – bez dopisków „orientacyjna” czy „do potwierdzenia”; składka OC jest stała, gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka, a przy zabiegach z ankiety ustala ją indywidualnie ERGO Hestia i kwoty nie podajemy – 00, D49); zastrzeżenie art. 66 KC i odwołanie do OWU – w nocie dystrybutora. Treści o dokumentach (zgoda, checklista) publikowane dopiero po zatwierdzeniu prawnym.
 
 **Sześć podpisów Instagram / Facebook** (hook → korzyść → CTA → hashtagi)
 
@@ -753,7 +753,7 @@ R – wykonuje, A – zatwierdza, C – konsultuje, I – informowany.
 - Nie publikuje ani nie kolejkuje postów w żadnym kanale.
 - Nie zakłada wyników – każdy wskaźnik jest przedziałem hipotetycznym do zweryfikowania po starcie.
 - Nie zastępuje opinii prawnej: klauzule zgód, treść wzoru zgody, checklisty i zakres informacji IDD wymagają zatwierdzenia przez prawnika.
-- Nie ustala cen ani zakresów – wszystkie kwoty pochodzą z cennika programu (składki sztywne, taryfowe – rozstrzygnięte 11.11.2026), a zakres ochrony określają OWU.
+- Nie ustala cen ani zakresów – wszystkie kwoty pochodzą z cennika programu (składki sztywne, taryfowe – rozstrzygnięte 11.11.2026; OC – bez ankiety indywidualnej oceny ryzyka, 00 D49), a zakres ochrony określają OWU.
 - Nie modyfikuje istniejącego kodu w repozytorium ani nie tworzy plików poza tą sekcją.
 
 ---

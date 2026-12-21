@@ -6,6 +6,7 @@
 | Data | 16.11.2026 |
 | Źródło decyzji | zleceniodawca, 16.11.2026; rejestr decyzji portalu: `docs/koncepcja/00-koncepcja-portalu-beautypolisa.md`, D45 |
 | Stan kodu CRM, do którego odnosi się ten opis | `crmaura` @ `e01fbfb` (11.11.2026) |
+| Sprawdzenie 21.12.2026 | na `e11c8d2` (v1.104.0, 2.12.2026) nadal niewdrożone – `kategoriaZRodzajow` w `src/lib/renewals/program.ts:53-65` bez zmian. Od tej zmiany zależy brief `2026-12-21-Q6-slowa-przy-skladce.md` (kwota bez słowa „orientacyjna”) |
 | Stan portalu | kalkulator OC portalu liczy już według D45; do czasu zmiany w CRM obie aplikacje dają różne kwoty dla 9 kombinacji z tabeli w p. 3 |
 
 Plik możesz w całości wkleić jako zadanie do sesji pracującej na repozytorium `crmaura`.

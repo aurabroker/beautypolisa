@@ -25,7 +25,7 @@ create table pricing_versions (
   valid_from        date not null,
   valid_to          date,
   is_active         boolean not null default false,
-  source_note       text not null,            -- źródło wersji taryfy, np. "taryfa programu OC ERGO Hestia (audyt §3.1); składki sztywne – stan z 11.11.2026"
+  source_note       text not null,            -- źródło wersji taryfy, np. "taryfa programu OC ERGO Hestia (audyt §3.1) – stan z 11.11.2026; składka stała bez ankiety indywidualnej oceny ryzyka (00, D49)"
   approved_by       uuid references auth.users(id) on delete set null,
   approved_by_label text,                     -- trwały ślad audytowy (e-mail/nazwisko), niezależny od auth.users
   approved_at       timestamptz,

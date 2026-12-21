@@ -40,7 +40,7 @@ Wymagania niefunkcjonalne wg zlecenia, w kolejności priorytetów: **bezpieczeń
 
 ### 3.1 OC beauty (kalkulator `bp-app.js`)
 - 4 grupy ryzyka zabiegów: gr. 1 (fryzjerstwo, kosmetyka pielęgnacyjna, manicure, rzęsy…), gr. 2 (makijaż permanentny, mezoterapia, lasery nieablacyjne, IPL, tatuaż, peelingi chemiczne…), gr. 3 (podologia), gr. 4 = wysokie ryzyko wymagające indywidualnej oceny (HIFU, toksyna botulinowa, PRP, PLASMA, kwas hialuronowy, nici PDO, lipoliza iniekcyjna, laser ablacyjny).
-- Sumy gwarancyjne: 100 000 / 200 000 / 300 000 zł. Cennik programu zapisany w kodzie (taryfa, składka roczna; składki są sztywne – stan potwierdzony przez zleceniodawcę 11.11.2026): gr.1: 400/500/650 zł; gr.2: 650/790/950 zł; gr.3: 850/980/1250 zł; klauzula ochrony prawnej +92 zł; zespół 6–8 osób – składka ×1,25. Gr. 4 oraz zespół od 9 osób → wycena indywidualna (ankieta ERGO Hestii).
+- Sumy gwarancyjne: 100 000 / 200 000 / 300 000 zł. Cennik programu zapisany w kodzie (taryfa, składka roczna; składki są sztywne – stan potwierdzony przez zleceniodawcę 11.11.2026; doprecyzowane 21.12.2026: tylko gdy salon nie musi wypełniać ankiety indywidualnej oceny ryzyka – 00, D49): gr.1: 400/500/650 zł; gr.2: 650/790/950 zł; gr.3: 850/980/1250 zł; klauzula ochrony prawnej +92 zł; zespół 6–8 osób – składka ×1,25. Gr. 4 oraz zespół od 9 osób → wycena indywidualna (ankieta ERGO Hestii).
 - Wniosek (ankieta ERGO Hestia) wymaga m.in.: NIP, REGON, data rozpoczęcia działalności, liczba zatrudnionych, szkodowość z 3 lat, lista zabiegów wysokiego ryzyka, formularze zgody na zabieg, kwalifikacje personelu.
 - Lead trafia do tabeli `bp_quotes` w Supabase (status: new/sent/accepted/contact/rejected).
 
