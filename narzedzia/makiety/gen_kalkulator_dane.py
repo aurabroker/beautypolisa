@@ -193,13 +193,20 @@ def faq_zasada_block():
     return sierotki(eh(ot.ZASADA_JEDNEJ_LISTY))
 
 
+# Q14 – poprawki po weryfikacji: teksty skryptu kalkulatora przy pierwszym pytaniu (oc_taryfa.TEKSTY_BEZ_DZIALALNOSCI – samokontrola):
+# brak odpowiedzi przy bieżącym kroku 1 (pole wyniku, przycisk, komunikat przy polu) i kafelek „Dla kogo” przy „Nie”
+TEKSTY_PYTANIA = (('brak', 'brak'), ('cta', 'brak_cta'), ('pole', 'brak_pole'), ('profil', 'profil'))
+
+
 def dzialalnosc_block():
-    """Q14: pierwsze pytanie kalkulatora – „Prowadzisz działalność gospodarczą?” Tak / Nie (radio, bez zaznaczenia domyślnego)."""
+    """Q14: pierwsze pytanie kalkulatora – „Prowadzisz działalność gospodarczą?” Tak / Nie (radio, bez zaznaczenia domyślnego) i dane
+    script#dzialalnosc-teksty (teksty skryptu – TEKSTY_PYTANIA, z twardymi spacjami U+00A0)."""
     out = ['<legend>%s</legend>' % ot.tekst_bez_dzialalnosci('pytanie'), '<div class="opt-grid opt-grid--2">']
     for k, etyk in ot.ODPOWIEDZI_DZIALALNOSC:
         out.append('  <div class="opt opt--center"><input type="radio" id="d-%s" name="dzialalnosc" value="%s"><label for="d-%s">%s</label></div>'
                    % (k, k, k, ty.esc(etyk)))
     out.append('</div>')
+    out += dane_json({k: ot.tekst_bez_dzialalnosci(z, False) for k, z in TEKSTY_PYTANIA}, 'dzialalnosc-teksty').split('\n')
     return wcinaj(out, 12)
 
 
@@ -263,8 +270,12 @@ def dokumenty_ul(klasa=''):
 
 
 def ankieta_info_block():
-    out = ['<p>%s</p>' % ty.html('Te zabiegi wymagają ankiety ERGO Hestii. Wypełnisz ją pod osobistym linkiem od doradcy, razem z analizą '
-                                 'potrzeb (APK) i wnioskiem. Dołączysz dokumenty:')] + dokumenty_ul()
+    # Q14 – poprawka po weryfikacji: zdanie o osobistym linku (APK i wniosek) w span#ankieta-info-link – skrypt kalkulatora ukrywa je
+    # w ścieżce „Nie” (CRM wariantu nie zna – 00 Q14 (7)); zdanie o ankiecie i dokumenty zostają w obu ścieżkach
+    out = ['<p>%s <span id="ankieta-info-link">%s</span> %s</p>' % (
+        ty.html('Te zabiegi wymagają ankiety ERGO Hestii.'),
+        ty.html('Wypełnisz ją pod osobistym linkiem od doradcy, razem z analizą potrzeb (APK) i wnioskiem.'),
+        ty.html('Dołączysz dokumenty:'))] + dokumenty_ul()
     return wcinaj(out, 18)
 
 
@@ -301,7 +312,9 @@ def klauzula_block():
 
 # data-gen (oc_taryfa.DATA_GEN) → minimalna liczba elementów na stronie głównej: hero (lead, figura), przełącznik kalkulatora, kafel produktu,
 # OC gabinetu w leadzie hero, sumy w hero, cena wariantu w FAQ „Od czego zależy składka OC?”
-DATA_GEN_MIN = {'oc-od': 3, 'oc-od-kwota': 1, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1}
+# Q14 – poprawki po weryfikacji: liczby w hero (dla salonu) – OC gabinetu (oc-gabinet-od, oc-sumy-gabinet), FAQ „Od czego zależy
+# składka OC?” – ochrona prawna wariantu (bd-ochrona)
+DATA_GEN_MIN = {'oc-od': 2, 'oc-od-kwota': 1, 'oc-gabinet-od': 2, 'oc-sumy-gabinet': 1, 'bd-cena': 1, 'bd-ochrona': 1}
 
 
 def put(page, name, block):
@@ -424,6 +437,14 @@ def main():
         assert new.index('id="zab-podpowiedz"') < new.index('id="zab-wariant"') < new.index('id="kalk-osoby"') and \
             '<p class="zab-podpowiedz" id="zab-wariant" aria-live="polite" aria-atomic="true"></p>' in new, 'Q14: brak pustego p#zab-wariant (aria-live) pod podpowiedzią list'
         assert '<input type="hidden" name="dzialalnosc" value="">' in new, 'Q14: pole leada dzialalnosc (→ OcCalcInput.variant)'
+        # Q14 – poprawki po weryfikacji: teksty skryptu przy pierwszym pytaniu = oc_taryfa; stan startowy pola wyniku i paska ceny (bez JS
+        # i przed pierwszym przeliczeniem) – brak odpowiedzi na pierwsze pytanie, nie rodzaju działalności (krok 2)
+        td = json.loads(re.search(r'<script type="application/json" id="dzialalnosc-teksty">(.*?)</script>', fs_dz, re.S).group(1))
+        assert td == {k: ot.tekst_bez_dzialalnosci(z, False) for k, z in TEKSTY_PYTANIA}, 'Q14: script#dzialalnosc-teksty ≠ oc_taryfa'
+        start = ot.tekst_bez_dzialalnosci('brak')
+        for el_id in ('cena', 'calc-peek-cena'):
+            m = re.search(r'<strong id="%s">(.*?)</strong>' % el_id, new)
+            assert m and m.group(1) == start, 'Q14: stan startowy #%s ≠ oc_taryfa BRAK_DZIALALNOSC (%r)' % (el_id, m and m.group(1))
     else:
         assert 'Dodaj ochronę prawną: +%d&nbsp;zł rocznie' % doplata in new, 'dopłata przy checkboxie'
 

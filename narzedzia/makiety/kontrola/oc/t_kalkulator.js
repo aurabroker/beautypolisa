@@ -18,6 +18,9 @@
 //   * stan startowy (z JS i bez JS): żadne pole kalkulatora nie jest zaznaczone, brak kwoty, brak plakietek przy sumach.
 //   * od 21.12.2026 (00, Q14): wszystkie przypadki fixture także z odpowiedzią „Tak” na pierwsze pytanie „Prowadzisz działalność
 //     gospodarczą?” – ten sam wynik co bez odpowiedzi (ścieżka gabinetu bez zmian); ścieżka „Nie” – kontrola/oc/t_bez_dzialalnosci.js.
+//     Poprawka po weryfikacji (21.12.2026): bez odpowiedzi i bez pól gabinetu (bieżący krok 1 – pytanie) w stanie „brak” pole wyniku
+//     i fokus po kliknięciu nieaktywnego przycisku dotyczą pierwszego pytania (oc_taryfa: brak; fokus na „Tak”) – np. F1; ze ścieżką
+//     gabinetu zaczętą (np. F4) i z odpowiedzią „Tak” – komunikat z OcSkladka jak dotąd; stan startowy (z JS i bez JS) – oc_taryfa: brak.
 //   * zmiany po kliknięciu przycisku (weryfikacja, runda 1): pola #lead i zdanie #kontakt-wynik idą za kalkulatorem (ankieta, suma,
 //     ochrona prawna, chip w wyszukiwarce), stan „brak” je czyści i wyłącza; bez przycisku kalkulatora pola OC nie idą z formularzem
 //     (02: LeadInput.calc opcjonalne), także przy temacie z adresu ?produkt=oc-beauty. Runda 2: powiązanie z kalkulatorem trwa po
@@ -27,6 +30,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 
 const REPO = path.resolve(__dirname, '../../../..');
@@ -37,6 +41,11 @@ const F = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../kalkulator-przy
 const T = JSON.parse(fs.readFileSync(path.join(SN, 'taryfa-oc-beauty.json'), 'utf8'));
 const Z = JSON.parse(fs.readFileSync(path.join(SN, 'zabiegi-oc-beauty.json'), 'utf8'));
 const NB = ' ';
+// Q14 – teksty pierwszego pytania z oc_taryfa.py (U+00A0), niezależnie od strony
+const TX = JSON.parse(execFileSync('python3', ['-I', '-c',
+  'import sys, json; sys.path.insert(0, sys.argv[1]); import oc_taryfa as o; '
+  + 'print(json.dumps({k: o.tekst_bez_dzialalnosci(k, False) for k in ("brak", "brak_cta")}, ensure_ascii=False))',
+  path.join(REPO, 'narzedzia/makiety')], { encoding: 'utf8' }));
 
 // --- dane pomocnicze z plików (nie z kodu strony) ---
 // dosłowna nazwa CRM (fixture; pole nazwa_crm – Q5 a) → id g4-xx (mapa a–h w zabiegi-oc-beauty.json, pozycje[].nr);
@@ -168,6 +177,8 @@ async function przypadek(b, c, tak = false) {
   const s = await stan(p);
   const o = c.oczekiwane;
   const kat = KAT_RODZAJOW.get([...c.rodzaje].sort().join(','));
+  // bieżący krok 1 (pytanie o działalność): bez odpowiedzi i bez pól gabinetu – brak dotyczy pytania (Q14, poprawka po weryfikacji)
+  const pytanie = !tak && o.stan === 'brak' && !c.rodzaje.length && !c.osoby && !c.suma;
   // „Wykonuję…” bez pozycji a–h (D4): kwota bez zmian, przycisk nieaktywny – jak walidacja wniosku w CRM
   const przycisk = o.przycisk_portalu ? [o.przycisk_portalu.tekst, o.przycisk_portalu.nieaktywny] : null;
   rowne(`${id}: kafelki sum`, s.kafelki, Object.fromEntries(Object.entries(kafelkiOczekiwane(c)).map(([k, v]) => [String(k), v])));
@@ -202,7 +213,8 @@ async function przypadek(b, c, tak = false) {
     rowne(`${id}: przycisk`, [sp(s.cta), s.ctaDis], przycisk || ['Poproś o wycenę indywidualną', false]);
     rowne(`${id}: nota o ankiecie w panelu`, s.calcAnkieta, o.powod.startsWith('zabiegi'));
   } else {
-    rowne(`${id}: komunikat braku`, s.cena, o.komunikat);
+    rowne(`${id}: komunikat braku`, s.cena, pytanie ? TX.brak : o.komunikat);
+    if (pytanie) rowne(`${id}: przycisk – pierwsze pytanie`, s.cta, TX.brak_cta);
     rowne(`${id}: bez opisu`, s.opis, null);
     rowne(`${id}: przycisk nieaktywny`, s.ctaDis, true);
     rowne(`${id}: taryfa`, s.taryfa, kat ? NAZWA_KAT[kat] : null);
@@ -213,7 +225,7 @@ async function przypadek(b, c, tak = false) {
   const l = await stan(p);
   if (o.stan === 'brak' || o.przycisk_portalu) {
     rowne(`${id}: nieaktywny przycisk nie wypełnia formularza`, [l.lead, l.wynikKontakt], [{ rodzaje: '', osoby: '', suma: '', prawna: '', ankieta: '', zabiegi: '' }, null]);
-    const pole = o.przycisk_portalu ? o.przycisk_portalu.fokus : !kat ? 'r-' + T.rodzaje_gabinetu[0].klucz : !c.osoby ? 'o-1-5' : 's-' + T.sumy[0];
+    const pole = o.przycisk_portalu ? o.przycisk_portalu.fokus : pytanie ? 'd-tak' : !kat ? 'r-' + T.rodzaje_gabinetu[0].klucz : !c.osoby ? 'o-1-5' : 's-' + T.sumy[0];
     rowne(`${id}: fokus na brakującym polu`, l.fokus, pole);
   } else {
     const ank = c.ankieta_zaznaczona ? c.zabiegi_ankieta.map((n) => ANKIETA_ID[n]) : [];
@@ -411,7 +423,7 @@ async function startowy(b) {
     }));
     const tryb = js ? 'z JS' : 'bez JS';
     rowne(`stan startowy ${tryb}: żadne pole nie jest zaznaczone (P9)`, r.zaznaczone, []);
-    rowne(`stan startowy ${tryb}: bez kwoty`, r.cena, T.komunikaty_brakow.rodzaje);
+    rowne(`stan startowy ${tryb}: bez kwoty – brak odpowiedzi na pierwsze pytanie`, r.cena, TX.brak);
     rowne(`stan startowy ${tryb}: kafelki sum puste`, r.kafelki, ['', '', '']);
     rowne(`stan startowy ${tryb}: bez plakietek i słów o niepewności kwoty`, /najczęściej wybier|orientacyjn|szacunkow|do potwierdzenia/i.test(r.tekst), false);
     await ctx.close();

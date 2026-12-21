@@ -82,6 +82,14 @@ I. Wariant bez działalności gospodarczej (00, Q14 rozstrzygnięte 21.12.2026, 
    (17 mutacji: „od 400 zł” o OC ogólnie w menu i w hero, „od 360 zł” przy OC, data-gen, tabela wariantu, hero bez „dla kogo”, JSON-LD, FAQ, llms.txt,
    schema-faq, słownik, Strefa, 00 – Q14, cytat, D48, nagłówek). W dokumentach (00–14, 13/*, 10, DESIGN.md, README makiet) „od 400 zł”
    tylko przy OC gabinetu albo w opisie stanu sprzed 21.12.2026 („wcześniej”, „dawn…”, „do 21.12.2026”, „sprzed”).
+   Poprawki po weryfikacji Q14 (21.12.2026): para dt/dd to jeden segment („etykieta wartość”); liczby w hero strony głównej (mówi
+   o salonie) = OC gabinetu (data-gen oc-gabinet-od, oc-sumy-gabinet, etykiety „… gabinetu” – 00 Q14 (8)); FAQ „Od czego zależy składka
+   OC?” – ochrona prawna wariantu zdaniem oc_taryfa (bez „tyle samo”); ścieżka zakupu – obietnica e-maila z osobistym linkiem do APK
+   i wniosku tylko w segmencie o gabinecie (wyjątek: zdania o ankiecie a–h) na stronach publicznych, w llms.txt i słowniku, zdanie
+   o wariancie (doradca „poprowadzi wniosek”) w „Jak kupić” (oc-beauty), „Jak to działa” (makieta-v3, design-preview), FAQ o danych
+   do wniosku i #lead-next, krok 1 – pierwsze pytanie, wiersz OC w „Jak kupić” llms.txt; 00 – w Q14 i D48 wnioski robocze (ROBOCZE_00)
+   tylko w części „Wariant roboczy portalu (wnioski, nie decyzje zleceniodawcy)”, Q14 z otwartym punktem (8); test mutacyjny – 12
+   kolejnych mutacji (29 razem).
 E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC, opisy schema, odpowiedzi FAQPage, hasła OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
    zdanie CRM albo wpis z DOZWOLONE_CYTATY (nazwa pozycji – także brzmienie z PDF przy wyjątku Q4, pozycje[].nazwa_pdf); od Q14 także
@@ -1210,17 +1218,44 @@ CYTATY_Q14 = ('Pełny wariant – podam taryfę', '350 zł rocznie, suma gwaranc
               'Jak w OC gabinetu: 92 zł', 'Listy nr 1 i 2', 'Pierwsze pytanie')
 
 
-def segmenty_tekstu(t, html_=True):
-    """Tekst → segmenty: HTML – widoczny tekst (bez komentarzy, script, style) podzielony na granicach elementów blokowych, potem ';';
-    tekst zwykły – wiersze i ';'. Twarde spacje, encje i łączniki słów (U+2060) znormalizowane."""
+def segmenty_tekstu(t, html_=True, srednik=True):
+    """Tekst → segmenty: HTML – widoczny tekst (bez komentarzy, script, style) podzielony na granicach elementów blokowych, potem ';'
+    (srednik=False – bez podziału na ';'); tekst zwykły – wiersze i ';'. Para dt/dd (np. liczby w hero) – jeden segment „etykieta wartość”
+    (poprawki po weryfikacji Q14: wcześniej „…rocznieod 400 zł” bez odstępu – „od N zł” w dd nie było sprawdzane). Twarde spacje, encje
+    i łączniki słów (U+2060) znormalizowane."""
     if html_:
         t = re.sub(r'<!--.*?-->', ' ', t, flags=re.S)
         t = re.sub(r'<(script|style|template)\b.*?</\1>', ' ', t, flags=re.S | re.I)
+        t = re.sub(r'</dt>', ' ', t, flags=re.I)
         t = re.sub(r'</?(?:%s)\b[^>]*>' % BLOKI_TEKSTU, '\n', t, flags=re.I)
         t = re.sub(r'<[^>]+>', '', t)
         t = html_unescape(t)
     t = t.replace(NB, ' ').replace('\u2060', '').replace('\u202f', ' ')
-    return [re.sub(r'\s+', ' ', x).strip() for x in re.split(r'[\n;]', t) if x.strip()]
+    return [re.sub(r'\s+', ' ', x).strip() for x in re.split(r'[\n;]' if srednik else r'\n', t) if x.strip()]
+
+
+# Q14 – poprawki po weryfikacji (uwaga 4): ścieżka zakupu OC. Obietnica e-maila z osobistym linkiem do APK i wniosku (segment z „link”,
+# APK / analizą potrzeb i czasownikiem obietnicy albo „e-mail”) tylko przy OC gabinetu – segment mówi o gabinecie; wyjątek: zdania
+# o ankiecie a–h (sposób wypełnienia ankiety w wariancie – 00 Q14 (7), otwarte). Strony publiczne (bez Strefy Klienta), llms.txt, słownik.
+RE_LINK_APK = re.compile(r'\blink', re.I)
+RE_APK = re.compile(r'APK|analiz\w* potrzeb')
+RE_OBIETNICA = re.compile(r'prześle|wyśle|wysyła|wypełniasz|wypełnisz|podasz|e-?mail', re.I)
+
+
+def obietnice_apk(nazwa, segmenty):
+    out = []
+    for sg in segmenty:
+        if RE_LINK_APK.search(sg) and RE_APK.search(sg) and RE_OBIETNICA.search(sg) and not re.search(r'[Gg]abinet|ankiet', sg):
+            out.append('%s: e-mail / osobisty link do APK i wniosku bez wskazania OC gabinetu – w wariancie bez działalności gospodarczej '
+                       'doradca kontaktuje się i prowadzi wniosek (CRM wariantu nie zna – 00 Q14 (7)): „%s”' % (nazwa, sg[:180]))
+    return out
+
+
+# 00 – Q14 i D48: pod „decyzjami zleceniodawcy” tylko cytaty decyzji z 21.12.2026 i ich bezpośrednia treść; wnioski robocze portalu
+# (uwaga 6 weryfikacji) – w części „Wariant roboczy portalu (wnioski, nie decyzje zleceniodawcy)”
+ZNACZNIK_ROBOCZY = '**Wariant roboczy portalu (wnioski, nie decyzje zleceniodawcy):**'
+ROBOCZE_00 = ('zaznaczona domyślnie', 'ścieżka gabinetu bez zmian', 'bez dodatkowych warunków kwalifikacji', 'neutralne odesłanie',
+              'bez dopłaty za 6–8 osób')
 
 
 def ceny_oc(nazwa, segmenty, oc_kontekst=True, historia=False):
@@ -1277,7 +1312,7 @@ def sprawdz_bez_dzialalnosci(strony, snip, d00):
     # (2) strony = taryfa: data-gen, tabela wariantu, FAQ, zasady pod listami, JSON-LD
     oc, mk, dp = strony.get('oc-beauty.html', ''), strony.get('makieta-v3.html', ''), strony.get('design-preview.html', '')
     out += data_gen_oc('oc-beauty.html', oc, {'oc-od': 2, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1})
-    out += data_gen_oc('makieta-v3.html', mk, {'oc-od': 3, 'oc-od-kwota': 1, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1})
+    out += data_gen_oc('makieta-v3.html', mk, {'oc-od': 2, 'oc-od-kwota': 1, 'oc-gabinet-od': 2, 'oc-sumy-gabinet': 1, 'bd-cena': 1, 'bd-ochrona': 1})
     for n, t in (('oc-beauty.html', oc), ('makieta-v3.html', mk), ('design-preview.html', dp)):
         tb = tekst_tabeli_wariantu(t)
         ocz = [nazwa_w, '%d tys. zł' % (BDZ['suma'] // 1000), '%d zł' % BDZ['skladka'], razem]
@@ -1297,6 +1332,43 @@ def sprawdz_bez_dzialalnosci(strony, snip, d00):
         sv = []
     if not sv or sv[0].get('offers', {}).get('lowPrice') != OD_OC:
         out.append('oc-beauty.html: JSON-LD Service offers.lowPrice ≠ %d (najniższa składka OC – wariant bez działalności, D48)' % OD_OC)
+    # (2a) poprawki po weryfikacji: hero strony głównej mówi o salonie – liczby (dl.figures) to OC gabinetu (uwaga 8); FAQ „Od czego zależy
+    # składka OC?” – ochrona prawna wariantu jednoznacznie („+92 zł rocznie, razem 442 zł”, nie „tyle samo” – uwaga 5)
+    hm = re.search(r'<section class="scene scene--hero hero".*?</section>', mk, re.S)
+    fig = re.search(r'<dl class="figures">(.*?)</dl>', hm.group(0), re.S) if hm else None
+    if not fig or set(re.findall(r'data-gen="([\w-]+)"', fig.group(1))) != {'oc-gabinet-od', 'oc-sumy-gabinet'} \
+            or any('gabinet' not in dt for dt in re.findall(r'<dt>([^<]*OC[^<]*|Sumy[^<]*)</dt>', fig.group(1))):
+        out.append('makieta-v3.html: liczby w hero (mówi o salonie) nie są liczbami OC gabinetu (data-gen oc-gabinet-od, oc-sumy-gabinet, '
+                   'etykiety „… gabinetu”) – wariant roboczy, 00 Q14 (8)')
+    fq_oc = re.search(r'<summary>Od czego zależy składka OC\?</summary>(.*?)</details>', mk, re.S)
+    fq_oc = ' '.join(segmenty_tekstu(fq_oc.group(1))) if fq_oc else ''
+    if 'tyle samo' in fq_oc or ot.ZDANIE_OCHRONY_BEZ_DZIALALNOSCI not in fq_oc:
+        out.append('makieta-v3.html: FAQ „Od czego zależy składka OC?” – ochrona prawna wariantu nie zdaniem z oc_taryfa (+%d zł rocznie, razem %s)'
+                   % (T['ochrona_prawna']['skladka'], razem))
+    # (2b) ścieżka zakupu (uwaga 4): obietnica linku do APK tylko przy OC gabinetu; wariant – kontakt doradcy; krok 1 – pierwsze pytanie
+    for n, t in strony.items():
+        if not n.startswith('strefa/'):
+            out += obietnice_apk('design/v3/' + n, segmenty_tekstu(t, srednik=False))
+    out += obietnice_apk('llms.txt', segmenty_tekstu(snip['llms.txt'], html_=False, srednik=False))
+    out += obietnice_apk('slownik.json', [v[1] for v in napisy(json.loads(snip['slownik.json']), pomin=('$comment',))])
+    pyt_zal = 'czy prowadzisz działalność gospodarczą'
+    sciezki = (('oc-beauty.html #jak-kupic', re.search(r'<section[^>]* id="jak-kupic".*?</section>', oc, re.S), True),
+               ('makieta-v3.html #jak-to-dziala', re.search(r'<section[^>]* id="jak-to-dziala".*?</section>', mk, re.S), True),
+               ('makieta-v3.html FAQ „Jakie dane i dokumenty przygotować do wniosku?”',
+                re.search(r'<summary>Jakie dane i&nbsp;dokumenty przygotować do wniosku\?</summary>.*?</details>', mk, re.S), False),
+               ('makieta-v3.html #lead-next', re.search(r'<p class="lead-next" id="lead-next">.*?</p>', mk, re.S), False),
+               ('design-preview.html (kroki „Jak to działa”)', re.search(r'<ol class="steps">.*?</ol>', dp, re.S), True))
+    for n, m, krok1 in sciezki:
+        sg = segmenty_tekstu(m.group(0), srednik=False) if m else []
+        if not any('bez działalności gospodarczej' in x and 'poprowadzi wniosek' in x for x in sg):
+            out.append('%s: brak zdania o wariancie bez działalności gospodarczej (doradca skontaktuje się i poprowadzi wniosek – oc_taryfa '
+                       'ZAKUP_BEZ_DZIALALNOSCI)' % n)
+        k1 = re.search(r'<li class="step[^"]*">.*?</li>', m.group(0), re.S) if m else None   # krok 1 ścieżki zakupu
+        if krok1 and not (k1 and pyt_zal in ' '.join(segmenty_tekstu(k1.group(0))).lower()):
+            out.append('%s: krok 1 ścieżki zakupu bez pierwszego pytania „%s” (D48)' % (n, ot.PYTANIE_DZIALALNOSC))
+    ll_oc = [x for x in snip['llms.txt'].split('\n') if x.startswith('- OC dla branży beauty: kalkulator')]
+    if len(ll_oc) != 1 or ot.PYTANIE_DZIALALNOSC not in ll_oc[0] or 'w wariancie bez działalności gospodarczej doradca' not in ll_oc[0]:
+        out.append('llms.txt: ścieżka zakupu OC bez pierwszego pytania albo bez zdania o wariancie bez działalności gospodarczej (doradca)')
     # (3) snippets: llms.txt, FAQPage, schema produktu, słownik
     ll = ' '.join(segmenty_tekstu(snip['llms.txt'], html_=False))
     for o in (cena, 'razem ' + razem, ot.PYTANIE_DZIALALNOSC, nazwa_w, 'Najniższa składka OC w programie: %d zł rocznie' % OD_OC):
@@ -1332,7 +1404,19 @@ def sprawdz_bez_dzialalnosci(strony, snip, d00):
             out.append('00: Q14 bez „%s” (otwarte punkty i wariant roboczy)' % o)
     if 'czeka na taryfę' in q.split('Dawny wariant roboczy')[0]:
         out.append('00: Q14 nadal „czeka na taryfę” (poza opisem dawnego wariantu roboczego)')
+    if '(8) przekaz hero strony głównej' not in q:
+        out.append('00: Q14 bez otwartego punktu (8) – przekaz hero strony głównej (liczby gabinetu – wariant roboczy)')
     d48 = re.search(r'^\| D48 \|.*$', d00, re.M)
+    for nz, wiersz in (('Q14', odp), ('D48', d48.group(0) if d48 else '')):
+        if ZNACZNIK_ROBOCZY not in wiersz:
+            out.append('00: %s bez części „%s”' % (nz, ZNACZNIK_ROBOCZY))
+            continue
+        dec, rob = wiersz.split(ZNACZNIK_ROBOCZY, 1)
+        for x in ROBOCZE_00:
+            if x in dec:
+                out.append('00: %s – wniosek roboczy „%s” pod decyzjami zleceniodawcy (ma być w części „Wariant roboczy portalu”)' % (nz, x))
+            if x not in rob:
+                out.append('00: %s – w części „Wariant roboczy portalu” brak „%s”' % (nz, x))
     if not d48:
         out.append('00: brak decyzji D48 (wariant bez działalności gospodarczej) w tabeli decyzji')
     else:
@@ -1368,7 +1452,8 @@ def MUTACJE_BEZ_DZIALALNOSCI(strony, snip, d00):
         ('„od 400 zł” w hero strony OC (bez gabinetu)', zm(strony, oc, '<dd data-gen="oc-od">od %d%szł</dd>' % (OD_OC, nb), '<dd>od %d%szł</dd>' % (OD_GABINETU, nb)), snip, d00),
         ('„od 360 zł” przy OC na stronie głównej', zm(strony, mk, '<small aria-hidden="true"><span data-gen="oc-od">od %d%szł</span>' % (OD_OC, nb),
                                                   '<small aria-hidden="true"><span>od 360%szł</span>' % nb), snip, d00),
-        ('data-gen sum z dawnym zakresem', zm(strony, mk, '<dd data-gen="oc-sumy">', '<dd data-gen="oc-sumy">1'), snip, d00),
+        ('data-gen sum z dawnym zakresem', zm(strony, oc, '<dd data-gen="oc-sumy">', '<dd data-gen="oc-sumy">1'), snip, d00),
+        ('data-gen sum gabinetu w hero strony głównej', zm(strony, mk, '<dd data-gen="oc-sumy-gabinet">', '<dd data-gen="oc-sumy-gabinet">1'), snip, d00),
         ('tabela wariantu z 360 zł', zm(strony, oc, '<td>%d%szł</td>' % (BDZ['skladka'], nb), '<td>360%szł</td>' % nb), snip, d00),
         ('hero strony OC bez „dla kosmetyczek/kosmetologów…”', zm(strony, oc, 'Dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej:',
                                                                    'Bez działalności gospodarczej:'), snip, d00),
@@ -1386,6 +1471,21 @@ def MUTACJE_BEZ_DZIALALNOSCI(strony, snip, d00):
         ('00: D48 z 360 zł', strony, snip, re.sub(r'^\| D48 \|.*$', lambda m: m.group(0).replace('%d zł' % BDZ['skladka'], '360 zł'), d00,
                                                    count=1, flags=re.M)),
         ('00: nagłówek „czeka na taryfę”', strony, snip, re.sub(r'^(\| Data \|[^\n]*?)Q14', r'\1Q14 – czeka na taryfę', d00, count=1, flags=re.M)),
+        # poprawki po weryfikacji (uwagi 4, 5, 6, 8)
+        ('„Jak to działa”: link do APK bez OC gabinetu', zm(strony, mk, 'Przy OC gabinetu (działalność gospodarcza) doradca', 'Przy OC doradca'), snip, d00),
+        ('„Jak kupić”: bez zdania o wariancie', zm(strony, oc, 'Tobą i%spoprowadzi wniosek.</p>' % nb, 'Tobą.</p>'), snip, d00),
+        ('„Jak kupić”: krok 1 bez pierwszego pytania', zm(strony, oc, 'Odpowiedz, czy prowadzisz działalność gospodarczą. Przy działalności zaznacz',
+                                                         'Zaznacz'), snip, d00),
+        ('„co dalej” w wyniku: link do APK bez OC gabinetu', zm(strony, mk, '<p id="co-dalej">Przy OC gabinetu doradca', '<p id="co-dalej">Doradca'), snip, d00),
+        ('llms.txt: ścieżka zakupu OC jak przed Q14', strony, zm(snip, 'llms.txt', '→ przy OC gabinetu (działalność gospodarcza): e-mail', '→ e-mail'), d00),
+        ('słownik: APK pod linkiem przy OC ogólnie', strony, zm(snip, 'slownik.json', 'Przy OC gabinetu (działalność gospodarcza) wypełniasz APK',
+                                                                'Przy OC dla branży beauty wypełniasz APK'), d00),
+        ('FAQ: ochrona prawna wariantu „tyle samo”', zm(strony, mk, '. <span data-gen="bd-ochrona">', ', a klauzula ochrony prawnej kosztuje tyle samo. <span hidden>'), snip, d00),
+        ('hero strony głównej: „od 350 zł” w liczbach', zm(strony, mk, '<dd data-gen="oc-gabinet-od">od 400%szł</dd>' % nb, '<dd data-gen="oc-od">od %d%szł</dd>' % (OD_OC, nb)), snip, d00),
+        ('00: Q14 – „zaznaczona domyślnie” pod decyzjami', strony, snip, d00.replace('(Tak / Nie); „Nie” ukrywa', '(Tak / Nie, żadna odpowiedź nie jest zaznaczona domyślnie); „Nie” ukrywa', 1)),
+        ('00: D48 – „ścieżka gabinetu bez zmian” pod decyzjami', strony, snip, d00.replace('„Prowadzisz działalność gospodarczą?” (Tak / Nie); „Nie” – bez',
+                                                                                           '„Prowadzisz działalność gospodarczą?” (Tak / Nie); brak odpowiedzi – ścieżka gabinetu bez zmian; „Nie” – bez', 1)),
+        ('00: Q14 bez punktu (8)', strony, snip, d00.replace('(8) przekaz hero strony głównej', '(8) hero')),
     ]
 
 

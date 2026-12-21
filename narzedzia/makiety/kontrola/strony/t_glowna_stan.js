@@ -4,7 +4,9 @@
 //      o działalność gospodarczą (kwota wariantu, pola gabinetu ukryte);
 //   2. odpowiedzi kalkulatorów w adresie (?rodzaj=…&osoby=…&suma=…, ?przychody=…&sumaTax=…&spory=…) – zapis i odtworzenie przy wejściu;
 //      zakładka kalkulatora w kotwicy (#kalkulator-tax) po kliknięciu;
-//   3. nieaktywny przycisk OC: komunikat przy polu z brakiem (.pole-brak, aria-describedby), znika po uzupełnieniu;
+//   3. nieaktywny przycisk OC: komunikat przy polu z brakiem (.pole-brak, aria-describedby), znika po uzupełnieniu; od poprawek po
+//      weryfikacji Q14 (21.12.2026 – zmiana celowa) na starcie, bez odpowiedzi, brakiem jest pierwsze pytanie (#kalk-dzialalnosc-brak,
+//      fokus na „Tak”), po „Tak” – rodzaj działalności, potem liczba osób;
 //   4. formularz kontaktu: stan wysyłania (disabled, aria-busy, „Wysyłanie…”), błąd sieci (?symulacja=blad-wysylki: dane zostają,
 //      role=alert z następnym krokiem), podziękowanie po sukcesie; długi tekst bez spacji nie rozpycha strony (320 px).
 // Uruchom: node narzedzia/makiety/kontrola/strony/t_glowna_stan.js (kod 1 przy błędzie). Bez zrzutów.
@@ -75,8 +77,15 @@ const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
   await p.keyboard.press('ArrowLeft');
   ok((await p.evaluate(() => location.hash)) === '#kalkulator-oc', '2. zakładka OC (strzałka) w kotwicy');
 
-  // 3. komunikat braku przy polu
+  // 3. komunikat braku przy polu – na starcie pierwsze pytanie (Q14, poprawka po weryfikacji), po „Tak” rodzaj działalności
   await p.goto(URL, { waitUntil: 'load' });
+  await p.locator('#cta-oferta').click({ force: true });
+  st = await p.evaluate(() => { const b = document.getElementById('kalk-dzialalnosc-brak'), a = document.activeElement;
+    return { vis: !!b && !b.hidden, rodz: !!document.getElementById('kalk-rodzaje-brak'), fokus: a.id, opis: a.getAttribute('aria-describedby') || '' }; });
+  ok(st.vis && !st.rodz && st.fokus === 'd-tak' && st.opis.split(' ').includes('kalk-dzialalnosc-brak'), '3. start: brak odpowiedzi na pierwsze pytanie przy polu: ' + JSON.stringify(st));
+  await p.locator('#d-tak').click();
+  st = await p.evaluate(() => { const b = document.getElementById('kalk-dzialalnosc-brak'); return { hid: !b || b.hidden, opis: document.getElementById('d-tak').getAttribute('aria-describedby') || '' }; });
+  ok(st.hid && !st.opis.includes('kalk-dzialalnosc-brak'), '3. komunikat przy pytaniu znika po „Tak”: ' + JSON.stringify(st));
   await p.locator('#cta-oferta').click({ force: true });
   st = await p.evaluate(() => { const b = document.getElementById('kalk-rodzaje-brak'), a = document.activeElement;
     return { vis: !!b && !b.hidden, txt: b && b.textContent, fokus: a.id, opis: a.getAttribute('aria-describedby') || '' }; });

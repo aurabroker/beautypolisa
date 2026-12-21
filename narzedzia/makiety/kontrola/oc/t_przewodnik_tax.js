@@ -186,7 +186,8 @@ const lead = (p) => p.evaluate(() => {
     ok(s.cena === 'Wycena indywidualna' && s.wynik === 'individual' && /powyżej 3.mln.zł/.test(s.taryfa), 'przychody powyżej 3 mln zł: wycena indywidualna: ' + JSON.stringify([s.cena, s.taryfa]));
     // kalkulator OC bez zmian (od 21.12.2026 – Q14, zmiana celowa – 4 kroki OC: bieżący krok 1 to pytanie o działalność gospodarczą)
     const oc = await stanOc(p);
-    ok(oc.zazn.length === 0 && oc.cena === 'Zaznacz rodzaj działalności.' && oc.cur === 'step,,,' && oc.status === '' && (await ogl(p)).oc.length === 0, 'kalkulator OC bez zmian po odpowiedziach Tax: ' + JSON.stringify(oc));
+    // stan startowy OC (od poprawki po weryfikacji Q14, 21.12.2026): brak odpowiedzi na pierwsze pytanie – oc_taryfa BRAK_DZIALALNOSC
+    ok(oc.zazn.length === 0 && oc.cena === 'Odpowiedz, czy prowadzisz działalność gospodarczą.' && oc.cur === 'step,,,' && oc.status === '' && (await ogl(p)).oc.length === 0, 'kalkulator OC bez zmian po odpowiedziach Tax: ' + JSON.stringify(oc));
     ok(errs.length === 0, 'błędy JS: ' + errs);
     await ctx.close();
   }

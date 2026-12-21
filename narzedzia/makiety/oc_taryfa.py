@@ -109,12 +109,29 @@ NOTA_BEZ_DZIALALNOSCI = ('W wariancie bez działalności gospodarczej zabiegi z 
 PYTANIE_FAQ_BEZ_DZIALALNOSCI = 'Nie prowadzę działalności gospodarczej – czy mogę się ubezpieczyć?'
 ZDANIE_KALKULATOR_BEZ_DZIALALNOSCI = ('W kalkulatorze OC odpowiedz „Nie” na pierwsze pytanie „%s” – składkę wariantu zobaczysz od razu.'
                                       % PYTANIE_DZIALALNOSC)
+# Q14 – poprawki po weryfikacji (21.12.2026). (1) Stan startowy kalkulatora bez odpowiedzi na pierwsze pytanie (bieżący krok przewodnika –
+# krok 1): komunikat w polu wyniku, przycisk i komunikat przy polu dotyczą pytania o działalność gospodarczą, nie rodzaju działalności
+# (krok 2) – wynik OcSkladka bez zmian, dawne odnośniki z polami gabinetu działają jak dotąd. (2) Kafelek „Dla kogo” przy odpowiedzi „Nie”:
+# bez wskazywania odpowiedzi „Tak” (inny zawód bez działalności – nierozstrzygnięty, 00, Q14) – zdanie, że kalkulator nie pyta wtedy
+# o rodzaj działalności, i neutralne odesłanie do doradcy (ZDANIE_DORADCA_BEZ_DZIALALNOSCI). (3) Ścieżka zakupu OC na stronach: e-mail
+# z linkiem do APK i wniosku – tylko przy OC gabinetu (działalność gospodarcza); w wariancie bez działalności doradca kontaktuje się
+# i prowadzi wniosek (CRM wariantu nie zna – brief do-crm/2026-12-21-Q14-…, 00 Q14 (7)); pierwszy krok zakupu – pierwsze pytanie.
+_PYTANIE_ZALEZNE = PYTANIE_DZIALALNOSC[0].lower() + PYTANIE_DZIALALNOSC[1:].rstrip('?')   # „prowadzisz działalność gospodarczą”
+BRAK_DZIALALNOSC = 'Odpowiedz, czy %s.' % _PYTANIE_ZALEZNE
+CTA_BRAK_DZIALALNOSC = 'Najpierw odpowiedz, czy %s' % _PYTANIE_ZALEZNE          # przycisk – bez kropki, jak CTA_BRAK w kalkulatorze
+POLE_BRAK_DZIALALNOSC = 'Odpowiedz „%s” albo „%s”.' % (ODPOWIEDZI_DZIALALNOSC[0][1], ODPOWIEDZI_DZIALALNOSC[1][1])
+PROFIL_BEZ_DZIALALNOSCI = 'Przy odpowiedzi „%s” kalkulator nie pyta o rodzaj działalności.' % ODPOWIEDZI_DZIALALNOSC[1][1]
+ZAKUP_GABINET = ('Przy OC gabinetu (działalność gospodarcza) doradca Aura Expert prześle Ci e-mail z osobistym linkiem do analizy potrzeb '
+                 '(APK) i wniosku w serwisie portal.beautypolisa.eu.')
+ZAKUP_BEZ_DZIALALNOSCI = 'W wariancie bez działalności gospodarczej doradca Aura Expert skontaktuje się z Tobą i poprowadzi wniosek.'
 TEKSTY_BEZ_DZIALALNOSCI = {
     'pytanie': PYTANIE_DZIALALNOSC, 'tak': ODPOWIEDZI_DZIALALNOSC[0][1], 'nie': ODPOWIEDZI_DZIALALNOSC[1][1],
     'nazwa': NAZWA_BEZ_DZIALALNOSCI, 'dla_kogo': DLA_KOGO_BEZ_DZIALALNOSCI, 'cena': ZDANIE_CENY_BEZ_DZIALALNOSCI,
     'ochrona': ZDANIE_OCHRONY_BEZ_DZIALALNOSCI, 'listy': ZDANIE_LISTY_BEZ_DZIALALNOSCI, 'lista_3': ZDANIE_LISTA_3_BEZ_DZIALALNOSCI,
     'ankieta': ZDANIE_ANKIETA_BEZ_DZIALALNOSCI, 'zakres': ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI, 'doradca': ZDANIE_DORADCA_BEZ_DZIALALNOSCI,
     'nota': NOTA_BEZ_DZIALALNOSCI, 'faq_pytanie': PYTANIE_FAQ_BEZ_DZIALALNOSCI, 'kalkulator': ZDANIE_KALKULATOR_BEZ_DZIALALNOSCI,
+    'brak': BRAK_DZIALALNOSC, 'brak_cta': CTA_BRAK_DZIALALNOSC, 'brak_pole': POLE_BRAK_DZIALALNOSC, 'profil': PROFIL_BEZ_DZIALALNOSCI,
+    'zakup_gabinet': ZAKUP_GABINET, 'zakup_bez': ZAKUP_BEZ_DZIALALNOSCI,
 }
 
 
@@ -122,7 +139,9 @@ TEKSTY_BEZ_DZIALALNOSCI = {
 # beauty ogólnie – najniższa składka programu z wariantem („od 350 zł”), gdzie mowa wyraźnie o OC gabinetu – najniższa stawka taryfy
 # gabinetu („od 400 zł”). Teksty pisane ręcznie na stronach biorą te wartości z elementów <… data-gen="KLUCZ">…</…> (wypelnij_data_gen –
 # gen_oc_beauty.py, gen_kalkulator_dane.py), menu produktów – gen_wspolne.py (PRODUKTY), JSON-LD – schema-produkt-oc-beauty.json
-# (lowPrice, offerCount; kontrola/check_oc_spojnosc.py, część I).
+# (lowPrice, offerCount; kontrola/check_oc_spojnosc.py, część I). Poprawki po weryfikacji (21.12.2026): hero strony głównej mówi
+# o salonie („Twojego salonu”) – liczby w hero to OC gabinetu (oc-gabinet-od, oc-sumy-gabinet), wariant – w leadzie hero (wariant
+# roboczy; przekaz hero – 00, Q14 (8), otwarte); FAQ „Od czego zależy składka OC?” – ochrona prawna wariantu zdaniem bd-ochrona.
 SKLADKA_OD_GABINETU = min(v for k in T['kategorie'] for v in k['skladka'].values())          # 400 – najniższa stawka taryfy gabinetu
 SKLADKA_OD_OC = min(SKLADKA_OD_GABINETU, BEZ_DZIALALNOSCI['skladka'])                       # 350 – najniższa składka OC (wariant)
 SUMA_OD_OC = min(min(T['sumy']), BEZ_DZIALALNOSCI['suma'])                                   # 50 000 zł
@@ -130,9 +149,9 @@ SUMA_DO_OC = max(T['sumy'])                                                     
 KWOTA_BEZ_DZIALALNOSCI_OP = BEZ_DZIALALNOSCI['skladka'] + T[BEZ_DZIALALNOSCI['ochrona_prawna']]['skladka']   # 442
 
 
-def sumy_od_do():
-    """Zakres sum gwarancyjnych OC (gabinet i wariant): „50–300 tys. zł”."""
-    return '%d–%d%stys.%szł' % (SUMA_OD_OC // 1000, SUMA_DO_OC // 1000, NB, NB)
+def sumy_od_do(od=None):
+    """Zakres sum gwarancyjnych OC (gabinet i wariant): „50–300 tys. zł”; od=min(T['sumy']) – sumy OC gabinetu „100–300 tys. zł”."""
+    return '%d–%d%stys.%szł' % ((SUMA_OD_OC if od is None else od) // 1000, SUMA_DO_OC // 1000, NB, NB)
 
 
 # klucz data-gen → tekst (U+00A0 w środku; w HTML – &nbsp; przez ty.esc)
@@ -141,15 +160,21 @@ DATA_GEN = {
     'oc-od-kwota': str(SKLADKA_OD_OC),                                      # „350” (kafel produktu: „od <strong>350</strong> zł rocznie”)
     'oc-gabinet-od': 'od ' + '%d%szł' % (SKLADKA_OD_GABINETU, NB),          # „od 400 zł” – OC gabinetu
     'oc-sumy': None,                                                        # „50–300 tys. zł” (sumy_od_do)
+    'oc-sumy-gabinet': None,                                                # „100–300 tys. zł” – sumy OC gabinetu (hero strony głównej)
     'bd-cena': None,                                                        # „350 zł rocznie, suma gwarancyjna 50 000 zł”
+    'bd-ochrona': None,                                                     # ZDANIE_OCHRONY_BEZ_DZIALALNOSCI (+92 zł, razem 442 zł)
 }
 
 
 def tekst_data_gen(klucz):
     if klucz == 'oc-sumy':
         return sumy_od_do()
+    if klucz == 'oc-sumy-gabinet':
+        return sumy_od_do(min(T['sumy']))
     if klucz == 'bd-cena':
         return ty.tekst(ZDANIE_CENY_BEZ_DZIALALNOSCI)
+    if klucz == 'bd-ochrona':
+        return ty.tekst(ZDANIE_OCHRONY_BEZ_DZIALALNOSCI)
     return DATA_GEN[klucz]
 
 
@@ -415,6 +440,16 @@ def kontrola_bez_dzialalnosci():
         e.append('ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI: bez list nr 1 i 2, listy nr 3 (nieobjętej) albo pozycji a–h (wycena indywidualna)')
     if [k for k, _ in ODPOWIEDZI_DZIALALNOSC] != ['tak', 'nie'] or PYTANIE_DZIALALNOSC != 'Prowadzisz działalność gospodarczą?':
         e.append('PYTANIE_DZIALALNOSC / ODPOWIEDZI_DZIALALNOSC ≠ decyzja (pierwsze pytanie, Tak / Nie – wartości tak / nie jak w OcSkladka)')
+    # poprawki po weryfikacji: stan startowy dotyczy pierwszego pytania (nie rodzaju działalności), kafelek przy „Nie” nie wskazuje „Tak”,
+    # obietnica APK tylko przy OC gabinetu
+    if any('prowadzisz działalność gospodarczą' not in s or 'rodzaj' in s for s in (BRAK_DZIALALNOSC, CTA_BRAK_DZIALALNOSC)) \
+            or '„Tak”' not in POLE_BRAK_DZIALALNOSC or '„Nie”' not in POLE_BRAK_DZIALALNOSC:
+        e.append('BRAK_DZIALALNOSC / CTA_BRAK_DZIALALNOSC / POLE_BRAK_DZIALALNOSC: nie dotyczą pierwszego pytania (Tak / Nie)')
+    if 'Tak' in PROFIL_BEZ_DZIALALNOSCI or '„Nie”' not in PROFIL_BEZ_DZIALALNOSCI:
+        e.append('PROFIL_BEZ_DZIALALNOSCI: wskazuje odpowiedź „Tak” albo nie mówi o odpowiedzi „Nie” (inny zawód bez działalności – 00, Q14)')
+    if 'APK' not in ZAKUP_GABINET or 'gabinetu' not in ZAKUP_GABINET or re.search(r'APK|link|e-mail', ZAKUP_BEZ_DZIALALNOSCI) \
+            or 'bez działalności gospodarczej' not in ZAKUP_BEZ_DZIALALNOSCI:
+        e.append('ZAKUP_GABINET / ZAKUP_BEZ_DZIALALNOSCI: link do APK nie tylko przy OC gabinetu (CRM wariantu nie zna – 00, Q14 (7))')
     from oc_frazy import sprawdz   # noqa: E402 – zakazane frazy OC (plan 6.8, K7)
     for k, s in TEKSTY_BEZ_DZIALALNOSCI.items():
         if '  ' in s or NB in s or s != s.strip():

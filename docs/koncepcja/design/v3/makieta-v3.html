@@ -100,7 +100,7 @@
    "@id": "https://beautypolisa.eu/#agency",
    "name": "BeautyPolisa",
    "alternateName": "BeautyPolisa created by Aura Expert",
-   "description": "BeautyPolisa to portal informacyjny Aura Expert sp. z o.o., agenta ubezpieczeniowego, o ubezpieczeniach dla branży beauty – OC zawodowe (ERGO Hestia), Tax Protect (Colonnade), utrata dochodu, NNW dla dzieci, ubezpieczenia grupowe i opieka medyczna – który edukuje i umawia kontakt z doradcą; przy OC doradca wysyła e-mailem osobisty link do analizy potrzeb i wniosku w serwisie portal.beautypolisa.eu. Portal nie sprzedaje polis w koszyku, ale tam, gdzie istnieje zakup online, wskazuje go: NNW dla dzieci – na platformie ubezpieczyciela Colonnade, okresowa niezdolność do pracy – u Leadenhall Insurance S.A. (coverholder Lloyd’s).",
+   "description": "BeautyPolisa to portal informacyjny Aura Expert sp. z o.o., agenta ubezpieczeniowego, o ubezpieczeniach dla branży beauty – OC zawodowe (ERGO Hestia), Tax Protect (Colonnade), utrata dochodu, NNW dla dzieci, ubezpieczenia grupowe i opieka medyczna – który edukuje i umawia kontakt z doradcą; przy OC gabinetu doradca wysyła e-mailem osobisty link do analizy potrzeb i wniosku w serwisie portal.beautypolisa.eu. Portal nie sprzedaje polis w koszyku, ale tam, gdzie istnieje zakup online, wskazuje go: NNW dla dzieci – na platformie ubezpieczyciela Colonnade, okresowa niezdolność do pracy – u Leadenhall Insurance S.A. (coverholder Lloyd’s).",
    "url": "https://beautypolisa.eu/",
    "logo": {
     "@type": "ImageObject",
@@ -745,7 +745,7 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .bez-dz-cena{font-size:var(--text-sm);line-height:1.4;color:var(--color-navy)}
 .bez-dz-cena strong{font:600 1.35rem/1.2 var(--font-serif);font-variant-numeric:lining-nums}
 .bez-dz-opis{font-size:var(--text-xs);line-height:1.6}
-.bez-dz a{color:var(--color-navy);text-decoration:underline;text-decoration-color:var(--color-gold);text-decoration-thickness:1px;text-underline-offset:4px}
+.bez-dz a,#zab-wariant a{color:var(--color-navy);text-decoration:underline;text-decoration-color:var(--color-gold);text-decoration-thickness:1px;text-underline-offset:4px}
 @media (min-width:75em){
   #kalkulator .kroki-on > #kalk-dzialalnosc{grid-template-columns:minmax(0,1fr) minmax(0,11rem);gap:4px 16px;align-items:center}
   .kroki-on > #kalk-dzialalnosc > :is(legend,.krok-stan,.pole-brak){grid-column:1}
@@ -1606,7 +1606,10 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
 
 <main id="tresc">
 
-  <!-- PROLOG · hero: zdjęcie jako <img fetchpriority=high>; przybycie animuje tylko dekorację -->
+  <!-- PROLOG · hero: zdjęcie jako <img fetchpriority=high>; przybycie animuje tylko dekorację.
+       Q14 – poprawka po weryfikacji (21.12.2026): hero mówi o salonie („Twojego salonu”), więc liczby (dl.figures) to OC gabinetu
+       (data-gen oc-gabinet-od, oc-sumy-gabinet); wariant bez działalności gospodarczej (najniższa składka OC – od 350 zł) – w leadzie.
+       Wariant roboczy; czy hero ma mówić do całej branży (eyebrow, H1) – 00, Q14 (8), otwarte. -->
   <section class="scene scene--hero hero" aria-labelledby="hero-title">
     <div class="hero-media" aria-hidden="true"><picture><source media="(max-width:767px)" srcset="img/hero-salon-1024.webp"><img src="img/hero-salon.webp" width="2048" height="1152" alt="" fetchpriority="high" decoding="async"></picture></div>
     <div class="container">
@@ -1620,8 +1623,8 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         </div>
         <p class="hero-note">Do tego ochrona dla właściciela i&nbsp;zespołu&nbsp;– od Tax Protect po opiekę medyczną.</p>
         <dl class="figures">
-          <div><dt>Składka OC rocznie</dt><dd data-gen="oc-od">od 350&nbsp;zł</dd></div>
-          <div><dt>Sumy gwarancyjne</dt><dd data-gen="oc-sumy">50–300&nbsp;tys.&nbsp;zł</dd></div>
+          <div><dt>Składka OC gabinetu rocznie</dt><dd data-gen="oc-gabinet-od">od 400&nbsp;zł</dd></div>
+          <div><dt>Sumy gwarancyjne gabinetu</dt><dd data-gen="oc-sumy-gabinet">100–300&nbsp;tys.&nbsp;zł</dd></div>
           <div><dt>Taryfa programu</dt><dd>stała</dd></div>
         </dl>
       </div>
@@ -1736,6 +1739,9 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
               <div class="opt opt--center"><input type="radio" id="d-tak" name="dzialalnosc" value="tak"><label for="d-tak">Tak</label></div>
               <div class="opt opt--center"><input type="radio" id="d-nie" name="dzialalnosc" value="nie"><label for="d-nie">Nie</label></div>
             </div>
+            <script type="application/json" id="dzialalnosc-teksty">
+            {"brak":"Odpowiedz, czy prowadzisz działalność gospodarczą.","cta":"Najpierw odpowiedz, czy prowadzisz działalność gospodarczą","pole":"Odpowiedz „Tak” albo „Nie”.","profil":"Przy odpowiedzi „Nie” kalkulator nie pyta o rodzaj działalności."}
+            </script>
 <!-- /gen:kalk-dzialalnosc -->
             <div class="bez-dz" id="bez-dzialalnosci">
 <!-- gen:kalk-bez-dzialalnosci -->
@@ -1846,7 +1852,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                 <p class="ankieta-brak" id="ankieta-brak" hidden>Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję).</p>
                 <div class="ankieta-info" id="ankieta-info" hidden>
 <!-- gen:kalk-ankieta-info -->
-                  <p>Te zabiegi wymagają ankiety ERGO&nbsp;Hestii. Wypełnisz ją pod osobistym linkiem od doradcy, razem z&nbsp;analizą potrzeb (APK) i&nbsp;wnioskiem. Dołączysz dokumenty:</p>
+                  <p>Te zabiegi wymagają ankiety ERGO&nbsp;Hestii. <span id="ankieta-info-link">Wypełnisz ją pod osobistym linkiem od doradcy, razem z&nbsp;analizą potrzeb (APK) i&nbsp;wnioskiem.</span> Dołączysz dokumenty:</p>
                   <ul>
                     <li>Dyplom kosmetologa dla każdej osoby&nbsp;– tylko dyplom ukończenia studiów licencjackich lub magisterskich (kierunek kosmetologia). Świadectwa kursów i&nbsp;szkół policealnych nie są dyplomem.</li>
                     <li>Certyfikat ze szkolenia z&nbsp;każdego zabiegu, który wykonuje dana osoba&nbsp;– szkolenie ukończone co najmniej 12&nbsp;miesięcy przed początkiem ochrony.</li>
@@ -1860,11 +1866,12 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
               </div>
             </div>
           </fieldset>
-          <a class="calc-peek" href="#wynik" tabindex="-1" aria-hidden="true" data-state="empty"><span>Składka roczna</span><strong id="calc-peek-cena">Zaznacz rodzaj działalności.</strong></a>
+          <a class="calc-peek" href="#wynik" tabindex="-1" aria-hidden="true" data-state="empty"><span>Składka roczna</span><strong id="calc-peek-cena">Odpowiedz, czy prowadzisz działalność gospodarczą.</strong></a>
         </div>
         <!-- Panel wyniku: stany funkcji OcSkladka.skladkaOc – brak (rodzaje / osoby / suma: podpowiedź, przycisk nieaktywny), kwota (z groszami,
-             „rocznie”, opis wyliczenia jak w CRM), indywidualna (zabiegi wymagające ankiety albo więcej niż 8 osób). Wartość startowa bez JS:
-             brak rodzaju działalności – bez kwoty wybranej za klienta. -->
+             „rocznie”, opis wyliczenia jak w CRM), indywidualna (zabiegi wymagające ankiety albo więcej niż 8 osób). Wartość startowa (bez JS
+             i ze skryptem bez odpowiedzi): brak odpowiedzi na pierwsze pytanie (Q14, poprawka po weryfikacji – oc_taryfa BRAK_DZIALALNOSC,
+             asercja w gen_kalkulator_dane.py) – bez kwoty wybranej za klienta. -->
         <div class="result" id="wynik" data-state="empty">
           <div class="result-row" id="taryfa-blok" hidden>
             <p class="label">Taryfa</p>
@@ -1872,7 +1879,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           </div>
           <hr class="rule">
           <p class="label">Składka roczna</p>
-          <p class="price"><strong id="cena">Zaznacz rodzaj działalności.</strong><span id="cena-dop"></span></p>
+          <p class="price"><strong id="cena">Odpowiedz, czy prowadzisz działalność gospodarczą.</strong><span id="cena-dop"></span></p>
           <!-- przewodnik po krokach: „Krok N z M: …” pod polem wyniku, dopóki brakuje kroku (wypełnia skrypt; bez JS ukryte) -->
           <p class="result-krok" id="wynik-krok" hidden></p>
           <p class="price-opis" id="cena-opis" hidden></p>
@@ -1882,7 +1889,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                (brief do-crm/2026-12-21-Q14-…: zgłoszenie z zadaniem dla opiekuna, bez APK gabinetu), więc tylko kontakt doradcy. Bez JS – tekst gabinetu. -->
           <div class="next">
             <p class="label">Co dalej?</p>
-            <p id="co-dalej">Doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. We wniosku podasz m.in.&nbsp;NIP, REGON, szkodowość z&nbsp;ostatnich 3&nbsp;lat i&nbsp;kwalifikacje zespołu.</p>
+            <p id="co-dalej">Przy OC gabinetu doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. We wniosku podasz m.in.&nbsp;NIP, REGON, szkodowość z&nbsp;ostatnich 3&nbsp;lat i&nbsp;kwalifikacje zespołu.</p>
             <p id="co-dalej-bez" hidden>Doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek.</p>
           </div>
           <p class="note" id="calc-note">Stała taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. Przy działalności gospodarczej składka zależy od rodzaju działalności, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
@@ -2111,9 +2118,9 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       <div class="how glass glass--dark">
         <span class="how-line" aria-hidden="true"></span>
         <ol class="steps">
-          <li class="step rv-rise"><span class="numeral" aria-hidden="true">1</span><h3>Oblicz składkę</h3><p>Wybierz ubezpieczenie: OC&nbsp;– rodzaj działalności, liczbę osób i&nbsp;<a class="bp-termin" href="slownik.html#haslo-suma-gwarancyjna" data-termin="suma-gwarancyjna">sumę gwarancyjną</a>, Tax Protect&nbsp;– przychody, sumę i&nbsp;liczbę sporów w&nbsp;roku. Składkę z&nbsp;<a class="bp-termin" href="slownik.html#haslo-stala-taryfa" data-termin="stala-taryfa">taryfy</a> widzisz od razu, bez logowania.</p></li>
-          <li class="step rv-rise"><span class="numeral" aria-hidden="true">2</span><h3>Zostaw kontakt</h3><p>Wynik kalkulatora trafi do doradcy razem ze zgłoszeniem. Przy OC doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. Przy utracie dochodu doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą. NNW dla dzieci kupisz także online na platformie Colonnade. Grupowe ERGO: wniosek dla salonu na ergo.auraexpert.pl albo kalkulator ERGO&nbsp;Razem na ergo.beautypolisa.eu. Przy pozostałych ubezpieczeniach doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek.</p></li>
-          <li class="step rv-rise"><span class="numeral" aria-hidden="true">3</span><h3>Podpisz i&nbsp;odbierz polisę</h3><p>Przy OC pod linkiem wypełniasz analizę potrzeb i&nbsp;wniosek, a&nbsp;potem je podpisujesz. Link zawsze prowadzi do portal.beautypolisa.eu, jest osobisty i&nbsp;ma datę ważności&nbsp;– nie przekazuj go innym. Z&nbsp;polisą masz konto w&nbsp;Strefie Klienta&nbsp;– polisy i&nbsp;dokumenty, „Dam&nbsp;pracę” i&nbsp;Szkolenia.</p></li>
+          <li class="step rv-rise"><span class="numeral" aria-hidden="true">1</span><h3>Oblicz składkę</h3><p>Wybierz ubezpieczenie: OC&nbsp;– najpierw odpowiedź, czy prowadzisz działalność gospodarczą, a&nbsp;przy działalności rodzaj działalności, liczbę osób i&nbsp;<a class="bp-termin" href="slownik.html#haslo-suma-gwarancyjna" data-termin="suma-gwarancyjna">sumę gwarancyjną</a>, Tax Protect&nbsp;– przychody, sumę i&nbsp;liczbę sporów w&nbsp;roku. Składkę z&nbsp;<a class="bp-termin" href="slownik.html#haslo-stala-taryfa" data-termin="stala-taryfa">taryfy</a> widzisz od razu, bez logowania.</p></li>
+          <li class="step rv-rise"><span class="numeral" aria-hidden="true">2</span><h3>Zostaw kontakt</h3><p>Wynik kalkulatora trafi do doradcy razem ze zgłoszeniem. Przy OC gabinetu (działalność gospodarcza) doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. Przy utracie dochodu doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą. NNW dla dzieci kupisz także online na platformie Colonnade. Grupowe ERGO: wniosek dla salonu na ergo.auraexpert.pl albo kalkulator ERGO&nbsp;Razem na ergo.beautypolisa.eu. W&nbsp;wariancie OC bez działalności gospodarczej i&nbsp;przy pozostałych ubezpieczeniach doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek.</p></li>
+          <li class="step rv-rise"><span class="numeral" aria-hidden="true">3</span><h3>Podpisz i&nbsp;odbierz polisę</h3><p>Przy OC gabinetu pod linkiem wypełniasz analizę potrzeb i&nbsp;wniosek, a&nbsp;potem je podpisujesz. Link zawsze prowadzi do portal.beautypolisa.eu, jest osobisty i&nbsp;ma datę ważności&nbsp;– nie przekazuj go innym. Z&nbsp;polisą masz konto w&nbsp;Strefie Klienta&nbsp;– polisy i&nbsp;dokumenty, „Dam&nbsp;pracę” i&nbsp;Szkolenia.</p></li>
         </ol>
         <div class="feats">
           <div class="feat rv-rise"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-w-zakresie"/></svg><div><strong>Stała taryfa programu</strong><p>Składka zależy od rodzaju działalności gabinetu.</p></div></div>
@@ -2222,7 +2229,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <li><strong>Zgłoś szkodę niezwłocznie</strong>&nbsp;– przez BeautyPolisa, która przekaże zgłoszenie do ERGO&nbsp;Hestii, albo bezpośrednio u&nbsp;ubezpieczyciela. Terminy określają warunki ubezpieczenia programu.</li>
             <li><strong>Przekaż komplet dokumentów</strong>&nbsp;– numer polisy, roszczenie klienta, dokumentację zabiegu i&nbsp;korespondencję z&nbsp;klientem.</li>
           </ol></details>
-        <details><summary>Od czego zależy składka OC?</summary><p>Przy działalności gospodarczej&nbsp;– od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100, 200 albo 300&nbsp;tys.&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Bez działalności gospodarczej (wariant dla kosmetyczek/kosmetologów) składka jest jedna: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>, a&nbsp;klauzula ochrony prawnej kosztuje tyle samo. Kwoty wynikają ze stałej taryfy programu&nbsp;– pełną taryfę znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>.</p></details>
+        <details><summary>Od czego zależy składka OC?</summary><p>Przy działalności gospodarczej&nbsp;– od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100, 200 albo 300&nbsp;tys.&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Bez działalności gospodarczej (wariant dla kosmetyczek/kosmetologów) składka jest jedna: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>. <span data-gen="bd-ochrona">Możesz dokupić klauzulę ochrony prawnej&nbsp;– taką samą jak w&nbsp;OC gabinetu: +92&nbsp;zł rocznie, razem 442&nbsp;zł.</span> Kwoty wynikają ze stałej taryfy programu&nbsp;– pełną taryfę znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>.</p></details>
         <details><summary>Jak sprawdzić, czy mój zabieg jest na liście programu?</summary><p>Wpisz nazwę zabiegu w&nbsp;wyszukiwarce w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a>&nbsp;– zobaczysz, na której liście programu jest zabieg. Lista nr&nbsp;1 (gabinety kosmetyczne i&nbsp;fryzjerskie) ma <span data-gen="liczba-lista-1">49</span>&nbsp;pozycji, lista nr&nbsp;2 (gabinety kosmetyczne i&nbsp;kosmetologiczne)&nbsp;– <span data-gen="liczba-lista-2">63</span>, lista nr&nbsp;3 (podologia)&nbsp;– <span data-gen="liczba-lista-3">41</span>; część zabiegów jest na listach nr&nbsp;1 i&nbsp;2. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. <!-- gen:faq-zasada-listy -->
 Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Rodzaje z&nbsp;kilku list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na jednej liście, a&nbsp;część wyłącznie na innej (np. nr&nbsp;1 i&nbsp;nr&nbsp;2)&nbsp;– wtedy obowiązuje taryfa pełna.
 <!-- /gen:faq-zasada-listy --> Zabieg z&nbsp;listy nr&nbsp;3 wymaga rodzaju działalności „Gabinet podologiczny”&nbsp;– taryfa pełna. Wszystkie pozycje w&nbsp;brzmieniu z&nbsp;załączników do programu znajdziesz na <a href="oc-beauty.html#zabiegi">liście zabiegów na stronie OC</a>. Zabiegi wymagające ankiety ERGO&nbsp;Hestii podlegają ocenie ubezpieczyciela. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu. Nie ma Twojego zabiegu na liście? <a href="#kontakt">Zapytaj doradcę</a>.</p></details>
@@ -2235,7 +2242,7 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
 <!-- /gen:faq-ankieta-dokumenty -->
 </details>
         <details id="faq-ochrona-prawna"><summary>Co obejmuje ochrona prawna za 92&nbsp;zł?</summary><p>To rozszerzenie OC o&nbsp;koszty obrony Twoich praw przed sądami polskimi, gdy jesteś pozwanym, podejrzanym lub oskarżonym, także w&nbsp;postępowaniu dyscyplinarnym. Postępowanie musi być wszczęte w&nbsp;okresie ubezpieczenia i&nbsp;dotyczyć Twoich czynności zawodowych objętych umową. Adwokata lub radcę prawnego wybierasz samodzielnie. Ubezpieczyciel zwraca koszty jednego pełnomocnika do wysokości stawek minimalnych z&nbsp;przepisów o&nbsp;wynagrodzeniu adwokatów i&nbsp;radców prawnych, a&nbsp;górną granicą zwrotu jest suma ubezpieczenia wskazana w&nbsp;umowie. Klauzula ma wyłączenia, np. postępowania z&nbsp;zakresu prawa pracy i&nbsp;prawa podatkowego. W&nbsp;sprawach karnych dotyczy tylko czynów, za których nieumyślne popełnienie grozi kara. Jeśli sąd prawomocnie stwierdzi winę umyślną, ubezpieczyciel może żądać zwrotu wypłaconych kwot. O&nbsp;wszczęciu postępowania albo jego bezpośredniej groźbie zawiadom ubezpieczyciela niezwłocznie. Przeczytaj <a href="oc-beauty.html#ochrona-prawna" data-klauzula>pełną treść klauzuli</a>.</p></details>
-        <details><summary>Jakie dane i&nbsp;dokumenty przygotować do wniosku?</summary><p>We wniosku pod osobistym linkiem podasz m.in.&nbsp;NIP i&nbsp;REGON, datę rozpoczęcia działalności, liczbę osób wykonujących zabiegi, informację o&nbsp;szkodach z&nbsp;ostatnich 3&nbsp;lat, zabiegi wymagające ankiety ERGO&nbsp;Hestii (jeśli je wykonujesz), formularze zgody na zabieg i&nbsp;informacje o&nbsp;kwalifikacjach zespołu. W&nbsp;formularzu kontaktowym ich nie podajesz.</p></details>
+        <details><summary>Jakie dane i&nbsp;dokumenty przygotować do wniosku?</summary><p>Przy OC gabinetu (działalność gospodarcza) we wniosku pod osobistym linkiem podasz m.in.&nbsp;NIP i&nbsp;REGON, datę rozpoczęcia działalności, liczbę osób wykonujących zabiegi, informację o&nbsp;szkodach z&nbsp;ostatnich 3&nbsp;lat, zabiegi wymagające ankiety ERGO&nbsp;Hestii (jeśli je wykonujesz), formularze zgody na zabieg i&nbsp;informacje o&nbsp;kwalifikacjach zespołu. W&nbsp;wariancie bez działalności gospodarczej doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek. W&nbsp;formularzu kontaktowym tych danych nie podajesz.</p></details>
         <details><summary>Co, jeśli zabiegi wykonuje więcej niż 8&nbsp;osób?</summary><p>Gdy zabiegi wykonuje więcej niż 8&nbsp;osób (łącznie z&nbsp;Tobą), ubezpieczyciel wycenia składkę indywidualnie. Zostaw kontakt, a&nbsp;doradca przygotuje wycenę.</p></details>
         <details><summary>Kto obsługuje polisę?</summary><p>Program OC dla branży beauty działa z&nbsp;ERGO&nbsp;Hestią we współpracy z&nbsp;Fundacją Beauty Razem. Prowadzi go Aura&nbsp;Expert sp.&nbsp;z&nbsp;o.o. z&nbsp;Warszawy&nbsp;– agent ubezpieczeniowy wpisany do Rejestru Pośredników Ubezpieczeniowych pod numerem&nbsp;11229690/A: doradca pomaga dobrać zakres, przygotowuje dokumenty i&nbsp;wspiera przy zgłoszeniu szkody.</p></details>
         <details><summary>Czy po zakończeniu polisy salon zachowa konto?</summary><p>Tak. Konto w&nbsp;<a href="strefa/logowanie.html">Strefie Klienta</a> zostaje także po zakończeniu ochrony: wygasłe polisy trafiają do archiwum, a&nbsp;„Dam&nbsp;pracę” i&nbsp;Szkolenia pozostają dostępne.</p></details>
@@ -2309,7 +2316,7 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
           <p class="lead-blad" id="lead-blad" role="alert"></p>
           <!-- notka „co dalej” zależna od tematu (skrypt podmienia tekst wg wzorca z sekcji Jak to działa); bez JS – obie wersje.
                Po wysłaniu NIGDY nie przekierowujemy na /w/<kod> – osobisty link wysyła wyłącznie CRM e-mailem na adres ze sprawy. -->
-          <p class="lead-next" id="lead-next">Przy OC doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. Przy utracie dochodu doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą. NNW dla dzieci kupisz także online na platformie Colonnade. Grupowe ERGO: wniosek dla salonu na ergo.auraexpert.pl albo kalkulator ERGO&nbsp;Razem na ergo.beautypolisa.eu. Przy pozostałych ubezpieczeniach doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek.</p>
+          <p class="lead-next" id="lead-next">Przy OC gabinetu (działalność gospodarcza) doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. Przy utracie dochodu doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą. NNW dla dzieci kupisz także online na platformie Colonnade. Grupowe ERGO: wniosek dla salonu na ergo.auraexpert.pl albo kalkulator ERGO&nbsp;Razem na ergo.beautypolisa.eu. W&nbsp;wariancie OC bez działalności gospodarczej i&nbsp;przy pozostałych ubezpieczeniach doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek.</p>
           <p class="lead-notice">Administratorem danych jest Aura&nbsp;Expert sp.&nbsp;z&nbsp;o.o. Dane z&nbsp;formularza przetwarzamy, aby odpowiedzieć na Twoje zapytanie (art.&nbsp;6 ust.&nbsp;1 lit.&nbsp;b RODO). Kontakt z&nbsp;inspektorem ochrony danych: <a href="mailto:iod@auraexpert.pl">iod@auraexpert.pl</a>. Pełna informacja: <a href="/rodo">polityka prywatności</a>; informacje o&nbsp;agencie ubezpieczeniowym: <a href="/dokumenty">dokumenty</a>.</p>
         </form>
         <p class="lead-status" id="lead-status" role="status" tabindex="-1"></p>
@@ -2966,16 +2973,25 @@ function przewodnikKrokow(cfg){
   var cta=el('cta-oferta'), status=el('calc-status'), peekEl=form.querySelector('.calc-peek'), prevPrice=null, wynik=null;
   var ank=el('ankieta'), ankPoz=el('ankieta-pozycje'), ankBrak=el('ankieta-brak'), ankInfo=el('ankieta-info'), podEl=el('zab-podpowiedz');
   var bezDz=el('bez-dzialalnosci'), wariantEl=el('zab-wariant');
+  /* Q14 – poprawki po weryfikacji: teksty przy pierwszym pytaniu (script#dzialalnosc-teksty w bloku gen:kalk-dzialalnosc –
+     oc_taryfa.TEKSTY_BEZ_DZIALALNOSCI): brak – pole wyniku, cta – przycisk, pole – komunikat przy polu (bez odpowiedzi, gdy bieżącym
+     krokiem jest pytanie), profil – kafelek „Dla kogo” przy „Nie”; bez danych – zachowanie sprzed poprawki */
+  var TD={};try{TD=JSON.parse(el('dzialalnosc-teksty').textContent)||{}}catch(err){}
   var RODZAJ={}, OSOBY={};
   T.rodzaje_gabinetu.forEach(function(r){RODZAJ[r.klucz]=r.nazwa});
   T.liczba_osob.forEach(function(o){OSOBY[o.klucz]=o.nazwa});
   var CTA_BRAK={rodzaje:'Najpierw zaznacz rodzaj działalności',osoby:'Najpierw podaj liczbę osób',suma:'Najpierw wybierz sumę gwarancyjną',
-    ankieta:'Najpierw zaznacz zabiegi wymagające ankiety'};
+    ankieta:'Najpierw zaznacz zabiegi wymagające ankiety',dzialalnosc:TD.cta};
   /* komunikat braku przy polu (raport 16, 3.3; przewodnikKrokow.brakPrzyPolu): po kliknięciu nieaktywnego przycisku akapit .pole-brak
      w fieldsecie z brakiem – powiązany z polami grupy (aria-describedby, jak #ankieta-brak); znika, gdy pole jest uzupełnione */
   var POLE_BRAK={rodzaje:['kalk-rodzaje','Zaznacz rodzaj działalności – co najmniej jeden.'],osoby:['kalk-osoby','Zaznacz liczbę osób wykonujących zabiegi.'],
     suma:['kalk-sumy','Wybierz sumę gwarancyjną.']};
+  if(TD.pole)POLE_BRAK.dzialalnosc=['kalk-dzialalnosc',TD.pole];
   function brakPrzyPolu(pole,pokaz){var d=POLE_BRAK[pole];if(d)P.brakPrzyPolu(d[0],d[1],pokaz)}
+  /* brakujące pole w stanie „brak” (null w innych stanach): pole z OcSkladka (rodzaje → osoby → suma), a bez odpowiedzi na pierwsze
+     pytanie przy bieżącym kroku 1 (ścieżka gabinetu się nie zaczęła) – 'dzialalnosc' (Q14, poprawka po weryfikacji: pole wyniku,
+     przycisk i fokus po kliknięciu wskazują pytanie, jak przewodnik; wynik OcSkladka i dawne odnośniki z polami gabinetu bez zmian) */
+  var brakP=null;
   /* Przewodnik po krokach (uwaga zleceniodawcy 16.11.2026; wspólny kod – przewodnikKrokow wyżej): od 21.12.2026 (Q14) 1 działalność
      gospodarcza → 2 rodzaj działalności → 3 liczba osób → 4 suma gwarancyjna (zakres dodatkowy – opcjonalnie, bez kroku). Bieżący krok = pierwszy brakujący (kolejność dowolna, nic nie
      jest blokowane). Wskazówka pod polem wyniku (#wynik-krok) i na pasku ceny na telefonie. Komunikat #calc-status z numerem kroku –
@@ -2997,9 +3013,9 @@ function przewodnikKrokow(cfg){
   /* komunikat #calc-status (przewodnikKrokow.ogloszenie): tylko gdy zmienia się krok albo treść wyniku (kwota, powód, braki) – ponowny
      klik bez zmiany nic nie ogłasza; numer kroku przy zmianie kroku (np. „Krok 3 z 4. Podaj liczbę osób…”). Brak jako treść kroku
      („Krok N z 4. Zaznacz …”) tylko wtedy, gdy brakujące pole jest bieżącym krokiem; przy bieżącym kroku 1 (pytanie o działalność, Q14)
-     – brak, potem krok („Zaznacz rodzaj działalności. Krok 1 z 4: odpowiedz „Tak” albo „Nie”.”) */
+     brakiem jest pytanie (brakP 'dzialalnosc' – poprawka po weryfikacji): „Krok 1 z 4. Odpowiedz, czy prowadzisz działalność gospodarczą.” */
   function ogloszenie(k,silent){
-    var b=wynik.stan==='brak'&&!!POLE_BRAK[wynik.pole]&&POLE_BRAK[wynik.pole][0]===P.terazFs();
+    var b=!!brakP&&!!POLE_BRAK[brakP]&&POLE_BRAK[brakP][0]===P.terazFs();
     P.ogloszenie(k.nr,summary(),b,silent);
   }
   /* twarde spacje: po jednoliterowych wyrazach (dwa przebiegi – także kilka z rzędu, np. „i w”) i między liczbą a „osób”/„zł”;
@@ -3033,7 +3049,7 @@ function przewodnikKrokow(cfg){
     var r=wynik, t, tar=r&&r.wariantOc?'Taryfa: '+r.nazwa+'. ':'';if(!r)return '';
     t=r.stan==='kwota'?'Taryfa: '+r.nazwa+'. Składka roczna: '+O.formatKwota(r.kwota)+'.'
       :r.stan==='indywidualna'?tar+'Składka do indywidualnej wyceny – '+r.powod+'.'
-      :r.stan==='poza_wariantem'?tar+pozaTekst(r)+' – bez kwoty.':r.komunikat;
+      :r.stan==='poza_wariantem'?tar+pozaTekst(r)+' – bez kwoty.':brakP==='dzialalnosc'?TD.brak:r.komunikat;
     if(ank&&ank.checked&&ankBrak&&!zaznaczone('ankieta').length)t+=' '+ankBrak.textContent;
     return t;
   }
@@ -3061,6 +3077,9 @@ function przewodnikKrokow(cfg){
     if(ankPoz)ankPoz.hidden=!on;
     if(ankBrak)ankBrak.hidden=!(on&&!n);
     if(ankInfo)ankInfo.hidden=!(on&&n);
+    /* Q14 – poprawka po weryfikacji: zdanie o osobistym linku (APK i wniosek) w nocie a–h tylko w ścieżce gabinetu – CRM wariantu nie zna
+       (00 Q14 (7)); w wariancie zostaje zdanie o ankiecie i dokumenty */
+    var lk=el('ankieta-info-link');if(lk)lk.hidden=wartosc('dzialalnosc')==='nie';
     /* widoczny komunikat braku jest opisem pola „Wykonuję…” (czytnik ekranu odczyta go przy polu) */
     if(on&&!n)ank.setAttribute('aria-describedby','ankieta-brak');else ank.removeAttribute('aria-describedby');
   }
@@ -3095,11 +3114,15 @@ function przewodnikKrokow(cfg){
      zdania z opisu wariantu (#bez-dzialalnosci – oc_taryfa.py). W ścieżce gabinetu – pusty. */
   function txt(id){var e=el(id);return e?e.textContent.replace(/[ \t\r\n]+/g,' ').trim():''}   /* twarde spacje z HTML zostają */
   function pozaTekst(r){return r.poza&&r.poza.length>1?'Zabiegi spoza wariantu':'Zabieg spoza wariantu'}
+  /* przy zabiegu z listy nr 3 odesłanie do doradcy z odnośnikiem do formularza (kopia #bez-dz-doradca – a[data-produkt="oc-beauty"],
+     temat OC; poprawka po weryfikacji: na telefonie notka stoi daleko od przycisku wyniku) */
   function wariantPodpowiedz(odp){
     if(!wariantEl)return;
-    var t='';
-    if(odp.dzialalnosc==='nie'&&wybrane.length)t=O.zakresBezDzialalnosci(wybrane,T).poza.length?txt('bez-dz-lista-3')+' '+txt('bez-dz-doradca'):txt('bez-dz-listy');
-    if(wariantEl.textContent!==t)wariantEl.textContent=t;
+    var t='', dor=el('bez-dz-doradca'), poza=false;
+    if(odp.dzialalnosc==='nie'&&wybrane.length){poza=!!O.zakresBezDzialalnosci(wybrane,T).poza.length;t=poza?txt('bez-dz-lista-3')+' '+(dor?dor.textContent:''):txt('bez-dz-listy')}
+    if(wariantEl.textContent===t)return;
+    wariantEl.textContent=poza?txt('bez-dz-lista-3')+' ':t;
+    if(poza&&dor)[].forEach.call(dor.childNodes,function(n){wariantEl.appendChild(n.cloneNode(true))});
   }
   /* Q14: ścieżka gabinetu albo „Nie” – widoczność pól gabinetu i tekstów o rodzaju działalności (podpowiedź list, opis wyszukiwarki
      z komunikatem CRM o zabiegach z innej listy), opis wariantu, „Co dalej?”; opis pola wyszukiwarki – zakres list wariantu */
@@ -3112,9 +3135,10 @@ function przewodnikKrokow(cfg){
   }
   function licz(silent){
     var odp=odpowiedzi(), nie=odp.dzialalnosc==='nie', r=O.skladkaOc(odp,T), w=el('wynik'), opis='';
-    wynik=r;sciezka(nie);ankietaUi();if(!nie)kafelki(odp);podpowiedz();
+    wynik=r;brakP=r.stan!=='brak'?null:!KROKI[0].jest(odp)&&TD.brak?'dzialalnosc':r.pole;
+    sciezka(nie);ankietaUi();if(!nie)kafelki(odp);podpowiedz();
     el('taryfa-blok').hidden=!r.nazwa;tekstWbr(el('taryfa'),tw(r.nazwa||''));
-    Object.keys(POLE_BRAK).forEach(function(k){if(r.pole!==k)brakPrzyPolu(k,false)});
+    Object.keys(POLE_BRAK).forEach(function(k){if(brakP!==k)brakPrzyPolu(k,false)});
     if(r.stan==='kwota'){
       /* Q14: w wariancie nazwa stoi już w wierszu „Taryfa” – opis wyliczenia bez niej („Suma 50 tys. zł: 350 zł, +92 zł ochrona prawna”) */
       var op=r.wariantOc&&r.opis.indexOf(r.nazwa+', ')===0?r.opis.slice(r.nazwa.length+2):r.opis;
@@ -3127,15 +3151,18 @@ function przewodnikKrokow(cfg){
     }else if(r.stan==='poza_wariantem'){
       /* Q14: zabieg z listy nr 3 w wariancie bez działalności – bez kwoty; zgłoszenie idzie do doradcy (lead z wynikiem „poza wariantem”) */
       w.dataset.state='outside';el('cena').textContent=pozaTekst(r);el('cena-dop').textContent='';
-      opis=tw(txt('bez-dz-lista-3')+' '+txt('bez-dz-doradca'));
+      /* odesłanie do doradcy – przycisk „Zapytaj doradcę” tuż pod opisem (poprawka po weryfikacji: bez wezwania zwykłym tekstem) */
+      opis=tw(txt('bez-dz-lista-3'));
       cta.removeAttribute('aria-disabled');cta.textContent='Zapytaj doradcę';
     }else{
-      w.dataset.state='empty';el('cena').textContent=r.komunikat;el('cena-dop').textContent='';
-      cta.setAttribute('aria-disabled','true');cta.textContent=CTA_BRAK[r.pole];
+      w.dataset.state='empty';el('cena').textContent=brakP==='dzialalnosc'?TD.brak:r.komunikat;el('cena-dop').textContent='';
+      cta.setAttribute('aria-disabled','true');cta.textContent=CTA_BRAK[brakP];
     }
     if(r.stan!=='brak'&&ankietaBezPozycji()){cta.setAttribute('aria-disabled','true');cta.textContent=CTA_BRAK.ankieta}
     var o=el('cena-opis');o.textContent=opis;o.hidden=!opis;
-    el('calc-ankieta').hidden=r.powodKlucz!=='ankieta';
+    /* nota o ankiecie z linkiem do APK – tylko w ścieżce gabinetu (wariant bez działalności: CRM go nie zna, bez APK – 00 Q14 (7);
+       zakres a–h wariantu podaje #bez-dz-ankieta) */
+    el('calc-ankieta').hidden=r.powodKlucz!=='ankieta'||!!r.wariantOc;
     var k=P.stan(odp);
     peek(k.nr);
     var now=el('cena').textContent;if(prevPrice!==null&&now!==prevPrice)tick();prevPrice=now;
@@ -3144,7 +3171,8 @@ function przewodnikKrokow(cfg){
   }
   /* pierwsze brakujące pole (fokus po kliknięciu nieaktywnego przycisku); przy „Wykonuję…” bez pozycji – pozycja a) */
   function poleBraku(){
-    var p=wynik&&wynik.pole;
+    var p=brakP;
+    if(p==='dzialalnosc')return el('d-tak');
     if(p==='rodzaje')return el('r-'+T.rodzaje_gabinetu[0].klucz);
     if(p==='osoby')return el('o-1-5');
     if(p==='suma')return el('s-'+T.sumy[0]);
@@ -3233,7 +3261,7 @@ function przewodnikKrokow(cfg){
   form.addEventListener('submit',function(e){e.preventDefault()});
   /* stan „brak”: przycisk nie prowadzi dalej, fokus na pierwsze brakujące pole */
   cta.addEventListener('click',function(e){
-    if(cta.getAttribute('aria-disabled')==='true'){e.preventDefault();if(wynik&&wynik.pole)brakPrzyPolu(wynik.pole,true);var p=poleBraku();if(p)p.focus();return}
+    if(cta.getAttribute('aria-disabled')==='true'){e.preventDefault();if(brakP)brakPrzyPolu(brakP,true);var p=poleBraku();if(p)p.focus();return}
     var out=el('kontakt-wynik');if(out)out.dataset.powiazany='oc-beauty';
     doFormularza(false);
   });
@@ -3242,11 +3270,13 @@ function przewodnikKrokow(cfg){
     a.addEventListener('click',function(e){
       var k=a.getAttribute('data-rodzaj'), cb=el('r-'+k);if(!cb)return;
       /* Q14: po odpowiedzi „Nie” rodzaje działalności są ukryte – kafelek nie zaznacza ukrytego pola (nie zmienia wyniku ani leadu),
-         tylko prowadzi do pytania o działalność (fokus na zaznaczonej odpowiedzi) i mówi, gdzie są rodzaje działalności */
+         tylko prowadzi do pytania o działalność (fokus na zaznaczonej odpowiedzi). Komunikat neutralny (poprawka po weryfikacji): bez
+         wskazywania odpowiedzi „Tak” – inny zawód bez działalności jest nierozstrzygnięty (00, Q14) – zdanie TD.profil i odesłanie do
+         doradcy z opisu wariantu (#bez-dz-doradca; oba z oc_taryfa.py) */
       if(wartosc('dzialalnosc')==='nie'){
         e.preventDefault();
         el('kalk-dzialalnosc').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-        say('Wybrano profil: '+a.querySelector('strong').textContent+'. '+tw('Rodzaj działalności „'+RODZAJ[k]+'” zaznaczysz po odpowiedzi „Tak” na pytanie „Prowadzisz działalność gospodarczą?”.'));
+        say('Wybrano profil: '+a.querySelector('strong').textContent+'. '+(TD.profil?TD.profil+' ':'')+txt('bez-dz-doradca'));
         setTimeout(function(){el('d-nie').focus({preventScroll:true})},0);
         return;
       }
@@ -3749,6 +3779,9 @@ function przewodnikKrokow(cfg){
   /* „co dalej” wg wzorca ścieżki zakupu: link APK + wniosek tylko dla OC (pkt 0 ustaleń 12.11.2026), pozostałe – kontakt doradcy */
   var next=document.getElementById('lead-next'), nextAll=next?next.textContent:'';
   var NEXT_OC='Doradca Aura Expert prześle Ci e-\u2060mail z osobistym linkiem do analizy potrzeb (APK) i wniosku w serwisie portal.beautypolisa.eu.';
+  /* Q14 – poprawka po weryfikacji: temat OC bez wyniku kalkulatora – nie wiadomo, czy to OC gabinetu: link do APK tylko przy OC gabinetu,
+     w wariancie bez działalności gospodarczej – kontakt doradcy (oc_taryfa: zakup_gabinet, zakup_bez) */
+  var NEXT_OC_OBA='Przy OC gabinetu (działalność gospodarcza) doradca Aura Expert prześle Ci e-\u2060mail z osobistym linkiem do analizy potrzeb (APK) i wniosku w serwisie portal.beautypolisa.eu. W wariancie bez działalności gospodarczej doradca Aura Expert skontaktuje się z Tobą i poprowadzi wniosek.';
   var NEXT_UD='Doradca Aura Expert skontaktuje się z Tobą.';
   var NEXT_INNE='Doradca Aura Expert skontaktuje się z Tobą i poprowadzi wniosek.';
   var NEXT_GR=NEXT_INNE+' Wniosek dla salonu złożysz też na ergo.auraexpert.pl, a ERGO Razem policzysz w kalkulatorze na ergo.beautypolisa.eu.';
@@ -3756,7 +3789,8 @@ function przewodnikKrokow(cfg){
   /* Q14: zgłoszenie z wynikiem wariantu bez działalności gospodarczej (#kontakt-wynik z data-wariant="bez_dzialalnosci") – CRM wariantu
      jeszcze nie zna (brief do-crm/2026-12-21-Q14-…: zadanie dla opiekuna, bez APK gabinetu), więc bez linku do APK – kontakt doradcy */
   function bezDzialalnosci(){return !!(wynik&&wynik.dataset.produkt==='oc-beauty'&&wynik.dataset.wariant==='bez_dzialalnosci')}
-  function nextFor(v){return v==='oc-beauty'?(bezDzialalnosci()?NEXT_INNE:NEXT_OC):v==='utrata-dochodu'?NEXT_UD:v==='grupowe-ergo'?NEXT_GR:v==='nnw-dzieci'?NEXT_NNW:NEXT_INNE}
+  function gabinetOc(){return !!(wynik&&wynik.dataset.produkt==='oc-beauty'&&wynik.dataset.wariant==='gabinet')}
+  function nextFor(v){return v==='oc-beauty'?(bezDzialalnosci()?NEXT_INNE:gabinetOc()?NEXT_OC:NEXT_OC_OBA):v==='utrata-dochodu'?NEXT_UD:v==='grupowe-ergo'?NEXT_GR:v==='nnw-dzieci'?NEXT_NNW:NEXT_INNE}
   /* pola kalkulatora wysyłane tylko z produktem, którego dotyczą, i tylko po przycisku kalkulatora (#kontakt-wynik z data-produkt
      tego produktu); bez tego lead idzie bez danych kalkulatora (02: LeadInput.calc / taxCalc opcjonalne). Zdanie z wynikiem
      widoczne tylko przy tym produkcie. */

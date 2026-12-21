@@ -707,7 +707,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
    "@id": "https://beautypolisa.eu/#agency",
    "name": "BeautyPolisa",
    "alternateName": "BeautyPolisa created by Aura Expert",
-   "description": "BeautyPolisa to portal informacyjny Aura Expert sp. z o.o., agenta ubezpieczeniowego, o ubezpieczeniach dla branży beauty – OC zawodowe (ERGO Hestia), Tax Protect (Colonnade), utrata dochodu, NNW dla dzieci, ubezpieczenia grupowe i opieka medyczna – który edukuje i umawia kontakt z doradcą; przy OC doradca wysyła e-mailem osobisty link do analizy potrzeb i wniosku w serwisie portal.beautypolisa.eu. Portal nie sprzedaje polis w koszyku, ale tam, gdzie istnieje zakup online, wskazuje go: NNW dla dzieci – na platformie ubezpieczyciela Colonnade, okresowa niezdolność do pracy – u Leadenhall Insurance S.A. (coverholder Lloyd’s).",
+   "description": "BeautyPolisa to portal informacyjny Aura Expert sp. z o.o., agenta ubezpieczeniowego, o ubezpieczeniach dla branży beauty – OC zawodowe (ERGO Hestia), Tax Protect (Colonnade), utrata dochodu, NNW dla dzieci, ubezpieczenia grupowe i opieka medyczna – który edukuje i umawia kontakt z doradcą; przy OC gabinetu doradca wysyła e-mailem osobisty link do analizy potrzeb i wniosku w serwisie portal.beautypolisa.eu. Portal nie sprzedaje polis w koszyku, ale tam, gdzie istnieje zakup online, wskazuje go: NNW dla dzieci – na platformie ubezpieczyciela Colonnade, okresowa niezdolność do pracy – u Leadenhall Insurance S.A. (coverholder Lloyd’s).",
    "url": "https://beautypolisa.eu/",
    "address": {
     "@type": "PostalAddress",
@@ -1599,7 +1599,9 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
 
   <!-- IV · JAK KUPIĆ (ustalenia 12.11.2026, pkt 0 i 5; zdania = wzorzec ścieżki zakupu z makieta-v3.html, sekcja „Jak to działa”):
        kalkulator lub formularz → doradca Aura Expert → e-mail z osobistym linkiem do APK i wniosku w portal.beautypolisa.eu → podpis → polisa.
-       Ścieżka z linkiem dotyczy na razie tylko OC. Link z kodem tworzy CRM Aura Expert i wysyła wyłącznie e-mailem na adres ze sprawy –
+       Ścieżka z linkiem dotyczy na razie tylko OC – od 21.12.2026 tylko OC gabinetu (działalność gospodarcza): w wariancie bez działalności
+       gospodarczej doradca kontaktuje się i prowadzi wniosek (CRM wariantu nie zna – 00 Q14 (7); zdania: oc_taryfa ZAKUP_GABINET,
+       ZAKUP_BEZ_DZIALALNOSCI; kontrola check_oc_spojnosc.py, część I). Krok 1 zaczyna się od pierwszego pytania kalkulatora (D48). Link z kodem tworzy CRM Aura Expert i wysyła wyłącznie e-mailem na adres ze sprawy –
        na stronie publicznej nie ma żadnego linku z kodem, a formularz nie przekierowuje na /w/<kod>. -->
   <section class="scene scene--silk scene--pos-lt section dark" id="jak-kupic" aria-labelledby="kupic-title">
     <div class="container">
@@ -1616,21 +1618,21 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <span class="numeral" aria-hidden="true">1</span>
             <h3>Oblicz składkę</h3>
             <span class="step-where">Kalkulator OC</span>
-            <p>Zaznacz rodzaj działalności, liczbę osób i&nbsp;<a class="bp-termin" href="slownik.html#haslo-suma-gwarancyjna" data-termin="suma-gwarancyjna">sumę gwarancyjną</a>. Składkę z&nbsp;taryfy widzisz od razu, bez logowania.</p>
+            <p>Odpowiedz, czy prowadzisz działalność gospodarczą. Przy działalności zaznacz rodzaj działalności, liczbę osób i&nbsp;<a class="bp-termin" href="slownik.html#haslo-suma-gwarancyjna" data-termin="suma-gwarancyjna">sumę gwarancyjną</a>. Składkę z&nbsp;taryfy widzisz od razu, bez logowania.</p>
             <p class="links"><a class="link-lux" href="makieta-v3.html#kalkulator">Oblicz składkę OC</a></p>
           </li>
           <li class="step rv-rise">
             <span class="numeral" aria-hidden="true">2</span>
             <h3>Zostaw kontakt</h3>
             <span class="step-where">portal.beautypolisa.eu</span>
-            <p>Wynik kalkulatora trafi do doradcy razem ze zgłoszeniem (temat „OC dla branży beauty”). Doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu.</p>
+            <p>Wynik kalkulatora trafi do doradcy razem ze zgłoszeniem (temat „OC dla branży beauty”). Przy OC gabinetu (działalność gospodarcza) doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. W&nbsp;<a class="bp-termin" href="slownik.html#haslo-wariant" data-termin="wariant">wariancie</a> bez działalności gospodarczej doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek.</p>
             <p class="links"><a class="link-lux" href="makieta-v3.html?produkt=oc-beauty#kontakt">Wypełnij formularz<span class="sr-only"> kontaktu&nbsp;– OC dla branży beauty</span></a></p>
           </li>
           <li class="step rv-rise">
             <span class="numeral" aria-hidden="true">3</span>
             <h3>Podpisz i&nbsp;odbierz polisę</h3>
             <span class="step-where">ERGO&nbsp;Hestia · Strefa Klienta</span>
-            <p>Pod linkiem wypełniasz analizę potrzeb i&nbsp;wniosek, a&nbsp;potem je podpisujesz. Polisę dostajesz razem z&nbsp;dokumentami, a&nbsp;masz je też w&nbsp;<a class="bp-termin" href="slownik.html#haslo-strefa-klienta" data-termin="strefa-klienta">Strefie Klienta</a>.</p>
+            <p>Przy OC gabinetu pod linkiem wypełniasz analizę potrzeb i&nbsp;wniosek, a&nbsp;potem je podpisujesz. Polisę dostajesz razem z&nbsp;dokumentami, a&nbsp;masz je też w&nbsp;Strefie Klienta.</p>
             <p class="links"><a class="link-lux" href="strefa/logowanie.html">Strefa Klienta</a></p>
           </li>
         </ol>
@@ -2132,7 +2134,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
  },
  "apk": {
   "t": "APK (analiza potrzeb klienta)",
-  "d": "Ankieta przed zawarciem umowy, w której ustala się Twoje wymagania i potrzeby – na tej podstawie sprawdza się, czy proponowane ubezpieczenie do nich pasuje. Przy OC dla branży beauty wypełniasz APK pod osobistym linkiem w serwisie portal.beautypolisa.eu, razem z wnioskiem.",
+  "d": "Ankieta przed zawarciem umowy, w której ustala się Twoje wymagania i potrzeby – na tej podstawie sprawdza się, czy proponowane ubezpieczenie do nich pasuje. Przy OC gabinetu (działalność gospodarcza) wypełniasz APK pod osobistym linkiem w serwisie portal.beautypolisa.eu, razem z wnioskiem.",
   "u": "slownik.html#haslo-apk"
  },
  "doradca": {
@@ -2146,10 +2148,11 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
   "u": "slownik.html#haslo-suma-gwarancyjna",
   "o": 1
  },
- "strefa-klienta": {
-  "t": "Strefa Klienta",
-  "d": "Konto w BeautyPolisa: polisy i dokumenty salonu w jednym miejscu, sprawy w toku (np. APK i wniosek przy odnowieniu OC), zgłoszenia szkód oraz dostęp do „Dam pracę” i „Szkoleń”. Konto klienta z polisą aktywuje Aura Expert po zawarciu ubezpieczenia – zaproszenie przychodzi e-mailem.",
-  "u": "slownik.html#haslo-strefa-klienta"
+ "wariant": {
+  "t": "Wariant i pakiet dodatkowy",
+  "d": "Wariant to gotowy zestaw świadczeń i sum, z którego wybierasz – warianty jednego produktu różnią się zakresem, kwotami i składką. Pakiet dodatkowy (ubezpieczenie dodatkowe) dokłada do wybranego wariantu kolejne świadczenia za osobną składką.",
+  "u": "slownik.html#haslo-wariant",
+  "o": 1
  },
  "ochrona-karnoskarbowa": {
   "t": "Ochrona karnoskarbowa",

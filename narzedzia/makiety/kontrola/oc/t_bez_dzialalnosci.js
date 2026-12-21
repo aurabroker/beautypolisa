@@ -15,7 +15,13 @@
 //   * „Tak” ↔ „Nie”: powrót do „Tak” przywraca pola gabinetu i ich stan (kwota, kafelki sum, podpowiedź);
 //   * przewodnik: krok 1 w obu ścieżkach; „Nie” – 1 krok („Krok 1 z 1 · Gotowe”, bez aria-current), ścieżka gabinetu – 4; jedno
 //     ogłoszenie #calc-status na zmianę (żadne przy ponownym kliknięciu tej samej odpowiedzi), #calc-status nie powtarza #zab-wariant;
-//     cofnięcie ścieżki gabinetu bez odpowiedzi – „Zaznacz rodzaj działalności. Krok 1 z 4: odpowiedz „Tak” albo „Nie”.”;
+//     cofnięcie ścieżki gabinetu bez odpowiedzi – „Krok 1 z 4. Odpowiedz, czy prowadzisz działalność gospodarczą.”;
+//   * poprawki po weryfikacji (21.12.2026): stan startowy bez odpowiedzi – pole wyniku, przycisk, pasek ceny i przewodnik wskazują
+//     pierwsze pytanie (oc_taryfa: brak, brak_cta), kliknięcie nieaktywnego przycisku – fokus na „Tak” i komunikat przy pytaniu
+//     (brak_pole); po rozpoczęciu ścieżki gabinetu bez odpowiedzi – przycisk jak dotąd (liczba osób); kafelek „Dla kogo” przy „Nie” –
+//     komunikat bez „Tak” (profil + doradca); przy zabiegu z listy nr 3 #zab-wariant z odnośnikiem do formularza (temat OC), opis
+//     wyniku – samo zdanie o liście nr 3 (odesłanie – przycisk „Zapytaj doradcę”); nota o ankiecie z linkiem do APK (#calc-ankieta)
+//     tylko w ścieżce gabinetu;
 //   * adres: ?dzialalnosc=nie (z prawna=1), ?dzialalnosc=tak, dawne odnośniki bez parametru (ścieżka gabinetu, kwota na pasku ceny),
 //     nieznana wartość pominięta, pola gabinetu w adresie przy „nie” – bez wpływu na wynik i usunięte z adresu po zmianie;
 //   * lead (#lead, #kontakt-wynik) po przycisku: dzialalnosc=nie, rodzaje / osoby / suma puste (OcCalcInput z lead-schema.ts: variant
@@ -142,12 +148,30 @@ const nowa = async (b, opt = {}) => {
     ok(h.w === 'kalk-dzialalnosc', 'opis wariantu w fieldsecie pytania: ' + h.w);
     let s = await stan(p);
     ok(s.dz === '' && !s.bez && s.ukryte.length === 0, 'start: brak odpowiedzi – pola gabinetu widoczne, opis wariantu ukryty: ' + JSON.stringify([s.dz, s.bez, s.ukryte]));
-    ok(s.cena === T.komunikaty_brakow.rodzaje && s.ctaDis && s.coDalej && /APK/.test(s.coDalej), 'start: wynik jak dotąd (ścieżka gabinetu): ' + JSON.stringify([s.cena, s.ctaDis, s.coDalej]));
+    ok(s.cena === TX.brak && s.ctaDis && s.cta === TX.brak_cta && s.coDalej && /APK/.test(s.coDalej), 'start: pole wyniku i przycisk – pierwsze pytanie (krok 1), „Co dalej?” gabinetu: ' + JSON.stringify([s.cena, s.cta, s.ctaDis, s.coDalej]));
+    ok(!/rodzaj/i.test(s.cena + s.cta), 'start: pole wyniku i przycisk nie wskazują rodzaju działalności (krok 2): ' + JSON.stringify([s.cena, s.cta]));
     rowne('start: przewodnik – krok 1 z 4 bieżący', s.kroki, [`teraz|step|Krok 1 z${NB}4 · Teraz: odpowiedz „Tak” albo „Nie”`, `dalej||Krok 2 z${NB}4`, `dalej||Krok 3 z${NB}4`, `dalej||Krok 4 z${NB}4`]);
     ok(s.wk === `Krok 1 z${NB}4: działalność gospodarcza` && s.pasek === 4, 'start: wskazówka pod wynikiem (4 odcinki paska): ' + JSON.stringify([s.wk, s.pasek]));
+    // nieaktywny przycisk: fokus na „Tak”, komunikat przy pytaniu (nie przy rodzajach działalności)
+    await p.evaluate(() => document.getElementById('cta-oferta').click());
+    await p.waitForTimeout(100);
+    const brak0 = await p.evaluate(() => ({ fokus: document.activeElement.id, przy: [...document.querySelectorAll('#calc .pole-brak:not([hidden])')].map((e) => e.closest('fieldset').id + ':' + e.textContent),
+      opis: document.getElementById('d-tak').getAttribute('aria-describedby') }));
+    rowne('start: kliknięcie nieaktywnego przycisku – fokus na „Tak”, komunikat przy pytaniu', [brak0.fokus, brak0.przy], ['d-tak', ['kalk-dzialalnosc:' + TX.brak_pole]]);
+    ok(/kalk-dzialalnosc-brak/.test(brak0.opis || ''), 'start: komunikat przy pytaniu powiązany z odpowiedziami (aria-describedby): ' + brak0.opis);
+    // „co dalej” w formularzu przy temacie OC bez wyniku kalkulatora: link do APK tylko przy OC gabinetu, wariant – kontakt doradcy
+    await p.selectOption('#l-produkt', 'oc-beauty');
+    const nx0 = await p.evaluate(() => document.getElementById('lead-next').textContent);
+    const bezWj = (x) => sp(String(x).replace(/\u2060/g, ''));
+    rowne('temat OC bez wyniku: „co dalej” – OC gabinetu i wariant (oc_taryfa: zakup_gabinet, zakup_bez)', bezWj(nx0), bezWj(TX.zakup_gabinet + ' ' + TX.zakup_bez));
     await nasluch(p);
     // wcześniejsze odpowiedzi w ścieżce gabinetu zostają w formularzu, ale po „Nie” nie wpływają na wynik, adres ani lead
-    for (const id of ['r-kosmetyczny', 'o-6-8', 's-300000']) await klik(p, id);
+    await klik(p, 'r-kosmetyczny');
+    s = await stan(p);
+    // ścieżka gabinetu zaczęta bez odpowiedzi – przycisk i pole wyniku jak dotąd (liczba osób), komunikat przy pytaniu znika
+    ok(s.cta === 'Najpierw podaj liczbę osób' && s.cena === T.komunikaty_brakow.osoby && (await p.evaluate(() => !document.querySelector('#kalk-dzialalnosc .pole-brak:not([hidden])'))),
+      'ścieżka gabinetu bez odpowiedzi: przycisk i pole wyniku – liczba osób, bez komunikatu przy pytaniu: ' + JSON.stringify([s.cta, s.cena]));
+    for (const id of ['o-6-8', 's-300000']) await klik(p, id);
     s = await stan(p);
     ok(s.cena === `812,50${NB}zł`, 'ścieżka gabinetu bez odpowiedzi: kwota z taryfy gabinetu (650 zł × 1,25 – 6–8 osób, 300 tys. zł): ' + s.cena);
     let o0 = (await ogl(p)).length;
@@ -237,9 +261,14 @@ const nowa = async (b, opt = {}) => {
     await wybierz(p);
     s = await stan(p);
     rowne('lista nr 3: wynik bez kwoty', [s.cena, s.dop, s.stanW, /\d/.test(s.cena)], ['Zabieg spoza wariantu', '', 'outside', false]);
-    rowne('lista nr 3: opis – zdanie o liście nr 3 i odesłanie do doradcy', sp(s.opis), sp(TX.lista_3 + ' ' + TX.doradca));
+    rowne('lista nr 3: opis – zdanie o liście nr 3 (odesłanie – przycisk „Zapytaj doradcę” pod opisem)', sp(s.opis), sp(TX.lista_3));
     rowne('lista nr 3: przycisk aktywny „Zapytaj doradcę”', [s.cta, s.ctaDis], ['Zapytaj doradcę', false]);
     rowne('lista nr 3: #zab-wariant', s.wariant, TX.lista_3 + ' ' + TX.doradca);
+    // „Zapytaj doradcę” w #zab-wariant – odnośnik do formularza z tematem OC (nie zwykły tekst)
+    const wa = await p.evaluate(() => [...document.querySelectorAll('#zab-wariant a')].map((a) => [a.getAttribute('href'), a.dataset.produkt, a.textContent]));
+    rowne('lista nr 3: #zab-wariant – odnośnik „Zapytaj doradcę” do formularza (temat OC)', wa, [['#kontakt', 'oc-beauty', 'Zapytaj doradcę']]);
+    await p.evaluate(() => { document.getElementById('lead').elements.product.value = ''; document.querySelector('#zab-wariant a').click(); });
+    ok((await p.evaluate(() => document.getElementById('lead').elements.product.value)) === 'oc-beauty', 'lista nr 3: odnośnik w #zab-wariant ustawia temat formularza OC');
     ok(sp(s.taryfa) === B.nazwa, 'lista nr 3: nazwa wariantu w wyniku');
     o = await ogl(p);
     rowne('lista nr 3: jedno ogłoszenie wyszukiwarki (bez powtórzenia #zab-wariant)', o.slice(1), [`${POZA.nazwa} – lista nr${NB}3. Zabieg spoza wariantu – bez kwoty.`]);
@@ -259,7 +288,10 @@ const nowa = async (b, opt = {}) => {
     await p.evaluate((id) => document.querySelector(`.zab-chip[data-id="${id}"] .zab-chip-x`).click(), POZA.id);
     await p.waitForTimeout(650);
     s = await stan(p);
-    rowne('a–h w wariancie: wycena indywidualna', [s.cena, s.stanW, sp(s.taryfa), s.cta, s.calcAnk], ['Składka do indywidualnej wyceny', 'individual', B.nazwa, `Poproś o${NB}wycenę indywidualną`, true]);
+    // nota #calc-ankieta (e-mail z linkiem do APK) – tylko w ścieżce gabinetu (poprawka po weryfikacji: CRM wariantu nie zna – 00 Q14 (7))
+    rowne('a–h w wariancie: wycena indywidualna, bez noty z linkiem do APK', [s.cena, s.stanW, sp(s.taryfa), s.cta, s.calcAnk], ['Składka do indywidualnej wyceny', 'individual', B.nazwa, `Poproś o${NB}wycenę indywidualną`, false]);
+    const apk = await p.evaluate(() => document.getElementById('wynik').innerText + ' | ' + document.getElementById('ankieta-info').innerText);
+    ok(!/APK|osobistym linkiem/.test(apk), 'a–h w wariancie: w panelu wyniku i w nocie a–h bez obietnicy linku do APK: ' + apk);
     ok(s.wariant === TX.listy, 'po usunięciu zabiegu z listy nr 3: zdanie o zakresie list: ' + s.wariant);
     o = await ogl(p);
     ok(sp(o[o.length - 1]) === `Usunięto z wybranych: ${POZA.nazwa}. Taryfa: ${B.nazwa}. Składka do indywidualnej wyceny – ${T.powody_wyceny_indywidualnej.ankieta}.`, 'usunięcie: jedno ogłoszenie z nowym wynikiem: ' + o[o.length - 1]);
@@ -268,6 +300,10 @@ const nowa = async (b, opt = {}) => {
     s = await stan(p);
     ok(sp(s.kontakt) === `Wynik kalkulatora: ${B.nazwa}, składka do indywidualnej wyceny – ${T.powody_wyceny_indywidualnej.ankieta}. Zabiegi wymagające ankiety: h) Toksyna botulinowa. Wybrane zabiegi: ${L2.nazwa} (lista nr 2).`,
       'lead a–h w wariancie (idzie za kalkulatorem): ' + s.kontakt);
+    // w ścieżce gabinetu zdanie o osobistym linku (span#ankieta-info-link) wraca
+    await klik(p, 'd-tak');
+    ok(await p.evaluate(() => { const e = document.getElementById('ankieta-info-link'); return !!e && e.getClientRects().length > 0 && /APK/.test(e.textContent); }), '„Tak” + a–h: zdanie o osobistym linku do APK w nocie a–h widoczne');
+    await klik(p, 'd-nie');
     // bez a–h: znowu kwota wariantu
     await klik(p, 'ankieta');
     s = await stan(p);
@@ -285,7 +321,7 @@ const nowa = async (b, opt = {}) => {
     await klik(p, 'r-kosmetyczny');
     await klik(p, 'r-kosmetyczny');
     let o = await ogl(p);
-    rowne('cofnięcie ścieżki gabinetu bez odpowiedzi: brak, potem krok 1', o, [`Krok 3 z${NB}4. Podaj liczbę osób wykonujących zabiegi.`, `Zaznacz rodzaj działalności. Krok 1 z${NB}4: odpowiedz „Tak” albo „Nie”.`]);
+    rowne('cofnięcie ścieżki gabinetu bez odpowiedzi: krok 1 i brak odpowiedzi na pytanie', o, [`Krok 3 z${NB}4. Podaj liczbę osób wykonujących zabiegi.`, `Krok 1 z${NB}4. ${TX.brak}`]);
     await klik(p, 'd-tak');
     let s = await stan(p);
     o = await ogl(p);
@@ -307,7 +343,10 @@ const nowa = async (b, opt = {}) => {
     const dk = await p.evaluate(() => ({ zazn: document.getElementById('r-kosmetologiczny').checked, fokus: document.activeElement.id }));
     ok(!dk.zazn && dk.fokus === 'd-nie' && s.cena === KWOTA && s.dz === 'nie', '„Dla kogo” przy „Nie”: bez zaznaczenia ukrytego rodzaju, fokus na „Nie”: ' + JSON.stringify(dk));
     o = await ogl(p);
-    ok(/^Wybrano profil: .+\. Rodzaj działalności „Gabinet kosmetologiczny” zaznaczysz po odpowiedzi „Tak” na pytanie „Prowadzisz działalność gospodarczą\?”\.$/.test(sp(o[o.length - 1])), '„Dla kogo” przy „Nie”: komunikat: ' + o[o.length - 1]);
+    // komunikat neutralny: bez wskazywania odpowiedzi „Tak” (inny zawód bez działalności – 00 Q14), zdania z oc_taryfa (profil, doradca)
+    const prof = await p.evaluate(() => document.querySelector('.pro[data-rodzaj="kosmetologiczny"] strong').textContent);
+    rowne('„Dla kogo” przy „Nie”: komunikat (oc_taryfa: profil, doradca)', o[o.length - 1], `Wybrano profil: ${prof}. ${TX.profil} ${TX.doradca}`);
+    ok(!/Tak/.test(o[o.length - 1]), '„Dla kogo” przy „Nie”: komunikat nie wskazuje odpowiedzi „Tak”: ' + o[o.length - 1]);
     ok(p._errs.length === 0, '3: błędy JS: ' + p._errs.join('; '));
     await ctx.close();
   }
@@ -351,7 +390,7 @@ const nowa = async (b, opt = {}) => {
     });
     ok(r.pyt && r.radia.join() === 'true,true', 'bez JS: pytanie i odpowiedzi widoczne, nic nie zaznaczone: ' + JSON.stringify(r.radia));
     ok(r.bez && r.cenaW === TX.cena, 'bez JS: opis wariantu z kwotą wariantu widoczny: ' + r.cenaW);
-    ok(r.cena === T.komunikaty_brakow.rodzaje && !/\d+,\d\d.zł/.test(r.wynik), 'bez JS: w polu wyniku bez kwoty: ' + r.cena);
+    ok(r.cena === TX.brak && !/\d+,\d\d.zł/.test(r.wynik), 'bez JS: w polu wyniku bez kwoty – pierwsze pytanie: ' + r.cena);
     ok(/wariantu bez działalności gospodarczej/.test(r.ns), 'bez JS: notka – gdzie jest składka wariantu: ' + r.ns);
     await ctx.close();
   }
