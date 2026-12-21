@@ -99,11 +99,15 @@ ZDANIE_LISTA_3_BEZ_DZIALALNOSCI = 'Zabiegi z listy nr 3 (podologia) nie są obj�
 ZDANIE_ANKIETA_BEZ_DZIALALNOSCI = ('Przy zabiegach wymagających ankiety ERGO Hestii (pozycje a–h) – tak jak w OC gabinetu – składkę ustala '
                                    'indywidualnie ubezpieczyciel na podstawie ankiety.')
 ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI = ' '.join((ZDANIE_LISTY_BEZ_DZIALALNOSCI, ZDANIE_LISTA_3_BEZ_DZIALALNOSCI, ZDANIE_ANKIETA_BEZ_DZIALALNOSCI))
+# Q14 (2/3, kalkulator): neutralne odesłanie do doradcy pod opisem wariantu i przy zabiegu z listy nr 3 (bez wskazywania innego wariantu
+# i bez warunków kwalifikacji – kto i jak potwierdza brak działalności, inny zawód bez działalności: 00, Q14, otwarte). „Zapytaj doradcę”
+# generator (gen_kalkulator_dane.py) zamienia na odnośnik do formularza kontaktu (#kontakt, temat OC).
+ZDANIE_DORADCA_BEZ_DZIALALNOSCI = 'Masz pytania o zakres wariantu? Zapytaj doradcę.'
 TEKSTY_BEZ_DZIALALNOSCI = {
     'pytanie': PYTANIE_DZIALALNOSC, 'tak': ODPOWIEDZI_DZIALALNOSC[0][1], 'nie': ODPOWIEDZI_DZIALALNOSC[1][1],
     'nazwa': NAZWA_BEZ_DZIALALNOSCI, 'dla_kogo': DLA_KOGO_BEZ_DZIALALNOSCI, 'cena': ZDANIE_CENY_BEZ_DZIALALNOSCI,
     'ochrona': ZDANIE_OCHRONY_BEZ_DZIALALNOSCI, 'listy': ZDANIE_LISTY_BEZ_DZIALALNOSCI, 'lista_3': ZDANIE_LISTA_3_BEZ_DZIALALNOSCI,
-    'ankieta': ZDANIE_ANKIETA_BEZ_DZIALALNOSCI, 'zakres': ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI,
+    'ankieta': ZDANIE_ANKIETA_BEZ_DZIALALNOSCI, 'zakres': ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI, 'doradca': ZDANIE_DORADCA_BEZ_DZIALALNOSCI,
 }
 
 

@@ -13,6 +13,15 @@
   <!-- gen:taryfa -->         tabela „Pełna taryfa OC” i nota pod nią (oc_taryfa.py – ta sama co GEN:taryfa na oc-beauty.html)
   <!-- gen:klauzula -->       tytuł + <ol> 12 punktów (wyliczenia jako <ul>) z snippets/klauzula-ochrona-prawna.json
 Pola kalkulatora (krok 4 planu „OC beauty po Aneksie nr 5”, rozdz. 2) – generowane, gdy w makiecie są ich znaczniki:
+  <!-- gen:kalk-dzialalnosc -->  pierwsze pytanie (Q14 – Aneks nr 5 pkt 3, decyzje zleceniodawcy z 21.12.2026): legenda
+                             oc_taryfa.PYTANIE_DZIALALNOSC i 2 pola radio name="dzialalnosc" (tak / nie = pole dzialalnosc w OcSkladka,
+                             id d-tak / d-nie), bez zaznaczenia domyślnego; fieldset#kalk-dzialalnosc stoi w formularzu przed rodzajami (asercja)
+  <!-- gen:kalk-bez-dzialalnosci --> opis wariantu bez działalności gospodarczej w div#bez-dzialalnosci (w fieldsecie pytania, za polami):
+                             nazwa (słowami Aneksu – taryfa), zdanie ceny (350 zł rocznie, suma gwarancyjna 50 000 zł), ochrona prawna
+                             (+92 zł, razem 442 zł), zakres list (nr 1 i 2; lista nr 3 – poza wariantem; a–h – ankieta i wycena indywidualna)
+                             w spanach z id (skrypt kalkulatora bierze z nich zdania do wyniku i do #zab-wariant) i neutralne odesłanie do
+                             doradcy (#kontakt, temat OC); teksty – oc_taryfa.tekst_bez_dzialalnosci, kwoty – taryfa-oc-beauty.json; bez JS
+                             widoczny (bez atrybutu hidden – asercja), ze skryptem – po odpowiedzi „Nie”
   <!-- gen:kalk-rodzaje -->   legenda (pytanie APK z CRM) i 6 pól checkbox name="rodzaj" (klucze i etykiety z taryfy = CRM, id r-<klucz>),
                              bez zaznaczenia domyślnego; pod nimi p#rodzaje-zasada – zasada jednej listy (D47, oc_taryfa.ZASADA_JEDNEJ_LISTY),
                              opis grupy (fieldset aria-describedby="rodzaje-zasada" – asercja)
@@ -57,7 +66,7 @@ NB = ' '
 IKONY = {'kosmetyczny': 'lux-gabinet-kosmetyczny', 'fryzjerski': 'lux-fryzjer', 'kosmetologiczny': 'lux-kosmetolog',
          'podologiczny': 'lux-podolog', 'masaz': 'lux-salon-masazu', 'tatuaz': 'lux-tatuazysta'}
 BLOKI_POL = ('kalk-rodzaje', 'kalk-osoby', 'kalk-sumy', 'kalk-ankieta', 'kalk-ankieta-info', 'kalk-ankieta-wzor', 'faq-ankieta-dokumenty',
-             'faq-zasada-listy')
+             'faq-zasada-listy', 'kalk-dzialalnosc', 'kalk-bez-dzialalnosci')
 # Q5 c (21.12.2026): pusty wzór ankiety ERGO Hestii tylko po zalogowaniu w Strefie Klienta – strona publiczna linkuje logowanie, nie plik
 LOGOWANIE = ot.LOGOWANIE_STREFY
 # „Dla kogo” (decyzja zleceniodawcy 14.11.2026; trycholog i masażysta – uwagi zleceniodawcy 16.11.2026, 00 D46 e):
@@ -184,6 +193,41 @@ def faq_zasada_block():
     return sierotki(eh(ot.ZASADA_JEDNEJ_LISTY))
 
 
+def dzialalnosc_block():
+    """Q14: pierwsze pytanie kalkulatora – „Prowadzisz działalność gospodarczą?” Tak / Nie (radio, bez zaznaczenia domyślnego)."""
+    out = ['<legend>%s</legend>' % ot.tekst_bez_dzialalnosci('pytanie'), '<div class="opt-grid opt-grid--2">']
+    for k, etyk in ot.ODPOWIEDZI_DZIALALNOSC:
+        out.append('  <div class="opt opt--center"><input type="radio" id="d-%s" name="dzialalnosc" value="%s"><label for="d-%s">%s</label></div>'
+                   % (k, k, k, ty.esc(etyk)))
+    out.append('</div>')
+    return wcinaj(out, 12)
+
+
+# „Zapytaj doradcę” w zdaniu odesłania (oc_taryfa.ZDANIE_DORADCA_BEZ_DZIALALNOSCI) → odnośnik do formularza kontaktu z tematem OC
+ODESLANIE = 'Zapytaj doradcę'
+ODESLANIE_A = '<a href="#kontakt" data-produkt="oc-beauty">%s</a>' % ODESLANIE
+
+
+def bez_dzialalnosci_block():
+    """Q14: opis wariantu bez działalności gospodarczej (div#bez-dzialalnosci). Zdania z oc_taryfa (typografia – typografia.py), kwoty
+    z taryfy; kwota wariantu w <strong>. Spany z id – źródło zdań dla skryptu kalkulatora (wynik przy zabiegu z listy nr 3, #zab-wariant)."""
+    B = ot.BEZ_DZIALALNOSCI
+    t = ot.tekst_bez_dzialalnosci
+    cena = t('cena')
+    kw = ty.esc(ot._PL_ZL(B['skladka']))
+    assert cena.startswith(kw), 'zdanie ceny wariantu nie zaczyna się od kwoty: %r' % cena
+    doradca = t('doradca')
+    assert doradca.count(ODESLANIE) == 1, 'zdanie odesłania bez „%s”: %r' % (ODESLANIE, doradca)
+    # nazwa łamie się po ukośniku („kosmetyczek/<wbr>kosmetologów”) – treść bez zmian, bez przewijania w poziomie przy 320 px
+    out = ['<p class="bez-dz-nazwa" id="bez-dz-nazwa">%s</p>' % t('nazwa').replace('/', '/<wbr>'),
+           '<p class="bez-dz-cena" id="bez-dz-cena"><strong>%s</strong>%s</p>' % (kw, cena[len(kw):]),
+           '<p class="bez-dz-opis" id="bez-dz-ochrona">%s</p>' % t('ochrona'),
+           '<p class="bez-dz-opis" id="bez-dz-zakres"><span id="bez-dz-listy">%s</span> <span id="bez-dz-lista-3">%s</span> '
+           '<span id="bez-dz-ankieta">%s</span></p>' % (t('listy'), t('lista_3'), t('ankieta')),
+           '<p class="bez-dz-opis" id="bez-dz-doradca">%s</p>' % doradca.replace(ODESLANIE, ODESLANIE_A)]
+    return wcinaj(out, 14)
+
+
 def osoby_block():
     ids = {'1-5': 'o-1-5', '6-8': 'o-6-8', '9+': 'o-9-plus'}
     out = ['<legend>%s</legend>' % sierotki(eh(ot.T['pytania']['osoby'])), '<div class="opt-grid opt-grid--3">']
@@ -294,7 +338,8 @@ def main():
         for name, block in (('kalk-rodzaje', rodzaje_block(new)), ('kalk-osoby', osoby_block()), ('kalk-sumy', sumy_block()),
                             ('kalk-ankieta', ankieta_block(J)), ('kalk-ankieta-info', ankieta_info_block()),
                             ('kalk-ankieta-wzor', ankieta_wzor_block()),
-                            ('faq-ankieta-dokumenty', faq_dokumenty_block()), ('faq-zasada-listy', faq_zasada_block())):
+                            ('faq-ankieta-dokumenty', faq_dokumenty_block()), ('faq-zasada-listy', faq_zasada_block()),
+                            ('kalk-dzialalnosc', dzialalnosc_block()), ('kalk-bez-dzialalnosci', bez_dzialalnosci_block())):
             new = put(new, name, block)
         new = liczby(new, J)
         brak_ikon = [IKONY[r] for r in IKONY if ('<symbol id="%s"' % IKONY[r]) not in new]
@@ -349,6 +394,28 @@ def main():
         dla = re.search(r'<section[^>]* id="dla-kogo".*?<p class="lead[^"]*">(.*?)</p>', new, re.S).group(1)
         assert 'kolejne rodzaje możesz dodać samodzielnie' not in dla and 'tylko wtedy, gdy część Twoich zabiegów' in html.unescape(dla).replace(NB, ' '), \
             'D47: lead „Dla kogo” bez zdania zgodnego z zasadą jednej listy'
+        # Q14 (decyzje zleceniodawcy z 21.12.2026): pierwsze pytanie – fieldset#kalk-dzialalnosc to pierwsze pole formularza OC, przed
+        # rodzajami; Tak / Nie bez zaznaczenia domyślnego; opis wariantu w fieldsecie za polami, bez JS widoczny (bez hidden); jedyny odnośnik
+        # w opisie – do formularza kontaktu z tematem OC; region #zab-wariant (aria-live) pod podpowiedzią list; pole leada dzialalnosc
+        form_oc = re.search(r'<form class="calc[^"]*" id="calc".*?</form>', new, re.S).group(0)
+        pola = re.findall(r'<fieldset(?: class="[^"]*")? id="(kalk-[\w-]+)"', form_oc)
+        assert pola[:2] == ['kalk-dzialalnosc', 'kalk-rodzaje'], 'Q14: pytanie o działalność nie jest pierwszym polem kalkulatora OC: %s' % pola
+        fs_dz = re.search(r'<fieldset id="kalk-dzialalnosc">(.*?)</fieldset>', form_oc, re.S)
+        assert fs_dz, 'Q14: fieldset#kalk-dzialalnosc bez atrybutów (aria-describedby nadaje przewodnik)'
+        fs_dz = fs_dz.group(1)
+        assert re.findall(r'<input type="radio" id="d-(\w+)" name="dzialalnosc" value="(\w+)">', fs_dz) == [(k, k) for k, _ in ot.ODPOWIEDZI_DZIALALNOSC], \
+            'Q14: pola Tak / Nie (name="dzialalnosc", value tak / nie, bez checked)'
+        assert 'checked' not in fs_dz, 'Q14: odpowiedź na pytanie o działalność zaznaczona domyślnie'
+        assert fs_dz.index('name="dzialalnosc"') < fs_dz.index('<div class="bez-dz" id="bez-dzialalnosci">') \
+            and '<!-- gen:kalk-bez-dzialalnosci -->' in fs_dz, 'Q14: opis wariantu (div#bez-dzialalnosci) nie stoi w fieldsecie pytania za polami'
+        bd = blok(new, 'kalk-bez-dzialalnosci')
+        assert html.unescape(re.search(r'id="bez-dz-nazwa">(.*?)</p>', bd).group(1).replace('<wbr>', '')).replace(NB, ' ') == ot.BEZ_DZIALALNOSCI['nazwa'], \
+            'Q14: nazwa wariantu ≠ taryfa-oc-beauty.json → bez_dzialalnosci.nazwa (słowa Aneksu nr 5 pkt 3)'
+        assert re.findall(r'<a ([^>]*)>', bd) == ['href="#kontakt" data-produkt="oc-beauty"'], 'Q14: opis wariantu – odnośnik tylko do formularza (temat OC)'
+        assert 'hidden' not in re.search(r'<div class="bez-dz" id="bez-dzialalnosci"[^>]*>', new).group(0), 'Q14: opis wariantu ukryty bez JS'
+        assert new.index('id="zab-podpowiedz"') < new.index('id="zab-wariant"') < new.index('id="kalk-osoby"') and \
+            '<p class="zab-podpowiedz" id="zab-wariant" aria-live="polite" aria-atomic="true"></p>' in new, 'Q14: brak pustego p#zab-wariant (aria-live) pod podpowiedzią list'
+        assert '<input type="hidden" name="dzialalnosc" value="">' in new, 'Q14: pole leada dzialalnosc (→ OcCalcInput.variant)'
     else:
         assert 'Dodaj ochronę prawną: +%d&nbsp;zł rocznie' % doplata in new, 'dopłata przy checkboxie'
 

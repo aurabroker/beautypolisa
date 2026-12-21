@@ -184,9 +184,9 @@ const lead = (p) => p.evaluate(() => {
     await p.check('#t-d1'); await p.check('#t-r5');
     s = await stan(p);
     ok(s.cena === 'Wycena indywidualna' && s.wynik === 'individual' && /powyżej 3.mln.zł/.test(s.taryfa), 'przychody powyżej 3 mln zł: wycena indywidualna: ' + JSON.stringify([s.cena, s.taryfa]));
-    // kalkulator OC bez zmian
+    // kalkulator OC bez zmian (od 21.12.2026 – Q14, zmiana celowa – 4 kroki OC: bieżący krok 1 to pytanie o działalność gospodarczą)
     const oc = await stanOc(p);
-    ok(oc.zazn.length === 0 && oc.cena === 'Zaznacz rodzaj działalności.' && oc.cur === 'step,,' && oc.status === '' && (await ogl(p)).oc.length === 0, 'kalkulator OC bez zmian po odpowiedziach Tax: ' + JSON.stringify(oc));
+    ok(oc.zazn.length === 0 && oc.cena === 'Zaznacz rodzaj działalności.' && oc.cur === 'step,,,' && oc.status === '' && (await ogl(p)).oc.length === 0, 'kalkulator OC bez zmian po odpowiedziach Tax: ' + JSON.stringify(oc));
     ok(errs.length === 0, 'błędy JS: ' + errs);
     await ctx.close();
   }
@@ -214,12 +214,13 @@ const lead = (p) => p.evaluate(() => {
     await klik(p, 't-r1');
     r = await p.evaluate(() => ({ hid: document.getElementById('tax-przychody-brak').hidden, opis: document.getElementById('t-r1').getAttribute('aria-describedby') || '' }));
     ok(r.hid && !r.opis.includes('tax-przychody-brak'), 'komunikat przy polu znika po uzupełnieniu: ' + JSON.stringify(r));
-    // zakładka OC: stan OC bez zmian (krok 2), ogłoszenia rozdzielone
+    // zakładka OC: stan OC bez zmian (liczba osób), ogłoszenia rozdzielone; od 21.12.2026 (Q14, zmiana celowa) liczba osób to krok 3 z 4
+    // (krok 1 – pytanie o działalność gospodarczą, wykonany bez odpowiedzi po rozpoczęciu ścieżki gabinetu)
     await p.click('#tab-oc');
     let oc = await stanOc(p);
-    ok(oc.zazn.join() === 'r-kosmetyczny' && oc.cur === ',step,' && oc.wk === `Krok 2 z${NB}3: liczba osób` && oc.peek === 'Zaznacz liczbę osób', 'OC po odpowiedzi w Tax: nadal krok 2: ' + JSON.stringify(oc));
+    ok(oc.zazn.join() === 'r-kosmetyczny' && oc.cur === ',,step,' && oc.wk === `Krok 3 z${NB}4: liczba osób` && oc.peek === 'Zaznacz liczbę osób', 'OC po odpowiedzi w Tax: nadal liczba osób (krok 3): ' + JSON.stringify(oc));
     let o = await ogl(p);
-    ok(o.oc.length === 1 && /^Krok 2 z/.test(o.oc[0]) && o.tax.length === 1 && o.tax[0] === `Krok 2 z${NB}3. Wybierz sumę ubezpieczenia.`, 'ogłoszenia OC i Tax rozdzielone: ' + JSON.stringify(o));
+    ok(o.oc.length === 1 && /^Krok 3 z/.test(o.oc[0]) && o.tax.length === 1 && o.tax[0] === `Krok 2 z${NB}3. Wybierz sumę ubezpieczenia.`, 'ogłoszenia OC i Tax rozdzielone: ' + JSON.stringify(o));
     ok(await p.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); return ids.length === new Set(ids).size; }), 'id na stronie bez powtórzeń');
     ok(/rodzaj=kosmetyczny/.test(await p.evaluate(() => location.search)) && /przychody=r250/.test(await p.evaluate(() => location.search)), 'adres: odpowiedzi obu kalkulatorów');
     // Tax: komplet i przycisk → lead Tax Protect

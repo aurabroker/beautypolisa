@@ -554,13 +554,16 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
   #kalk-rodzaje > legend small,#kalk-zakres > legend small{display:inline;margin-left:.6em}
   #kalkulator .section-head{margin-bottom:20px;gap:10px}
   #kalkulator .section-head .lead{max-width:44rem}
-  #kalkulator .calc-switch{margin-bottom:16px}
+  #kalkulator .calc-switch{margin-bottom:12px}
   #kalkulator .calc-tab{padding-block:12px 16px}
-  #kalkulator .calc{padding:32px}
-  #kalkulator .calc-form{gap:12px}
+  /* Q14 (21.12.2026): pierwsze pytanie (pole działalności, ok. 70 px) – pionowy padding kalkulatora 24 px (dawniej 32), odstęp pól
+     10 px (dawniej 12), przełącznik i tabela taryfy 12 / 10 px od kalkulatora (dawniej 16 / 14), żeby #kalkulator nadal mieścił się
+     w 2 ekranach przy 1366×768 (Z10) */
+  #kalkulator .calc{padding:24px 32px}
+  #kalkulator .calc-form{gap:10px}
   #kalkulator .kroki-on > .krok{padding-block:6px 8px}
   #kalkulator .zab-search{margin-bottom:0}
-  #kalkulator .tariff-table{margin-top:14px}
+  #kalkulator .tariff-table{margin-top:10px}
   #kalk-zakres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
   /* D47 (18.11.2026): opis pola rodzajów z zasadą jednej listy (3 wiersze, ok. 68 px) – ciaśniej od 1200 px, żeby sekcja nadal
      mieściła się w 2 ekranach przy 1366×768 (Z10): odstęp w polach 8 px (dawniej 12), kafle rodzajów i liczby osób 48 px (ikona 28 px
@@ -592,7 +595,8 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .check-row{display:flex;align-items:center;gap:12px;min-height:44px;font-size:var(--text-sm);cursor:pointer}
 .check-row input{width:20px;height:20px;accent-color:var(--color-navy);margin:0;flex:none}
 /* przewodnik po krokach kalkulatora OC (uwaga zleceniodawcy 16.11.2026: „podświetlanie (jakiś przewodnik) tego, co teraz należałoby
-   zaznaczyć”). Klasy nadaje skrypt: .kroki-on na .calc-form, .krok i data-krok-stan (teraz / gotowe / dalej) na polach 1–3,
+   zaznaczyć”). Klasy nadaje skrypt: .kroki-on na .calc-form, .krok i data-krok-stan (teraz / gotowe / dalej; „poza” – pole ukryte
+   w ścieżce „Nie”, Q14) na polach kroków (OC: 1 działalność gospodarcza – 4 suma; Tax Protect: 1–3),
    aria-current="step" na bieżącym; numer w kółku (.krok-nr, aria-hidden) i wiersz stanu (.krok-stan – opis grupy, aria-describedby)
    wstawia skrypt. Bez JS nic z tego nie działa: pola jak dotąd, bez podświetlenia. Kolejność dowolna – pola nie są blokowane, bieżący
    = pierwszy brakujący. Dalsze kroki przygaszone kolorem taupe (kontrast ≥ 4,5:1), nie przezroczystością. Wiersz stanu zawsze w jednej
@@ -615,9 +619,10 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .kroki-on > .krok::after{content:"";position:absolute;inset:-6px;border:2px solid var(--color-gold);border-radius:10px;opacity:0;pointer-events:none}
 @keyframes krok-puls{0%{opacity:0;transform:scale(.985)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.012)}}
 @media screen and (prefers-reduced-motion:no-preference){.kroki-on > .krok.krok-puls::after{animation:krok-puls 1.2s var(--ease-lux) 1 both}}
-/* ta sama wskazówka pod polem wyniku: pasek trzech kroków (dekoracja) i „Krok N z 3: …” */
+/* ta sama wskazówka pod polem wyniku: pasek kroków (dekoracja; tyle odcinków, ile kroków ma ścieżka – OC 4 albo 1 – Q14, Tax 3)
+   i „Krok N z M: …” */
 .result-krok{display:grid;gap:10px;margin-top:-4px}
-.rk-pasek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rk-pasek{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .rk-pasek span{height:3px;border-radius:2px;background:rgba(217,192,137,.3)}
 .rk-pasek .is-done{background:var(--color-gold-light)}
 .rk-pasek .is-now{background:var(--color-ivory)}
@@ -634,7 +639,7 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
    przy 320 px i przy odstępach tekstu z WCAG 1.4.12 (przy szerszych panelach zostaje --text-price) */
 .result[data-state="price"] .price strong{white-space:nowrap;font-size:min(var(--text-price),17cqi)}
 .result .price span{font-size:var(--text-sm);color:var(--color-parchment)}
-.result[data-state="individual"] .price strong{font-size:2rem;line-height:1.1}
+.result:is([data-state="individual"],[data-state="outside"]) .price strong{font-size:2rem;line-height:1.1}
 .result[data-state="empty"] .price strong{font-size:1.5rem;line-height:1.2}
 .result-row{display:grid;gap:18px}
 .result .price-opis{font-size:var(--text-sm);line-height:1.55;color:var(--color-parchment)}
@@ -704,6 +709,8 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .zab-opt.is-active small{color:var(--color-parchment)}
 .zab-badge{flex:none;padding:3px 10px;border:1px solid var(--color-navy);border-radius:999px;font:500 var(--text-xs)/1.3 var(--font-sans);color:var(--color-navy);white-space:nowrap}
 .zab-opt.is-active .zab-badge{border-color:var(--color-gold-light);color:var(--color-gold-light)}
+/* Q14: druga plakietka pozycji z listy nr 3 w ścieżce „Nie” – „poza wariantem” (obrys przerywany, ten sam kontrast co plakietka listy) */
+.zab-badge--poza{border-style:dashed}
 .zab-empty a{display:inline-flex;align-items:center;min-height:32px;font-size:var(--text-sm);color:var(--color-navy);text-decoration-color:var(--color-gold);text-underline-offset:4px}
 .zab-opis{font-size:var(--text-xs);line-height:1.55;color:var(--color-taupe)}
 .zab-empty{font-size:var(--text-sm);line-height:1.5;color:var(--color-ink)}
@@ -724,6 +731,23 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
    w drzewie dostępności, ale jest ukryty wizualnie i wyjęty z siatki (bez odstępu gap) */
 .zab-podpowiedz{margin:0;padding:10px 14px;background:var(--bp-notka-tlo);border-left:2px solid var(--bp-notka-kreska);font-size:var(--text-sm);line-height:1.5;color:var(--color-ink);overflow-wrap:anywhere}
 .zab-podpowiedz:empty{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+/* Q14 (decyzje zleceniodawcy z 21.12.2026): pierwsze pytanie „Prowadzisz działalność gospodarczą?” (Tak / Nie – kafle jak liczba osób)
+   i opis wariantu bez działalności gospodarczej (#bez-dzialalnosci) – notka Z38 jak podpowiedź list; bez JS widoczny pod pytaniem,
+   ze skryptem po „Nie”. Od 1200 px ze skryptem pytanie w jednym wierszu z kaflami (sekcja #kalkulator nadal w 2 ekranach przy 1366×768 –
+   Z10): legenda i wiersz stanu po lewej, Tak / Nie po prawej, opis wariantu pod spodem na całą szerokość */
+.bez-dz{display:grid;gap:6px;padding:12px 14px;background:var(--bp-notka-tlo);border-left:2px solid var(--bp-notka-kreska);color:var(--color-ink);overflow-wrap:anywhere}
+.bez-dz-nazwa{font:600 var(--text-serif-sm)/1.3 var(--font-serif);color:var(--color-navy)}
+.bez-dz-cena{font-size:var(--text-sm);line-height:1.4;color:var(--color-navy)}
+.bez-dz-cena strong{font:600 1.35rem/1.2 var(--font-serif);font-variant-numeric:lining-nums}
+.bez-dz-opis{font-size:var(--text-xs);line-height:1.6}
+.bez-dz a{color:var(--color-navy);text-decoration:underline;text-decoration-color:var(--color-gold);text-decoration-thickness:1px;text-underline-offset:4px}
+@media (min-width:75em){
+  #kalkulator .kroki-on > #kalk-dzialalnosc{grid-template-columns:minmax(0,1fr) minmax(0,11rem);gap:4px 16px;align-items:center}
+  .kroki-on > #kalk-dzialalnosc > :is(legend,.krok-stan,.pole-brak){grid-column:1}
+  .kroki-on > #kalk-dzialalnosc > .opt-grid{grid-column:2;grid-row:1 / span 2}
+  .kroki-on > #kalk-dzialalnosc > .bez-dz{grid-column:1 / -1}
+  #kalk-dzialalnosc .opt label{min-height:44px;padding-block:8px}
+}
 /* suma gwarancyjna: druga linia kafelka – kwota przy tej sumie albo „składka do wyceny” (pusta przed odpowiedzią o rodzaj i liczbę osób) */
 .opt--suma label{flex-direction:column;gap:2px}
 .opt-kwota{display:block;min-height:1.35em;font:400 var(--text-xs)/1.35 var(--font-sans);font-variant-numeric:lining-nums tabular-nums;color:var(--color-taupe)}
@@ -949,10 +973,10 @@ html:has(.klauzula[open]){overflow:hidden}
      podpowiedź zostaje w panelu wyniku; pasek jest aria-hidden, więc czytnik ekranu nic nie traci. visibility zamiast display:none:
      miejsce paska zostaje (bez przesunięcia układu po wyborze sumy), a pasek akcji (gen:wspolne-js) dalej widzi .calc-peek
      i nie pojawia się nad kalkulatorem */
-  .calc-peek[data-state="individual"] strong{flex-shrink:0;font-size:1.15rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .calc-peek:is([data-state="individual"],[data-state="outside"]) strong{flex-shrink:0;font-size:1.15rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* „do wyceny” nie ustępuje miejsca etykiecie: dłuższa etykieta (Tax Protect – „Tax Protect rocznie”) łamie się na dwie krótkie linie
      przy 320 px (wysokość paska nadal ≤ 72 px) */
-  .calc-peek[data-state="individual"] span{min-width:0}
+  .calc-peek:is([data-state="individual"],[data-state="outside"]) span{min-width:0}
   .calc .calc-peek[data-state="empty"]{visibility:hidden}
   .calc .calc-peek[data-state="empty"] strong{min-width:0;overflow:hidden;text-overflow:ellipsis}
   /* przewodnik (OC i Tax Protect – 00 D46 c, d): dopóki brakuje kroku, pasek pokazuje wskazówkę („Krok N z 3 · Teraz” + „Zaznacz …”)
@@ -993,6 +1017,7 @@ html:has(.klauzula[open]){overflow:hidden}
 @media (max-width:359px){#kalk-osoby .opt-grid--3,#kalk-sumy .opt-grid--3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:479px){
   .opt-grid--2{grid-template-columns:minmax(0,1fr)}
+  #kalk-dzialalnosc .opt-grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}   /* Q14: Tak / Nie obok siebie także na telefonie */
   .opt--center label{font-size:1rem;padding-inline:6px}
   .opt--suma label{padding-inline:4px}
   .footer-nav{grid-template-columns:minmax(0,1fr)}
@@ -1691,7 +1716,32 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                razem z rodzajem z listy nr 2 daje pełną taryfę; odstępstwo od kategoriaZRodzajow w CRM, do zmiany w CRM);
                zabiegi z list nr 1 i 2 nie zmieniają składki; zabieg wymagający ankiety (a–h) zamienia całą składkę w wycenę indywidualną.
                Zasada jednej listy (D47, 18.11.2026): p#rodzaje-zasada w bloku gen:kalk-rodzaje – opis grupy rodzajów (aria-describedby);
-               podpowiedź list pod chipami wyszukiwarki (#zab-podpowiedz) – OcSkladka.podpowiedzList, nigdy nie zmienia zaznaczeń. -->
+               podpowiedź list pod chipami wyszukiwarki (#zab-podpowiedz) – OcSkladka.podpowiedzList, nigdy nie zmienia zaznaczeń.
+               Pierwsze pytanie (Q14 – Aneks nr 5 pkt 3; decyzje zleceniodawcy z 21.12.2026, 00): „Prowadzisz działalność gospodarczą?” – Tak / Nie,
+               żadna odpowiedź nie jest zaznaczona domyślnie. Brak odpowiedzi i „Tak” – ścieżka gabinetu jak dotąd (te same pola, wynik, dawne
+               odnośniki i stany). „Nie” – wariant dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej: skrypt ukrywa rodzaje
+               działalności, liczbę osób, sumy, podpowiedź list i opis wyszukiwarki (dotyczą rodzaju działalności) – ukryte pola nie liczą się
+               do wyniku ani do leadu; wynik od razu (OcSkladka.skladkaOc z dzialalnosc: 'nie'). Bloki gen:kalk-dzialalnosc i
+               gen:kalk-bez-dzialalnosci – gen_kalkulator_dane.py (teksty: oc_taryfa.py, kwoty: taryfa-oc-beauty.json → bez_dzialalnosci).
+               Opis wariantu (#bez-dzialalnosci) bez JS widoczny pod pytaniem (stałe kwoty wariantu, kalkulator nie liczy), ze skryptem – po „Nie”. -->
+          <fieldset id="kalk-dzialalnosc">
+<!-- gen:kalk-dzialalnosc -->
+            <legend>Prowadzisz działalność gospodarczą?</legend>
+            <div class="opt-grid opt-grid--2">
+              <div class="opt opt--center"><input type="radio" id="d-tak" name="dzialalnosc" value="tak"><label for="d-tak">Tak</label></div>
+              <div class="opt opt--center"><input type="radio" id="d-nie" name="dzialalnosc" value="nie"><label for="d-nie">Nie</label></div>
+            </div>
+<!-- /gen:kalk-dzialalnosc -->
+            <div class="bez-dz" id="bez-dzialalnosci">
+<!-- gen:kalk-bez-dzialalnosci -->
+              <p class="bez-dz-nazwa" id="bez-dz-nazwa">Wariant ubezpieczenia dla kosmetyczek/<wbr>kosmetologów nieprowadzących działalności gospodarczej</p>
+              <p class="bez-dz-cena" id="bez-dz-cena"><strong>350&nbsp;zł</strong> rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</p>
+              <p class="bez-dz-opis" id="bez-dz-ochrona">Możesz dokupić klauzulę ochrony prawnej&nbsp;– taką samą jak w&nbsp;OC gabinetu: +92&nbsp;zł rocznie, razem 442&nbsp;zł.</p>
+              <p class="bez-dz-opis" id="bez-dz-zakres"><span id="bez-dz-listy">Wariant obejmuje zabiegi z&nbsp;list nr&nbsp;1 i&nbsp;2.</span> <span id="bez-dz-lista-3">Zabiegi z&nbsp;listy nr&nbsp;3 (podologia) nie są objęte tym wariantem.</span> <span id="bez-dz-ankieta">Przy zabiegach wymagających ankiety ERGO&nbsp;Hestii (pozycje a–h)&nbsp;– tak jak w&nbsp;OC gabinetu&nbsp;– składkę ustala indywidualnie ubezpieczyciel na podstawie ankiety.</span></p>
+              <p class="bez-dz-opis" id="bez-dz-doradca">Masz pytania o&nbsp;zakres wariantu? <a href="#kontakt" data-produkt="oc-beauty">Zapytaj doradcę</a>.</p>
+<!-- /gen:kalk-bez-dzialalnosci -->
+            </div>
+          </fieldset>
           <fieldset id="kalk-rodzaje" aria-describedby="rodzaje-zasada">
 <!-- gen:kalk-rodzaje -->
             <legend>Jaką działalność prowadzisz?<small>możesz zaznaczyć kilka</small></legend>
@@ -1734,6 +1784,10 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
               <ul class="zab-chips" aria-labelledby="zab-wybrane-tytul"></ul>
             </div>
             <p class="zab-podpowiedz" id="zab-podpowiedz" aria-live="polite" aria-atomic="true"></p>
+            <!-- Q14, ścieżka „Nie”: zakres list wariantu przy wybranych zabiegach (zabieg z listy nr 3 – poza wariantem, neutralne odesłanie do
+                 doradcy); zdania = #bez-dzialalnosci (oc_taryfa.py). Region aria-live="polite" – wpis tylko przy zmianie treści, #calc-status
+                 go nie powtarza; w ścieżce gabinetu pusty (ukryty wizualnie, bez odstępu – jak #zab-podpowiedz). -->
+            <p class="zab-podpowiedz" id="zab-wariant" aria-live="polite" aria-atomic="true"></p>
           </div>
           <fieldset id="kalk-osoby">
 <!-- gen:kalk-osoby -->
@@ -1814,16 +1868,19 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           <hr class="rule">
           <p class="label">Składka roczna</p>
           <p class="price"><strong id="cena">Zaznacz rodzaj działalności.</strong><span id="cena-dop"></span></p>
-          <!-- przewodnik po krokach: „Krok N z 3: …” pod polem wyniku, dopóki brakuje kroku (wypełnia skrypt; bez JS ukryte) -->
+          <!-- przewodnik po krokach: „Krok N z M: …” pod polem wyniku, dopóki brakuje kroku (wypełnia skrypt; bez JS ukryte) -->
           <p class="result-krok" id="wynik-krok" hidden></p>
           <p class="price-opis" id="cena-opis" hidden></p>
-          <noscript><p class="note">Bez JavaScriptu kalkulator nie przelicza wyboru&nbsp;– składki znajdziesz w&nbsp;tabeli „Pełna taryfa OC”.</p></noscript>
+          <noscript><p class="note">Bez JavaScriptu kalkulator nie przelicza wyboru&nbsp;– składki znajdziesz w&nbsp;tabeli „Pełna taryfa OC”, a&nbsp;składkę wariantu bez działalności gospodarczej&nbsp;– przy pytaniu o&nbsp;działalność.</p></noscript>
           <a class="btn btn-ivory" href="#kontakt" id="cta-oferta" data-produkt="oc-beauty">Poproś o&nbsp;polisę</a>
+          <!-- „Co dalej?”: ścieżka gabinetu – link do APK i wniosku w portalu; wariant bez działalności gospodarczej (Q14) – CRM go jeszcze nie zna
+               (brief do-crm/2026-12-21-Q14-…: zgłoszenie z zadaniem dla opiekuna, bez APK gabinetu), więc tylko kontakt doradcy. Bez JS – tekst gabinetu. -->
           <div class="next">
             <p class="label">Co dalej?</p>
-            <p>Doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. We wniosku podasz m.in.&nbsp;NIP, REGON, szkodowość z&nbsp;ostatnich 3&nbsp;lat i&nbsp;kwalifikacje zespołu.</p>
+            <p id="co-dalej">Doradca Aura&nbsp;Expert prześle Ci e-&#8288;mail z&nbsp;osobistym linkiem do analizy potrzeb (APK) i&nbsp;wniosku w&nbsp;serwisie portal.beautypolisa.eu. We wniosku podasz m.in.&nbsp;NIP, REGON, szkodowość z&nbsp;ostatnich 3&nbsp;lat i&nbsp;kwalifikacje zespołu.</p>
+            <p id="co-dalej-bez" hidden>Doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek.</p>
           </div>
-          <p class="note" id="calc-note">Stała taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. Składka zależy od rodzaju działalności, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
+          <p class="note" id="calc-note">Stała taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. Przy działalności gospodarczej składka zależy od rodzaju działalności, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
           <p class="note" id="calc-ankieta" hidden>Zabiegi wymagające ankiety wycenia ERGO&nbsp;Hestia na podstawie ankiety. Doradca Aura&nbsp;Expert wyśle Ci e-&#8288;mail z&nbsp;osobistym linkiem w&nbsp;serwisie portal.beautypolisa.eu&nbsp;– wypełnisz w&nbsp;nim ankietę razem z&nbsp;analizą potrzeb (APK) i&nbsp;wnioskiem.</p>
         </div>
         <p class="sr-only" id="calc-status" role="status" aria-atomic="true"></p>
@@ -2209,7 +2266,11 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
                (02: w OcCalcInput te pola opcjonalne, gdy wynik = wycena indywidualna – uwaga K10).
                Pola → OcCalcInput (02 §2.3, lead-schema.ts; front buduje obiekt calc, nie wysyła surowego FormData): rodzaje → businessTypes
                (split(','), puste → []), osoby → teamSize (pominąć, gdy puste), suma → sumInsured (Number, pominąć, gdy puste),
-               prawna → legalProtection (=== '1'), ankieta → surveyProcedureIds (split(','), puste → []), zabiegi → procedureIds (jw.). -->
+               prawna → legalProtection (=== '1'), ankieta → surveyProcedureIds (split(','), puste → []), zabiegi → procedureIds (jw.).
+               dzialalnosc (Q14, pierwsze pytanie kalkulatora) – tak | nie | puste → variant ("nie" → "bez_dzialalnosci", "tak" i puste →
+               "gabinet"); przy „nie” rodzaje, osoby i suma są puste (pola ukryte w kalkulatorze nie trafiają do leadu – lead-schema.ts odrzuca je
+               w wariancie; sumę wariantu, 50 000 zł, serwer bierze z taryfy). -->
+          <input type="hidden" name="dzialalnosc" value="">
           <input type="hidden" name="rodzaje" value="">
           <input type="hidden" name="osoby" value="">
           <input type="hidden" name="suma" value="">
@@ -2773,14 +2834,17 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
    przy zmianie kroku (bez niego przy ograniczonym ruchu); bez przewijania i bez przenoszenia fokusu. Komunikat role=status (opóźnienie
    450 ms) tylko przy zmianie kroku albo treści wyniku, z numerem kroku przy zmianie kroku. Bez JS nic z tego nie działa – pola bez
    podświetlenia, jak dotąd.
-   cfg: form, status (element role=status), kroki [{fs, nazwa, teraz, jest(odp)}], idStanu (prefiks id wiersza stanu), wynikKrok (id
-   akapitu pod polem wyniku), peekCena (id kwoty na pasku ceny). */
+   cfg: form, status (element role=status), kroki [{fs, nazwa, teraz, jest(odp), aktywny(odp) – opcjonalnie}], idStanu (prefiks id
+   wiersza stanu), wynikKrok (id akapitu pod polem wyniku), peekCena (id kwoty na pasku ceny).
+   Ścieżki o różnej liczbie kroków (OC, Q14 – decyzje zleceniodawcy z 21.12.2026): krok z funkcją aktywny(odp) liczy się tylko wtedy,
+   gdy zwraca true (pole ukryte w tej ścieżce – data-krok-stan="poza", bez aria-current); numeracja i „z M” – po krokach aktywnych
+   (ścieżka gabinetu – 4 kroki, „Nie” – 1). Kroki bez aktywny() liczą się zawsze (Tax Protect: 3 kroki, jak dotąd). */
 function przewodnikKrokow(cfg){
-  var NB=' ', form=cfg.form, KROKI=cfg.kroki, status=cfg.status;
+  var NB=' ', form=cfg.form, KROKI=cfg.kroki, status=cfg.status, AKT=KROKI;
   function el(id){return document.getElementById(id)}
-  var teraz=null, krokOgl=null, ostatniKlucz=null, timer, mqRuch=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var teraz=null, terazFs=null, krokOgl=null, ostatniKlucz=null, timer, mqRuch=window.matchMedia('(prefers-reduced-motion: reduce)');
   var peekEl=form.querySelector('.calc-peek'), peekEtyk=peekEl&&peekEl.querySelector('span'), PEEK_ETYK=peekEtyk?peekEtyk.textContent:'';
-  function krokNz(n){return 'Krok '+n+' z'+NB+KROKI.length}
+  function krokNz(n){return 'Krok '+n+' z'+NB+AKT.length}
   function wielka(s){return s.charAt(0).toUpperCase()+s.slice(1)}
   var aktywny=KROKI.every(function(k){var f=el(k.fs);return f&&f.querySelector('legend')});
   if(aktywny){
@@ -2793,12 +2857,15 @@ function przewodnikKrokow(cfg){
     });
     form.querySelector('.calc-form').classList.add('kroki-on');
   }
-  /* stan kroków z odpowiedzi; zwraca numer bieżącego kroku (0 – wszystkie kroki wykonane) i to, czy się zmienił */
+  /* stan kroków z odpowiedzi; zwraca numer bieżącego kroku wśród aktywnych (0 – wszystkie kroki wykonane) i to, czy się zmienił
+     (zmiana – inny krok, także po zmianie ścieżki) */
   function stan(odp){
     var n=0;
     if(!aktywny)return {nr:0,zmiana:false};
-    KROKI.forEach(function(k,i){if(!n&&!k.jest(odp))n=i+1});
-    KROKI.forEach(function(k,i){
+    AKT=KROKI.filter(function(k){return !k.aktywny||k.aktywny(odp)});
+    KROKI.forEach(function(k){if(AKT.indexOf(k)<0){k.el.dataset.krokStan='poza';k.el.removeAttribute('aria-current')}});
+    AKT.forEach(function(k,i){if(!n&&!k.jest(odp))n=i+1});
+    AKT.forEach(function(k,i){
       var s=k.jest(odp)?'gotowe':i+1===n?'teraz':'dalej';
       k.el.dataset.krokStan=s;
       if(s==='teraz')k.el.setAttribute('aria-current','step');else k.el.removeAttribute('aria-current');
@@ -2806,10 +2873,10 @@ function przewodnikKrokow(cfg){
       k.st.textContent=krokNz(i+1)+(s==='gotowe'?' · Gotowe':s==='teraz'?' · Teraz':'');
       if(s==='teraz'){var w=document.createElement('span');w.className='krok-wiecej';w.textContent=': '+k.teraz;k.st.appendChild(w)}
     });
-    var zmiana=teraz!==null&&n!==teraz;teraz=n;
+    var fs=n?AKT[n-1].fs:'', zmiana=terazFs!==null&&fs!==terazFs;teraz=n;terazFs=fs;
     /* jednorazowy puls obwódki nowego bieżącego kroku – bez przewijania i bez fokusu */
     if(zmiana&&n&&!mqRuch.matches){
-      var f=KROKI[n-1].el;f.classList.remove('krok-puls');void f.offsetWidth;f.classList.add('krok-puls');
+      var f=AKT[n-1].el;f.classList.remove('krok-puls');void f.offsetWidth;f.classList.add('krok-puls');
       setTimeout(function(){f.classList.remove('krok-puls')},1400);
     }
     var wk=el(cfg.wynikKrok);
@@ -2817,8 +2884,8 @@ function przewodnikKrokow(cfg){
       wk.hidden=!n;wk.textContent='';
       if(n){
         var pas=document.createElement('span');pas.className='rk-pasek';pas.setAttribute('aria-hidden','true');
-        KROKI.forEach(function(k,i){var x=document.createElement('span');x.className=k.el.dataset.krokStan==='gotowe'?'is-done':i+1===n?'is-now':'';pas.appendChild(x)});
-        var t=document.createElement('span');t.className='rk-tekst';t.textContent=krokNz(n)+': '+KROKI[n-1].nazwa;
+        AKT.forEach(function(k,i){var x=document.createElement('span');x.className=k.el.dataset.krokStan==='gotowe'?'is-done':i+1===n?'is-now':'';pas.appendChild(x)});
+        var t=document.createElement('span');t.className='rk-tekst';t.textContent=krokNz(n)+': '+AKT[n-1].nazwa;
         wk.appendChild(pas);wk.appendChild(t);
       }
     }
@@ -2830,7 +2897,7 @@ function przewodnikKrokow(cfg){
     if(!peekEl)return;
     if(n&&aktywny){
       peekEl.dataset.krok=n;if(peekEtyk)peekEtyk.textContent=krokNz(n)+' · Teraz';
-      el(cfg.peekCena).textContent=wielka(KROKI[n-1].teraz);peekEl.setAttribute('href','#'+KROKI[n-1].fs);
+      el(cfg.peekCena).textContent=wielka(AKT[n-1].teraz);peekEl.setAttribute('href','#'+AKT[n-1].fs);
     }else{
       delete peekEl.dataset.krok;if(peekEtyk)peekEtyk.textContent=PEEK_ETYK;
       el(cfg.peekCena).textContent=poKomplecie.tekst;peekEl.setAttribute('href',poKomplecie.href);
@@ -2858,15 +2925,20 @@ function przewodnikKrokow(cfg){
     if(silent){ostatniKlucz=klucz;clearTimeout(timer);krokOgl=nr;return}
     if(klucz===ostatniKlucz)return;
     ostatniKlucz=klucz;
-    if(nr&&nr!==krokOgl)tekst=brak?krokNz(nr)+'. '+tekst:tekst+' '+krokNz(nr)+': '+KROKI[nr-1].teraz+'.';
+    if(nr&&nr!==krokOgl)tekst=brak?krokNz(nr)+'. '+tekst:tekst+' '+krokNz(nr)+': '+AKT[nr-1].teraz+'.';
     say(tekst,nr);
   }
   return {aktywny:aktywny,krokNz:krokNz,stan:stan,peek:peek,brakPrzyPolu:brakPrzyPolu,say:say,ogloszenie:ogloszenie,
-    teraz:function(){return teraz},krokOgl:function(){return krokOgl}};
+    teraz:function(){return teraz},terazFs:function(){return terazFs},krokOgl:function(){return krokOgl}};
 }
 
 /* Kalkulator OC – wycena jak w CRM: OcSkladka.skladkaOc (blok gen:oc-skladka = snippets/oc-skladka.js) na taryfie z bloku gen:taryfa-data
-   (= snippets/taryfa-oc-beauty.json). Pola bez wartości domyślnych; kwota zawsze z groszami (OcSkladka.formatKwota). */
+   (= snippets/taryfa-oc-beauty.json). Pola bez wartości domyślnych; kwota zawsze z groszami (OcSkladka.formatKwota).
+   Q14 (decyzje zleceniodawcy z 21.12.2026): pierwsze pytanie „Prowadzisz działalność gospodarczą?” (pole dzialalnosc). Brak odpowiedzi
+   i „Tak” – ścieżka gabinetu jak dotąd; „Nie” – wariant bez działalności gospodarczej: pola gabinetu (rodzaje, osoby, sumy) i teksty
+   o rodzaju działalności (podpowiedź list, opis wyszukiwarki) ukryte, ich stan zostaje na powrót do „Tak”, ale odpowiedzi() ich nie
+   zwraca – nie wpływają na wynik, adres ani lead; wynik OcSkladka.skladkaOc z dzialalnosc: 'nie' (kwota, wycena indywidualna przy a–h,
+   „poza wariantem” przy zabiegu z listy nr 3 – bez kwoty, neutralne odesłanie do doradcy). */
 (function(){
   var form=document.getElementById('calc'), src=document.getElementById('taryfa-data'), O=window.OcSkladka;
   if(!form||!src||!O) return;
@@ -2875,6 +2947,7 @@ function przewodnikKrokow(cfg){
   function el(id){return document.getElementById(id)}
   var cta=el('cta-oferta'), status=el('calc-status'), peekEl=form.querySelector('.calc-peek'), prevPrice=null, wynik=null;
   var ank=el('ankieta'), ankPoz=el('ankieta-pozycje'), ankBrak=el('ankieta-brak'), ankInfo=el('ankieta-info'), podEl=el('zab-podpowiedz');
+  var bezDz=el('bez-dzialalnosci'), wariantEl=el('zab-wariant');
   var RODZAJ={}, OSOBY={};
   T.rodzaje_gabinetu.forEach(function(r){RODZAJ[r.klucz]=r.nazwa});
   T.liczba_osob.forEach(function(o){OSOBY[o.klucz]=o.nazwa});
@@ -2885,32 +2958,53 @@ function przewodnikKrokow(cfg){
   var POLE_BRAK={rodzaje:['kalk-rodzaje','Zaznacz rodzaj działalności – co najmniej jeden.'],osoby:['kalk-osoby','Zaznacz liczbę osób wykonujących zabiegi.'],
     suma:['kalk-sumy','Wybierz sumę gwarancyjną.']};
   function brakPrzyPolu(pole,pokaz){var d=POLE_BRAK[pole];if(d)P.brakPrzyPolu(d[0],d[1],pokaz)}
-  /* Przewodnik po krokach (uwaga zleceniodawcy 16.11.2026; wspólny kod – przewodnikKrokow wyżej): 1 rodzaj działalności → 2 liczba osób
-     → 3 suma gwarancyjna (zakres dodatkowy – opcjonalnie, bez kroku). Bieżący krok = pierwszy brakujący (kolejność dowolna, nic nie
+  /* Przewodnik po krokach (uwaga zleceniodawcy 16.11.2026; wspólny kod – przewodnikKrokow wyżej): od 21.12.2026 (Q14) 1 działalność
+     gospodarcza → 2 rodzaj działalności → 3 liczba osób → 4 suma gwarancyjna (zakres dodatkowy – opcjonalnie, bez kroku). Bieżący krok = pierwszy brakujący (kolejność dowolna, nic nie
      jest blokowane). Wskazówka pod polem wyniku (#wynik-krok) i na pasku ceny na telefonie. Komunikat #calc-status z numerem kroku –
      tylko przy zmianie kroku. Kroki odpowiadają brakom z OcSkladka (rodzaje → osoby → suma; CRM wymaga wszystkich trzech także przy
      wycenie indywidualnej). */
+  /* Q14: krok 1 w obu ścieżkach – pytanie o działalność gospodarczą; „Nie” – tylko ten krok (rodzaje, osoby i sumy nieaktywne – ukryte),
+     ścieżka gabinetu – 4 kroki. Pytanie jest wykonane po odpowiedzi albo – bez odpowiedzi – gdy zaczęła się ścieżka gabinetu (rodzaj,
+     liczba osób albo suma): brak odpowiedzi to ścieżka gabinetu jak dotąd (dawne odnośniki i stany), więc przewodnik prowadzi wtedy
+     dalej po polach gabinetu, a pasek ceny pokazuje kwotę. */
+  function gabinet(o){return o.dzialalnosc!=='nie'}
+  function gabinetZaczety(o){return o.rodzaje.length>0||!!o.osoby||!!o.suma}
   var KROKI=[
-    {fs:'kalk-rodzaje',nazwa:'rodzaj działalności',teraz:'zaznacz rodzaj działalności',jest:function(o){return o.rodzaje.length>0}},
-    {fs:'kalk-osoby',nazwa:'liczba osób',teraz:'zaznacz liczbę osób',jest:function(o){return !!o.osoby}},
-    {fs:'kalk-sumy',nazwa:'suma gwarancyjna',teraz:'wybierz sumę gwarancyjną',jest:function(o){return !!o.suma}}];
+    {fs:'kalk-dzialalnosc',nazwa:'działalność gospodarcza',teraz:'odpowiedz „Tak” albo „Nie”',jest:function(o){return !!o.dzialalnosc||gabinetZaczety(o)}},
+    {fs:'kalk-rodzaje',nazwa:'rodzaj działalności',teraz:'zaznacz rodzaj działalności',jest:function(o){return o.rodzaje.length>0},aktywny:gabinet},
+    {fs:'kalk-osoby',nazwa:'liczba osób',teraz:'zaznacz liczbę osób',jest:function(o){return !!o.osoby},aktywny:gabinet},
+    {fs:'kalk-sumy',nazwa:'suma gwarancyjna',teraz:'wybierz sumę gwarancyjną',jest:function(o){return !!o.suma},aktywny:gabinet}];
   var P=przewodnikKrokow({form:form,status:status,kroki:KROKI,idStanu:'krok-stan-',wynikKrok:'wynik-krok',peekCena:'calc-peek-cena'});
   var krokNz=P.krokNz;
   /* komunikat #calc-status (przewodnikKrokow.ogloszenie): tylko gdy zmienia się krok albo treść wyniku (kwota, powód, braki) – ponowny
-     klik bez zmiany nic nie ogłasza; numer kroku przy zmianie kroku (np. „Krok 2 z 3. Podaj liczbę osób…”) */
-  function ogloszenie(k,silent){P.ogloszenie(k.nr,summary(),wynik.stan==='brak',silent)}
+     klik bez zmiany nic nie ogłasza; numer kroku przy zmianie kroku (np. „Krok 3 z 4. Podaj liczbę osób…”). Brak jako treść kroku
+     („Krok N z 4. Zaznacz …”) tylko wtedy, gdy brakujące pole jest bieżącym krokiem; przy bieżącym kroku 1 (pytanie o działalność, Q14)
+     – brak, potem krok („Zaznacz rodzaj działalności. Krok 1 z 4: odpowiedz „Tak” albo „Nie”.”) */
+  function ogloszenie(k,silent){
+    var b=wynik.stan==='brak'&&!!POLE_BRAK[wynik.pole]&&POLE_BRAK[wynik.pole][0]===P.terazFs();
+    P.ogloszenie(k.nr,summary(),b,silent);
+  }
   /* twarde spacje: po jednoliterowych wyrazach (dwa przebiegi – także kilka z rzędu, np. „i w”) i między liczbą a „osób”/„zł”;
      także nazwy zabiegów w wynikach i chipach wyszukiwarki (runda 3 weryfikacji – dane #zabiegi-data zostają 1:1 z Aneksem nr 5) */
   var TW1=/(^|[\s(„])([aiouwzAIOUWZ]) /g;
   function tw(s){return String(s).replace(TW1,'$1$2'+NB).replace(TW1,'$1$2'+NB).replace(/(\d) (osób|zł)/g,'$1'+NB+'$2')}
   function zdanie(s){return s.charAt(0).toUpperCase()+s.slice(1)+'.'}
+  /* Q14: nazwa wariantu („kosmetyczek/kosmetologów”) łamie się po ukośniku – <wbr> po „/”, treść (textContent) bez zmian; bez tego
+     długi wyraz poszerzał pole wyniku przy 320 px (przewijanie w poziomie) */
+  function tekstWbr(e,s){
+    var c=String(s).split('/');e.textContent='';
+    c.forEach(function(x,i){e.appendChild(document.createTextNode(x+(i<c.length-1?'/':'')));if(i<c.length-1)e.appendChild(document.createElement('wbr'))});
+  }
   function say(msg,nr){P.say(msg,nr)}
   function zaznaczone(name){return [].slice.call(form.querySelectorAll('input[name="'+name+'"]:checked')).map(function(i){return i.value})}
   function wartosc(name){var i=form.querySelector('input[name="'+name+'"]:checked');return i?i.value:null}
-  /* odpowiedzi jak we wniosku w CRM: pozycje a–h liczą się tylko przy zaznaczonym „Wykonuję zabiegi wymagające ankiety…” */
+  /* odpowiedzi jak we wniosku w CRM: pozycje a–h liczą się tylko przy zaznaczonym „Wykonuję zabiegi wymagające ankiety…”.
+     Q14: dzialalnosc – 'tak' | 'nie' | '' (brak odpowiedzi); przy „Nie” pola gabinetu (ukryte) są puste, choć ich zaznaczenia zostają
+     w formularzu na powrót do „Tak”; zabiegi – wybrane w wyszukiwarce (liczą się tylko w wariancie: lista nr 3 – poza wariantem) */
   function odpowiedzi(){
-    return {rodzaje:zaznaczone('rodzaj'),osoby:wartosc('osoby'),suma:wartosc('suma'),ochronaPrawna:el('prawna').checked,
-      zabiegiAnkieta:ank&&ank.checked?zaznaczone('ankieta'):[]};
+    var d=wartosc('dzialalnosc')||'', nie=d==='nie';
+    return {dzialalnosc:d,rodzaje:nie?[]:zaznaczone('rodzaj'),osoby:nie?null:wartosc('osoby'),suma:nie?null:wartosc('suma'),
+      ochronaPrawna:el('prawna').checked,zabiegiAnkieta:ank&&ank.checked?zaznaczone('ankieta'):[],zabiegi:wybrane};
   }
   /* zaznaczone „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h: kwota bez zmian (jak w CRM), ale – jak walidacja wniosku
      w CRM (stan.svelte.ts, sprawdzWniosek) – zgłoszenie nie idzie dalej: przycisk nieaktywny, lead bez wyniku kalkulatora */
@@ -2918,9 +3012,10 @@ function przewodnikKrokow(cfg){
   function blokada(){return !wynik||wynik.stan==='brak'||ankietaBezPozycji()}
   /* komunikat #calc-status; przy zaznaczonym „Wykonuję…” bez pozycji a–h dochodzi komunikat walidacji z CRM (#ankieta-brak) */
   function summary(){
-    var r=wynik, t;if(!r)return '';
+    var r=wynik, t, tar=r&&r.wariantOc?'Taryfa: '+r.nazwa+'. ':'';if(!r)return '';
     t=r.stan==='kwota'?'Taryfa: '+r.nazwa+'. Składka roczna: '+O.formatKwota(r.kwota)+'.'
-      :r.stan==='indywidualna'?'Składka do indywidualnej wyceny – '+r.powod+'.':r.komunikat;
+      :r.stan==='indywidualna'?tar+'Składka do indywidualnej wyceny – '+r.powod+'.'
+      :r.stan==='poza_wariantem'?tar+pozaTekst(r)+' – bez kwoty.':r.komunikat;
     if(ank&&ank.checked&&ankBrak&&!zaznaczone('ankieta').length)t+=' '+ankBrak.textContent;
     return t;
   }
@@ -2929,7 +3024,7 @@ function przewodnikKrokow(cfg){
   function peek(n){
     if(!peekEl)return;
     var st=el('wynik').dataset.state;
-    P.peek(n,{tekst:st==='individual'?'do wyceny':el('cena').textContent,href:'#wynik'});
+    P.peek(n,{tekst:st==='individual'?'do wyceny':st==='outside'?'poza wariantem':el('cena').textContent,href:'#wynik'});
     peekEl.dataset.state=st;
   }
   /* „tyknięcie” ceny: tylko opacity i transform, pomijane przy pierwszym liczeniu i ograniczonym ruchu */
@@ -2970,22 +3065,52 @@ function przewodnikKrokow(cfg){
      wpis tylko przy zmianie treści – jedno ogłoszenie na zmianę, #calc-status go nie powtarza; bez zabiegów z list – pusty. */
   function podpowiedz(){
     if(!podEl||!O.podpowiedzList)return;
-    var odp=odpowiedzi(), p=O.podpowiedzList({zabiegi:wybrane,rodzaje:odp.rodzaje,zabiegiAnkieta:odp.zabiegiAnkieta},T);
+    /* rodzaje z formularza także w ścieżce „Nie” (Q14): podpowiedź jest wtedy ukryta, a po powrocie do „Tak” ma tę samą treść – bez
+       drugiego ogłoszenia obok #calc-status */
+    var odp=odpowiedzi(), p=O.podpowiedzList({zabiegi:wybrane,rodzaje:zaznaczone('rodzaj'),zabiegiAnkieta:odp.zabiegiAnkieta},T);
     if(podEl.textContent!==p.tekst)podEl.textContent=p.tekst;
     podEl.dataset.stan=p.stan;if(p.wariant)podEl.dataset.wariant=p.wariant;else delete podEl.dataset.wariant;
+    wariantPodpowiedz(odp);
+  }
+  /* Q14 – ścieżka „Nie”: zakres list wariantu przy wybranych zabiegach (p#zab-wariant, aria-live="polite"; wpis tylko przy zmianie treści):
+     zabieg z listy nr 3 – zdanie, że wariant go nie obejmuje, i neutralne odesłanie do doradcy; zabiegi z list nr 1 i 2 – zdanie o zakresie;
+     zdania z opisu wariantu (#bez-dzialalnosci – oc_taryfa.py). W ścieżce gabinetu – pusty. */
+  function txt(id){var e=el(id);return e?e.textContent.replace(/[ \t\r\n]+/g,' ').trim():''}   /* twarde spacje z HTML zostają */
+  function pozaTekst(r){return r.poza&&r.poza.length>1?'Zabiegi spoza wariantu':'Zabieg spoza wariantu'}
+  function wariantPodpowiedz(odp){
+    if(!wariantEl)return;
+    var t='';
+    if(odp.dzialalnosc==='nie'&&wybrane.length)t=O.zakresBezDzialalnosci(wybrane,T).poza.length?txt('bez-dz-lista-3')+' '+txt('bez-dz-doradca'):txt('bez-dz-listy');
+    if(wariantEl.textContent!==t)wariantEl.textContent=t;
+  }
+  /* Q14: ścieżka gabinetu albo „Nie” – widoczność pól gabinetu i tekstów o rodzaju działalności (podpowiedź list, opis wyszukiwarki
+     z komunikatem CRM o zabiegach z innej listy), opis wariantu, „Co dalej?”; opis pola wyszukiwarki – zakres list wariantu */
+  var GABINET_EL=['kalk-rodzaje','kalk-osoby','kalk-sumy','zab-podpowiedz','zab-opis'];
+  function sciezka(nie){
+    GABINET_EL.forEach(function(id){var e=el(id);if(e)e.hidden=nie});
+    if(bezDz)bezDz.hidden=!nie;
+    var q=el('zab-q');if(q)q.setAttribute('aria-describedby',nie?'bez-dz-zakres':'zab-opis');
+    var cd=el('co-dalej'), cdb=el('co-dalej-bez');if(cd&&cdb){cd.hidden=nie;cdb.hidden=!nie}
   }
   function licz(silent){
-    var odp=odpowiedzi(), r=O.skladkaOc(odp,T), w=el('wynik'), opis='';
-    wynik=r;ankietaUi();kafelki(odp);podpowiedz();
-    el('taryfa-blok').hidden=!r.nazwa;el('taryfa').textContent=tw(r.nazwa||'');
+    var odp=odpowiedzi(), nie=odp.dzialalnosc==='nie', r=O.skladkaOc(odp,T), w=el('wynik'), opis='';
+    wynik=r;sciezka(nie);ankietaUi();if(!nie)kafelki(odp);podpowiedz();
+    el('taryfa-blok').hidden=!r.nazwa;tekstWbr(el('taryfa'),tw(r.nazwa||''));
     Object.keys(POLE_BRAK).forEach(function(k){if(r.pole!==k)brakPrzyPolu(k,false)});
     if(r.stan==='kwota'){
-      w.dataset.state='price';el('cena').textContent=O.formatKwota(r.kwota);el('cena-dop').textContent='rocznie';opis=tw(r.opis);
+      /* Q14: w wariancie nazwa stoi już w wierszu „Taryfa” – opis wyliczenia bez niej („Suma 50 tys. zł: 350 zł, +92 zł ochrona prawna”) */
+      var op=r.wariantOc&&r.opis.indexOf(r.nazwa+', ')===0?r.opis.slice(r.nazwa.length+2):r.opis;
+      w.dataset.state='price';el('cena').textContent=O.formatKwota(r.kwota);el('cena-dop').textContent='rocznie';opis=tw(op.charAt(0).toUpperCase()+op.slice(1));
       cta.removeAttribute('aria-disabled');cta.textContent='Poproś o'+NB+'polisę';
     }else if(r.stan==='indywidualna'){
       w.dataset.state='individual';el('cena').textContent='Składka do indywidualnej wyceny';el('cena-dop').textContent='';
       opis=tw(zdanie(r.powod)+' Doradca przygotuje wycenę i skontaktuje się z Tobą.');
       cta.removeAttribute('aria-disabled');cta.textContent='Poproś o'+NB+'wycenę indywidualną';
+    }else if(r.stan==='poza_wariantem'){
+      /* Q14: zabieg z listy nr 3 w wariancie bez działalności – bez kwoty; zgłoszenie idzie do doradcy (lead z wynikiem „poza wariantem”) */
+      w.dataset.state='outside';el('cena').textContent=pozaTekst(r);el('cena-dop').textContent='';
+      opis=tw(txt('bez-dz-lista-3')+' '+txt('bez-dz-doradca'));
+      cta.removeAttribute('aria-disabled');cta.textContent='Zapytaj doradcę';
     }else{
       w.dataset.state='empty';el('cena').textContent=r.komunikat;el('cena-dop').textContent='';
       cta.setAttribute('aria-disabled','true');cta.textContent=CTA_BRAK[r.pole];
@@ -3015,10 +3140,18 @@ function przewodnikKrokow(cfg){
   function doFormularza(odswiez){
     var lead=el('lead');if(!lead||blokada())return;
     var odp=odpowiedzi(), f=lead.elements;
+    /* Q14: dzialalnosc → OcCalcInput.variant; przy „Nie” rodzaje, osoby i suma puste (odpowiedzi() – pola ukryte nie idą do leadu) */
+    if(f.dzialalnosc)f.dzialalnosc.value=odp.dzialalnosc;
     f.rodzaje.value=odp.rodzaje.join(',');f.osoby.value=odp.osoby||'';f.suma.value=odp.suma||'';f.prawna.value=odp.ochronaPrawna?'1':'0';
     f.ankieta.value=odp.zabiegiAnkieta.join(',');f.zabiegi.value=wybrane.map(function(z){return z.id}).join(',');
     var out=el('kontakt-wynik'), r=wynik, t;
-    if(r.stan==='kwota'){
+    if(r.wariantOc){
+      /* Q14 – wariant bez działalności gospodarczej: nazwa wariantu, suma, ochrona prawna i kwota; wycena indywidualna (a–h);
+         zabieg z listy nr 3 – zdanie o zakresie list (bez kwoty) */
+      t='Wynik kalkulatora: '+r.nazwa+(r.stan==='kwota'?', suma gwarancyjna '+O.formatSuma(r.suma)+(odp.ochronaPrawna?', z ochroną prawną':'')
+        +' – '+O.formatKwota(r.kwota)+' rocznie.':r.stan==='indywidualna'?', składka do indywidualnej wyceny – '+r.powod+'.'
+        :' – '+lc(txt('bez-dz-lista-3')));
+    }else if(r.stan==='kwota'){
       t='Wynik kalkulatora: '+r.nazwa+' ('+odp.rodzaje.map(function(k){return lc(RODZAJ[k])}).join(', ')+'), suma gwarancyjna '+O.formatSuma(r.suma)
         +', '+OSOBY[odp.osoby]+' wykonujących zabiegi'+(odp.ochronaPrawna?', z ochroną prawną':'')+' – '+O.formatKwota(r.kwota)+' rocznie.';
     }else{
@@ -3026,7 +3159,7 @@ function przewodnikKrokow(cfg){
     }
     if(odp.zabiegiAnkieta.length)t+=' Zabiegi wymagające ankiety: '+odp.zabiegiAnkieta.map(nazwaAnkiety).join('; ')+'.';
     if(wybrane.length)t+=' Wybrane zabiegi: '+wybrane.map(function(z){return z.nazwa+' ('+listyTxt(z)+')'}).join(', ')+'.';
-    out.textContent=tw(t);out.dataset.produkt='oc-beauty';
+    out.textContent=tw(t);out.dataset.produkt='oc-beauty';out.dataset.wariant=r.wariantOc||'gabinet';
     /* po przycisku – widoczne (pola włącza syncCalc w skrypcie formularza po ustawieniu tematu); przy odświeżeniu – zdanie i pola
        tylko wtedy, gdy temat formularza to OC (jak syncCalc), także po stanie „brak”, który je wyłączył */
     if(odswiez){
@@ -3039,11 +3172,11 @@ function przewodnikKrokow(cfg){
      nieść innego wyniku niż ekran. Powiązanie z kalkulatorem jest trwałe (data-powiazany="oc-beauty" od kliknięcia przycisku):
      stan „brak” czyści wartości i zdanie (bez data-produkt), ale powrót do kwoty albo wyceny indywidualnej wypełnia je znowu.
      Przycisk Tax Protect (data-produkt="tax-protect") przejmuje zdanie – kalkulator OC go wtedy nie nadpisuje. */
-  var POLA_LEAD=['rodzaje','osoby','suma','prawna','ankieta','zabiegi'];
+  var POLA_LEAD=['dzialalnosc','rodzaje','osoby','suma','prawna','ankieta','zabiegi'];
   function wyczyscFormularz(){
     var lead=el('lead'), out=el('kontakt-wynik');if(!lead||!out)return;
     POLA_LEAD.forEach(function(n){var i=lead.elements[n];if(i){i.value='';i.disabled=true}});
-    out.textContent='';out.hidden=true;delete out.dataset.produkt;
+    out.textContent='';out.hidden=true;delete out.dataset.produkt;delete out.dataset.wariant;
   }
   function odswiezFormularz(){
     var out=el('kontakt-wynik');if(!out||out.dataset.powiazany!=='oc-beauty'||!wynik)return;
@@ -3052,12 +3185,14 @@ function przewodnikKrokow(cfg){
   }
   /* Odpowiedzi w adresie (raport 16, 3.3): ?rodzaj=…&osoby=…&suma=…&prawna=1&ankieta=… – link do wyceny da się wysłać, a powrót
      i odświeżenie strony odtwarzają wybór. replaceState zachowuje inne parametry (np. ?produkt=) i kotwicę; przy starcie pola
-     wypełnia adres (tylko wartości z formularza – inne są pomijane). */
-  var URL_OC=['rodzaj','osoby','suma','prawna','ankieta'];
+     wypełnia adres (tylko wartości z formularza – inne są pomijane). Q14: ?dzialalnosc=tak|nie – bez parametru ścieżka gabinetu jak
+     dotąd (dawne odnośniki); przy „nie” adres nie niesie pól gabinetu (odpowiedzi() – ukryte pola nie liczą się do wyniku). */
+  var URL_OC=['dzialalnosc','rodzaj','osoby','suma','prawna','ankieta'];
   function zapiszAdres(){
     try{
       var q=new URLSearchParams(location.search), o=odpowiedzi();
       URL_OC.forEach(function(k){q.delete(k)});
+      if(o.dzialalnosc)q.set('dzialalnosc',o.dzialalnosc);
       o.rodzaje.forEach(function(v){q.append('rodzaj',v)});if(o.osoby)q.set('osoby',o.osoby);if(o.suma)q.set('suma',o.suma);
       if(o.ochronaPrawna)q.set('prawna','1');if(ank&&ank.checked){q.set('ankieta-tak','1');zaznaczone('ankieta').forEach(function(v){q.append('ankieta',v)})}else q.delete('ankieta-tak');
       var t=q.toString(), u=location.pathname+(t?'?'+t:'')+location.hash;
@@ -3068,6 +3203,7 @@ function przewodnikKrokow(cfg){
     try{
       var q=new URLSearchParams(location.search), bylo=false;
       function zaznacz(name,v){var i=form.querySelector('input[name="'+name+'"][value="'+(window.CSS&&CSS.escape?CSS.escape(v):v)+'"]');if(i){i.checked=true;bylo=true}}
+      if(q.get('dzialalnosc'))zaznacz('dzialalnosc',q.get('dzialalnosc'));
       q.getAll('rodzaj').forEach(function(v){zaznacz('rodzaj',v)});
       if(q.get('osoby'))zaznacz('osoby',q.get('osoby'));if(q.get('suma'))zaznacz('suma',q.get('suma'));
       if(q.get('prawna')==='1'){el('prawna').checked=true;bylo=true}
@@ -3085,8 +3221,17 @@ function przewodnikKrokow(cfg){
   });
   /* kafelki „Dla kogo”: rodzaj działalności profilu trafia do kalkulatora (dodawany – inne rodzaje zostają zaznaczone, jak w CRM) */
   [].forEach.call(document.querySelectorAll('.pro[data-rodzaj]'),function(a){
-    a.addEventListener('click',function(){
+    a.addEventListener('click',function(e){
       var k=a.getAttribute('data-rodzaj'), cb=el('r-'+k);if(!cb)return;
+      /* Q14: po odpowiedzi „Nie” rodzaje działalności są ukryte – kafelek nie zaznacza ukrytego pola (nie zmienia wyniku ani leadu),
+         tylko prowadzi do pytania o działalność (fokus na zaznaczonej odpowiedzi) i mówi, gdzie są rodzaje działalności */
+      if(wartosc('dzialalnosc')==='nie'){
+        e.preventDefault();
+        el('kalk-dzialalnosc').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+        say('Wybrano profil: '+a.querySelector('strong').textContent+'. '+tw('Rodzaj działalności „'+RODZAJ[k]+'” zaznaczysz po odpowiedzi „Tak” na pytanie „Prowadzisz działalność gospodarczą?”.'));
+        setTimeout(function(){el('d-nie').focus({preventScroll:true})},0);
+        return;
+      }
       var przed=P.krokOgl(), bylo=cb.checked;cb.checked=true;licz(true);zapiszAdres();
       /* zmiana kroku przewodnika – numer kroku na początku komunikatu, jak w ogloszenie() przy brakach (dok. 10 §19.3, D46 c;
          runda 2 weryfikacji: „Wybrano profil…” bez „Krok 2 z 3”, a następne ogłoszenie mówiło już „Krok 3 z 3”) */
@@ -3174,7 +3319,14 @@ function przewodnikKrokow(cfg){
         name.textContent=tw(h.z.nazwa+(h.pdf?' (w PDF programu: »'+h.z.nazwa_pdf+'«)':h.alias?' (dawne brzmienie: »'+h.alias+'«)':''));badge.className='zab-badge';badge.textContent=plakietka(h.z);
         /* separator tylko dla czytników ekranu: „Manicure, Listy nr 1 i 2” */
         sep.className='sr-only';sep.textContent=', ';
-        li.appendChild(name);li.appendChild(sep);li.appendChild(badge);list.appendChild(li);
+        li.appendChild(name);li.appendChild(sep);li.appendChild(badge);
+        /* Q14 – ścieżka „Nie”: pozycja z listy nr 3 widoczna, z drugą plakietką „poza wariantem” (wariant obejmuje listy nr 1 i 2) */
+        if(wartosc('dzialalnosc')==='nie'&&O.zakresBezDzialalnosci([h.z],T).poza.length){
+          var sep2=document.createElement('span'), poza=document.createElement('span');
+          sep2.className='sr-only';sep2.textContent=', ';poza.className='zab-badge zab-badge--poza';poza.textContent='poza wariantem';
+          li.appendChild(sep2);li.appendChild(poza);
+        }
+        list.appendChild(li);
       });
       open();
       if(announce)say('Znaleziono '+res.length+' '+plural(res.length)+(res.length>MAX?', na liście pierwsze '+MAX:'')+'. Strzałka w dół przenosi do wyników.');
@@ -3192,8 +3344,12 @@ function przewodnikKrokow(cfg){
         say(tw('Zaznaczono: '+z.ankieta+') '+z.nazwa+'.')+(wybrane.length?'':' Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.'));
       }else{
         var dup=wybrane.some(function(w){return w.id===z.id});
-        if(!dup){wybrane.push(z);addChip(z);odswiezFormularz();podpowiedz()}
-        say(z.nazwa+' – '+listyTxt(z)+'. '+(dup?'Ten zabieg jest już na liście wybranych. ':'')+'Wybór nie zmienia składki.');
+        if(!dup){wybrane.push(z);addChip(z)}
+        /* Q14 – ścieżka „Nie”: zabieg z listy nr 3 jest poza wariantem (wynik bez kwoty); przeliczenie bez osobnego ogłoszenia – jedno
+           zdanie wyszukiwarki (zakres list ogłasza #zab-wariant) */
+        var nie=wartosc('dzialalnosc')==='nie', poza=nie&&O.zakresBezDzialalnosci([z],T).poza.length>0;
+        if(nie){licz(true)}else if(!dup){odswiezFormularz();podpowiedz()}
+        say(z.nazwa+' – '+listyTxt(z)+'. '+(dup?'Ten zabieg jest już na liście wybranych. ':'')+(poza?'Zabieg spoza wariantu – bez kwoty.':'Wybór nie zmienia składki.'));
       }
       q.focus();
     }
@@ -3210,9 +3366,11 @@ function przewodnikKrokow(cfg){
       var li=b.parentNode, id=li.dataset.id, z=ZID[id], next=li.nextElementSibling||li.previousElementSibling;
       wybrane=wybrane.filter(function(w){return w.id!==id});li.remove();
       if(!wybrane.length)chosen.hidden=true;
-      odswiezFormularz();podpowiedz();
+      /* Q14 – ścieżka „Nie”: usunięcie ostatniego zabiegu z listy nr 3 przywraca kwotę wariantu – jej treść w tym samym komunikacie */
+      var nie=wartosc('dzialalnosc')==='nie', przed=summary();
+      if(nie)licz(true);else{odswiezFormularz();podpowiedz()}
       (next?next.querySelector('button'):q).focus();
-      if(z)say('Usunięto z wybranych: '+z.nazwa+'.');
+      if(z)say('Usunięto z wybranych: '+z.nazwa+'.'+(nie&&summary()!==przed?' '+summary():''));
     });
     q.addEventListener('input',function(){render(true)});
     q.addEventListener('click',function(){if(pop.hidden&&q.value)render(false)});
@@ -3569,7 +3727,7 @@ function przewodnikKrokow(cfg){
   var form=document.getElementById('lead'), out=document.getElementById('lead-status'); if(!form||!out) return;
   form.noValidate=true;
   var sel=form.elements.product, wynik=document.getElementById('kontakt-wynik');
-  var calcFields={'oc-beauty':['rodzaje','osoby','suma','prawna','ankieta','zabiegi'],'tax-protect':['przychody','sumaTax','spory']};
+  var calcFields={'oc-beauty':['dzialalnosc','rodzaje','osoby','suma','prawna','ankieta','zabiegi'],'tax-protect':['przychody','sumaTax','spory']};
   /* „co dalej” wg wzorca ścieżki zakupu: link APK + wniosek tylko dla OC (pkt 0 ustaleń 12.11.2026), pozostałe – kontakt doradcy */
   var next=document.getElementById('lead-next'), nextAll=next?next.textContent:'';
   var NEXT_OC='Doradca Aura Expert prześle Ci e-\u2060mail z osobistym linkiem do analizy potrzeb (APK) i wniosku w serwisie portal.beautypolisa.eu.';
@@ -3577,7 +3735,10 @@ function przewodnikKrokow(cfg){
   var NEXT_INNE='Doradca Aura Expert skontaktuje się z Tobą i poprowadzi wniosek.';
   var NEXT_GR=NEXT_INNE+' Wniosek dla salonu złożysz też na ergo.auraexpert.pl, a ERGO Razem policzysz w kalkulatorze na ergo.beautypolisa.eu.';
   var NEXT_NNW=NEXT_INNE+' NNW dla dzieci kupisz też online na platformie Colonnade.';
-  function nextFor(v){return v==='oc-beauty'?NEXT_OC:v==='utrata-dochodu'?NEXT_UD:v==='grupowe-ergo'?NEXT_GR:v==='nnw-dzieci'?NEXT_NNW:NEXT_INNE}
+  /* Q14: zgłoszenie z wynikiem wariantu bez działalności gospodarczej (#kontakt-wynik z data-wariant="bez_dzialalnosci") – CRM wariantu
+     jeszcze nie zna (brief do-crm/2026-12-21-Q14-…: zadanie dla opiekuna, bez APK gabinetu), więc bez linku do APK – kontakt doradcy */
+  function bezDzialalnosci(){return !!(wynik&&wynik.dataset.produkt==='oc-beauty'&&wynik.dataset.wariant==='bez_dzialalnosci')}
+  function nextFor(v){return v==='oc-beauty'?(bezDzialalnosci()?NEXT_INNE:NEXT_OC):v==='utrata-dochodu'?NEXT_UD:v==='grupowe-ergo'?NEXT_GR:v==='nnw-dzieci'?NEXT_NNW:NEXT_INNE}
   /* pola kalkulatora wysyłane tylko z produktem, którego dotyczą, i tylko po przycisku kalkulatora (#kontakt-wynik z data-produkt
      tego produktu); bez tego lead idzie bez danych kalkulatora (02: LeadInput.calc / taxCalc opcjonalne). Zdanie z wynikiem
      widoczne tylko przy tym produkcie. */
@@ -3594,6 +3755,8 @@ function przewodnikKrokow(cfg){
     sel.value=a.getAttribute('data-produkt');syncCalc();
   });
   sel.addEventListener('change',syncCalc);
+  /* wynik kalkulatora zmienia się po przycisku (np. „Tak” ↔ „Nie”, Q14) – „co dalej” idzie za nim */
+  if(wynik&&window.MutationObserver)new MutationObserver(syncCalc).observe(wynik,{attributes:true,attributeFilter:['data-produkt','data-wariant']});
   /* temat z adresu ?produkt=… (linki ze stron produktów); tylko wartości z listy, inne ignorowane */
   try{var qp=new URLSearchParams(location.search).get('produkt');if(qp&&[].some.call(sel.options,function(o){return o.value&&o.value===qp}))sel.value=qp}catch(err){}
   function setError(input,msg){

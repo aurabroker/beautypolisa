@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Strona główna (makieta-v3.html) po uwagach zleceniodawcy z 16.11.2026: przewodnik po krokach kalkulatora OC, większy przełącznik
 // produktów (sekcja III) i osobne kafle produktów (sekcja II).
-//   * przewodnik: kroki 1 rodzaj działalności → 2 liczba osób → 3 suma gwarancyjna; bieżący = pierwszy brakujący (kolejność dowolna –
+//   * przewodnik: kroki 1 rodzaj działalności → 2 liczba osób → 3 suma gwarancyjna; od 21.12.2026 (00, Q14 – zmiana celowa) najpierw
+//     krok 1 – pytanie „Prowadzisz działalność gospodarczą?” (4 kroki w ścieżce gabinetu; bez odpowiedzi wykonany po rozpoczęciu ścieżki
+//     gabinetu – rodzaj, liczba osób albo suma; ścieżka „Nie” – kontrola/oc/t_bez_dzialalnosci.js); bieżący = pierwszy brakujący (kolejność dowolna –
 //     np. najpierw suma), aria-current="step" tylko na bieżącym polu, wykonane – „✓” i „Gotowe”, dalsze – „dalej”; wiersz stanu jest
 //     opisem grupy (aria-describedby); ta sama wskazówka pod polem wyniku (#wynik-krok) i na pasku ceny na telefonie (390 px);
 //     komunikat #calc-status: dokładnie jeden przy każdej zmianie kroku (z „Krok N z 3”), żadnego przy kliknięciu, które kroku
@@ -29,7 +31,8 @@ const PAGE = 'file://' + (process.env.MAKIETA ? path.resolve(process.env.MAKIETA
 const AXE = require.resolve('axe-core/axe.min.js');
 const NB = ' ';
 const SZER = [320, 390, 768, 1280, 1440];
-const KROKI = ['kalk-rodzaje', 'kalk-osoby', 'kalk-sumy'];
+// od 21.12.2026 (Q14) pierwszy krok – pytanie o działalność gospodarczą (zmiana celowa); dawne asercje kroków 1–3 = kroki 2–4
+const KROKI = ['kalk-dzialalnosc', 'kalk-rodzaje', 'kalk-osoby', 'kalk-sumy'];
 const bledy = [];
 let asercje = 0;
 const ok = (war, opis) => { asercje++; if (!war) bledy.push(opis); };
@@ -62,42 +65,43 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await p.goto(PAGE);
     await p.waitForTimeout(400);
     let s = await stan(p);
-    ok(s.map((x) => x.cur).join() === 'step,,', 'start: aria-current="step" tylko na rodzaju działalności: ' + JSON.stringify(s.map((x) => x.cur)));
-    ok(s.map((x) => x.stan).join() === 'teraz,dalej,dalej', 'start: stany kroków teraz/dalej/dalej: ' + s.map((x) => x.stan));
-    ok(s.map((x) => x.nr).join() === '1,2,3', 'start: numery w kółkach 1, 2, 3');
-    ok(s[0].st === `Krok 1 z${NB}3 · Teraz: zaznacz rodzaj działalności`, 'start: wiersz stanu kroku 1: ' + s[0].st);
-    ok(s[1].st === `Krok 2 z${NB}3` && s[2].st === `Krok 3 z${NB}3`, 'start: wiersze stanu kroków 2 i 3');
+    ok(s.map((x) => x.cur).join() === 'step,,,', 'start: aria-current="step" tylko na pytaniu o działalność: ' + JSON.stringify(s.map((x) => x.cur)));
+    ok(s.map((x) => x.stan).join() === 'teraz,dalej,dalej,dalej', 'start: stany kroków teraz/dalej/dalej/dalej: ' + s.map((x) => x.stan));
+    ok(s.map((x) => x.nr).join() === '1,2,3,4', 'start: numery w kółkach 1, 2, 3, 4');
+    ok(s[0].st === `Krok 1 z${NB}4 · Teraz: odpowiedz „Tak” albo „Nie”`, 'start: wiersz stanu kroku 1: ' + s[0].st);
+    ok(s[1].st === `Krok 2 z${NB}4` && s[2].st === `Krok 3 z${NB}4` && s[3].st === `Krok 4 z${NB}4`, 'start: wiersze stanu kroków 2–4');
     // D47 (18.11.2026): opis grupy rodzajów = wiersz stanu kroku + zasada jednej listy (p#rodzaje-zasada) – zmiana celowa (README makiet)
-    ok(s[0].opis === 'krok-stan-1 rodzaje-zasada' && s[1].opis === 'krok-stan-2' && s[2].opis === 'krok-stan-3 suma-nota', 'aria-describedby kroków: ' + s.map((x) => x.opis));
+    ok(s[0].opis === 'krok-stan-1' && s[1].opis === 'krok-stan-2 rodzaje-zasada' && s[2].opis === 'krok-stan-3' && s[3].opis === 'krok-stan-4 suma-nota', 'aria-describedby kroków: ' + s.map((x) => x.opis));
     ok(await p.evaluate(() => [...document.querySelectorAll('.krok-nr')].every((e) => e.getAttribute('aria-hidden') === 'true')), 'numer w kółku aria-hidden');
     // nazwa grupy bez numeru i stanu (legenda bez zmian dla czytnika)
     const nazwa = await p.evaluate(() => { const l = document.querySelector('#kalk-osoby > legend').cloneNode(true); l.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return l.textContent.replace(/\s+/g, ' ').trim(); });
     ok(nazwa === 'Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?', 'nazwa grupy osób bez numeru: ' + nazwa);
-    ok(await p.evaluate(() => { const w = document.getElementById('wynik-krok'); return !w.hidden && w.textContent === 'Krok 1 z 3: rodzaj działalności'; }), 'start: wskazówka pod polem wyniku');
+    ok(await p.evaluate(() => { const w = document.getElementById('wynik-krok'); return !w.hidden && w.textContent === 'Krok 1 z 4: działalność gospodarcza'; }), 'start: wskazówka pod polem wyniku');
     ok((await p.textContent('#calc-status')) === '', 'start: bez ogłoszenia przy wczytaniu');
     ok((await puls(p)).length === 0, 'start: bez pulsu');
     // ramka bieżącego kroku (złota obwódka) i przygaszone dalsze kroki (legenda taupe, nie przezroczystość)
     const css = await p.evaluate(() => { const g = (id) => getComputedStyle(document.getElementById(id)); const l = (id) => getComputedStyle(document.querySelector('#' + id + ' > legend'));
-      return { b1: g('kalk-rodzaje').borderTopColor, b2: g('kalk-osoby').borderTopColor, o2: g('kalk-osoby').opacity, l2: l('kalk-osoby').color, l1: l('kalk-rodzaje').color }; });
+      return { b1: g('kalk-dzialalnosc').borderTopColor, b2: g('kalk-osoby').borderTopColor, o2: g('kalk-osoby').opacity, l2: l('kalk-osoby').color, l1: l('kalk-dzialalnosc').color }; });
     ok(css.b1 === 'rgb(184, 151, 90)' && css.b2 === 'rgba(0, 0, 0, 0)', 'obwódka tylko na bieżącym kroku: ' + JSON.stringify(css));
     ok(css.o2 === '1' && css.l2 === 'rgb(95, 87, 77)' && css.l1 === 'rgb(42, 59, 104)', 'dalszy krok: legenda taupe, pełne krycie: ' + JSON.stringify(css));
 
     await nasluch(p);
-    // krok 1 → 2: fokus i przewinięcie bez zmian
+    // krok 1 → 3 (rodzaj działalności bez odpowiedzi na pytanie o działalność – ścieżka gabinetu, Q14): fokus i przewinięcie bez zmian
     await p.locator('#r-kosmetyczny').scrollIntoViewIfNeeded();
     await p.focus('#r-kosmetyczny');
     const y0 = await p.evaluate(() => scrollY);
     await klik(p, 'r-kosmetyczny');
     s = await stan(p);
-    ok(s.map((x) => x.cur).join() === ',step,', 'po rodzaju: bieżący krok 2');
-    ok(s[0].nr === '✓' && s[0].st === `Krok 1 z${NB}3 · Gotowe` && s[0].stan === 'gotowe', 'po rodzaju: krok 1 „✓” i „Gotowe”');
-    ok(s[1].st === `Krok 2 z${NB}3 · Teraz: zaznacz liczbę osób`, 'po rodzaju: wiersz stanu kroku 2: ' + s[1].st);
+    ok(s.map((x) => x.cur).join() === ',,step,', 'po rodzaju: bieżący krok 3 (liczba osób)');
+    ok(s[0].nr === '✓' && s[0].st === `Krok 1 z${NB}4 · Gotowe` && s[0].stan === 'gotowe', 'po rodzaju: krok 1 (działalność – ścieżka gabinetu bez odpowiedzi) „✓” i „Gotowe”');
+    ok(s[1].nr === '✓' && s[1].st === `Krok 2 z${NB}4 · Gotowe` && s[1].stan === 'gotowe', 'po rodzaju: krok 2 „✓” i „Gotowe”');
+    ok(s[2].st === `Krok 3 z${NB}4 · Teraz: zaznacz liczbę osób`, 'po rodzaju: wiersz stanu kroku 3: ' + s[2].st);
     let o = await ogl(p);
-    ok(o.length === 1 && o[0] === `Krok 2 z${NB}3. Podaj liczbę osób wykonujących zabiegi.`, 'zmiana 1→2: jedno ogłoszenie z numerem kroku: ' + JSON.stringify(o));
+    ok(o.length === 1 && o[0] === `Krok 3 z${NB}4. Podaj liczbę osób wykonujących zabiegi.`, 'zmiana 1→3: jedno ogłoszenie z numerem kroku: ' + JSON.stringify(o));
     ok((await p.evaluate(() => scrollY)) === y0, 'zmiana kroku nie przewija strony');
     ok((await p.evaluate(() => document.activeElement.id)) === 'r-kosmetyczny', 'zmiana kroku nie przenosi fokusu');
     ok(JSON.stringify(await puls(p)) === '["kalk-osoby"]', 'zmiana kroku: jeden puls obwódki na kroku 2: ' + JSON.stringify(await puls(p)));
-    ok(await p.evaluate(() => document.getElementById('wynik-krok').textContent === 'Krok 2 z 3: liczba osób'), 'wskazówka pod wynikiem: krok 2');
+    ok(await p.evaluate(() => document.getElementById('wynik-krok').textContent === 'Krok 3 z 4: liczba osób'), 'wskazówka pod wynikiem: krok 3');
     // drugi rodzaj (krok bez zmian, brak liczby osób) – nic do ogłoszenia; kafelki kroku 1 nie przesuwają się
     const yKaf = await p.evaluate(() => document.querySelector('label[for="r-kosmetologiczny"]').getBoundingClientRect().top);
     await p.waitForTimeout(1500);
@@ -106,10 +110,10 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     ok(o.length === 1, 'drugi rodzaj (krok bez zmian): bez nowego ogłoszenia: ' + JSON.stringify(o));
     ok((await puls(p)).length === 0, 'drugi rodzaj: bez pulsu');
     ok(Math.abs((await p.evaluate(() => document.querySelector('label[for="r-kosmetologiczny"]').getBoundingClientRect().top)) - yKaf) < 0.5, 'kafelki kroku 1 bez przesunięcia');
-    // kolejność dowolna: suma przed liczbą osób – krok 3 „Gotowe”, bieżący nadal 2, bez ogłoszenia
+    // kolejność dowolna: suma przed liczbą osób – krok 4 „Gotowe”, bieżący nadal 3, bez ogłoszenia
     await klik(p, 's-200000');
     s = await stan(p);
-    ok(s.map((x) => x.stan).join() === 'gotowe,teraz,gotowe' && s[1].cur === 'step', 'suma przed liczbą osób: bieżący nadal krok 2, krok 3 gotowe');
+    ok(s.map((x) => x.stan).join() === 'gotowe,gotowe,teraz,gotowe' && s[2].cur === 'step', 'suma przed liczbą osób: bieżący nadal krok 3, krok 4 gotowe');
     o = await ogl(p);
     ok(o.length === 1, 'suma przed liczbą osób: bez nowego ogłoszenia: ' + JSON.stringify(o));
     // komplet: brak bieżącego kroku, wskazówka pod wynikiem znika, ogłoszenie kwoty bez „Krok”
@@ -130,8 +134,9 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await klik(p, 'r-kosmetologiczny');
     s = await stan(p);
     o = await ogl(p);
-    ok(s[0].cur === 'step' && s[0].stan === 'teraz', 'bez rodzaju: bieżący znowu krok 1');
-    ok(o.length === 5 && o[4] === `Krok 1 z${NB}3. Zaznacz rodzaj działalności.`, 'powrót do kroku 1: jedno ogłoszenie: ' + JSON.stringify(o.slice(4)));
+    // liczba osób i suma zostają zaznaczone – ścieżka gabinetu trwa, więc krok 1 (działalność) nadal „Gotowe”, bieżący – rodzaj (krok 2)
+    ok(s[1].cur === 'step' && s[1].stan === 'teraz' && s[0].stan === 'gotowe', 'bez rodzaju: bieżący znowu rodzaj działalności (krok 2)');
+    ok(o.length === 5 && o[4] === `Krok 2 z${NB}4. Zaznacz rodzaj działalności.`, 'powrót do rodzaju: jedno ogłoszenie: ' + JSON.stringify(o.slice(4)));
     const zKrokiem = o.filter((t) => /Krok \d z/.test(t)).length;
     ok(zKrokiem === 2, 'ogłoszenia z numerem kroku = liczba zmian kroku z brakami (2): ' + zKrokiem);
     ok(errs.length === 0, 'błędy JS: ' + errs);
@@ -149,16 +154,16 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await klik(p, 'g4-02');
     let o = await ogl(p);
     ok(o.length === 2 && /^Składka do indywidualnej wyceny/.test(o[1]) && !/Krok/.test(o[1]), 'ankieta przed krokami: wycena indywidualna bez numeru kroku: ' + JSON.stringify(o));
-    ok((await stan(p))[0].cur === 'step', 'ankieta: bieżący nadal krok 1 (CRM wymaga rodzaju, liczby osób i sumy)');
-    ok(await p.evaluate(() => document.getElementById('wynik-krok').textContent === 'Krok 1 z 3: rodzaj działalności'), 'ankieta: wskazówka pod wynikiem przy wycenie indywidualnej');
+    ok((await stan(p))[0].cur === 'step', 'ankieta: bieżący nadal krok 1 (pytanie o działalność; CRM wymaga rodzaju, liczby osób i sumy)');
+    ok(await p.evaluate(() => document.getElementById('wynik-krok').textContent === 'Krok 1 z 4: działalność gospodarcza'), 'ankieta: wskazówka pod wynikiem przy wycenie indywidualnej');
     await klik(p, 'r-kosmetologiczny');
     o = await ogl(p);
-    ok(o.length === 3 && /^Składka do indywidualnej wyceny.* Krok 2 z 3: zaznacz liczbę osób\.$/.test(o[2]), 'ankieta + rodzaj: wynik i nowy krok w jednym ogłoszeniu: ' + JSON.stringify(o.slice(2)));
+    ok(o.length === 3 && /^Składka do indywidualnej wyceny.* Krok 3 z 4: zaznacz liczbę osób\.$/.test(o[2]), 'ankieta + rodzaj: wynik i nowy krok w jednym ogłoszeniu: ' + JSON.stringify(o.slice(2)));
     await ctx.close();
   }
 
-  // ---------- 2b. szybka zmiana wyniku zaraz po zmianie kroku (raport weryfikacji, runda 1): Spacja na „do 5 osób” (krok 2 → 3),
-  //     od razu dwie strzałki w prawo do „więcej niż 8 osób” – komunikat w opóźnieniu jest zastępowany, ale „Krok 3 z 3…” zostaje
+  // ---------- 2b. szybka zmiana wyniku zaraz po zmianie kroku (raport weryfikacji, runda 1): Spacja na „do 5 osób” (krok 3 → 4; od Q14
+  //     – 4 kroki), od razu dwie strzałki w prawo do „więcej niż 8 osób” – komunikat w opóźnieniu jest zastępowany, ale „Krok 4 z 4…” zostaje
   //     (numer kroku zależy od ostatnio OGŁOSZONEGO kroku, nie od poprzedniego wywołania)
   {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
@@ -175,9 +180,9 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await p.waitForTimeout(700);
     let o = await ogl(p);
     ok((await p.evaluate(() => document.activeElement.id)) === 'o-9-plus', 'szybkie strzałki: fokus na „więcej niż 8 osób”');
-    ok(o.length === 1 && /^Składka do indywidualnej wyceny.* Krok 3 z\s3: wybierz sumę gwarancyjną\.$/.test(o[0]),
-      'szybka zmiana po zmianie kroku: jedno ogłoszenie z wynikiem i „Krok 3 z 3”: ' + JSON.stringify(o));
-    // następna zmiana w tym samym kroku – już bez numeru kroku (krok 3 został ogłoszony)
+    ok(o.length === 1 && /^Składka do indywidualnej wyceny.* Krok 4 z\s4: wybierz sumę gwarancyjną\.$/.test(o[0]),
+      'szybka zmiana po zmianie kroku: jedno ogłoszenie z wynikiem i „Krok 4 z 4”: ' + JSON.stringify(o));
+    // następna zmiana w tym samym kroku – już bez numeru kroku (krok 4 został ogłoszony)
     await p.keyboard.press('ArrowLeft');
     await p.waitForTimeout(700);
     o = await ogl(p);
@@ -192,7 +197,7 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await p.goto(PAGE);
     await p.waitForTimeout(300);
     await klik(p, 'r-masaz');
-    ok((await stan(p))[1].cur === 'step', 'reduced motion: przewodnik działa (krok 2)');
+    ok((await stan(p))[2].cur === 'step', 'reduced motion: przewodnik działa (krok 3)');
     ok((await puls(p)).length === 0 && !(await p.evaluate(() => document.querySelector('.krok-puls'))), 'reduced motion: bez pulsu obwódki');
     await ctx.close();
   }
@@ -282,9 +287,10 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     const peek1 = await p.evaluate(() => { const a = document.querySelector('#calc .calc-peek'); return { k: a.dataset.krok, lab: a.querySelector('span').textContent, txt: a.querySelector('strong').textContent, href: a.getAttribute('href'), cut: a.querySelector('strong').scrollWidth > a.querySelector('strong').clientWidth + 1 }; });
     ok([...l0, ...l1, ...l2].every((n) => n === 1), `${w}: wiersz stanu kroku w jednej linii: ${l0} | ${l1} | ${l2}`);
     if (w < 1024) {
-      ok(peek0.k === '1' && peek0.vis === 'visible' && peek0.lab === `Krok 1 z${NB}3 · Teraz` && peek0.txt === 'Zaznacz rodzaj działalności' && peek0.href === '#kalk-rodzaje' && !peek0.cut,
+      // od 21.12.2026 (Q14, zmiana celowa): krok 1 – pytanie o działalność, suma – krok 4 z 4
+      ok(peek0.k === '1' && peek0.vis === 'visible' && peek0.lab === `Krok 1 z${NB}4 · Teraz` && peek0.txt === 'Odpowiedz „Tak” albo „Nie”' && peek0.href === '#kalk-dzialalnosc' && !peek0.cut,
         `${w}: pasek ceny – wskazówka kroku 1: ` + JSON.stringify(peek0));
-      ok(peek1.k === '3' && peek1.txt === 'Wybierz sumę gwarancyjną' && peek1.href === '#kalk-sumy' && !peek1.cut, `${w}: pasek ceny – wskazówka kroku 3: ` + JSON.stringify(peek1));
+      ok(peek1.k === '4' && peek1.txt === 'Wybierz sumę gwarancyjną' && peek1.href === '#kalk-sumy' && !peek1.cut, `${w}: pasek ceny – wskazówka kroku 4: ` + JSON.stringify(peek1));
       await klik(p, 's-100000');
       const peek2 = await p.evaluate(() => { const a = document.querySelector('#calc .calc-peek'); return { k: a.dataset.krok, lab: a.querySelector('span').textContent, txt: a.querySelector('strong').textContent, href: a.getAttribute('href') }; });
       ok(peek2.k === undefined && peek2.lab === 'Składka roczna' && peek2.txt === `500,00${NB}zł` && peek2.href === '#wynik', `${w}: pasek ceny po komplecie – kwota: ` + JSON.stringify(peek2));
@@ -303,8 +309,8 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await p.reload();
     await p.waitForTimeout(400);
     await klik(p, 'r-tatuaz');
-    await axe('krok 2 bieżący');
-    ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${w}: przewijanie w poziomie (krok 2)`);
+    await axe('krok 3 bieżący');
+    ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${w}: przewijanie w poziomie (krok 3)`);
     ok(errs.length === 0, `${w}: błędy JS: ${errs}`);
     await ctx.close();
   }
@@ -318,7 +324,7 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await p.goto(PAGE);
     await p.waitForTimeout(400);
     const r = await p.evaluate(() => {
-      const kafle = [...document.querySelectorAll('#kalk-rodzaje .opt label, #kalk-osoby .opt label, #kalk-sumy .opt label, #kalk-zakres .zakres-opcja, #kalk-zakres .check-row')];
+      const kafle = [...document.querySelectorAll('#kalk-dzialalnosc .opt label, #kalk-rodzaje .opt label, #kalk-osoby .opt label, #kalk-sumy .opt label, #kalk-zakres .zakres-opcja, #kalk-zakres .check-row')];
       const przelew = kafle.filter((l) => l.scrollWidth > l.clientWidth).map((l) => l.textContent.trim().slice(0, 30) + ' ' + l.scrollWidth + '/' + l.clientWidth);
       // znacznik (label::after, margin-left:auto) stoi za tekstem: prawa krawędź tekstu + odstęp + 18 px ≤ prawa krawędź treści kafla
       const znacznik = [...document.querySelectorAll('#kalk-rodzaje .opt--check label')].filter((l) => {

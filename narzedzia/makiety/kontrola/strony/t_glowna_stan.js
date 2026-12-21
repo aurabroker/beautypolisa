@@ -1,6 +1,7 @@
 // Strona główna (makieta-v3.html) – stan kalkulatorów i formularza kontaktu (raport 16, rozdz. 3.3; 17.11.2026):
 //   1. powrót „wstecz” bez bfcache: pola przywrócone bez zdarzenia change → pageshow przelicza OC i Tax (wynik = zaznaczenie),
-//      a formularz kontaktu dostaje właściwy tekst „co dalej” (syncCalc);
+//      a formularz kontaktu dostaje właściwy tekst „co dalej” (syncCalc); od 21.12.2026 (Q14) także odpowiedź „Nie” na pytanie
+//      o działalność gospodarczą (kwota wariantu, pola gabinetu ukryte);
 //   2. odpowiedzi kalkulatorów w adresie (?rodzaj=…&osoby=…&suma=…, ?przychody=…&sumaTax=…&spory=…) – zapis i odtworzenie przy wejściu;
 //      zakładka kalkulatora w kotwicy (#kalkulator-tax) po kliknięciu;
 //   3. nieaktywny przycisk OC: komunikat przy polu z brakiem (.pole-brak, aria-describedby), znika po uzupełnieniu;
@@ -9,7 +10,8 @@
 // Uruchom: node narzedzia/makiety/kontrola/strony/t_glowna_stan.js (kod 1 przy błędzie). Bez zrzutów.
 const { chromium } = require('playwright');
 const path = require('path');
-const URL = 'file://' + path.resolve(__dirname, '../../../../docs/koncepcja/design/v3/makieta-v3.html');
+// MAKIETA=<ścieżka> – inna kopia strony głównej (np. test mutacyjny); domyślnie makieta z repozytorium
+const URL = 'file://' + (process.env.MAKIETA ? path.resolve(process.env.MAKIETA) : path.resolve(__dirname, '../../../../docs/koncepcja/design/v3/makieta-v3.html'));
 const NB = ' ';
 const bledy = []; let asercje = 0;
 const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
@@ -46,6 +48,15 @@ const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
   st = await p.evaluate(() => ({ oc: document.getElementById('cena').textContent, q: location.search,
     zazn: ['r-fryzjerski', 'o-6-8', 's-300000'].every((id) => document.getElementById(id).checked) }));
   ok(st.zazn && st.oc === `812,50${NB}zł`, '1b. powrót wstecz: wynik = zaznaczenie: ' + JSON.stringify(st));
+
+  // 1c. Q14 (21.12.2026): odpowiedź „Nie” przywrócona bez change (jak po powrocie bez bfcache) – pageshow przelicza wariant bez działalności
+  //     i ukrywa pola gabinetu (stan pól gabinetu zostaje, ale nie liczy się do wyniku)
+  const zPowrotu = st;
+  await p.evaluate(() => { document.getElementById('d-nie').checked = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false })); });
+  st = await p.evaluate(() => ({ oc: document.getElementById('cena').textContent, ukryte: ['kalk-rodzaje', 'kalk-osoby', 'kalk-sumy'].every((id) => document.getElementById(id).hidden),
+    opis: !document.getElementById('bez-dzialalnosci').hidden }));
+  ok(st.oc === `350,00${NB}zł` && st.ukryte && st.opis, '1c. „Nie” po pageshow: kwota wariantu, pola gabinetu ukryte: ' + JSON.stringify(st));
+  st = zPowrotu;
 
   // 2. adres: zapis i odtworzenie
   ok(/rodzaj=fryzjerski/.test(st.q) && /osoby=6-8/.test(st.q) && /suma=300000/.test(st.q), '2. odpowiedzi OC w adresie: ' + st.q);

@@ -16,6 +16,8 @@
 //     kosmetolog + stylistka paznokci (gabinet kosmetologiczny + gabinet kosmetyczny) → pełna taryfa, 980,00 zł (D45, 16.11.2026);
 //     trycholog i masażysta – podstawowa taryfa „Gabinety kosmetyczne i fryzjerskie”, 500,00 zł, także razem (oczekiwania wpisane wprost).
 //   * stan startowy (z JS i bez JS): żadne pole kalkulatora nie jest zaznaczone, brak kwoty, brak plakietek przy sumach.
+//   * od 21.12.2026 (00, Q14): wszystkie przypadki fixture także z odpowiedzią „Tak” na pierwsze pytanie „Prowadzisz działalność
+//     gospodarczą?” – ten sam wynik co bez odpowiedzi (ścieżka gabinetu bez zmian); ścieżka „Nie” – kontrola/oc/t_bez_dzialalnosci.js.
 //   * zmiany po kliknięciu przycisku (weryfikacja, runda 1): pola #lead i zdanie #kontakt-wynik idą za kalkulatorem (ankieta, suma,
 //     ochrona prawna, chip w wyszukiwarce), stan „brak” je czyści i wyłącza; bez przycisku kalkulatora pola OC nie idą z formularzem
 //     (02: LeadInput.calc opcjonalne), także przy temacie z adresu ?produkt=oc-beauty. Runda 2: powiązanie z kalkulatorem trwa po
@@ -108,14 +110,21 @@ async function stan(p) {
   });
 }
 
-async function przypadek(b, c) {
+async function przypadek(b, c, tak = false) {
   const p = await b.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   // błędy skryptu strony; brak zasobu (obraz, czcionka) przy kopii strony poza repozytorium – pomijany
   p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await p.goto(PAGE, { waitUntil: 'load' });
-  const id = c.id;
+  // Q14 (21.12.2026): drugi przebieg z odpowiedzią „Tak” na pytanie „Prowadzisz działalność gospodarczą?” – ścieżka gabinetu bez zmian
+  const id = (tak ? 'Tak/' : '') + c.id;
+  if (tak) {
+    await p.check('#d-tak');
+    const pola = await p.evaluate(() => ['kalk-rodzaje', 'kalk-osoby', 'kalk-sumy'].every((i) => document.getElementById(i).getClientRects().length > 0));
+    rowne(`${id}: po „Tak” pola gabinetu widoczne`, pola, true);
+    if (!pola) { await p.close(); return; }
+  }
   for (const r of c.rodzaje) await p.check('#r-' + r);
   if (c.osoby) await p.check(OSOBY_ID[c.osoby]);
   if (c.suma) await p.check('#s-' + c.suma);
@@ -417,12 +426,19 @@ async function startowy(b) {
     await przypadek(b, c);
     if (bledy.length === przed) { if (c.tylko_portal) portal++; else crm++; }
   }
+  // Q14: te same przypadki z odpowiedzią „Tak” (brak odpowiedzi i „Tak” – ta sama ścieżka gabinetu; ścieżka „Nie” – t_bez_dzialalnosci.js)
+  let tak = 0;
+  for (const c of F.przypadki) {
+    const przed = bledy.length;
+    await przypadek(b, c, true);
+    if (bledy.length === przed) tak++;
+  }
   await dlaKogo(b);
   await poPrzycisku(b);
   await startowy(b);
   await b.close();
   const wszystkie = F.przypadki.length, crmMax = F.przypadki.filter((c) => !c.tylko_portal).length;
-  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); zmiany po przycisku; asercje: ${asercje}`);
+  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); zmiany po przycisku; asercje: ${asercje}`);
   if (bledy.length) {
     console.log('BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n'));
     process.exit(1);
