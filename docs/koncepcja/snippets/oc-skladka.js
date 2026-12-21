@@ -21,6 +21,11 @@
  * rodzajów działalności opisują, z której listy wystarczy rodzaj działalności; nie zmieniają zaznaczeń ani wyniku skladkaOc
  * (podpowiedź w wyszukiwarce zabiegów kalkulatora; ta sama funkcja może zasilić wniosek w CRM – docs/koncepcja/do-crm/).
  *
+ * Wariant bez działalności gospodarczej (Aneks nr 5 pkt 3; decyzje zleceniodawcy z 21.12.2026 – 00, Q14): pierwsze pytanie kalkulatora
+ * „Prowadzisz działalność gospodarczą?” – pole dzialalnosc: 'tak' | 'nie' | brak. Brak odpowiedzi i 'tak' – ścieżka gabinetu, wynik
+ * dokładnie jak dotąd (dawne odnośniki i stany działają); 'nie' – stałe z T.bez_dzialalnosci (wariantOc, zakresBezDzialalnosci; opis
+ * przy skladkaBezDzialalnosci). CRM tego wariantu jeszcze nie zna – opisCrm wariantu to opis w formacie CRM do notatki w leadzie.
+ *
  * Plik działa jako zwykły skrypt w przeglądarce (globalny OcSkladka) i jako moduł CommonJS w Node.
  */
 (function (root, fabryka) {
@@ -89,11 +94,14 @@
     return Math.round(suma).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' zł';
   }
 
-  // Wycena: { rodzaje, osoby, suma, ochronaPrawna, zabiegiAnkieta } → wynik.
+  // Wycena: { rodzaje, osoby, suma, ochronaPrawna, zabiegiAnkieta, dzialalnosc, zabiegi } → wynik.
   //   { stan: 'brak', pole: 'rodzaje'|'osoby'|'suma', komunikat }
   //   { stan: 'indywidualna', powodKlucz: 'ankieta'|'osoby', powod, kategoria (null przy ankiecie), nazwa }
   //   { stan: 'kwota', kategoria, nazwa, suma, baza, kwota, opis, opisCrm }
+  // dzialalnosc: 'nie' – wariant bez działalności gospodarczej (skladkaBezDzialalnosci, wynik z polem wariantOc); brak albo 'tak' – ścieżka
+  // gabinetu jak dotąd (pole zabiegi – zabiegi z list nr 1–3 – tylko w wariancie; w ścieżce gabinetu nie zmienia wyniku).
   function skladkaOc(odp, T) {
+    if (wariantOc(odp) === 'bez_dzialalnosci') return skladkaBezDzialalnosci(odp, T);
     var rodzaje = odp.rodzaje || [];
     var dozwolone = klucze(T.rodzaje_gabinetu);
     rodzaje.forEach(function (r) {
@@ -208,7 +216,13 @@
   //   brakujace – listy bez zaznaczonego rodzaju (w stanie dowolna i przy remisie w stanie kilka – do wyboru jedna z nich);
   //   kategoria – taryfa zaznaczonych rodzajów (= skladkaOc; null bez rodzaju i przy ankiecie); kategoriaZasady – taryfa, którą daje
   //   zasada jednej listy (jedna – taryfa tej listy, kilka – pełna, dowolna – taryfa listy zaznaczonego rodzaju albo null).
+  //   W wariancie bez działalności gospodarczej (dzialalnosc: 'nie') nie ma rodzajów działalności – podpowiedź pusta (stan 'brak',
+  //   tekst ''); zakres list wariantu opisuje zakresBezDzialalnosci, a zabieg spoza wariantu – wynik skladkaOc (stan 'poza_wariantem').
   function podpowiedzList(odp, T) {
+    if (wariantOc(odp) === 'bez_dzialalnosci') {
+      return { stan: 'brak', wariant: null, lista: null, opcje: [], wymagane: [], zaznaczone: [], brakujace: [],
+        ankieta: (odp.zabiegiAnkieta || []).length > 0, kategoria: null, kategoriaZasady: null, tekst: '' };
+    }
     var R = T.regula_kategorii, LI = listyT(T);
     var rodzaje = odp.rodzaje || [], zabiegi = odp.zabiegi || [], ankieta = (odp.zabiegiAnkieta || []).length > 0;
     var w = listyWymagane(zabiegi, T);
@@ -333,11 +347,81 @@
     return out;
   }
 
+  // ---------------------------------------------------------------------------------------------------------------------------
+  // Wariant bez działalności gospodarczej – Aneks nr 5 pkt 3: „Rozszerza się wariant ubezpieczenia dla kosmetyczek/kosmetologów
+  // nieprowadzących działalności gospodarczej o listę zabiegów dla kosmetyczek/kosmetologów nr 2.”; decyzje zleceniodawcy z 21.12.2026
+  // (00, Q14): pełny wariant w kalkulatorze, pierwsze pytanie „Prowadzisz działalność gospodarczą?”, „350 zł rocznie, suma gwarancyjna
+  // 50.000 zł”, ochrona prawna „jak w OC gabinetu: 92 zł”, „listy nr 1 i 2”. Stałe: T.bez_dzialalnosci (skladka, suma, listy,
+  // listy_nieobjete; ochrona_prawna – klucz sekcji T ze stałymi ochrony prawnej, dziś T.ochrona_prawna – ta sama klauzula i dopłata).
+  // Wariant roboczy portalu (00, Q14): jedna osoba, bez dopłaty za 6–8 osób; rodzaje działalności, liczba osób i suma z odp są pomijane
+  // (kalkulator je ukrywa – nie walidujemy ich, bo po zmianie odpowiedzi na „Nie” mogą zostać w stanie strony).
+
+  // Odpowiedź na pierwsze pytanie: brak (null, undefined, '') albo 'tak' → 'gabinet' (ścieżka jak dotąd); 'nie' → 'bez_dzialalnosci'.
+  // Inna wartość – błąd programisty (TypeError), jak przy pozostałych polach.
+  var DZIALALNOSC = ['tak', 'nie'];
+  function wariantOc(odp) {
+    var d = odp ? odp.dzialalnosc : null;
+    if (pusta(d)) return 'gabinet';
+    if (DZIALALNOSC.indexOf(d) < 0) throw new TypeError('Nieznana odpowiedź o działalności gospodarczej: ' + d);
+    return d === 'nie' ? 'bez_dzialalnosci' : 'gabinet';
+  }
+
+  function bezDzialalnosciT(T) {
+    var B = T && T.bez_dzialalnosci;
+    if (!B) throw new TypeError('Brak T.bez_dzialalnosci (snippets/taryfa-oc-beauty.json)');
+    if (!T[B.ochrona_prawna]) throw new TypeError('T.bez_dzialalnosci.ochrona_prawna wskazuje nieistniejącą sekcję: ' + B.ochrona_prawna);
+    return B;
+  }
+
+  // Zakres list wariantu: { listy – objęte (lista-1, lista-2), listyNieobjete (lista-3), poza – zabiegi z wejścia (rekordy z polem listy
+  // albo pozycje[].lista) tylko z list nieobjętych, w kolejności wejścia }. Zabieg bez listy z T.regula_kategorii.listy (pozycja a–h)
+  // nie jest „poza” – a–h obsługuje zabiegiAnkieta (wycena indywidualna jak w OC gabinetu).
+  function zakresBezDzialalnosci(zabiegi, T) {
+    var B = bezDzialalnosciT(T);
+    var L = listyT(T).map(function (l) { return l.lista; });
+    var poza = (zabiegi || []).filter(function (z) {
+      var zl = listyZabiegu(z).filter(function (x) { return L.indexOf(x) >= 0; });
+      return zl.length > 0 && !zl.some(function (x) { return B.listy.indexOf(x) >= 0; });
+    });
+    return { listy: B.listy.slice(), listyNieobjete: B.listy_nieobjete.slice(), poza: poza };
+  }
+
+  // Wycena wariantu (skladkaOc z dzialalnosc: 'nie'). Kolejność: zabieg z listy nieobjętej (lista nr 3) – wariant go nie obejmuje,
+  // bez kwoty; pozycje a–h – cała składka do wyceny indywidualnej (jak w OC gabinetu); inaczej kwota = round2(skladka + ochrona prawna).
+  // Każdy wynik: wariantOc 'bez_dzialalnosci', kategoria null (bez taryfy gabinetu), nazwa, suma (jedna – T.bez_dzialalnosci.suma), listy.
+  //   { stan: 'poza_wariantem', listyNieobjete, poza }
+  //   { stan: 'indywidualna', powodKlucz: 'ankieta', powod }
+  //   { stan: 'kwota', baza, kwota, ochronaPrawna (dopłata albo 0), opis (format portalu), opisCrm (format CRM – do notatki w leadzie) }
+  function skladkaBezDzialalnosci(odp, T) {
+    var B = bezDzialalnosciT(T), OP = T[B.ochrona_prawna];
+    var zakres = zakresBezDzialalnosci(odp.zabiegi, T);
+    var w = function (o) {
+      var out = { stan: o.stan, wariantOc: B.klucz, kategoria: null, nazwa: B.nazwa, suma: B.suma, listy: zakres.listy };
+      for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) out[k] = o[k];
+      return out;
+    };
+    if (zakres.poza.length) return w({ stan: 'poza_wariantem', listyNieobjete: zakres.listyNieobjete, poza: zakres.poza });
+    if ((odp.zabiegiAnkieta || []).length) {
+      return w({ stan: 'indywidualna', powodKlucz: 'ankieta', powod: T.powody_wyceny_indywidualnej.ankieta });
+    }
+    var dop = odp.ochronaPrawna === true ? OP.skladka : 0;
+    var kwota = Math.round((B.skladka + dop) * 100) / 100;
+    var crm = [B.nazwa + ', suma ' + formatSumaCrm(B.suma) + ': ' + B.skladka + ' zł'];
+    var portal = [B.nazwa + ', suma ' + formatSuma(B.suma) + ': ' + formatKwotaCalkowita(B.skladka)];
+    if (dop) {
+      crm.push('+' + OP.skladka + ' zł ochrona prawna');
+      portal.push('+' + OP.skladka + NB + 'zł ochrona prawna');
+    }
+    return w({ stan: 'kwota', baza: B.skladka, kwota: kwota, ochronaPrawna: dop, opis: portal.join(', '), opisCrm: crm.join(', ') });
+  }
+
   return {
     kategoria: kategoria,
     skladkaOc: skladkaOc,
     listyWymagane: listyWymagane,
     podpowiedzList: podpowiedzList,
+    wariantOc: wariantOc,
+    zakresBezDzialalnosci: zakresBezDzialalnosci,
     formatKwota: formatKwota,
     formatKwotaCalkowita: formatKwotaCalkowita,
     formatSuma: formatSuma

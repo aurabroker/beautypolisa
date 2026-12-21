@@ -31,7 +31,10 @@ C. Dane i liczby (źródło: zabiegi-oc-beauty.json, taryfa-oc-beauty.json):
    schema-produkt-oc-beauty.json – lowPrice / highPrice / offerCount z taryfy; slownik.json – hasła rodzaj-dzialalnosci
    (dawne_id grupa-ryzyka) i lista-zabiegow-programu (liczby), brak hasła grupa-ryzyka i kotwic #grupa-N; lead-schema.ts –
    enumy = klucze CRM z taryfy, sumy, powody wyceny indywidualnej, pola opcjonalne przy wycenie indywidualnej (K10);
-   schema.sql i strefa-klienta.sql – klucze w CHECK i wartości domyślne = taryfa, opis migracji (K17); dokument 02 – bloki
+   schema.sql i strefa-klienta.sql – klucze w CHECK i wartości domyślne = taryfa, opis migracji (K17); wariant bez działalności
+   gospodarczej (00, Q14, taryfa → bez_dzialalnosci): lead-schema.ts – WariantOc, SUMA_BEZ_DZIALALNOSCI, sumy OcCalcInput = sumy taryfy
+   + suma wariantu, reguły wariantu i lead do CRM bez rodzajów i osób (notatka_dla_doradcy), schema.sql – cena i suma wariantu
+   w pricing_oc_params = taryfa, strefa-klienta.sql – oc_wariant, suma 50000 w CHECK, client_policies_oc_wariant; dokument 02 – bloki
    kodu z lead-schema.ts i schema.sql identyczne z plikami; 00 – decyzja D43 (z oznaczeniem zmiany przez D45), decyzja D45
    (reguła kategorii, odstępstwo od kategoriaZRodzajow w CRM) i pytania Q1–Q15 (Q3 rozstrzygnięte; Q1 i Q4 – 18.11.2026; Q5 – 21.12.2026:
    Aneks nr 5 – wyciąg, nazwa_crm, WYJATKI_ANEKS; Q14 – wariant bez działalności gospodarczej, czeka na taryfę; Q15 – potoczne nazwy
@@ -1034,8 +1037,17 @@ def dane():
             blad('lead-schema.ts: %s = %s, taryfa (= CRM): %s' % (nazwa, enum(nazwa), oczek))
     oc = ts[ts.index('export const OcCalcInput'):ts.index('export const TaxCalcInput')] if 'export const OcCalcInput' in ts else ''
     sumy = [int(x.replace('_', '')) for x in re.findall(r'z\.literal\((\d[\d_]*)\)', oc)]
-    if sumy != T['sumy']:
-        blad('lead-schema.ts: sumy w OcCalcInput %s ≠ taryfa %s' % (sumy, T['sumy']))
+    # sumy taryfy gabinetu + jedna suma wariantu bez działalności gospodarczej (00, Q14 – taryfa-oc-beauty.json → bez_dzialalnosci)
+    BD = T['bez_dzialalnosci']
+    if sumy != T['sumy'] + [BD['suma']]:
+        blad('lead-schema.ts: sumy w OcCalcInput %s ≠ taryfa %s + suma wariantu bez działalności %s' % (sumy, T['sumy'], BD['suma']))
+    m = re.search(r'const SUMA_BEZ_DZIALALNOSCI = ([\d_]+);', ts)
+    if enum('WariantOc') != ['gabinet', BD['klucz']] or not m or int(m.group(1).replace('_', '')) != BD['suma']:
+        blad('lead-schema.ts: WariantOc %s albo SUMA_BEZ_DZIALALNOSCI ≠ taryfa (gabinet, %s, suma %s – 00, Q14)' % (enum('WariantOc'), BD['klucz'], BD['suma']))
+    for o in ('variant: WariantOc.default("gabinet")', 'if (v.variant === "bez_dzialalnosci")', '"outside_variant"', 'notatka_dla_doradcy',
+              'BEZ kluczy rodzaje, osoby'):
+        if o not in ts:
+            blad('lead-schema.ts: bez „%s” (wariant bez działalności gospodarczej – 00, Q14; lead do CRM bez rodzajów, osób i kategorii)' % o)
     for o in ('teamSize: LiczbaOsob.optional()', 'sumInsured: z.union', 'surveyProcedureIds', 'z.enum(ANKIETA_IDS)',
               'z.enum(LISTY_IDS)', 'if (v.surveyProcedureIds.length > 0) return;', 'v.teamSize !== "9+"'):
         if o not in oc:
@@ -1063,6 +1075,11 @@ def dane():
             blad('schema.sql: pricing_oc_params.%s – domyślnie %s, taryfa %s' % (kol, m.group(1) if m else 'brak', oczek))
     if re.search(r'\brisk_group\b', kod) or 'riskGroup' in kod:
         blad('schema.sql: dawna kolumna risk_group / riskGroup poza opisem migracji')
+    # wariant bez działalności gospodarczej (00, Q14): cena i suma w cenniku (publiczne kolumny pricing_oc_params) = taryfa
+    for kol, oczek in (('no_business_annual_premium', '%.2f' % BD['skladka']), ('no_business_sum_insured', str(BD['suma']))):
+        m = re.search(r'%s\s+\w+(?:\(\d+,\d+\))?\s+default ([\d.]+)' % kol, kod)
+        if not m or m.group(1) != oczek:
+            blad('schema.sql: pricing_oc_params.%s – domyślnie %s, taryfa (bez_dzialalnosci) %s' % (kol, m.group(1) if m else 'brak', oczek))
     if 'Migracja z wcześniejszej wersji' not in sql:
         blad('schema.sql: brak opisu migracji tabel cennika OC (D43)')
     # strefa-klienta.sql
@@ -1077,13 +1094,22 @@ def dane():
     m = re.search(r"oc_team_size_band\s+text check \(oc_team_size_band in \(([^)]*)\)\)", kod)
     if not m or re.findall(r"'([^']+)'", m.group(1)) != [x['klucz'] for x in T['liczba_osob']]:
         blad('strefa-klienta.sql: oc_team_size_band – wartości inne niż liczba_osob z taryfy')
+    # wariant bez działalności gospodarczej (00, Q14): oc_wariant, suma 50 000 zł tylko w tym wariancie, bez rodzajów i kategorii
+    m = re.search(r"oc_wariant\s+text check \(oc_wariant in \(([^)]*)\)\)", kod)
+    if not m or re.findall(r"'([^']+)'", m.group(1)) != ['gabinet', BD['klucz']]:
+        blad('strefa-klienta.sql: oc_wariant – CHECK inny niż gabinet / %s (00, Q14)' % BD['klucz'])
+    m = re.search(r"oc_sum_insured\s+integer check \(oc_sum_insured in \(([^)]*)\)\)", kod)
+    if not m or sorted(int(x) for x in re.findall(r'\d+', m.group(1))) != sorted(T['sumy'] + [BD['suma']]):
+        blad('strefa-klienta.sql: oc_sum_insured – CHECK ≠ sumy taryfy + suma wariantu bez działalności')
+    if 'constraint client_policies_oc_wariant' not in kod or "oc_sum_insured is not distinct from %d" % BD['suma'] not in kod:
+        blad('strefa-klienta.sql: brak CHECK client_policies_oc_wariant albo sumy wariantu w client_policies_oc_taryfa (00, Q14)')
     # CHECK taryfy: cardinality(NULL) to NULL, a CHECK z wynikiem NULL przepuszcza wiersz – stąd coalesce (sprawdzone na PostgreSQL 16)
     if 'coalesce(cardinality(oc_rodzaje), 0) > 0' not in kod:
         blad('strefa-klienta.sql: CHECK client_policies_oc_taryfa bez coalesce(cardinality(oc_rodzaje), 0) – polisa bez rodzajów przeszłaby')
     for o in ('oc_risk_groups', 'oc_tariff_group', "'do-5'"):
         if o in kod:
             blad('strefa-klienta.sql: dawny element %s poza opisem migracji' % o)
-    if kod.count('oc_rodzaje, oc_kategoria') != 3 or kod.count('oc_zabiegi_ankieta') < 4:
+    if kod.count('oc_rodzaje, oc_kategoria') != 3 or kod.count('oc_wariant, oc_rodzaje, oc_kategoria') != 3 or kod.count('oc_zabiegi_ankieta') < 4:
         blad('strefa-klienta.sql: granty kolumnowe client_policies bez nowych kolumn OC (sekcja 8.3)')
     if not re.search(r'Migracja kolumn OC.*?NIE są przenoszone automatycznie', sk, re.S):
         blad('strefa-klienta.sql: brak opisu migracji kolumn OC bez automatycznego mapowania grup (K17)')

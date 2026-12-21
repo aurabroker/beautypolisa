@@ -373,10 +373,15 @@ create table client_policies (
   -- Doradca wybiera rodzaje działalności, liczbę osób, sumę, ochronę prawną i zabiegi wymagające ankiety; serwer liczy
   -- kategorię i składkę z aktywnej wersji cennika tą samą czystą funkcją co kalkulator (snippets/oc-skladka.js) i odrzuca
   -- zapis, jeśli oc_kategoria albo premium_amount się nie zgadza. Zabiegi z list nr 1–3 nie wpływają na składkę.
+  -- Wariant programu (00, Q14; decyzje zleceniodawcy z 21.12.2026): 'gabinet' – rodzaje działalności, kategoria, liczba osób, suma
+  -- 100–300 tys. zł; 'bez_dzialalnosci' – kosmetyczka/kosmetolog bez działalności gospodarczej (Aneks nr 5 pkt 3): bez rodzajów,
+  -- kategorii i liczby osób, jedna suma 50 000 zł, składka z pricing_oc_params.no_business_annual_premium (+ ochrona prawna jak
+  -- w gabinecie) – serwer liczy ją tą samą funkcją (skladkaOc z dzialalnosc 'nie'). Tylko przy oc-beauty (CHECK client_policies_oc_wariant).
+  oc_wariant          text check (oc_wariant in ('gabinet','bez_dzialalnosci')),
   oc_rodzaje          text[] check (oc_rodzaje <@ array['kosmetyczny','fryzjerski','kosmetologiczny','podologiczny',
                                                         'masaz','tatuaz']::text[]),        -- rodzaje działalności (pytanie APK)
   oc_kategoria        text check (oc_kategoria in ('kosmetyczny_fryzjerski','kosmetologiczny','pelny')), -- taryfa z rodzajów = zakres na certyfikacie
-  oc_sum_insured      integer check (oc_sum_insured in (100000, 200000, 300000)),
+  oc_sum_insured      integer check (oc_sum_insured in (50000, 100000, 200000, 300000)), -- 50000 tylko w wariancie bez działalności
   oc_legal_protection boolean,
   oc_team_size_band   text check (oc_team_size_band in ('1-5','6-8','9+')), -- osoby wykonujące zabiegi (łącznie z klientem)
   oc_zabiegi_ankieta  text[] not null default '{}'                          -- zabiegi wymagające ankiety (a–h, id g4-xx);
@@ -390,9 +395,21 @@ create table client_policies (
   updated_at          timestamptz not null default now(),
   check (valid_to >= valid_from),
   constraint client_policies_oc_taryfa check (product <> 'oc-beauty' or status = 'draft' or oc_individual_quote
-         or (coalesce(cardinality(oc_rodzaje), 0) > 0 and oc_kategoria is not null and oc_sum_insured is not null
+         or (oc_wariant is not distinct from 'gabinet'
+             and coalesce(cardinality(oc_rodzaje), 0) > 0 and oc_kategoria is not null and oc_sum_insured is not null
              and oc_legal_protection is not null and oc_team_size_band in ('1-5','6-8')
+             and cardinality(oc_zabiegi_ankieta) = 0 and pricing_version_id is not null)
+         or (oc_wariant is not distinct from 'bez_dzialalnosci'
+             and oc_sum_insured is not distinct from 50000 and oc_legal_protection is not null
              and cardinality(oc_zabiegi_ankieta) = 0 and pricing_version_id is not null)),
+  -- wariant tylko przy OC (każda polisa OC ma wariant); wariant bez działalności: bez rodzajów, kategorii taryfy gabinetu i liczby
+  -- osób, suma tylko 50 000 zł; gabinet: suma nie 50 000 zł (także w szkicu i przy wycenie indywidualnej). Bez NULL w wyniku
+  -- (CHECK z wynikiem NULL przepuszcza wiersz) – stąd is [not] distinct from i coalesce.
+  constraint client_policies_oc_wariant check ((product = 'oc-beauty') = (oc_wariant is not null)
+         and (oc_wariant is distinct from 'bez_dzialalnosci'
+              or (coalesce(cardinality(oc_rodzaje), 0) = 0 and oc_kategoria is null and oc_team_size_band is null
+                  and coalesce(oc_sum_insured, 50000) = 50000))
+         and (oc_wariant is not distinct from 'bez_dzialalnosci' or oc_sum_insured is distinct from 50000)),
   check (not oc_individual_quote or product = 'oc-beauty')
 );
 -- Migracja kolumn OC z wcześniejszej wersji tego pliku (00, D43; plan „OC po Aneksie nr 5”, uwaga K17). Dawne kolumny
@@ -412,6 +429,10 @@ create table client_policies (
 --      zostają widoczne dla klienta bez zmian, a każda ich edycja wymaga uzupełnienia rodzajów i kategorii; po uzupełnieniu
 --      wszystkich: alter table client_policies validate constraint client_policies_oc_taryfa;
 --   5) zamiana grantów kolumnowych (sekcja 8.3) i usunięcie oc_risk_groups, oc_tariff_group dopiero po walidacji.
+-- Migracja …_oc_wariant_bez_dzialalnosci.sql (00, Q14, 21.12.2026; addytywnie, bez utraty danych): add column oc_wariant (bez wartości
+-- domyślnej); update client_policies set oc_wariant = 'gabinet' where product = 'oc-beauty' (każda dotychczasowa polisa OC jest polisą
+-- gabinetu – wariantu bez działalności portal wcześniej nie znał); zamiana CHECK oc_sum_insured (dochodzi 50000), client_policies_oc_taryfa
+-- i nowy client_policies_oc_wariant; granty kolumnowe (sekcja 8.3) z oc_wariant.
 --   (Sprawdzone 15.11.2026 na PostgreSQL 16 na kopii dawnej definicji tabeli: kroki 1–5 i CHECK-i z tej wersji pliku.)
 create index client_policies_account_idx on client_policies (account_id, valid_to desc);
 create index client_policies_renewal_idx on client_policies (valid_to) where status = 'active';
@@ -2095,16 +2116,16 @@ create policy client_invitations_staff_read on client_invitations
 -- 8.3 Polisy i dokumenty: właściciel czyta opublikowane (także archiwalne – D-B); pracownik nie widzi
 --     polis; zapis – personel ------------------------------------------------------------------------
 grant select (id, account_id, product, insurer, product_label, policy_number, status, valid_from, valid_to,
-              premium_amount, premium_period, oc_rodzaje, oc_kategoria, oc_sum_insured,
+              premium_amount, premium_period, oc_wariant, oc_rodzaje, oc_kategoria, oc_sum_insured,
               oc_legal_protection, oc_team_size_band, oc_zabiegi_ankieta, oc_individual_quote, pricing_version_id,
               published_at, created_at, updated_at)
   on client_policies to authenticated;          -- bez crm_ref i created_by
 grant insert (account_id, product, insurer, product_label, policy_number, status, valid_from, valid_to,
-              premium_amount, premium_period, oc_rodzaje, oc_kategoria, oc_sum_insured,
+              premium_amount, premium_period, oc_wariant, oc_rodzaje, oc_kategoria, oc_sum_insured,
               oc_legal_protection, oc_team_size_band, oc_zabiegi_ankieta, oc_individual_quote, pricing_version_id,
               published_at, crm_ref, created_by),
       update (product_label, policy_number, status, valid_from, valid_to, premium_amount, premium_period,
-              oc_rodzaje, oc_kategoria, oc_sum_insured, oc_legal_protection, oc_team_size_band,
+              oc_wariant, oc_rodzaje, oc_kategoria, oc_sum_insured, oc_legal_protection, oc_team_size_band,
               oc_zabiegi_ankieta, oc_individual_quote, pricing_version_id, published_at, crm_ref, updated_at)
   on client_policies to authenticated;
 

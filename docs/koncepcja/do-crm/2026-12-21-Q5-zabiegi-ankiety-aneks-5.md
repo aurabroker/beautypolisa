@@ -52,17 +52,11 @@ Kryteria odbioru po stronie CRM:
 - stare wnioski i szkice z brzmieniami sprzed Aneksu nr 5 i z dzisiejszymi brzmieniami otwierają się z poprawnie zaznaczonymi pozycjami;
 - `check_zabiegi_pdf.py --crm KATALOG --wymagaj-crm` po stronie portalu przechodzi po kroku 3.
 
-## 3. Aneks nr 5 pkt 3 – wariant bez działalności gospodarczej (czeka na taryfę)
+## 3. Aneks nr 5 pkt 3 – wariant bez działalności gospodarczej (taryfa przekazana 21.12.2026)
 
 Aneks nr 5 pkt 3: „Rozszerza się wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej o listę zabiegów dla kosmetyczek/kosmetologów nr 2.”
 
-Zleceniodawca wybrał (21.12.2026) pełny wariant w kalkulatorze portalu i przekaże taryfę. **Do tego czasu portal nic nie zmienia** – nie pokazuje wariantu ani cen (00, Q14). Do CRM dziś nie trafi żaden lead tego wariantu. Pytania do zespołu CRM (14, C17):
-
-- czy CRM obsługuje dziś wariant dla osób bez działalności gospodarczej (APK, wniosek, certyfikat) – `RODZAJE_GABINETU` zna tylko rodzaje działalności gabinetu;
-- jakim kluczem portal ma oznaczać taki lead (rodzaj działalności, osobny produkt czy pole wariantu), żeby doradca przeniósł go do CRM bez tłumaczenia;
-- skąd CRM weźmie taryfę wariantu (ta sama, którą zleceniodawca przekaże portalowi – stałe muszą być wspólne, jak dziś `taryfa-oc-beauty.json` = `program.ts`).
-
-Dane, o które portal prosi zleceniodawcę (00, Q14): kto kwalifikuje się do wariantu, składki według sum gwarancyjnych, ochrona prawna, zakres list nr 1 i 2 (i czy lista nr 3 oraz pozycje a–h), liczba osób, dokumenty (warunki / OWU wariantu, zakres na certyfikacie).
+Zleceniodawca wybrał (21.12.2026) pełny wariant w kalkulatorze portalu i tego samego dnia przekazał taryfę: 350 zł rocznie, jedna suma gwarancyjna 50.000 zł, ochrona prawna jak w OC gabinetu (+92 zł, razem 442 zł), zabiegi z list nr 1 i 2 (lista nr 3 nieobjęta, a–h – ankieta i wycena indywidualna), pierwsze pytanie kalkulatora „Prowadzisz działalność gospodarczą?” (00, Q14). **Wymagania dla CRM, lead wariantu do czasu wdrożenia, kryteria odbioru i kolejność – osobny brief `docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md`** (zastępuje pytania, które były tu do 21.12.2026: obsługa wariantu w CRM, klucz w leadzie, źródło taryfy; 14, C17, P1-13).
 
 ## 4. Publiczny adres pustego wzoru ankiety w CRM (00, Q5 c) – do decyzji zleceniodawcy
 

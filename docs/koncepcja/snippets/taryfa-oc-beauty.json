@@ -1,5 +1,5 @@
 {
- "$comment": "Taryfa programu OC nr WA50/003353/24/A dla branży beauty – stałe 1:1 z CRM (crmaura/src/lib/renewals/program.ts: SUMY, KATEGORIE, DOPLATA_6_8_OSOB, OCHRONA_PRAWNA_SKLADKA, OCHRONA_PRAWNA_LIMIT, RODZAJE_GABINETU, LICZBA_OSOB, APK_PYTANIA; powody wyceny indywidualnej i komunikaty – skladkaProgramu, wycenaNowej, waliduj_apk). Jedno źródło dla kalkulatora (oc-skladka.js), tabel taryfy na stronach i SQL. Taryfę (kategorię) wyznaczają rodzaje działalności: przynależność rodzajów do grup – regula_kategorii (dane), sama reguła – funkcja kategoria() w oc-skladka.js (kod); zabiegi z list nr 1–3 nie zmieniają składki (podpowiedź list – OcSkladka.podpowiedzList, D47). Reguła kategorii portalu to decyzja zleceniodawcy D45 z 16.11.2026 (00) i jedyne zamierzone ODSTĘPSTWO od CRM: CRM (kategoriaZRodzajow) daje taryfę „Gabinety kosmetologiczne” także dla gabinetu kosmetycznego lub salonu masażu razem z gabinetem kosmetologicznym lub salonem tatuażu (9 połączeń rodzajów), portal – pełną taryfę; do zmiany w CRM (docs/koncepcja/do-crm/2026-11-16-D45-kategoria-taryfy-oc.md, 14 §4.7). Kwota: round2(stawka × (6–8 osób ? 1 + doplata_6_8_osob : 1) + (ochrona prawna ? ochrona_prawna.skladka : 0)); więcej niż 8 osób albo zabiegi wymagające ankiety – wycena indywidualna. Portal celowo nie wyróżnia żadnej sumy (CRM ma SUMA_NAJCZESCIEJ_WYBIERANA – tu jej nie ma) i nie używa słów o niepewności kwoty przy składce. Stałe zmieniamy tylko razem z CRM; kontrola: narzedzia/makiety/check_zgodnosc_crm.py (różnicę kategorii przyjmuje wyłącznie dla połączeń D45 i ją wypisuje).",
+ "$comment": "Taryfa programu OC nr WA50/003353/24/A dla branży beauty – stałe 1:1 z CRM (crmaura/src/lib/renewals/program.ts: SUMY, KATEGORIE, DOPLATA_6_8_OSOB, OCHRONA_PRAWNA_SKLADKA, OCHRONA_PRAWNA_LIMIT, RODZAJE_GABINETU, LICZBA_OSOB, APK_PYTANIA; powody wyceny indywidualnej i komunikaty – skladkaProgramu, wycenaNowej, waliduj_apk). Jedno źródło dla kalkulatora (oc-skladka.js), tabel taryfy na stronach i SQL. Taryfę (kategorię) wyznaczają rodzaje działalności: przynależność rodzajów do grup – regula_kategorii (dane), sama reguła – funkcja kategoria() w oc-skladka.js (kod); zabiegi z list nr 1–3 nie zmieniają składki (podpowiedź list – OcSkladka.podpowiedzList, D47). Reguła kategorii portalu to decyzja zleceniodawcy D45 z 16.11.2026 (00) i jedyne zamierzone ODSTĘPSTWO od CRM: CRM (kategoriaZRodzajow) daje taryfę „Gabinety kosmetologiczne” także dla gabinetu kosmetycznego lub salonu masażu razem z gabinetem kosmetologicznym lub salonem tatuażu (9 połączeń rodzajów), portal – pełną taryfę; do zmiany w CRM (docs/koncepcja/do-crm/2026-11-16-D45-kategoria-taryfy-oc.md, 14 §4.7). Kwota: round2(stawka × (6–8 osób ? 1 + doplata_6_8_osob : 1) + (ochrona prawna ? ochrona_prawna.skladka : 0)); więcej niż 8 osób albo zabiegi wymagające ankiety – wycena indywidualna. Portal celowo nie wyróżnia żadnej sumy (CRM ma SUMA_NAJCZESCIEJ_WYBIERANA – tu jej nie ma) i nie używa słów o niepewności kwoty przy składce. Stałe zmieniamy tylko razem z CRM; kontrola: narzedzia/makiety/check_zgodnosc_crm.py (różnicę kategorii przyjmuje wyłącznie dla połączeń D45 i ją wypisuje). Wyjątek – sekcja bez_dzialalnosci (od 21.12.2026): wariant dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej (Aneks nr 5 pkt 3, decyzje zleceniodawcy z 21.12.2026 – 00, Q14): 350 zł rocznie, jedna suma gwarancyjna 50 000 zł, ochrona prawna jak w OC gabinetu (te same stałe ochrona_prawna), listy nr 1 i 2. CRM tego wariantu jeszcze NIE zna (w_crm: false) – to stałe od zleceniodawcy, nie z program.ts; check_zgodnosc_crm.py wypisuje je jako BRAK W CRM, brief docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md.",
  "program": "WA50/003353/24/A",
  "sumy": [
   100000,
@@ -128,6 +128,26 @@
   "osoby": "Podaj liczbę osób wykonujących zabiegi.",
   "suma": "Wybierz sumę gwarancyjną, żeby zobaczyć składkę.",
   "ankieta_bez_pozycji": "Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję)."
+ },
+ "bez_dzialalnosci": {
+  "$comment": "Wariant programu dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej. Źródło: Aneks nr 5 pkt 3 („Rozszerza się wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej o listę zabiegów dla kosmetyczek/kosmetologów nr 2.” – aneks-5-wa50-003353-24-a.json) i decyzje zleceniodawcy z 21.12.2026 (00, Q14): pełny wariant w kalkulatorze OC („Pełny wariant – podam taryfę”); „350 zł rocznie, suma gwarancyjna 50.000 zł” – jedna składka (skladka) i jedna suma (suma), bez wyboru sumy; ochrona prawna do dokupienia „jak w OC gabinetu: 92 zł” – ochrona_prawna wskazuje sekcję taryfy, której stałe obowiązują (ta sama klauzula klauzula-ochrona-prawna.json, ta sama dopłata i limit), razem 442 zł; zabiegi „listy nr 1 i 2” objęte (listy), lista nr 3 – podologia – nieobjęta (listy_nieobjete; listy + listy_nieobjete = regula_kategorii.listy); pozycje a–h (Aneks nr 5 pkt 2) jak w OC gabinetu – ankieta ERGO Hestii i wycena indywidualna (ankieta: powody_wyceny_indywidualnej.ankieta). Wariant roboczy portalu (wniosek, nie decyzja zleceniodawcy – 00, Q14): jedna osoba – ubezpieczona kosmetyczka/kosmetolog (osoby: 1), bez pytania o liczbę osób i bez dopłaty za 6–8 osób (doplata_6_8_osob: false), bez rodzajów działalności i kategorii taryfy gabinetu. Otwarte (00, Q14): kto kwalifikuje się do wariantu i jak to potwierdza, dokumenty wariantu (OWU, certyfikat), obsługa w CRM. CRM wariantu nie zna (w_crm: false) – brief docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md. Kwota: round2(skladka + (ochrona prawna ? ochrona_prawna.skladka : 0)) – OcSkladka.skladkaOc z dzialalnosc: 'nie' (oc-skladka.js); kontrole: kontrola/oc/oc-skladka.test.js, oc_taryfa.py.",
+  "klucz": "bez_dzialalnosci",
+  "nazwa": "Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej",
+  "skladka": 350,
+  "suma": 50000,
+  "osoby": 1,
+  "doplata_6_8_osob": false,
+  "listy": [
+   "lista-1",
+   "lista-2"
+  ],
+  "listy_nieobjete": [
+   "lista-3"
+  ],
+  "ankieta": "indywidualna",
+  "ochrona_prawna": "ochrona_prawna",
+  "w_crm": false,
+  "zrodlo": "Aneks nr 5 pkt 3 (snippets/aneks-5-wa50-003353-24-a.json) i decyzje zleceniodawcy z 21.12.2026 (00, Q14)"
  },
  "teksty_crm": {
   "$comment": "Zdania z CRM, które portal przytacza dosłownie. check_zgodnosc_crm.py porównuje je z kodem CRM (bez znaczników HTML, z białymi znakami złączonymi w jedną spację).",

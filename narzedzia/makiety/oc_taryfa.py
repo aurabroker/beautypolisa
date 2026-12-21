@@ -73,6 +73,53 @@ ZDANIE_WZOR_ANKIETY = ('Pusty wzór ankiety pobierzesz <a href="%s">po zalogowan
                        'założonego samodzielnie.' % LOGOWANIE_STREFY)
 LISTY_ZABIEGOW = REGULA['listy']   # [{lista, numer, grupa}] – lista zabiegów → grupa rodzajów działalności
 
+# Wariant bez działalności gospodarczej (Q14): Aneks nr 5 pkt 3 – „Rozszerza się wariant ubezpieczenia dla kosmetyczek/kosmetologów
+# nieprowadzących działalności gospodarczej o listę zabiegów dla kosmetyczek/kosmetologów nr 2.”; decyzje zleceniodawcy z 21.12.2026
+# (00, Q14): pełny wariant w kalkulatorze OC, pierwsze pytanie „Prowadzisz działalność gospodarczą?” (Tak / Nie; żadna odpowiedź nie jest
+# zaznaczona domyślnie; brak odpowiedzi i „Tak” – ścieżka gabinetu bez zmian), „350 zł rocznie, suma gwarancyjna 50.000 zł”, ochrona
+# prawna „jak w OC gabinetu: 92 zł”, „listy nr 1 i 2” (lista nr 3 nieobjęta, a–h – ankieta i wycena indywidualna). Stałe liczbowe –
+# taryfa-oc-beauty.json → bez_dzialalnosci (zdania niżej biorą kwoty z niej), wycena – OcSkladka.skladkaOc z dzialalnosc: 'nie'
+# (snippets/oc-skladka.js), tu – kwota_bez_dzialalnosci(). Zdania jak ZASADA_JEDNEJ_LISTY: zwykłe spacje, typografię (twarde spacje
+# po „z”, „i”, „nr”, przed „zł” i w grupach cyfr) dodaje typografia.py – tekst_bez_dzialalnosci() albo ty.html()/ty.tekst() w generatorze;
+# formy neutralne („Ty”), bez form rodzajowych, bez słów o niepewności kwoty, bez rekomendacji (kontrola() niżej).
+BEZ_DZIALALNOSCI = T['bez_dzialalnosci']
+_PL_ZL = lambda n: '{:,} zł'.format(int(n)).replace(',', ' ')   # noqa: E731 – „50 000 zł” bez twardych spacji (dodaje je typografia.py)
+PYTANIE_DZIALALNOSC = 'Prowadzisz działalność gospodarczą?'
+ODPOWIEDZI_DZIALALNOSC = (('tak', 'Tak'), ('nie', 'Nie'))   # wartości = pole dzialalnosc w OcSkladka.skladkaOc
+# nazwa wariantu słowami Aneksu nr 5 pkt 3 (bez dodatkowych warunków kwalifikacji – kto i jak to potwierdza: 00, Q14, otwarte)
+DLA_KOGO_BEZ_DZIALALNOSCI = 'dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej'
+NAZWA_BEZ_DZIALALNOSCI = BEZ_DZIALALNOSCI['nazwa']   # „Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących …”
+ZDANIE_CENY_BEZ_DZIALALNOSCI = '%s rocznie, suma gwarancyjna %s' % (
+    _PL_ZL(BEZ_DZIALALNOSCI['skladka']), _PL_ZL(BEZ_DZIALALNOSCI['suma']))   # „350 zł rocznie, suma gwarancyjna 50 000 zł” (bez kropki)
+ZDANIE_OCHRONY_BEZ_DZIALALNOSCI = ('Możesz dokupić klauzulę ochrony prawnej – taką samą jak w OC gabinetu: +%s rocznie, razem %s.' % (
+    _PL_ZL(T[BEZ_DZIALALNOSCI['ochrona_prawna']]['skladka']),
+    _PL_ZL(BEZ_DZIALALNOSCI['skladka'] + T[BEZ_DZIALALNOSCI['ochrona_prawna']]['skladka'])))
+ZDANIE_LISTY_BEZ_DZIALALNOSCI = 'Wariant obejmuje zabiegi z list nr 1 i 2.'
+ZDANIE_LISTA_3_BEZ_DZIALALNOSCI = 'Zabiegi z listy nr 3 (podologia) nie są objęte tym wariantem.'
+ZDANIE_ANKIETA_BEZ_DZIALALNOSCI = ('Przy zabiegach wymagających ankiety ERGO Hestii (pozycje a–h) – tak jak w OC gabinetu – składkę ustala '
+                                   'indywidualnie ubezpieczyciel na podstawie ankiety.')
+ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI = ' '.join((ZDANIE_LISTY_BEZ_DZIALALNOSCI, ZDANIE_LISTA_3_BEZ_DZIALALNOSCI, ZDANIE_ANKIETA_BEZ_DZIALALNOSCI))
+TEKSTY_BEZ_DZIALALNOSCI = {
+    'pytanie': PYTANIE_DZIALALNOSC, 'tak': ODPOWIEDZI_DZIALALNOSC[0][1], 'nie': ODPOWIEDZI_DZIALALNOSC[1][1],
+    'nazwa': NAZWA_BEZ_DZIALALNOSCI, 'dla_kogo': DLA_KOGO_BEZ_DZIALALNOSCI, 'cena': ZDANIE_CENY_BEZ_DZIALALNOSCI,
+    'ochrona': ZDANIE_OCHRONY_BEZ_DZIALALNOSCI, 'listy': ZDANIE_LISTY_BEZ_DZIALALNOSCI, 'lista_3': ZDANIE_LISTA_3_BEZ_DZIALALNOSCI,
+    'ankieta': ZDANIE_ANKIETA_BEZ_DZIALALNOSCI, 'zakres': ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI,
+}
+
+
+def tekst_bez_dzialalnosci(klucz, html_=True):
+    """Tekst wariantu z polską typografią: html_=True – HTML (escape + &nbsp;, ty.esc), False – tekst z U+00A0 (textContent, ty.tekst)."""
+    s = TEKSTY_BEZ_DZIALALNOSCI[klucz]
+    return ty.esc(s) if html_ else ty.tekst(s)
+
+
+def kwota_bez_dzialalnosci(ochrona_prawna=False):
+    """= OcSkladka.skladkaOc z dzialalnosc: 'nie' (stan 'kwota'): round2(składka wariantu + ochrona prawna jak w OC gabinetu)."""
+    b = Decimal(BEZ_DZIALALNOSCI['skladka'])
+    if ochrona_prawna:
+        b += Decimal(T[BEZ_DZIALALNOSCI['ochrona_prawna']]['skladka'])
+    return b.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
 
 def kategoria(rodzaje):
     """Reguła D45 = OcSkladka.kategoria (snippets/oc-skladka.js); grupy z taryfa-oc-beauty.json (regula_kategorii)."""
@@ -234,12 +281,65 @@ def kontrola():
         e.append('ZASADA_JEDNEJ_LISTY: bez „z kilku list” (trzy listy – Q1) albo bez przykładu list nr 1 i nr 2')
     if '  ' in ZASADA_JEDNEJ_LISTY or NB in ZASADA_JEDNEJ_LISTY:
         e.append('ZASADA_JEDNEJ_LISTY: podwójna albo twarda spacja (typografię dodaje typografia.py)')
+    e += kontrola_bez_dzialalnosci()
+    return e
+
+
+def kontrola_bez_dzialalnosci():
+    """Q14 – wariant bez działalności gospodarczej: dane taryfy = decyzja zleceniodawcy z 21.12.2026 (zapisana tu wprost), nazwa słowami
+    Aneksu nr 5 pkt 3, zdania z kwotami z taryfy, typografia (zwykłe spacje w stałych; typografia.py zmienia tylko odstępy), formy
+    neutralne, bez zakazanych fraz OC i słów o niepewności kwoty."""
+    e = []
+    B = BEZ_DZIALALNOSCI
+    oczek = {'klucz': 'bez_dzialalnosci', 'skladka': 350, 'suma': 50000, 'osoby': 1, 'doplata_6_8_osob': False,
+             'listy': ['lista-1', 'lista-2'], 'listy_nieobjete': ['lista-3'], 'ankieta': 'indywidualna', 'ochrona_prawna': 'ochrona_prawna',
+             'w_crm': False}
+    for k, v in oczek.items():
+        if B.get(k) != v:
+            e.append('bez_dzialalnosci.%s = %r, decyzja z 21.12.2026 (00, Q14): %r' % (k, B.get(k), v))
+    op = T.get(B.get('ochrona_prawna'), {})
+    if (op.get('skladka'), op.get('limit')) != (92, 100000):
+        e.append('bez_dzialalnosci: ochrona prawna ≠ ochrona prawna OC gabinetu (92 zł, limit 100 000 zł)')
+    wszystkie = [l['lista'] for l in LISTY_ZABIEGOW]
+    if sorted(B['listy'] + B['listy_nieobjete']) != sorted(wszystkie) or set(B['listy']) & set(B['listy_nieobjete']):
+        e.append('bez_dzialalnosci: listy + listy_nieobjete ≠ regula_kategorii.listy (każda lista dokładnie raz)')
+    if B['suma'] in T['sumy'] or any(k['klucz'] == B['klucz'] for k in T['kategorie']):
+        e.append('bez_dzialalnosci: suma albo klucz w taryfie gabinetu (sumy, kategorie) – wariant ma być osobno')
+    if (kwota_bez_dzialalnosci(), kwota_bez_dzialalnosci(True)) != (Decimal('350.00'), Decimal('442.00')):
+        e.append('kwota_bez_dzialalnosci: %s / %s, decyzja: 350,00 / 442,00 zł' % (kwota_bez_dzialalnosci(), kwota_bez_dzialalnosci(True)))
+    aneks = json.loads((SN / 'aneks-5-wa50-003353-24-a.json').read_text(encoding='utf-8'))
+    pkt3 = next(p['tekst'] for p in aneks['punkty'] if p['nr'] == 3)
+    if DLA_KOGO_BEZ_DZIALALNOSCI not in pkt3 or NAZWA_BEZ_DZIALALNOSCI != 'Wariant ubezpieczenia ' + DLA_KOGO_BEZ_DZIALALNOSCI \
+            or NAZWA_BEZ_DZIALALNOSCI[0].lower() + NAZWA_BEZ_DZIALALNOSCI[1:] not in pkt3:
+        e.append('NAZWA_BEZ_DZIALALNOSCI / DLA_KOGO_BEZ_DZIALALNOSCI: nie słowami Aneksu nr 5 pkt 3 (%r)' % pkt3)
+    if ZDANIE_CENY_BEZ_DZIALALNOSCI != '350 zł rocznie, suma gwarancyjna 50 000 zł':
+        e.append('ZDANIE_CENY_BEZ_DZIALALNOSCI: %r ≠ decyzja „350 zł rocznie, suma gwarancyjna 50 000 zł”' % ZDANIE_CENY_BEZ_DZIALALNOSCI)
+    if '+92 zł' not in ZDANIE_OCHRONY_BEZ_DZIALALNOSCI or 'razem 442 zł' not in ZDANIE_OCHRONY_BEZ_DZIALALNOSCI:
+        e.append('ZDANIE_OCHRONY_BEZ_DZIALALNOSCI: bez „+92 zł” albo „razem 442 zł”')
+    if not all(x in ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI for x in ('list nr 1 i 2', 'listy nr 3', 'nie są objęte', 'a–h', 'indywidualnie')):
+        e.append('ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI: bez list nr 1 i 2, listy nr 3 (nieobjętej) albo pozycji a–h (wycena indywidualna)')
+    if [k for k, _ in ODPOWIEDZI_DZIALALNOSC] != ['tak', 'nie'] or PYTANIE_DZIALALNOSC != 'Prowadzisz działalność gospodarczą?':
+        e.append('PYTANIE_DZIALALNOSC / ODPOWIEDZI_DZIALALNOSC ≠ decyzja (pierwsze pytanie, Tak / Nie – wartości tak / nie jak w OcSkladka)')
+    from oc_frazy import sprawdz   # noqa: E402 – zakazane frazy OC (plan 6.8, K7)
+    for k, s in TEKSTY_BEZ_DZIALALNOSCI.items():
+        if '  ' in s or NB in s or s != s.strip():
+            e.append('TEKSTY_BEZ_DZIALALNOSCI[%s]: podwójna albo twarda spacja (typografię dodaje typografia.py)' % k)
+        t = ty.tekst(s)
+        if ty.porownaj(t) != s or ty.tekst(t) != t:
+            e.append('TEKSTY_BEZ_DZIALALNOSCI[%s]: typografia.py zmienia coś poza odstępami albo nie jest idempotentna' % k)
+        if re.search(r'(?<!\w)[aiouwzAIOUWZ] ', t) or re.search(r'\d (zł|tys)|\bnr \d| –', t):
+            e.append('TEKSTY_BEZ_DZIALALNOSCI[%s]: po typografii zostaje zwykła spacja po jednoliterowym wyrazie, „nr”, przed „zł” albo „–”' % k)
+        # formy neutralne („Ty”) – bez form rodzajowych (zrobiłaś/zrobiłeś, prowadząca(-y), -a/-y w nawiasie)
+        if re.search(r'\w(?:łaś|łeś|łabyś|łbyś)\b|\(-?[aeyi]\)|\w+a\(y\)', s):
+            e.append('TEKSTY_BEZ_DZIALALNOSCI[%s]: forma rodzajowa zamiast neutralnej' % k)
+        if sprawdz(s) or re.search(r'około|ok\. \d|najczęściej|rekomend|polec', s, re.I):
+            e.append('TEKSTY_BEZ_DZIALALNOSCI[%s]: zakazana fraza OC / słowo o niepewności kwoty / rekomendacja' % k)
     return e
 
 
 if __name__ == '__main__':
     b = kontrola()
-    print('\n'.join('BŁĄD: ' + x for x in b) or 'OK – opis reguły = kategoria() (D45) = fixture (63 połączenia rodzajów)')
+    print('\n'.join('BŁĄD: ' + x for x in b) or 'OK – opis reguły = kategoria() (D45) = fixture (63 połączenia rodzajów); wariant bez działalności (Q14) = decyzja z 21.12.2026')
     print(reguly_kategorii())
     print('\n'.join(tabela_taryfy('Taryfa OC')))
     sys.exit(1 if b else 0)

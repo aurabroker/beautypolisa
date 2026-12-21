@@ -19,7 +19,13 @@
 //     zabiegach z listy nr 1 – „Zaznacz rodzaj z listy nr 1”, razem z rodzajem z listy nr 1 – „wystarczy”, przy zabiegach z list
 //     nr 1 i 3 – brak rodzaju z listy nr 1; przegląd 64 zestawów rodzajów × 256 zestawów zabiegów (także z listy nr 3) × ankieta:
 //     stan i wariant z reguły zapisanej w teście, kategoria = skladkaOc, w tekście tylko taryfy z zaznaczeń albo z zasady (podpowiedź
-//     nie przeczy cenie), przy cenie z taryfy pełnej i tańszej taryfie z zasady – „wystarczy” albo „Zaznacz rodzaj”, twarde spacje.
+//     nie przeczy cenie), przy cenie z taryfy pełnej i tańszej taryfie z zasady – „wystarczy” albo „Zaznacz rodzaj”, twarde spacje;
+//   * Q14 (wariant bez działalności gospodarczej – Aneks nr 5 pkt 3, decyzje zleceniodawcy z 21.12.2026): stałe T.bez_dzialalnosci =
+//     decyzja (350 zł, jedna suma 50 000 zł, ochrona prawna = T.ochrona_prawna – 92 zł, razem 442 zł, listy nr 1 i 2, lista nr 3
+//     nieobjęta, nazwa słowami Aneksu); dzialalnosc: 'nie' – 350,00 / 442,00 zł niezależnie od rodzajów, liczby osób i sumy
+//     (64 × 4 × 4 × 2), a–h – wycena indywidualna, zabieg z listy nr 3 – poza wariantem (bez kwoty, przed a–h), mieszanki list nr 1 i 2
+//     – kwota wariantu (bez taryfy pełnej), podpowiedź list pusta; ścieżka gabinetu (brak odpowiedzi, null, '', 'tak') – wynik
+//     skladkaOc i podpowiedzList identyczny jak bez pola dzialalnosc (przypadki fixture, 36 kwot, przegląd rodzajów × zabiegów).
 // Uruchom: node narzedzia/makiety/kontrola/oc/oc-skladka.test.js   (kod wyjścia 1 przy błędzie)
 'use strict';
 const fs = require('fs');
@@ -435,6 +441,168 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
   rowne('D47 przegląd: liczba kombinacji', n, 256 * 64 * 2);
 }
 
+// --- Q14: wariant bez działalności gospodarczej (Aneks nr 5 pkt 3; decyzje zleceniodawcy z 21.12.2026 – 00, Q14) ---
+// Decyzja zapisana tu wprost (niezależnie od taryfy): „350 zł rocznie, suma gwarancyjna 50.000 zł”, ochrona prawna „jak w OC gabinetu:
+// 92 zł” (razem 442 zł), „listy nr 1 i 2”, lista nr 3 (podologia) nieobjęta, a–h – ankieta i wycena indywidualna.
+let q14 = 0;
+{
+  const A5 = JSON.parse(fs.readFileSync(path.join(SN, 'aneks-5-wa50-003353-24-a.json'), 'utf8'));
+  const pkt3 = A5.punkty.find((p) => p.nr === 3).tekst;
+  const B = T.bez_dzialalnosci;
+  const q = (opis, jest, ma) => { q14++; rowne('Q14 ' + opis, jest, ma); };
+  q('stałe wariantu = decyzja zleceniodawcy z 21.12.2026',
+    [B.klucz, B.skladka, B.suma, B.osoby, B.doplata_6_8_osob, B.listy, B.listy_nieobjete, B.ankieta, B.w_crm],
+    ['bez_dzialalnosci', 350, 50000, 1, false, ['lista-1', 'lista-2'], ['lista-3'], 'indywidualna', false]);
+  q('ochrona prawna wariantu = ochrona prawna OC gabinetu (92 zł, limit 100 000 zł)',
+    [B.ochrona_prawna, T[B.ochrona_prawna].skladka, T[B.ochrona_prawna].limit], ['ochrona_prawna', 92, 100000]);
+  q('listy wariantu + nieobjęte = listy programu (regula_kategorii.listy)', [...B.listy, ...B.listy_nieobjete].sort(), R.listy.map((l) => l.lista).sort());
+  q('nazwa wariantu słowami Aneksu nr 5 pkt 3', pkt3.includes(B.nazwa.charAt(0).toLowerCase() + B.nazwa.slice(1)), true);
+  q('wariant poza kategoriami taryfy gabinetu (sumy, kategorie bez 350 zł i 50 000 zł)',
+    [T.sumy.includes(B.suma), T.kategorie.some((k) => k.klucz === B.klucz)], [false, false]);
+
+  // wariantOc: brak odpowiedzi i „tak” – gabinet, „nie” – wariant; inna wartość – TypeError
+  q('wariantOc', [undefined, null, '', 'tak', 'nie'].map((d) => O.wariantOc({ dzialalnosc: d })),
+    ['gabinet', 'gabinet', 'gabinet', 'gabinet', 'bez_dzialalnosci']);
+  q('wariantOc bez obiektu', O.wariantOc(undefined), 'gabinet');
+  for (const zla of ['Nie', 'NIE', true, false, 0, 'x']) {
+    let e = null;
+    try { O.skladkaOc({ dzialalnosc: zla }, T); } catch (err) { e = err; }
+    q(`dzialalnosc ${JSON.stringify(zla)} – TypeError`, e instanceof TypeError, true);
+  }
+  {
+    const bezSekcji = Object.fromEntries(Object.entries(T).filter(([k]) => k !== 'bez_dzialalnosci'));
+    let e = null;
+    try { O.skladkaOc({ dzialalnosc: 'nie' }, bezSekcji); } catch (err) { e = err; }
+    q('dzialalnosc „nie” bez T.bez_dzialalnosci – TypeError', e instanceof TypeError, true);
+    q('ścieżka gabinetu działa bez T.bez_dzialalnosci',
+      O.skladkaOc({ rodzaje: ['kosmetyczny'], osoby: '1-5', suma: 200000, dzialalnosc: 'tak' }, bezSekcji).kwota, 500);
+  }
+
+  // kwota wariantu: 350,00 zł; z ochroną prawną 442,00 zł; opis portalu i CRM
+  const W = (o) => O.skladkaOc(Object.assign({ dzialalnosc: 'nie' }, o), T);
+  const w0 = W({}), w1 = W({ ochronaPrawna: true });
+  q('kwota bez ochrony prawnej', [w0.stan, w0.wariantOc, w0.kategoria, w0.suma, w0.baza, w0.kwota, w0.ochronaPrawna, O.formatKwota(w0.kwota)],
+    ['kwota', 'bez_dzialalnosci', null, 50000, 350, 350, 0, `350,00${NB}zł`]);
+  q('kwota z ochroną prawną (+92 zł)', [w1.stan, w1.kwota, w1.ochronaPrawna, O.formatKwota(w1.kwota)], ['kwota', 442, 92, `442,00${NB}zł`]);
+  q('suma wariantu w formacie portalu', O.formatSuma(w0.suma), `50${NB}tys.${NB}zł`);
+  q('opis (portal)', [w0.opis, w1.opis], [`${B.nazwa}, suma 50${NB}tys.${NB}zł: 350${NB}zł`, `${B.nazwa}, suma 50${NB}tys.${NB}zł: 350${NB}zł, +92${NB}zł ochrona prawna`]);
+  q('opisCrm (format CRM – notatka w leadzie)', [w0.opisCrm, w1.opisCrm],
+    [`${B.nazwa}, suma 50.000 zł: 350 zł`, `${B.nazwa}, suma 50.000 zł: 350 zł, +92 zł ochrona prawna`]);
+  q('lista objętych list w wyniku', [w0.listy, w1.listy], [['lista-1', 'lista-2'], ['lista-1', 'lista-2']]);
+  q('ochronaPrawna tylko === true', [W({ ochronaPrawna: 'tak' }).kwota, W({ ochronaPrawna: 1 }).kwota], [350, 350]);
+
+  // brak wpływu rodzajów działalności, liczby osób i sumy (pola ukryte w kalkulatorze): 64 × 4 × 4 × 2
+  {
+    const RODZ = T.rodzaje_gabinetu.map((r) => r.klucz);
+    let n = 0; const zle = [];
+    for (let mr = 0; mr < 64; mr++) {
+      const rr = RODZ.filter((_, i) => mr & (1 << i));
+      for (const osoby of [undefined, '1-5', '6-8', '9+']) {
+        for (const suma of [undefined, 100000, 200000, 300000]) {
+          for (const op of [false, true]) {
+            n++;
+            const w = W({ rodzaje: rr, osoby, suma, ochronaPrawna: op });
+            const ok = w.stan === 'kwota' && w.kwota === (op ? 442 : 350) && w.suma === 50000 && w.kategoria === null && w.baza === 350;
+            if (!ok) zle.push(`${rr.join('+') || '—'}/${osoby}/${suma}/${op}: ${JSON.stringify(w)}`);
+          }
+        }
+      }
+    }
+    q('rodzaje, liczba osób i suma nie zmieniają wyniku (64 × 4 × 4 × 2)', [n, zle.slice(0, 3)], [2048, []]);
+    q('stała suma przy sumie spoza wariantu (dawna wartość z formularza gabinetu)', W({ suma: 300000, osoby: '9+' }).kwota, 350);
+  }
+
+  // a–h: wycena indywidualna (jak w OC gabinetu), bez kwoty – każda pozycja, z ochroną prawną i bez
+  for (const a of ankieta) {
+    for (const op of [false, true]) {
+      const w = W({ zabiegiAnkieta: [a.id], ochronaPrawna: op, rodzaje: ['kosmetyczny'], osoby: '1-5', suma: 100000 });
+      q(`${a.litera}) ${op ? '+ ochrona prawna ' : ''}– wycena indywidualna`, [w.stan, w.powodKlucz, w.powod, 'kwota' in w, w.wariantOc, w.suma],
+        ['indywidualna', 'ankieta', T.powody_wyceny_indywidualnej.ankieta, false, 'bez_dzialalnosci', 50000]);
+    }
+  }
+  q('a–h po nazwie do CRM (nazwa_crm) też wycena indywidualna', W({ zabiegiAnkieta: [ankieta[7].nazwa_crm] }).stan, 'indywidualna');
+  q('a–h razem z zabiegami z list nr 1 i 2 – wycena indywidualna', W({ zabiegiAnkieta: ['g4-02'], zabiegi: [ZT, MI, DG] }).stan, 'indywidualna');
+
+  // lista nr 3: zabieg poza wariantem – bez kwoty, przed a–h; każdy z 41 zabiegów listy nr 3 (dane w formacie pozycje[] i listy[])
+  const L3 = Z.zabiegi.filter((z) => z.pozycje.some((p) => p.lista === 'lista-3'));
+  q('lista nr 3: 41 zabiegów, żaden na liście nr 1 ani 2', [L3.length, L3.filter((z) => z.pozycje.some((p) => p.lista !== 'lista-3')).length], [41, 0]);
+  {
+    const zle = [];
+    for (const z of L3) {
+      for (const rek of [z, { id: z.id, slug: z.slug, nazwa: z.nazwa, listy: ['lista-3'] }]) {
+        const w = W({ zabiegi: [rek], ochronaPrawna: true });
+        if (w.stan !== 'poza_wariantem' || 'kwota' in w || w.poza.length !== 1 || w.poza[0].id !== z.id
+            || JSON.stringify(w.listyNieobjete) !== '["lista-3"]') zle.push(z.id);
+      }
+    }
+    q('każdy zabieg z listy nr 3 – poza wariantem, bez kwoty', zle, []);
+  }
+  const PP = zab('Pedicure podologiczny (medyczny) całościowy');
+  {
+    const w = W({ zabiegi: [ZT, PP, MI], zabiegiAnkieta: ['g4-02'] });
+    q('lista nr 3 + a–h + listy nr 1 i 2 – poza wariantem (przed a–h), poza = tylko zabieg z listy nr 3',
+      [w.stan, w.poza.map((z) => z.id)], ['poza_wariantem', [PP.id]]);
+    const zakres = O.zakresBezDzialalnosci([ZT, PP, MI, { id: 'g4-02', listy: [] }], T);
+    q('zakresBezDzialalnosci', [zakres.listy, zakres.listyNieobjete, zakres.poza.map((z) => z.id)], [['lista-1', 'lista-2'], ['lista-3'], [PP.id]]);
+    q('zakresBezDzialalnosci bez zabiegów', O.zakresBezDzialalnosci(undefined, T), { listy: ['lista-1', 'lista-2'], listyNieobjete: ['lista-3'], poza: [] });
+  }
+
+  // mieszanki list nr 1 i 2 (w gabinecie – taryfa pełna przy rodzajach z obu list; w wariancie – jedna kwota): każdy zabieg z list nr 1 i 2,
+  // wszystkie naraz, pary „tylko lista nr 1” + „tylko lista nr 2”
+  {
+    const L12 = Z.zabiegi.filter((z) => z.pozycje.some((p) => p.lista === 'lista-1' || p.lista === 'lista-2'));
+    q('listy nr 1 i 2: 92 zabiegi (49 + 63 − 20 wspólnych)', L12.length, 92);
+    const zle = L12.filter((z) => { const w = W({ zabiegi: [z] }); return w.stan !== 'kwota' || w.kwota !== 350; }).map((z) => z.id);
+    q('każdy zabieg z list nr 1 i 2 – 350 zł', zle, []);
+    const wsz = W({ zabiegi: L12, ochronaPrawna: true });
+    q('wszystkie zabiegi z list nr 1 i 2 naraz – 442 zł z ochroną prawną', [wsz.stan, wsz.kwota], ['kwota', 442]);
+    q('„tylko lista nr 1” + „tylko lista nr 2” (DG + MI) – 350 zł, nie taryfa pełna', [W({ zabiegi: [DG, MI] }).kwota, W({ zabiegi: [DG, MI], ochronaPrawna: true }).kwota], [350, 442]);
+    q('trycholog (ZT + MI + DG) – 350 zł', W({ zabiegi: [ZT, MI, DG], rodzaje: ['kosmetyczny', 'kosmetologiczny'] }).kwota, 350);
+  }
+
+  // podpowiedź list (zasada jednej listy dotyczy rodzajów działalności) – w wariancie pusta
+  {
+    const p = O.podpowiedzList({ dzialalnosc: 'nie', zabiegi: [DG, MI], rodzaje: ['kosmetyczny'] }, T);
+    q('podpowiedzList w wariancie – pusta', [p.stan, p.tekst, p.wariant, p.kategoria], ['brak', '', null, null]);
+  }
+
+  // ścieżka gabinetu bez zmian: brak odpowiedzi, null, '' i „tak” – wynik identyczny jak bez pola dzialalnosc
+  {
+    const zle = [];
+    const por = (opis, odp, fn) => {
+      const bez = JSON.stringify(fn(odp));
+      for (const d of [undefined, null, '', 'tak']) {
+        const z = JSON.stringify(fn(Object.assign({}, odp, { dzialalnosc: d })));
+        if (z !== bez) zle.push(`${opis} [${JSON.stringify(d)}]`);
+      }
+    };
+    const S = (o) => O.skladkaOc(o, T);
+    for (const p of F.przypadki) {
+      por(p.id, { rodzaje: p.rodzaje, osoby: p.osoby, suma: p.suma, ochronaPrawna: p.ochrona_prawna, zabiegiAnkieta: p.zabiegi_ankieta }, S);
+      // pole zabiegi (także z listy nr 3) w ścieżce gabinetu nie zmienia wyniku
+      const zp = S({ rodzaje: p.rodzaje, osoby: p.osoby, suma: p.suma, ochronaPrawna: p.ochrona_prawna, zabiegiAnkieta: p.zabiegi_ankieta, zabiegi: [PP, MI], dzialalnosc: 'tak' });
+      const bz = S({ rodzaje: p.rodzaje, osoby: p.osoby, suma: p.suma, ochronaPrawna: p.ochrona_prawna, zabiegiAnkieta: p.zabiegi_ankieta });
+      if (JSON.stringify(zp) !== JSON.stringify(bz)) zle.push(`${p.id} z polem zabiegi`);
+    }
+    const RODZ_KAT = { kosmetyczny_fryzjerski: ['kosmetyczny'], kosmetologiczny: ['kosmetologiczny'], pelny: ['podologiczny'] };
+    for (const k of F.kwoty_taryfy) por(`kwota ${k.kategoria}/${k.suma}/${k.osoby}`, { rodzaje: RODZ_KAT[k.kategoria], osoby: k.osoby, suma: k.suma, ochronaPrawna: k.ochrona_prawna, zabiegiAnkieta: [] }, S);
+    const PULA = [ZT, MI, DG, DP, PP, zab('Manicure')];
+    const RODZ = T.rodzaje_gabinetu.map((r) => r.klucz);
+    for (let mz = 0; mz < (1 << PULA.length); mz++) {
+      const zz = PULA.filter((_, i) => mz & (1 << i));
+      for (let mr = 0; mr < 64; mr++) {
+        const rr = RODZ.filter((_, i) => mr & (1 << i));
+        for (const ank of [[], ['g4-02']]) {
+          por(`podpowiedź ${mz}/${mr}/${ank.length}`, { zabiegi: zz, rodzaje: rr, zabiegiAnkieta: ank }, (o) => O.podpowiedzList(o, T));
+          por(`składka ${mz}/${mr}/${ank.length}`, { rodzaje: rr, osoby: '6-8', suma: 300000, ochronaPrawna: true, zabiegiAnkieta: ank }, S);
+        }
+      }
+    }
+    q('ścieżka gabinetu: brak odpowiedzi / null / \'\' / „tak” = wynik bez pola dzialalnosc (fixture, 36 kwot, 64 × 64 × 2)', zle.slice(0, 5), []);
+    q('ścieżka gabinetu: wynik bez pola wariantOc', 'wariantOc' in O.skladkaOc({ rodzaje: ['tatuaz'], osoby: '1-5', suma: 100000, dzialalnosc: 'tak' }, T), false);
+  }
+}
+
 console.log(bledy.length ? bledy.map((b) => 'BŁĄD: ' + b).join('\n') : 'OK');
-console.log(`asercji: ${liczba}; przypadki: ${F.przypadki.length} (CRM ${crm}, w tym odstępstwo D45: ${odstepstwa.length}; tylko portal ${portal}); kombinacje: ${F.kombinacje_rodzajow.length} (odstępstwo D45: ${d45}); kwoty: ${F.kwoty_taryfy.length}; D47 i lista nr 3: przegląd 32 768 kombinacji`);
+console.log(`asercji: ${liczba}; przypadki: ${F.przypadki.length} (CRM ${crm}, w tym odstępstwo D45: ${odstepstwa.length}; tylko portal ${portal}); kombinacje: ${F.kombinacje_rodzajow.length} (odstępstwo D45: ${d45}); kwoty: ${F.kwoty_taryfy.length}; D47 i lista nr 3: przegląd 32 768 kombinacji; Q14 (wariant bez działalności): ${q14}`);
 process.exit(bledy.length ? 1 : 0);

@@ -490,6 +490,29 @@ publiczne `dam-prace.html` i `szkolenia.html` bez odnośnika poza kartami strefy
 (`.zab-opt` z `flex-wrap`); `oc/test_zab.js` – frazy z odmianą, spójność z filtrem strony OC (`FRAZY_OC`), plakietka w opcji przy
 320 i 360 px. **Dokumenty:** 00 (Q5 c1–c3, Q15), 02, 03, 10, 11 (§35), 13, 14, brief do CRM (p. 4 – publiczny adres wzoru w CRM).
 
+Q14 (1/3) – wariant OC bez działalności gospodarczej: dane, logika składki, lead, SQL, brief do CRM (21.12.2026; Aneks nr 5 pkt 3, decyzje
+zleceniodawcy z 21.12.2026 – „Pełny wariant – podam taryfę”, „350 zł rocznie, suma gwarancyjna 50.000 zł”, ochrona prawna „jak w OC gabinetu:
+92 zł”, „listy nr 1 i 2”, „pierwsze pytanie”). Kalkulator (pierwsze pytanie „Prowadzisz działalność gospodarczą?”) i treści stron – kolejne
+etapy; ten etap zmienił w makiecie tylko bloki generowane `gen:taryfa-data` i `gen:oc-skladka`. **Dane:** `taryfa-oc-beauty.json` → sekcja
+`bez_dzialalnosci` (`skladka` 350, `suma` 50000 – jedna, `osoby` 1 i `doplata_6_8_osob` false – wariant roboczy, `listy` lista-1 i lista-2,
+`listy_nieobjete` lista-3, `ankieta` „indywidualna”, `ochrona_prawna` – klucz sekcji ze stałymi ochrony prawnej, `w_crm` false, `zrodlo` –
+nie trafia do strony); `$comment` – wyjątek od zasady „stałe 1:1 z CRM”. **Wycena:** `oc-skladka.js` – pole `dzialalnosc` ('tak' | 'nie' |
+brak) w `skladkaOc`: brak i 'tak' – ścieżka gabinetu z wynikiem identycznym jak dotąd; 'nie' – `{stan: 'kwota' | 'indywidualna' |
+'poza_wariantem', wariantOc: 'bez_dzialalnosci', kategoria: null, nazwa, suma, listy, …}` (kwota 350 / 442, opis portalu i `opisCrm`;
+a–h – wycena indywidualna; zabieg z listy nr 3 – `poza`, `listyNieobjete`, przed a–h; rodzaje, liczba osób i suma pomijane); nowe
+`wariantOc(odp)` i `zakresBezDzialalnosci(zabiegi, T)`; `podpowiedzList` w wariancie – pusta. **Teksty:** `oc_taryfa.py` –
+`PYTANIE_DZIALALNOSC`, `ODPOWIEDZI_DZIALALNOSC`, `DLA_KOGO_BEZ_DZIALALNOSCI`, `NAZWA_BEZ_DZIALALNOSCI` (słowa Aneksu), `ZDANIE_CENY_…`,
+`ZDANIE_OCHRONY_…`, `ZDANIE_LISTY_…`, `ZDANIE_LISTA_3_…`, `ZDANIE_ANKIETA_…`, `ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI`, słownik
+`TEKSTY_BEZ_DZIALALNOSCI`, `tekst_bez_dzialalnosci(klucz, html_)` (typografia), `kwota_bez_dzialalnosci()`; `kontrola_bez_dzialalnosci()`
+w `kontrola()`. **Lead:** `lead-schema.ts` (i kopia w 02) – `WariantOc`, `OcCalcInput.variant` (domyślnie „gabinet”), suma 50 000 zł tylko
+w wariancie, reguły wariantu w `superRefine`, `QuoteResult` – `variant`, `sumInsured`, powód `outside_variant`; lead do CRM bez `rodzaje`,
+`osoby`, `kategoria`, z `notatka_dla_doradcy` (14 §4.4, P1-13). **SQL:** `schema.sql` – `pricing_oc_params.no_business_annual_premium` /
+`no_business_sum_insured`; `strefa-klienta.sql` – `client_policies.oc_wariant`, suma 50000, CHECK `client_policies_oc_wariant`, granty;
+nowy zestaw `narzedzia/sql-testy` `oc-wariant` (pozostałe wzorce bez zmian). **Kontrole:** `oc/oc-skladka.test.js` (55 nowych asercji,
+dotychczasowe bez zmian), `check_zgodnosc_crm.py` punkt 5 (BRAK W CRM), `check_oc_spojnosc.py` (lead, cennik i polisy wariantu = taryfa;
+Q14 „czeka na taryfę” w 00 – do etapu 3). **Brief do CRM:** `docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md` (p. 3 briefu
+Q5 – odesłanie), 14 §4.4, P1-13, C17.
+
 ## Kontrole (`kontrola/`)
 
 Uruchamiane z dowolnego katalogu: `node narzedzia/makiety/kontrola/<grupa>/<plik>.js`, `python3 -I narzedzia/makiety/kontrola/<grupa>/<plik>.py`.

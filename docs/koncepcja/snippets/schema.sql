@@ -41,7 +41,15 @@ create table pricing_oc_params (
   legal_protection_addon numeric(10,2) not null default 92.00,   -- klauzula ochrony prawnej, bez dopłaty za 6–8 osób
   legal_protection_limit integer       not null default 100000,  -- limit klauzuli wg programu w CRM (informacja w kalkulatorze)
   team_6_8_surcharge     numeric(4,2)  not null default 0.25,    -- 6–8 osób wykonujących zabiegi: stawka × (1 + 0,25)
-  max_team_size          smallint      not null default 8        -- więcej osób → wycena indywidualna
+  max_team_size          smallint      not null default 8,       -- więcej osób → wycena indywidualna
+  -- Wariant dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej (Aneks nr 5 pkt 3; decyzje zleceniodawcy
+  -- z 21.12.2026 – 00, Q14; taryfa-oc-beauty.json → bez_dzialalnosci): jedna składka i jedna suma gwarancyjna, bez kategorii,
+  -- bez liczby osób i bez dopłaty za 6–8 osób; ochrona prawna – legal_protection_addon (ta sama klauzula co w OC gabinetu).
+  -- Kwota: round(no_business_annual_premium + case when ochrona prawna then legal_protection_addon else 0 end, 2) – 350,00 / 442,00 zł.
+  -- Publiczne jak reszta cennika (rls-policies.sql: odczyt aktywnej wersji dla anon). NULL w obu kolumnach = wersja cennika bez wariantu.
+  no_business_annual_premium numeric(10,2) default 350.00 check (no_business_annual_premium > 0),
+  no_business_sum_insured    integer       default 50000  check (no_business_sum_insured in (50000)),
+  check ((no_business_annual_premium is null) = (no_business_sum_insured is null))
 );
 
 -- Taryfa = kategoria wyznaczona z rodzajów działalności (reguła D45 z 00 – kod w packages/pricing, grupy rodzajów z taryfy;
@@ -63,6 +71,10 @@ create table pricing_oc_tiers (
 -- legal_protection_limit i team_6_8_surcharge w pricing_oc_params, a taryfę po Aneksie nr 5 wprowadzamy jako NOWĄ wersję
 -- cennika (pricing_versions, source_note z odwołaniem do taryfa-oc-beauty.json; aktywacja po zatwierdzeniu). Stare leady
 -- zachowują pricing_version_id i calc_result policzone wtedy na serwerze – nie przeliczamy ich.
+-- Migracja wariantu bez działalności (00, Q14, 21.12.2026): alter table pricing_oc_params add column no_business_annual_premium
+-- numeric(10,2) check (…), add column no_business_sum_insured integer check (…), add check (obie albo żadna) – BEZ wartości domyślnej,
+-- więc wersje cennika sprzed decyzji zostają bez wariantu (NULL); potem alter column … set default 350.00 / 50000, a wariant
+-- wchodzi NOWĄ wersją cennika (source_note: taryfa-oc-beauty.json, Aneks nr 5 pkt 3, decyzja zleceniodawcy z 21.12.2026).
 
 create table pricing_tax_variants (
   id             bigint generated always as identity primary key,
@@ -98,7 +110,9 @@ create table leads (
   -- kontekst kalkulatora (bez PII)
   calc_input                 jsonb,                         -- OcCalcInput / TaxCalcInput (lead-schema.ts); OC od D43: {businessTypes,
                                                             -- teamSize,sumInsured,legalProtection,surveyProcedureIds,procedureIds};
-                                                            -- zgłoszenia sprzed D43 mają dawny kształt (riskGroup…) – bez przeliczania
+                                                            -- zgłoszenia sprzed D43 mają dawny kształt (riskGroup…) – bez przeliczania;
+                                                            -- od 21.12.2026 (00, Q14) także variant ('gabinet' | 'bez_dzialalnosci');
+                                                            -- brak pola = 'gabinet'
   calc_result                jsonb,                         -- wynik przeliczony NA SERWERZE
   pricing_version_id         uuid references pricing_versions(id),
   utm                        jsonb,

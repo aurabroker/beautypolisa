@@ -18,6 +18,12 @@ Kod CRM czyta jako TEKST (bez uruchamiania). Sprawdza:
      Inna różnica, brak oznaczenia przy różnicy albo oznaczenie bez różnicy = błąd. Gdy CRM wdroży D45
      (docs/koncepcja/do-crm/2026-11-16-D45-kategoria-taryfy-oc.md), wzorzec kategoriaZRodzajow przestanie pasować – wtedy
      usuń oznaczenia odstepstwo_D45 z fixture, ODSTEPSTWO_D45 i kategoria_d45 stąd i zaktualizuj WZORZEC.
+  5. BRAK W CRM – wariant bez działalności gospodarczej (taryfa-oc-beauty.json → bez_dzialalnosci; Aneks nr 5 pkt 3, decyzje
+     zleceniodawcy z 21.12.2026 – 00, Q14): CRM go jeszcze nie zna, więc jego stałe (350 zł, suma 50 000 zł) nie są porównywane z CRM –
+     wypisujemy je jako BRAK W CRM. Sprawdzamy tylko, że sekcja ma w_crm: false, ochrona prawna wariantu wskazuje stałe ochrony prawnej
+     programu (= CRM: OCHRONA_PRAWNA_SKLADKA, OCHRONA_PRAWNA_LIMIT), suma wariantu nie jest sumą taryfy gabinetu, a w program.ts nie ma
+     śladu wariantu (BEZ_DZIALALNOSCI, „nieprowadząc…”, „bez działalności”) – gdy CRM wariant wdroży, kontrola stanie się czerwona
+     i trzeba porównać stałe (brief docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md).
 Listy zabiegów (PDF ↔ JSON ↔ CRM) sprawdza osobno check_zabiegi_pdf.py.
 
 Uruchom: python3 -I narzedzia/makiety/check_zgodnosc_crm.py [--crm KATALOG]
@@ -204,6 +210,23 @@ def main(argv):
     apk = tekst_komponentu(crm, 'KrokApk.svelte')
     if '(%s)' % T['pytania']['rodzaje_podpowiedz'] not in apk:
         bledy.append('pytania.rodzaje_podpowiedz: brak „(%s)” w KrokApk.svelte' % T['pytania']['rodzaje_podpowiedz'])
+
+    # 5. Wariant bez działalności gospodarczej (Q14) – BRAK W CRM (opis w nagłówku)
+    bd = T.get('bez_dzialalnosci')
+    if bd:
+        if bd.get('w_crm') is not False:
+            bledy.append('bez_dzialalnosci.w_crm: oczekiwane false (CRM nie zna wariantu) – po wdrożeniu w CRM porównaj stałe i zmień tę kontrolę')
+        op = T.get(bd.get('ochrona_prawna'), {})
+        rowne('bez_dzialalnosci → ochrona prawna (składka, limit)', (op.get('skladka'), op.get('limit')), (C['op_skladka'], C['op_limit']))
+        if bd.get('suma') in C['sumy']:
+            bledy.append('bez_dzialalnosci.suma %s jest sumą taryfy gabinetu w CRM – sprawdź decyzję (00, Q14)' % bd.get('suma'))
+        slad = re.search(r'BEZ_DZIALALNOSCI|bez_dzialalnosci|nieprowadząc|bez działalności', src, re.I)
+        if slad:
+            bledy.append('program.ts ma ślad wariantu bez działalności („%s”) – CRM go wdraża: porównaj stałe z taryfa-oc-beauty.json '
+                         '(bez_dzialalnosci) i zaktualizuj punkt 5 tej kontroli' % slad.group(0))
+        info.append('BRAK W CRM: %s – %d zł rocznie, suma %s, ochrona prawna +%s zł (stałe od zleceniodawcy z 21.12.2026, 00 Q14; brief '
+                    'docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md)'
+                    % (bd['nazwa'], bd['skladka'], format_suma(bd['suma']), op.get('skladka')))
 
     # 2. Reguła i teksty
     for nazwa, wzor in WZORZEC.items():

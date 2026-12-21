@@ -58,6 +58,7 @@ prywatnym nadaj prawo przejścia (np. `chmod 711`) każdemu katalogowi nadrzędn
 | `platnosci-redteam` | przegląd red team płatności (pkt 21) | ok 86 |
 | `zakladki` | zakładki w Strefie salonu (00, D44; snippet 10.7a; TEST-21 pkt 22) | ok 86 |
 | `wzory` | wzory dokumentów w Strefie (00, Q5 c, 21.12.2026; snippet, sekcja 9; dok. 11 §10.1a): prywatny kubełek `client-forms` z pustym wzorem ankiety ERGO Hestii – odczyt dla każdego aktywnego konta Strefy | ok 28 (nowy 21.12.2026: ok 22; po weryfikacji tego samego dnia – ok 28) |
+| `oc-wariant` | wariant OC bez działalności gospodarczej (00, Q14 – Aneks nr 5 pkt 3, decyzje zleceniodawcy z 21.12.2026): cena w cenniku (`schema.sql`, `pricing_oc_params`) i polisa wariantu w Strefie (`strefa-klienta.sql`, `client_policies.oc_wariant`) | ok 35, FAIL 1 (znany – ścieżka gabinetu, niżej) – nowy 21.12.2026 |
 | `wyscigi` | równoległe sesje: 5 osób o 1 miejsce, ten sam klucz idempotencji, webhook 3 × naraz, dwie zakładki naraz (R4), zawieszenie salonu (R5) i odebranie roli właściciela (R6) w trakcie zmiany zakładki, `app_revoke_member()` (R7) i `app_accept_terms()` (R8) w trakcie zmiany zakładki – bez zakleszczenia | ok 23 |
 
 `zakladki` sprawdza: domyślne `{}`; właściciel ukrywa i pokazuje „Pracę” i „Szkolenia” (powtórzenie – ten sam stan,
@@ -98,11 +99,31 @@ w `aal2` widzi wzór (dawniej – nie) i nie widzi dokumentów polis, w `aal1` �
 pracy aktywna (widzi, `aal1`) i zawieszona (nie widzi), członek organizatora w `aal2` (widzi) i `aal1` (nie widzi); w wyniku
 `INSERT 0 12` zamiast `INSERT 0 9` (3 nowych użytkowników Auth) i 4 wiersze poleceń fikstur. Pozostałe przypadki bez zmian.
 
+`oc-wariant` (nowy zestaw i pierwszy wzorzec 21.12.2026 – decyzje zleceniodawcy Q14: „350 zł rocznie, suma gwarancyjna 50.000 zł”,
+ochrona prawna „jak w OC gabinetu: 92 zł”): (1) cennik – `pricing_oc_params.no_business_annual_premium` i `no_business_sum_insured`
+domyślnie 350.00 / 50000 (= `taryfa-oc-beauty.json` → `bez_dzialalnosci`), obie albo żadna (NULL = wersja cennika bez wariantu, np.
+sprzed decyzji), suma tylko 50000, składka > 0; kwota z cennika 350.00 / 442.00 (z `legal_protection_addon` – ta sama klauzula co
+w gabinecie); `anon` czyta kolumny wariantu aktywnej wersji i nie zmienia cennika (`42501`); (2) polisy – każda polisa OC ma
+`oc_wariant`, inne produkty – nie; wariant bez działalności: aktywna polisa 350,00 i 442,00 zł bez rodzajów, kategorii i liczby
+osób, szkic bez sumy, wycena indywidualna przy pozycji a–h; odrzucane (`23514`): rodzaj działalności, kategoria taryfy gabinetu,
+liczba osób, suma 100000 (także w szkicu), aktywna polisa z kwotą bez sumy albo bez ochrony prawnej (tak/nie), nieznany wariant,
+polisa OC bez wariantu, Tax Protect z wariantem, polisa gabinetu z sumą 50000 (także szkic i wycena indywidualna), zmiana wariantu
+polisy gabinetu przy zostawionych rodzajach; polisa gabinetu jak dotąd; granty kolumnowe `oc_wariant` (SELECT, INSERT, UPDATE dla
+`authenticated`), `anon` bez polis; właścicielka w `aal2` widzi opublikowaną polisę wariantu (wariant, suma, składka). Przy pisaniu
+zestawu wyszedł błąd w pierwszej wersji `client_policies_oc_taryfa` dla wariantu (`oc_sum_insured = 50000` przy NULL dawało NULL, a CHECK
+z wynikiem NULL przepuszcza wiersz – aktywna polisa wariantu bez sumy przechodziła); poprawka: `is not distinct from`. Pozostałe wzorce
+**bez zmian** (pełny przebieg 21.12.2026: wszystkie zestawy „zgodny ze wzorcem”) – nowe kolumny i CHECK-i nie zmieniają wyników innych
+zestawów (ich fikstury mają polisy Tax Protect, a `strefa-t2` jak dotąd kończy się na pierwszym `insert`).
+
 ### Znane błędy we wzorcach (sprzed zmiany 16.11.2026, do odświeżenia osobno)
 
 - `strefa-p1`: `FAIL fn exec anon (none) = admin_users_guard` – funkcja wyzwalacza w `schema.sql` bez `revoke … from anon`.
 - `zabiegi`: Z0 i Z4 oczekują listy zabiegów w wersji 1 (117 pozycji, bez wycofanych); po D43 lista ma wersję 2
   (100 aktywnych, 31 wycofanych) – trzeba przepisać oczekiwania, nie snippet.
+- `oc-wariant` (zapisany 21.12.2026, błąd sprzed Q14): `FAIL gabinet bez liczby osób → CHECK taryfy` – w `client_policies_oc_taryfa`
+  gałąź gabinetu ma `oc_team_size_band in ('1-5','6-8')`, co przy NULL daje NULL, a CHECK z wynikiem NULL przepuszcza wiersz: aktywna
+  polisa gabinetu z kwotą bez liczby osób przechodzi. Etap Q14 nie zmienia ścieżki gabinetu – poprawka (np. `coalesce(oc_team_size_band, '')`)
+  osobno; po niej ten wiersz zmieni się na `ok` i wzorzec trzeba odświeżyć.
 - `strefa-t2`: fikstura sprzed pary `crm_tenant` + `crm_ref` (12 §5.2) i sprzed nowych kolumn OC (D43) – pierwszy
   `insert` się nie udaje, a dalsze kroki dziedziczą błąd; wzorzec pilnuje, żeby nie doszły nowe różnice.
 

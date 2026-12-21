@@ -42,16 +42,27 @@ export const LegalVersions = z.object({
 export const RodzajGabinetu = z.enum(["kosmetyczny", "fryzjerski", "kosmetologiczny", "podologiczny", "masaz", "tatuaz"]);
 export const LiczbaOsob = z.enum(["1-5", "6-8", "9+"]);   // osoby wykonujące zabiegi (łącznie z klientem) – pytanie APK CRM
 export const KategoriaOc = z.enum(["kosmetyczny_fryzjerski", "kosmetologiczny", "pelny"]); // taryfa = zakres na certyfikacie
+// Wariant programu (00, Q14; decyzje zleceniodawcy z 21.12.2026): pierwsze pytanie kalkulatora „Prowadzisz działalność gospodarczą?”
+// (pole dzialalnosc: "tak" | "nie" | puste). "nie" → "bez_dzialalnosci" – wariant dla kosmetyczek/kosmetologów nieprowadzących
+// działalności gospodarczej (Aneks nr 5 pkt 3): 350 zł rocznie, jedna suma gwarancyjna 50 000 zł, ochrona prawna jak w OC gabinetu
+// (+92 zł), zabiegi z list nr 1 i 2 (lista nr 3 – poza wariantem), a–h – wycena indywidualna; "tak" albo brak odpowiedzi → "gabinet"
+// (jak dotąd – dawne leady i odnośniki bez pola). Stałe: taryfa-oc-beauty.json → bez_dzialalnosci; wycena: skladkaOc z dzialalnosc.
+export const WariantOc = z.enum(["gabinet", "bez_dzialalnosci"]);
+const SUMA_BEZ_DZIALALNOSCI = 50_000;   // = taryfa-oc-beauty.json → bez_dzialalnosci.suma (jedna suma wariantu)
 
 const bezPowtorzen = (a: readonly unknown[]) => new Set(a).size === a.length;
 
 // Front buduje calc z ukrytych pól formularza (makieta: #lead; mapowanie – 02 §2.3): rodzaje → businessTypes, osoby → teamSize,
 // suma → sumInsured (Number), prawna → legalProtection (=== '1'), ankieta → surveyProcedureIds, zabiegi → procedureIds;
 // listy po przecinku (puste → []), puste osoby i suma (wycena indywidualna – K10) pomija zamiast wysyłać ''.
+// dzialalnosc → variant ("nie" → "bez_dzialalnosci", "tak" i puste → "gabinet"); w wariancie bez działalności front NIE wysyła
+// rodzajów, liczby osób ani sumy z taryfy gabinetu (pola ukryte w kalkulatorze; pominięte albo puste), suma wariantu – opcjonalnie.
 export const OcCalcInput = z.object({
+  variant: WariantOc.default("gabinet"),
   businessTypes: z.array(RodzajGabinetu).max(6).refine(bezPowtorzen, "Rodzaj wybrany dwa razy").default([]),
   teamSize: LiczbaOsob.optional(),
-  sumInsured: z.union([z.literal(100_000), z.literal(200_000), z.literal(300_000)]).optional(),
+  // gabinet: 100 / 200 / 300 tys. zł (taryfa – sumy); wariant bez działalności: tylko 50 000 zł (albo brak – serwer bierze ją z taryfy)
+  sumInsured: z.union([z.literal(100_000), z.literal(200_000), z.literal(300_000), z.literal(50_000)]).optional(),
   legalProtection: z.boolean().default(false),
   // Zabiegi wymagające ankiety ERGO Hestii (Aneks nr 5, pkt 2 lit. a–h): każda pozycja → cała składka do wyceny indywidualnej.
   // Do CRM idą jako dosłowne nazwy z ZABIEGI_ANKIETA: pole nazwa_crm (mapa id ↔ litera ↔ nazwa ↔ nazwa_crm: zabiegi-oc-beauty.json,
@@ -59,10 +70,28 @@ export const OcCalcInput = z.object({
   // nazwa = brzmienie Aneksu nr 5 – tylko na stronach (CRM bez komunikatu pomija nazwy spoza swojej listy).
   surveyProcedureIds: z.array(z.enum(ANKIETA_IDS)).max(ANKIETA_IDS.length)
     .refine(bezPowtorzen, "Zabieg wybrany dwa razy").default([]),
-  // Zabiegi z list nr 1–3 wybrane w wyszukiwarce kalkulatora – informacja dla doradcy, bez wpływu na składkę.
+  // Zabiegi z list nr 1–3 wybrane w wyszukiwarce kalkulatora – informacja dla doradcy, bez wpływu na składkę (w wariancie bez
+  // działalności zabieg z listy nr 3 jest poza wariantem: wynik bez kwoty, powód "outside_variant" – lead przyjęty, decyduje doradca).
   procedureIds: z.array(z.enum(LISTY_IDS)).max(LISTY_IDS.length)
     .refine(bezPowtorzen, "Zabieg wybrany dwa razy").default([]),
 }).superRefine((v, ctx) => {
+  // Wariant bez działalności gospodarczej (00, Q14): bez pól taryfy gabinetu – rodzaj działalności, liczba osób i suma 100–300 tys. zł
+  // to błąd frontu (pola ukryte po odpowiedzi „Nie”), nie brak danych; reszta (ochrona prawna, a–h, zabiegi) – jak w gabinecie.
+  if (v.variant === "bez_dzialalnosci") {
+    if (v.businessTypes.length > 0) {
+      ctx.addIssue({ code: "custom", path: ["businessTypes"], message: "Wariant bez działalności gospodarczej – bez rodzaju działalności." });
+    }
+    if (v.teamSize !== undefined) {
+      ctx.addIssue({ code: "custom", path: ["teamSize"], message: "Wariant bez działalności gospodarczej – bez liczby osób." });
+    }
+    if (v.sumInsured !== undefined && v.sumInsured !== SUMA_BEZ_DZIALALNOSCI) {
+      ctx.addIssue({ code: "custom", path: ["sumInsured"], message: "Wariant bez działalności gospodarczej – suma gwarancyjna 50 000 zł." });
+    }
+    return;
+  }
+  if (v.sumInsured === SUMA_BEZ_DZIALALNOSCI) {
+    ctx.addIssue({ code: "custom", path: ["sumInsured"], message: "Wybierz sumę gwarancyjną, żeby zobaczyć składkę." });
+  }
   // Pola wymagane tylko tam, gdzie wynik ma być kwotą z taryfy (plan, uwaga K10; kolejność sprawdzeń jak skladkaOc w portalu –
   // dla kompletu odpowiedzi wynik = wycenaNowej w CRM, która bez sumy nie wycenia; braki to stany interfejsu portalu, F1–F5):
   // zabieg z ankiety → wycena indywidualna bez dalszych pól; bez rodzaju – brak wyniku; więcej niż 8 osób → wycena
@@ -137,17 +166,29 @@ export const LeadInput = z.object({
 });
 export type LeadInput = z.infer<typeof LeadInput>;
 
-// annualPremium – kwota do grosza (OC: round2(stawka × (6–8 osób ? 1,25 : 1) + ochrona prawna), jak skladkaProgramu w CRM).
+// annualPremium – kwota do grosza (OC: round2(stawka × (6–8 osób ? 1,25 : 1) + ochrona prawna), jak skladkaProgramu w CRM;
+// wariant bez działalności: round2(350 + ochrona prawna) – 350,00 / 442,00 zł, kategoria bez wartości, suma 50 000 zł).
 export const QuoteResult = z.discriminatedUnion("individual", [
   z.object({ individual: z.literal(false), annualPremium: z.number(),
     category: KategoriaOc.optional(), legalProtection: z.number().optional(),   // tylko OC
+    variant: WariantOc.optional(), sumInsured: z.number().int().optional(),     // tylko OC (00, Q14)
     pricingVersionId: z.string().uuid() }),
   z.object({ individual: z.literal(true), category: KategoriaOc.optional(),   // OC: przy więcej niż 8 osobach
+    variant: WariantOc.optional(),                                             // tylko OC (00, Q14)
     reasons: z.array(z.enum([
     "survey_procedures", "team_over_8",          // OC: zabiegi wymagające ankiety (cała składka), więcej niż 8 osób
+    "outside_variant",                           // OC, wariant bez działalności: zabieg z listy nr 3 – poza wariantem (bez kwoty)
     "revenue_over_3m", "disputes_2_4",           // Tax Protect
   ])) }),
 ]);
+
+// Lead OC do CRM (14 §4.4, dane): wariant "bez_dzialalnosci" CRM jeszcze nie zna (APK i wniosek mają tylko RODZAJE_GABINETU i SUMY
+// 100–300 tys. zł; CRM bez komunikatu pomija wartości spoza swoich list). Żeby lead nie zginął i nie trafił do APK gabinetu, serwer
+// portalu wysyła w dane: wariant = "bez_dzialalnosci", suma = 50000, ochrona_prawna, zabiegi_ankieta[] (nazwa_crm), zabiegi[],
+// skladka_taryfowa (350.00 / 442.00 albo brak), powod_wyceny_indywidualnej, opis_wyceny (opisCrm z skladkaOc) i notatka_dla_doradcy
+// (stałe zdanie z wariantem, kwotą i informacją, że CRM wariantu nie obsługuje – bez danych osobowych); BEZ kluczy rodzaje, osoby
+// i kategoria. Przed wdrożeniem wariantu w CRM (brief docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md) taki lead
+// to zgłoszenie OC z zadaniem dla doradcy (crm_wnioski_portalu.dane – widoczne na karcie zgłoszenia), bez automatycznego APK.
 
 export const ClaimInput = z.object({
   idempotencyKey: z.string().uuid(),

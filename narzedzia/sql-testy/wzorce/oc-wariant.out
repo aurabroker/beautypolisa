@@ -1,0 +1,107 @@
+CREATE SCHEMA
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+ --- 1. cennik: pricing_oc_params ---
+
+ ok   domyślna składka i suma wariantu = taryfa (350.00 / 50000) = 350.00 / 50000
+
+ ok   ochrona prawna wariantu = ochrona prawna OC gabinetu (92.00, limit 100000) = 92.00 / 100000
+
+ ok   kwota wariantu z cennika: bez / z ochroną prawną = 350.00 / 442.00
+
+ ok   wersja archiwalna bez wariantu (NULL w obu kolumnach) = 1
+
+ ok   tylko składka bez sumy → CHECK [23514]
+
+ ok   tylko suma bez składki → CHECK [23514]
+
+ ok   suma wariantu inna niż 50000 → CHECK [23514]
+
+ ok   składka wariantu 0 → CHECK [23514]
+
+ ok   anon: SELECT kolumn wariantu (publiczny cennik) = true
+
+SET
+ ok   anon czyta cenę wariantu aktywnej wersji = 350.00/50000
+
+ ok   anon nie zmienia cennika [42501]
+
+RESET
+ --- 2. polisy: client_policies.oc_wariant ---
+
+ ok   wariant bez działalności – aktywna polisa 350,00 zł (bez rodzajów, kategorii, liczby osób)
+
+ ok   wariant bez działalności z ochroną prawną – 442,00 zł
+
+ ok   wariant bez działalności – szkic bez sumy
+
+ ok   wariant bez działalności – a–h: wycena indywidualna (pozycja g4-xx z listy)
+
+ ok   wariant bez działalności z rodzajem działalności → CHECK [23514]
+
+ ok   wariant bez działalności z kategorią taryfy gabinetu → CHECK [23514]
+
+ ok   wariant bez działalności z liczbą osób → CHECK [23514]
+
+ ok   wariant bez działalności z sumą 100000 → CHECK [23514]
+
+ ok   wariant bez działalności z sumą 100000 – także w szkicu → CHECK [23514]
+
+ ok   wariant bez działalności: aktywna polisa z kwotą bez sumy → CHECK taryfy [23514]
+
+ ok   wariant bez działalności: aktywna polisa z kwotą bez ochrony prawnej (tak/nie) → CHECK taryfy [23514]
+
+ ok   nieznany wariant → CHECK [23514]
+
+ ok   polisa OC bez wariantu → CHECK [23514]
+
+ ok   Tax Protect z wariantem OC → CHECK [23514]
+
+ ok   Tax Protect bez wariantu – jak dotąd
+
+ ok   gabinet – aktywna polisa z kwotą jak dotąd (rodzaje, kategoria, osoby, suma 200000)
+
+ ok   gabinet bez rodzaju działalności → CHECK taryfy (jak dotąd) [23514]
+
+ FAIL gabinet bez liczby osób → CHECK taryfy (no error, expected 23514)
+
+DELETE 1
+ ok   gabinet z sumą 50000 → CHECK [23514]
+
+ ok   gabinet z sumą 50000 – także szkic i wycena indywidualna → CHECK [23514]
+
+ ok   zmiana wariantu polisy gabinetu na bez działalności przy zostawionych rodzajach → CHECK [23514]
+
+ ok   polisy OC w tabeli: 4 wariantu bez działalności, 1 gabinetu; Tax Protect: 1 bez wariantu = 4/1/1
+
+ --- 2b. granty i odczyt ---
+
+ ok   authenticated: SELECT, INSERT, UPDATE kolumny oc_wariant = true
+
+ ok   anon: bez dostępu do polis = false
+
+ t
+
+ t
+
+SET
+ 
+
+ ok   właścicielka widzi opublikowaną polisę wariantu: wariant, suma, składka = bez_dzialalnosci 50000 350.00
+
+RESET
