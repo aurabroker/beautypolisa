@@ -4,10 +4,12 @@ Wyjście: public/ obok skryptu – pełne dokumenty HTML (z własnym <head>), li
 
 Strony: makieta-v3.html (jako index.html), strony z listy STRONY (produkty, opieka medyczna, słownik pojęć) i wszystkie
 strefa/*.html (logowanie, panel, Dam pracę, szkolenia). PDF-y z design/v3/dokumenty/ – tylko te, do których prowadzą linki
-ze stron (od 19.12.2026: 3 listy zabiegów z oc-beauty.html – także lista nr 3, podologia – ok. 290 KB); całego katalogu (25 plików,
-ok. 10,6 MB) nie – limit
+ze stron (od 19.12.2026: 3 listy zabiegów z oc-beauty.html – także lista nr 3, podologia – ok. 290 KB; od 21.12.2026 pusty wzór
+ankiety ERGO Hestii – wyłącznie jako cel odnośnika z karty „Wzory dokumentów” w strefa/panel.html, 00 Q5 c; podgląd jest za hasłem,
+a strony publiczne pliku nie linkują – asercja niżej); całego katalogu (25 plików, ok. 10,6 MB) nie – limit
 rozmiaru Workera, patrz README, „Rozmiar paczki”. --bez-pdf: paczka bez PDF-ów.
-Na końcu raport: złe ścieżki (repozytorium, makieta-v3.html) i linki względne do plików, których nie ma w paczce."""
+Na końcu raport: złe ścieżki (repozytorium, makieta-v3.html), linki względne do plików, których nie ma w paczce, i strony
+z odnośnikiem do pliku ankiety (Q5 c: tylko strefa/panel.html – inaczej kod 1)."""
 import re, shutil, sys, pathlib
 REPO = pathlib.Path(__file__).resolve().parents[2]
 V3 = REPO / 'docs/koncepcja/design/v3'
@@ -73,5 +75,11 @@ bad = [(p.name, m) for p in OUT.rglob('*.html') for m in re.findall(r'(?:src|hre
 print('złe ścieżki:', bad[:5])
 brak = sorted({(str(p.relative_to(OUT)), str(t.relative_to(OUT.resolve()))) for p in OUT.rglob('*.html') for t in wzgledne(p) if not t.exists()})
 print('linki do plików spoza paczki (w podglądzie: 404 „Nie ma takiej strony”):', brak)
+# Q5 c (21.12.2026): pusty wzór ankiety ERGO Hestii – tylko po zalogowaniu; w paczce wyłącznie jako cel odnośnika ze Strefy
+ankieta = sorted({str(p.relative_to(OUT)) for p in OUT.rglob('*.html') for t in wzgledne(p)
+                  if t.suffix == '.pdf' and 'ankiet' in t.name.lower()})
+print('strony z odnośnikiem do pliku ankiety (Q5 c – tylko strefa/panel.html):', ankieta)
 pliki = sorted(p for p in OUT.rglob('*') if p.is_file())
 print(len(pliki), 'plików,', sum(p.stat().st_size for p in pliki), 'B:', [str(p.relative_to(OUT)) for p in pliki])
+if ankieta not in ([], ['strefa/panel.html']):   # [] – tylko przy --bez-pdf (linki zostają, plików nie ma)
+    sys.exit('BŁĄD Q5 c: plik ankiety linkuje strona spoza Strefy: %s' % ankieta)

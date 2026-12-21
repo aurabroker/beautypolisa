@@ -33,7 +33,11 @@ Usunięcie podglądu: `npx -y wrangler@4.155.0 delete beautypolisa-podglad`.
   `/dokumenty`) – na `#` z `data-podglad="podstrona w przygotowaniu"`. `build.py` wypisuje linki względne do plików spoza paczki
   (stan 17.11.2026: brak; przed dodaniem `strefa.js` do `build.py` – 4 strony Strefy bez tego skryptu).
 - PDF-y: tylko te, do których prowadzą linki ze stron – dziś 3 listy zabiegów z `oc-beauty.html` (ok. 290 KB; od 19.12.2026 także
-  lista nr 3 – podologia, 00 Q1). Całego katalogu `design/v3/dokumenty/` (25 plików, 10,6 MiB, po gzip ok. 7,9 MiB) nie dodajemy: pliki są wbudowane w skrypt Workera, a limit rozmiaru
+  lista nr 3 – podologia, 00 Q1) i od 21.12.2026 pusty wzór ankiety ERGO Hestii (`dokumenty/oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf`,
+  240 KB) – **wyłącznie jako cel odnośnika z karty „Wzory dokumentów” w `strefa/panel.html`** (00 Q5 c: wzór tylko po zalogowaniu;
+  podgląd jest za hasłem, strony publiczne pliku nie linkują). `build.py` wypisuje strony z odnośnikiem do pliku ankiety i kończy się
+  błędem, gdy jest wśród nich inna strona niż `strefa/panel.html`. Stan 21.12.2026: 33 pliki, 4 326 475 B, „złe ścieżki: []”, bez
+  linków do plików spoza paczki. Całego katalogu `design/v3/dokumenty/` (25 plików, 10,6 MiB, po gzip ok. 7,9 MiB) nie dodajemy: pliki są wbudowane w skrypt Workera, a limit rozmiaru
   skryptu po kompresji to 3 MB w planie Workers Free i 10 MB w Workers Paid – z całym katalogiem paczka miałaby ok. 9,1 MiB po gzip
   (trzykrotnie ponad limit Free, tuż pod limitem Paid; planu konta nie udało się odczytać – brak uprawnień do subskrypcji w API). Gdyby podgląd miał pokazywać wszystkie dokumenty, trzeba przejść na Workers Assets
   (pliki poza skryptem) albo R2.

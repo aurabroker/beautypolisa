@@ -745,6 +745,9 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .ankieta-brak{font-size:var(--text-sm);line-height:1.5;color:var(--bp-error)}
 .ankieta-info{display:grid;gap:6px;padding:12px 14px;border-radius:var(--radius-btn);background:rgba(42,59,104,.06);font-size:var(--text-xs);line-height:1.6;color:var(--color-ink)}
 .ankieta-info ul{margin:0;padding-left:1.2em;display:grid;gap:4px;list-style:disc}
+/* Q5 c: zdanie o pustym wzorze ankiety (Strefa Klienta po zalogowaniu) pod pozycjami a–h; odnośnik w tekście (cel dotyku – wyjątek „inline”, 2.5.8) */
+.ankieta-wzor{font-size:var(--text-xs);line-height:1.6;color:var(--color-taupe)}
+.ankieta-wzor a{color:var(--color-navy);text-decoration:underline;text-decoration-color:var(--color-gold);text-decoration-thickness:1px;text-underline-offset:4px}
 button.link-quiet{padding:0;border:0;background:none;font:inherit;font-size:var(--text-sm);cursor:pointer}
 /* <dialog> z treścią klauzuli: nieprzezroczyste ivory (bez backdrop-filter – nie liczy się do limitu tafli), przewijanie wewnątrz */
 .klauzula{width:min(calc(100% - 32px),780px);max-width:none;max-height:min(calc(100dvh - 32px),920px);padding:0;border:1px solid var(--bp-line-gold);border-radius:var(--radius-card);background:var(--color-ivory);color:var(--color-ink);box-shadow:0 40px 80px -30px rgba(20,28,51,.65);overflow:hidden}
@@ -1788,6 +1791,10 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                   </ul>
 <!-- /gen:kalk-ankieta-info -->
                 </div>
+                <!-- 00, Q5 c: pusty wzór ankiety tylko po zalogowaniu w Strefie Klienta – tu odnośnik do logowania, nie do pliku (bez aria-live) -->
+<!-- gen:kalk-ankieta-wzor -->
+                <p class="ankieta-wzor" id="ankieta-wzor">Pusty wzór ankiety pobierzesz <a href="strefa/logowanie.html">po zalogowaniu w&nbsp;Strefie Klienta</a>.</p>
+<!-- /gen:kalk-ankieta-wzor -->
               </div>
             </div>
           </fieldset>

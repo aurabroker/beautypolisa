@@ -230,6 +230,9 @@ ZAKAZANE_KLASY = {
     'scope-label', 'step-where', 'card-sub', 'sidenav-title', 'mega', 'pasek-akcji',
     'partners', 'stepper', 'track',           # etykiety: pasek partnerów, nazwy kroków, oś statusu zgłoszenia
     'page-hero', 'hero',                      # otwarcie strony – bez oznaczeń (spokojny pierwszy ekran, kontrola 13.11.2026)
+    # Strefa (00, Q5 c – 21.12.2026): karta „Wzory dokumentów” – nazwa wzoru dosłownie, ten sam opis na pulpicie właściciela
+    # i pracownika; bez oznaczeń, żeby limit strony (MAX_NA_STRONE) nie zabrał pojęć z „Ustawień” (drugi składnik, doradca)
+    'wzory',
 }
 # Strefa Klienta – logowanie.html: dokumenty prawne (regulaminy, klauzula informacyjna RODO, punkty kontaktowe DSA) – dosłowna treść
 ZAKAZANE_ID = {'regulamin-tresc', 'klauzula', 'regulamin-dp', 'regulamin-sp', 'punkty-kontaktowe',

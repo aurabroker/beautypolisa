@@ -26,7 +26,9 @@ Sekcja #ankieta (Q5 a, decyzja zleceniodawcy z 21.12.2026): litera + brzmienie z
 zabiegi_model.WYJATKI_ANEKS), eyebrow „Aneks nr 5, pkt 2” i opis źródła z wyciągu Aneksu (snippets/aneks-5-wa50-003353-24-a.json:
 „Lista zabiegów podlegających indywidualnej ocenie – Aneks nr 5 z 06.11.2026, pkt 2 lit. a–h.”); dawne brzmienia (nazwa_crm z CRM,
 dawne_nazwy sprzed Aneksu) w atrybucie <li data-aliasy="…|…"> – filtr listy szuka też po nich, na stronie ich nie widać; dawne slugi
-(także w brzmieniu CRM) – aliasy kotwic.
+(także w brzmieniu CRM) – aliasy kotwic. Q5 c (21.12.2026): w nagłówku sekcji, w miejscu odnośnika „Pobierz listę” innych list – zdanie
+oc_taryfa.ZDANIE_WZOR_ANKIETY (pusty wzór ankiety po zalogowaniu w Strefie Klienta, odnośnik do logowania); strona nie linkuje pliku
+ankiety ani żadnego PDF z „ankiet” w nazwie (asercja).
 Zakazane frazy (plan 6.8, uwaga K7) – sprawdzane w blokach tego generatora (oc_frazy.py).
 Polska typografia (raport 16, 3.1): widoczny tekst bloków przez typografia.py (twarde spacje po jednoliterowych wyrazach, „nr 1”,
 „poz. 5”, „8 pozycji”, „5 osób”, półpauza zamiast pauzy); brzmienie list, klauzuli i zdań CRM bez zmian, FAQPage (JSON-LD) –
@@ -253,6 +255,8 @@ def block_listy():
             # „Aneks nr 5” tylko przy listach w brzmieniu aneksu (nr 1 i 2); lista nr 3 – Załącznik nr 3 bez zmian (Q1)
             aneks = ', Aneks&nbsp;nr&nbsp;5' if l['dokument'].endswith('-aneks-5.pdf') else ''
             out.append(f'    <p class="zlista-doc"><a class="link-lux" href="{e(l["dokument"])}">Pobierz listę{nr} (PDF{aneks})</a></p>')
+        elif k == 'ankieta':   # Q5 c: pusty wzór ankiety tylko po zalogowaniu – zdanie z odnośnikiem do logowania, nie do pliku
+            out.append('    <p class="zlista-doc zlista-doc--strefa" id="ankieta-wzor">%s</p>' % ty.html(ot.ZDANIE_WZOR_ANKIETY))
         out.append('  </div>')
         if n:
             litery = l.get('numeracja') == 'litery'
@@ -454,6 +458,14 @@ def check(src):
         assert [html.unescape(a) for a in al] == [a for a in ocz_al if a], f'lista {l["klucz"]}: data-aliasy ≠ dawne brzmienia (Q5 a)'
     # Q5 a: źródło pozycji a–h – Aneks nr 5 z datą i punktem z wyciągu
     assert ty.esc(OPIS_LISTY['ankieta']) in B['zabiegi'], 'Q5: brak opisu źródła pozycji a–h (Aneks nr 5, pkt 2 lit. a–h)'
+    # Q5 c: zdanie o pustym wzorze ankiety w nagłówku sekcji #ankieta (odnośnik tylko do logowania); strona nie linkuje pliku ankiety
+    sek_a = re.search(r'<section class="zlista[^"]*" id="ankieta".*?</section>', B['zabiegi'], re.S)
+    wz = re.search(r'<p class="zlista-doc zlista-doc--strefa" id="ankieta-wzor">(.*?)</p>', sek_a.group(0) if sek_a else '', re.S)
+    assert wz and wz.group(1) == ty.html(ot.ZDANIE_WZOR_ANKIETY) and re.findall(r'href="([^"]+)"', wz.group(1)) == [ot.LOGOWANIE_STREFY], \
+        'Q5 c: brak zdania o pustym wzorze ankiety (odnośnik do logowania) w sekcji #ankieta'
+    assert src.count('id="ankieta-wzor"') == 1, 'Q5 c: zdanie o pustym wzorze ankiety – dokładnie raz'
+    pdf_ank = [u for u in re.findall(r'(?:href|src|action|data-[\w-]+)\s*=\s*["\']([^"\']*)["\']', src) if re.search(r'ankiet[^/]*\.pdf', u, re.I)]
+    assert not pdf_ank and 'ankieta-oceny-ryzyka' not in src, 'Q5 c: strona publiczna linkuje plik ankiety: %s' % pdf_ank
     assert 'data-syn' not in src and 'z-via' not in src, 'lista 1:1: bez synonimów'
     # klauzula słowo w słowo (z polską typografią – twarde spacje nie zmieniają brzmienia)
     for p in K['punkty']:

@@ -10,7 +10,9 @@
   3. PDF ankiety (pusty wzór – AKTUALNY: zleceniodawca 21.12.2026 „w ankiecie nie zmieniło się nic, poza uszczegółowieniem opisów
      procedur”, 00 Q5): pkt 2 wzoru wymienia te same 8 zabiegów co Aneks nr 5 pkt 2, w innym brzmieniu – jawna mapa pozycja wzoru ↔
      litera Aneksu (ANKIETA_WZOR; różnica brzmienia to nie błąd), a dla kontroli mapy brzmienie pozycji wzoru = nazwa_crm albo
-     dawne brzmienie (dawne_nazwy) pozycji o tej literze (bez wielkości liter);
+     dawne brzmienie (dawne_nazwy) pozycji o tej literze (bez wielkości liter); sha256 = wpis typu „ankieta” w dokumenty-produktowe.json
+     z dostep = „strefa-klienta” (Q5 c, 21.12.2026: pusty wzór tylko po zalogowaniu w Strefie Klienta), plików pod dawnymi nazwami
+     (DAWNE_PDF_ANKIETY) w repozytorium nie ma;
   4. Aneks nr 5 (Q5, 21.12.2026; PDF poza repozytorium – podpis i pieczęć imienna pracownika ubezpieczyciela): wyciąg
      snippets/aneks-5-wa50-003353-24-a.json – struktura (pkt 1–3, pkt 2 lit. a–h, data 06.11.2026, sha256), pozycje a–h z JSON =
      pkt 2 lit. a–h 1:1 (zabiegi_model.waliduj_aneks; wyjątek WYJATKI_ANEKS – przecinek końca wyliczenia po „Toksyna botulinowa,”),
@@ -38,9 +40,12 @@ import crm_tekst
 import zabiegi_model as zm
 
 DOKUMENTY = zm.SN / 'dokumenty-produktowe.json'
-# pusty formularz ankiety – wzór aktualny (zleceniodawca 21.12.2026, 00 Q5; nazwa pliku z 15.11.2026, kiedy wzór uznano za nieaktualny –
-# do zmiany przy wdrożeniu w Strefie Klienta, Q5 c; do 15.11.2026: ankieta-oceny-ryzyka-grupa-4-wa50-003353-24-a.pdf)
-PDF_ANKIETY = 'dokumenty/oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a-sprzed-aneksu-5.pdf'
+# pusty formularz ankiety – wzór aktualny (zleceniodawca 21.12.2026, 00 Q5); do pobrania tylko po zalogowaniu w Strefie Klienta (Q5 c –
+# link wyłącznie w strefa/panel.html; stron publicznych pilnuje kontrola/check_oc_spojnosc.py, część H). Nazwa od 21.12.2026 (Q5 c);
+# 15.11–21.12.2026: ankieta-oceny-ryzyka-wa50-003353-24-a-sprzed-aneksu-5.pdf, do 15.11.2026: ankieta-oceny-ryzyka-grupa-4-wa50-003353-24-a.pdf
+# (treść i sha256 bez zmian)
+PDF_ANKIETY = 'dokumenty/oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf'
+DAWNE_PDF_ANKIETY = ('ankieta-oceny-ryzyka-wa50-003353-24-a-sprzed-aneksu-5.pdf', 'ankieta-oceny-ryzyka-grupa-4-wa50-003353-24-a.pdf')
 # pkt 2 wzoru ankiety: pozycja wzoru (kolejność w PDF) ↔ litera Aneksu nr 5 pkt 2 – ten sam zabieg, inne (krótsze albo węższe) brzmienie;
 # opisy procedur uszczegółowił Aneks nr 5 (zleceniodawca 21.12.2026). Mapa jawna – nie wynika z porównania nazw.
 ANKIETA_WZOR = [
@@ -243,7 +248,20 @@ def main(argv):
         info.append('%s: PDF %d pozycji – %s' % (k, len(poz), 'nagłówki, brzmienie, numery i sha256 zgodne' if len(bledy) == przed
                                                else 'różnice: %d (BŁĄD wyżej)' % (len(bledy) - przed)))
 
-    # 3. PDF ankiety – wzór aktualny; pkt 2 ↔ litery Aneksu nr 5 (ANKIETA_WZOR)
+    # 3. PDF ankiety – wzór aktualny; pkt 2 ↔ litery Aneksu nr 5 (ANKIETA_WZOR); sha256 = dokumenty-produktowe.json (wpis typu „ankieta”,
+    #    dostęp: tylko po zalogowaniu w Strefie Klienta – Q5 c); dawnych nazw pliku nie ma w repozytorium
+    rel = 'docs/koncepcja/design/v3/' + PDF_ANKIETY
+    wpis = dok.get(rel)
+    if not wpis or wpis.get('typ') != 'ankieta':
+        bledy.append('PDF ankiety: brak wpisu typu „ankieta” w dokumenty-produktowe.json dla %s' % rel)
+    elif wpis['sha256'] != hashlib.sha256((zm.V3 / PDF_ANKIETY).read_bytes()).hexdigest():
+        bledy.append('PDF ankiety: sha256 ≠ dokumenty-produktowe.json')
+    elif wpis.get('dostep') != 'strefa-klienta':
+        bledy.append('PDF ankiety: dokumenty-produktowe.json – dostep ≠ „strefa-klienta” (Q5 c: tylko po zalogowaniu)')
+    stare = sorted(str(p.relative_to(zm.REPO)) for p in zm.REPO.rglob('*.pdf') if p.name in DAWNE_PDF_ANKIETY
+                   and '.git' not in p.parts and 'node_modules' not in p.parts)
+    if stare:
+        bledy.append('PDF ankiety pod dawną nazwą: %s' % stare)
     t = zm.pdf_tekst(zm.V3 / PDF_ANKIETY)
     m = re.search(r'zaznaczenie zabiegów.*?:\n(.*?)\nInny', t, re.S)
     pdf_ank = [s.strip() for s in m.group(1).split('\n') if s.strip()] if m else []

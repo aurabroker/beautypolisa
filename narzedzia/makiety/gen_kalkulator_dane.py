@@ -22,6 +22,10 @@ Pola kalkulatora (krok 4 planu „OC beauty po Aneksie nr 5”, rozdz. 2) – ge
   <!-- gen:kalk-ankieta -->   8 pól checkbox name="ankieta" (value = id g4-xx, litery a)–h), brzmienie Aneksu nr 5 pkt 2 z JSON
                              (Q5 a; do leadu idą id – serwer zamienia je na nazwa_crm, brzmienie ZABIEGI_ANKIETA w CRM)
   <!-- gen:kalk-ankieta-info --> zdanie o ankiecie i wymagane dokumenty – dosłownie z CRM (teksty_crm, uwaga K16, oc_taryfa.teksty_crm)
+  <!-- gen:kalk-ankieta-wzor --> pod pozycjami a–h (w #ankieta-pozycje, za #ankieta-info – widoczne razem z pozycjami, także bez JS): zdanie,
+                             że pusty wzór ankiety ERGO Hestii pobierzesz po zalogowaniu w Strefie Klienta, z odnośnikiem do logowania
+                             (00, Q5 c – decyzja zleceniodawcy 21.12.2026: plik tylko po zalogowaniu; strona publiczna nie linkuje PDF,
+                             asercja; bez aria-live – #calc-status i podpowiedź list zdania nie powtarzają)
   <!-- gen:faq-ankieta-dokumenty --> te same dokumenty w FAQ strony głównej
   <!-- gen:faq-zasada-listy --> zasada jednej listy (D47) w FAQ „Jak sprawdzić, czy mój zabieg jest na liście programu?”
 Podpowiedź list pod chipami „Wybrane zabiegi” (p#zab-podpowiedz, aria-live) wypełnia skrypt kalkulatora z OcSkladka.podpowiedzList –
@@ -52,7 +56,10 @@ NB = ' '
 # ikony rodzajów działalności (plan 2.1); „Gabinet kosmetyczny” i „Salon masażu” – do dorysowania w kroku 4
 IKONY = {'kosmetyczny': 'lux-gabinet-kosmetyczny', 'fryzjerski': 'lux-fryzjer', 'kosmetologiczny': 'lux-kosmetolog',
          'podologiczny': 'lux-podolog', 'masaz': 'lux-salon-masazu', 'tatuaz': 'lux-tatuazysta'}
-BLOKI_POL = ('kalk-rodzaje', 'kalk-osoby', 'kalk-sumy', 'kalk-ankieta', 'kalk-ankieta-info', 'faq-ankieta-dokumenty', 'faq-zasada-listy')
+BLOKI_POL = ('kalk-rodzaje', 'kalk-osoby', 'kalk-sumy', 'kalk-ankieta', 'kalk-ankieta-info', 'kalk-ankieta-wzor', 'faq-ankieta-dokumenty',
+             'faq-zasada-listy')
+# Q5 c (21.12.2026): pusty wzór ankiety ERGO Hestii tylko po zalogowaniu w Strefie Klienta – strona publiczna linkuje logowanie, nie plik
+LOGOWANIE = ot.LOGOWANIE_STREFY
 # „Dla kogo” (decyzja zleceniodawcy 14.11.2026; trycholog i masażysta – uwagi zleceniodawcy 16.11.2026, 00 D46 e):
 # ikona profilu → rodzaj działalności, który zaznacza kliknięcie kafelka
 DLA_KOGO = {'lux-kosmetolog': 'kosmetologiczny', 'lux-fryzjer': 'fryzjerski', 'lux-podolog': 'podologiczny',
@@ -217,6 +224,11 @@ def ankieta_info_block():
     return wcinaj(out, 18)
 
 
+def ankieta_wzor_block():
+    """Q5 c: zdanie pod pozycjami a–h – pusty wzór ankiety tylko po zalogowaniu (odnośnik do logowania, nie do PDF)."""
+    return wcinaj(['<p class="ankieta-wzor" id="ankieta-wzor">%s</p>' % ty.html(ot.ZDANIE_WZOR_ANKIETY)], 16)
+
+
 def faq_dokumenty_block():
     return '\n'.join(dokumenty_ul())
 
@@ -281,6 +293,7 @@ def main():
     if nowy:
         for name, block in (('kalk-rodzaje', rodzaje_block(new)), ('kalk-osoby', osoby_block()), ('kalk-sumy', sumy_block()),
                             ('kalk-ankieta', ankieta_block(J)), ('kalk-ankieta-info', ankieta_info_block()),
+                            ('kalk-ankieta-wzor', ankieta_wzor_block()),
                             ('faq-ankieta-dokumenty', faq_dokumenty_block()), ('faq-zasada-listy', faq_zasada_block())):
             new = put(new, name, block)
         new = liczby(new, J)
@@ -318,6 +331,14 @@ def main():
             t = html.unescape(przyk).replace(NB, ' ')
             assert listy_k and rozbij_przyklady(t, nazwy_k), 'Dla kogo (%s): przykład spoza listy %s (nazwy 1:1): %s' % (ik, listy_k, t)
         assert 'data-grupa' not in new, 'Dla kogo: dawny atrybut data-grupa'
+        # Q5 c (21.12.2026): zdanie o pustym wzorze ankiety pod pozycjami a–h (w #ankieta-pozycje, za #ankieta-info), odnośnik do logowania;
+        # strona publiczna nie linkuje pliku ankiety ani żadnego PDF z „ankiet” w nazwie (plik tylko w Strefie Klienta – strefa/panel.html)
+        poz = re.search(r'<div class="ankieta-pozycje" id="ankieta-pozycje">(.*?)\n              </div>\n', new, re.S)
+        assert poz and '<!-- gen:kalk-ankieta-wzor -->' in poz.group(1) and poz.group(1).index('id="ankieta-info"') < poz.group(1).index('id="ankieta-wzor"'), \
+            'Q5 c: zdanie o pustym wzorze ankiety (gen:kalk-ankieta-wzor) nie stoi pod pozycjami a–h, za #ankieta-info'
+        assert re.findall(r'href="([^"]+)"', blok(new, 'kalk-ankieta-wzor')) == [LOGOWANIE], 'Q5 c: zdanie o wzorze ankiety – odnośnik tylko do logowania'
+        pdf_ank = [u for u in re.findall(r'(?:href|src|action|data-[\w-]+)\s*=\s*["\']([^"\']*)["\']', new) if re.search(r'ankiet[^/]*\.pdf', u, re.I)]
+        assert not pdf_ank and 'ankieta-oceny-ryzyka' not in new, 'Q5 c: strona publiczna linkuje plik ankiety: %s' % pdf_ank
         # D47 (zasada jednej listy, 18.11.2026): opis pola rodzajów, podpowiedź list pod chipami „Wybrane zabiegi”, FAQ, lead „Dla kogo”
         assert '<fieldset id="kalk-rodzaje" aria-describedby="rodzaje-zasada">' in new, 'D47: fieldset rodzajów bez aria-describedby="rodzaje-zasada"'
         assert re.search(r'<p class="zab-podpowiedz" id="zab-podpowiedz" aria-live="polite" aria-atomic="true"></p>', strefa_kalkulatora(new)), \

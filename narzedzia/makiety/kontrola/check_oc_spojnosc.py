@@ -51,6 +51,14 @@ F. Zasada jednej listy (D47, decyzja zleceniodawcy 18.11.2026): zdanie oc_taryfa
    w tekstach publikowanych i w dokumentach jest częścią pełnego zdania (bez parafraz – test mutacyjny MUTACJE_ZASADY), bez dawnego
    brzmienia dla dwóch list (DAWNE_ZASADY – od Q1 trzy listy: „Rodzaje z kilku list…”); lead „Dla kogo”
    bez „kolejne rodzaje możesz dodać samodzielnie”; 00 – D47 i Q2 rozstrzygnięte.
+H. Pusty wzór ankiety ERGO Hestii tylko po zalogowaniu (00, Q5 c – decyzja zleceniodawcy 21.12.2026): żadna strona makiet
+   design/v3/**/*.html poza strefa/panel.html (także strefa/logowanie.html, dam-prace.html i szkolenia.html – mają widoki publiczne)
+   ani tekst publikowany ze snippets/ (llms.txt, robots.txt, schema-*.json, slownik.json, faq-oc-beauty.json, legal-*.json) nie
+   linkuje pliku ankiety: atrybut z adresem *ankiet*.pdf (href, src, action, data-*), nazwa pliku ankiety-oceny-ryzyka albo publiczny
+   adres ankiety w CRM; panel.html – plik dokładnie w kartach #wzory (pulpit właściciela) i #wzory-prac (pulpit pracownika), z download,
+   plik istnieje, a wpis w dokumenty-produktowe.json ma dostep „strefa-klienta”; przy pozycjach a–h zdanie oc_taryfa.ZDANIE_WZOR_ANKIETY
+   z odnośnikiem do logowania – makieta-v3 (#ankieta-wzor w #ankieta-pozycje) i oc-beauty (#ankieta-wzor w sekcji #ankieta); test
+   mutacyjny MUTACJE_WZORU.
 E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC, opisy schema, odpowiedzi FAQPage, hasła OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
    zdanie CRM albo wpis z DOZWOLONE_CYTATY (nazwa pozycji – także brzmienie z PDF przy wyjątku Q4, pozycje[].nazwa_pdf).
@@ -721,6 +729,140 @@ def brzmienia_aneksu():
             blad('test mutacyjny Q5 a: brzmienie CRM w atrybucie data-aliasy albo komentarzu potraktowane jak tekst publikowany')
 
 
+# ------------------------------------------------------------------ H. pusty wzór ankiety tylko po zalogowaniu (Q5 c, 21.12.2026)
+STRONA_Z_WZOREM = 'design/v3/strefa/panel.html'
+KARTY_WZORU = ('wzory', 'wzory-prac')
+RE_ADRES_ATR = re.compile(r"""(?:href|src|action|srcset|poster|data-[\w-]+)\s*=\s*["']([^"']*)["']""", re.I)
+RE_PDF_ANKIETY = re.compile(r"""ankiet[^/"'\s]*\.pdf""", re.I)
+SNIPPETY_PUBLIKOWANE = ['llms.txt', 'robots.txt', 'slownik.json', 'faq-oc-beauty.json', 'legal-consents.json', 'legal-distributor.json']
+
+
+def odnosniki_ankiety(t):
+    """Odnośniki do pliku ankiety w tekście strony albo pliku: atrybut z adresem *ankiet*.pdf, nazwa pliku ankiety
+    („ankieta-oceny-ryzyka” – także w skrypcie, JSON-LD albo komentarzu) i publiczny adres ankiety w CRM."""
+    out = [u for u in RE_ADRES_ATR.findall(t) if RE_PDF_ANKIETY.search(u)]
+    out += ['nazwa pliku ankiety-oceny-ryzyka'] * t.count('ankieta-oceny-ryzyka')
+    return out
+
+
+def zdanie_wzoru(t, kontener):
+    """Q5 c: zdanie o pustym wzorze ankiety (id="ankieta-wzor") w elemencie `kontener` (regex początku elementu) – tekst widoczny
+    = oc_taryfa.ZDANIE_WZOR_ANKIETY, jedyny odnośnik – do logowania. Zwraca listę błędów."""
+    m = re.search(kontener, t)
+    if not m:
+        return ['brak kontenera %s' % kontener]
+    tag = re.match(r'<(\w+)', m.group(0)).group(1)
+    # treść kontenera do zamknięcia na tym samym poziomie zagnieżdżenia
+    poz, glebokosc, i = m.end(), 1, m.end()
+    for z in re.finditer(r'<(/?)%s\b[^>]*>' % tag, t[m.end():]):
+        glebokosc += -1 if z.group(1) else 1
+        if not glebokosc:
+            i = m.end() + z.start()
+            break
+    wnetrze = t[poz:i]
+    w = re.search(r'<p\b[^>]*\bid="ankieta-wzor"[^>]*>(.*?)</p>', wnetrze, re.S)
+    if not w:
+        return ['brak zdania o pustym wzorze ankiety (#ankieta-wzor)']
+    out = []
+    ocz = tekst_widoczny(ot.ZDANIE_WZOR_ANKIETY).strip()
+    if tekst_widoczny(w.group(1)).strip() != ocz:
+        out.append('zdanie o pustym wzorze ankiety ≠ oc_taryfa.ZDANIE_WZOR_ANKIETY: „%s”' % tekst_widoczny(w.group(1)).strip())
+    if re.findall(r'href="([^"]+)"', w.group(1)) != [ot.LOGOWANIE_STREFY]:
+        out.append('zdanie o pustym wzorze ankiety – odnośnik inny niż do logowania (%s)' % ot.LOGOWANIE_STREFY)
+    return out
+
+
+def sprawdz_wzor_ankiety(strony, snippety, manifest):
+    """strony: [(ścieżka względem docs/koncepcja, tekst)], snippety: [(nazwa, tekst)], manifest: wpis ankiety z dokumenty-produktowe.json
+    → błędy Q5 c."""
+    out = []
+    for rel, t in strony:
+        o = odnosniki_ankiety(t)
+        if rel == STRONA_Z_WZOREM:
+            linki = re.findall(r'<a\b[^>]*\bhref="([^"]*ankiet[^"]*\.pdf)"[^>]*>', t)
+            if len(linki) != len(KARTY_WZORU) or len(o) != len(KARTY_WZORU) * 2:   # atrybut + nazwa pliku w każdej karcie
+                out.append('%s: plik ankiety ma być w %d kartach „Wzory dokumentów” – odnośniki: %s' % (rel, len(KARTY_WZORU), linki))
+            for k in KARTY_WZORU:
+                sek = re.search(r'<section\b[^>]*\bid="%s"[^>]*>(.*?)</section>' % k, t, re.S)
+                a = re.search(r'<a\b[^>]*\bhref="([^"]*ankiet[^"]*\.pdf)"([^>]*)>', sek.group(1)) if sek else None
+                if not a:
+                    out.append('%s: karta #%s bez odnośnika do pustego wzoru ankiety' % (rel, k))
+                    continue
+                if not re.search(r'\sdownload\b', ' ' + a.group(2)) and 'download' not in a.group(0):
+                    out.append('%s: #%s – odnośnik do wzoru ankiety bez atrybutu download' % (rel, k))
+                plik = (K / rel).parent / a.group(1)
+                if not plik.resolve().is_file():
+                    out.append('%s: #%s – plik %s nie istnieje' % (rel, k, a.group(1)))
+                elif manifest and str(plik.resolve().relative_to(REPO)) != manifest.get('sciezka'):
+                    out.append('%s: #%s – plik %s ≠ ścieżka wpisu ankiety w dokumenty-produktowe.json' % (rel, k, a.group(1)))
+                if 'data-zakladka' in sek.group(0).split('>', 1)[0]:
+                    out.append('%s: #%s z data-zakladka – zniknęłaby przy ukrytych zakładkach (D44)' % (rel, k))
+        elif o:
+            out.append('%s: odnośnik do pliku ankiety poza Strefą Klienta (Q5 c: tylko po zalogowaniu – %s): %s' % (rel, STRONA_Z_WZOREM, o))
+    for n, t in snippety:
+        o = odnosniki_ankiety(t) + (['adres ankiety w CRM'] if re.search(r'ankiet[^/"\s]*\.pdf', t, re.I) else [])
+        if o:
+            out.append('snippets/%s: odnośnik do pliku ankiety w tekście publikowanym (Q5 c): %s' % (n, o))
+    if not manifest or manifest.get('dostep') != 'strefa-klienta':
+        out.append('dokumenty-produktowe.json: wpis ankiety bez dostep = „strefa-klienta” (Q5 c)')
+    zd = {'design/v3/makieta-v3.html': r'<div class="ankieta-pozycje" id="ankieta-pozycje"[^>]*>',
+          'design/v3/oc-beauty.html': r'<section class="zlista[^"]*" id="ankieta"[^>]*>'}
+    for rel, kont in zd.items():
+        t = dict(strony).get(rel)
+        if t is None:
+            out.append('%s: brak strony' % rel)
+            continue
+        out += ['%s: %s' % (rel, b) for b in zdanie_wzoru(t, kont)]
+    return out
+
+
+def MUTACJE_WZORU(strony, snippety, manifest):
+    """[(opis, strony, snippety, manifest)] – każda mutacja musi dać błąd części H."""
+    d = dict(strony)
+    def zm(rel, f):
+        return [(r, f(t) if r == rel else t) for r, t in strony]
+    pdf = 'dokumenty/oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf'
+    mk, oc, pn = 'design/v3/makieta-v3.html', 'design/v3/oc-beauty.html', STRONA_Z_WZOREM
+    return [
+        ('odnośnik do PDF w zdaniu kalkulatora', zm(mk, lambda t: t.replace('href="%s">po zalogowaniu' % ot.LOGOWANIE_STREFY,
+                                                                          'href="%s" download>po zalogowaniu' % pdf, 1)), snippety, manifest),
+        ('odnośnik do PDF na stronie OC (inna nazwa pliku)', zm(oc, lambda t: t.replace('</section>', '<a href="/dokumenty/Ankieta-ERGO.pdf">x</a></section>', 1)),
+         snippety, manifest),
+        ('nazwa pliku w skrypcie strony Tax', zm('design/v3/tax-protect.html', lambda t: t.replace('</body>', '<script>var u="%s";</script></body>' % pdf, 1)),
+         snippety, manifest),
+        ('odnośnik w logowaniu (strona publiczna Strefy)', zm('design/v3/strefa/logowanie.html', lambda t: t.replace('</main>', '<a href="../%s">x</a></main>' % pdf, 1)),
+         snippety, manifest),
+        ('publiczny adres ankiety w CRM w llms.txt', strony, [(n, t + '\nhttps://pliki.auraexpert.pl/media/beautypolisa/ankieta-oceny-ryzyka.pdf' if n == 'llms.txt' else t)
+                                                          for n, t in snippety], manifest),
+        ('karta wzoru u pracownika z data-zakladka', zm(pn, lambda t: t.replace('id="wzory-prac"', 'id="wzory-prac" data-zakladka="praca"', 1)), snippety, manifest),
+        ('wzór bez download', zm(pn, lambda t: re.sub(r'(<section\b[^>]*id="wzory"[^>]*>.*?<a\b[^>]*?) download\b', r'\1', t, count=1, flags=re.S)),
+         snippety, manifest),
+        ('wzór do nieistniejącego pliku', zm(pn, lambda t: t.replace('24-a.pdf" download', '24-b.pdf" download', 1)), snippety, manifest),
+        ('trzeci odnośnik w panelu poza kartą', zm(pn, lambda t: t.replace('<aside class="mock-annot"', '<a href="../%s">x</a><aside class="mock-annot"' % pdf, 1)),
+         snippety, manifest),
+        ('brak zdania przy a–h na stronie OC', zm(oc, lambda t: t.replace('id="ankieta-wzor"', 'id="ankieta-wzor-x"', 1)), snippety, manifest),
+        ('zdanie kalkulatora poza #ankieta-pozycje', zm(mk, lambda t: t.replace('<div class="ankieta-pozycje" id="ankieta-pozycje">', '<div class="ankieta-pozycje" id="ankieta-poz">', 1)),
+         snippety, manifest),
+        ('zdanie kalkulatora z innym brzmieniem', zm(mk, lambda t: t.replace('Pusty wzór ankiety pobierzesz', 'Pusty wzór ankiety pobierzesz bezpłatnie', 1)),
+         snippety, manifest),
+        ('manifest bez dostep', strony, snippety, {k: v for k, v in (manifest or {}).items() if k != 'dostep'}),
+    ]
+
+
+def wzor_ankiety():
+    v3 = K / 'design/v3'
+    strony = [(str(p.relative_to(K)), czytaj(p)) for p in sorted(v3.rglob('*.html'))]
+    snippety = [(n, czytaj(SN / n)) for n in SNIPPETY_PUBLIKOWANE + sorted(p.name for p in SN.glob('schema-*.json'))]
+    manifest = next((d for d in json_plik(SN / 'dokumenty-produktowe.json')['dokumenty'] if d['typ'] == 'ankieta'), None)
+    for b in sprawdz_wzor_ankiety(strony, snippety, manifest):
+        blad(b)
+    for opis, st, sn, mf in MUTACJE_WZORU(strony, snippety, manifest):
+        if st == strony and sn == snippety and mf == manifest:
+            blad('test mutacyjny Q5 c: mutacja „%s” nic nie zmieniła' % opis)
+        elif not sprawdz_wzor_ankiety(st, sn, mf):
+            blad('test mutacyjny Q5 c: mutacja „%s” nie dała błędu' % opis)
+
+
 def dane():
     l1, l2, l3, an = LISTY['lista-1'], LISTY['lista-2'], LISTY['lista-3'], LISTY['ankieta']
     for k in ('lista-1', 'lista-2', 'lista-3', 'ankieta'):
@@ -945,6 +1087,8 @@ def dane():
     if not m or 'rozstrzygnięte 21.12.2026' not in m.group(0).lower() or not all(
             x in m.group(0) for x in ('aneks-5-wa50-003353-24-a.json', 'nazwa_crm', 'WYJATKI_ANEKS', 'Q14', 'Strefie Klienta')):
         blad('00: Q5 nie jest oznaczone jako rozstrzygnięte 21.12.2026 (wyciąg Aneksu, nazwa_crm, WYJATKI_ANEKS, Q14, ankieta w Strefie Klienta)')
+    if not m or '(c) wdrożone 21.12.2026' not in m.group(0) or 'w kolejnym etapie**' in m.group(0) or 'client-forms' not in m.group(0):
+        blad('00: Q5 c nie jest oznaczone jako wdrożone 21.12.2026 (pusty wzór ankiety w Strefie, kubełek client-forms)')
     m = re.search(r'^\| Q14 \|.*$', d00, re.M)
     if not m or 'czeka na taryfę' not in m.group(0) or 'pkt 3' not in m.group(0):
         blad('00: brak pytania Q14 (Aneks nr 5 pkt 3 – wariant bez działalności gospodarczej, decyzja czeka na taryfę)')
@@ -972,6 +1116,7 @@ def main():
         dane()
         zasada_jednej_listy()
         brzmienia_aneksu()
+        wzor_ankiety()
     if not tylko_snip:
         for f in DOKUMENTY:
             sprawdz_dokument(K / f, f)

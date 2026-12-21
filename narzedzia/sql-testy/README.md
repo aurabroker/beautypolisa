@@ -57,6 +57,7 @@ prywatnym nadaj prawo przejścia (np. `chmod 711`) każdemu katalogowi nadrzędn
 | `platnosci` | płatności za szkolenia (00, D42; dok. 11 §12a.15 pkt 20) | ok 149 |
 | `platnosci-redteam` | przegląd red team płatności (pkt 21) | ok 86 |
 | `zakladki` | zakładki w Strefie salonu (00, D44; snippet 10.7a; TEST-21 pkt 22) | ok 86 |
+| `wzory` | wzory dokumentów w Strefie (00, Q5 c, 21.12.2026; snippet, sekcja 9; dok. 11 §10.1a): prywatny kubełek `client-forms` z pustym wzorem ankiety ERGO Hestii | ok 22 (nowy, 21.12.2026) |
 | `wyscigi` | równoległe sesje: 5 osób o 1 miejsce, ten sam klucz idempotencji, webhook 3 × naraz, dwie zakładki naraz (R4), zawieszenie salonu (R5) i odebranie roli właściciela (R6) w trakcie zmiany zakładki, `app_revoke_member()` (R7) i `app_accept_terms()` (R8) w trakcie zmiany zakładki – bez zakleszczenia | ok 23 |
 
 `zakladki` sprawdza: domyślne `{}`; właściciel ukrywa i pokazuje „Pracę” i „Szkolenia” (powtórzenie – ten sam stan,
@@ -75,6 +76,15 @@ do `client_audit_log`, którego klucz obcy zakłada `FOR KEY SHARE` na wierszu k
 powstaje cykl. Oczekiwane: R7 – odebranie roli wykonane, zmiana zakładki odrzucona (P0001), stan i dziennik zakładek bez
 zmian; R8 – oba zapisy przechodzą. Pauzę między blokadą członka a wpisem do dziennika daje wyzwalacz `testy_pauza`
 tworzony tylko w bazie testowej (działa w sesji z ustawieniem `testy.pauza_s`).
+
+`wzory` (nowy zestaw i pierwszy wzorzec 21.12.2026 – decyzja zleceniodawcy Q5 c: pusty wzór ankiety tylko po zalogowaniu):
+kubełek `client-forms` prywatny, tylko PDF, 5 MB; na `storage.objects` dla tego kubełka wyłącznie dwie polityki `SELECT` dla
+`authenticated` (bez zapisu – wgrywa serwer) i żadna nie czyta `ukryte_zakladki` (D44); wzór widzi właścicielka salonu w sesji
+`aal2` (w `aal1` – nie), pracownica bez TOTP w `aal1`, pracownica z TOTP tylko w `aal2`, admin i agent w `aal2`; nie widzą:
+pracownica z odebranym dostępem, właścicielka zawieszonego salonu, właściciel konta pracodawcy z rejestracji (`kind = 'employer'`),
+zalogowany użytkownik bez konta, `anon`; wgranie i podmiana pliku przez użytkownika – `42501`; dokument polisy bez wpisu
+w `client_policy_documents` dalej niewidoczny dla właścicielki i pracownicy. Pozostałe wzorce bez zmian – nowy kubełek i jego
+polityki nie zmieniają wyników innych zestawów.
 
 ### Znane błędy we wzorcach (sprzed zmiany 16.11.2026, do odświeżenia osobno)
 

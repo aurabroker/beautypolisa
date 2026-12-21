@@ -63,6 +63,11 @@ WARUNEK = {
 ZASADA_JEDNEJ_LISTY = ('Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z tej listy – składka jest '
                        'wtedy z tej listy. Rodzaje z kilku list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na jednej liście, '
                        'a część wyłącznie na innej (np. nr 1 i nr 2) – wtedy obowiązuje taryfa pełna.')
+# Q5 c (decyzja zleceniodawcy 21.12.2026): pusty wzór ankiety ERGO Hestii (PDF) – tylko po zalogowaniu w Strefie Klienta. Na stronach
+# publicznych przy pozycjach a–h (kalkulator – gen_kalkulator_dane.py, strona OC – gen_oc_beauty.py) jedno zdanie z odnośnikiem do logowania
+# (ścieżka względem design/v3/), nigdy do pliku; plik linkuje tylko strefa/panel.html (kontrola/check_oc_spojnosc.py, część H).
+LOGOWANIE_STREFY = 'strefa/logowanie.html'
+ZDANIE_WZOR_ANKIETY = 'Pusty wzór ankiety pobierzesz <a href="%s">po zalogowaniu w Strefie Klienta</a>.' % LOGOWANIE_STREFY
 LISTY_ZABIEGOW = REGULA['listy']   # [{lista, numer, grupa}] – lista zabiegów → grupa rodzajów działalności
 
 

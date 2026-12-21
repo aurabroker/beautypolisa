@@ -1,0 +1,119 @@
+CREATE SCHEMA
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+REVOKE
+INSERT 0 9
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+ t
+
+ t
+
+ t
+
+ t
+
+ t
+
+ t
+
+ t
+
+ t
+
+ t
+
+ t
+
+INSERT 0 1
+UPDATE 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+ ok   kubełek client-forms: prywatny, tylko PDF, 5 MB = false {application/pdf} 5242880
+
+ ok   polityki client-forms: tylko SELECT (2) = client_forms_member_read:SELECT,client_forms_staff_read:SELECT
+
+ ok   polityki client-forms: tylko dla authenticated = true
+
+ ok   polityka członka nie czyta ukryte_zakladki (D44) = 0
+
+SET
+ 
+
+ ok   właścicielka A (aal2): widzi wzór = 1
+
+ ok   właścicielka A (aal2): dokument polisy bez wpisu – niewidoczny = 0
+
+ 
+
+ ok   właścicielka A (aal1, bez TOTP w sesji): nie widzi = 0
+
+ 
+
+ ok   pracownica A bez TOTP (aal1): widzi wzór = 1
+
+ ok   pracownica A: dokumenty polis niewidoczne = 0
+
+ 
+
+ ok   pracownica A z TOTP w sesji aal1: nie widzi = 0
+
+ 
+
+ ok   pracownica A z TOTP (aal2): widzi wzór = 1
+
+ 
+
+ ok   pracownica A z odebranym dostępem: nie widzi = 0
+
+ 
+
+ ok   właścicielka zawieszonego salonu C: nie widzi = 0
+
+ 
+
+ ok   właściciel konta pracodawcy D (rejestracja): nie widzi = 0
+
+ 
+
+ ok   zalogowany bez konta: nie widzi = 0
+
+ 
+
+ ok   admin (aal2): widzi wzór = 1
+
+ 
+
+ ok   agent w sesji aal1: nie widzi (app_is_staff wymaga aal2) = 0
+
+ 
+
+ ok   agent (aal2): widzi wzór = 1
+
+ 
+
+ ok   właścicielka A: wgranie pliku do client-forms – odmowa [42501]
+
+ ok   właścicielka A: podmiana wzoru – odmowa [42501]
+
+RESET
+SET
+ ok   anon: brak odczytu storage.objects [42501]
+
+RESET
+ ok   obiekt wzoru bez zmian = oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf
+

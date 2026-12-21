@@ -2520,7 +2520,7 @@ grant select, insert on client_audit_log to service_role;
 
 
 -- -----------------------------------------------------------------------------------------------------
--- 9. STORAGE: prywatny kubełek na dokumenty polis
+-- 9. STORAGE: prywatne kubełki na dokumenty polis i puste wzory dokumentów programów (Q5 c)
 --    (istniejący w „BEAUTY” kubełek „dokumenty” jest PUBLICZNY – nie wolno w nim trzymać polis).
 --    „Dam pracę” nie ma kubełka: platforma nie przyjmuje CV ani załączników (D-C).
 --    Organizatorzy: w MVP bez plików; później tylko obrazy rastrowe przekodowane na serwerze (bez SVG),
@@ -2545,6 +2545,30 @@ create policy client_documents_owner_read on storage.objects
 create policy client_documents_staff_read on storage.objects
   for select to authenticated
   using (bucket_id = 'client-documents' and public.app_is_staff());
+
+-- 00, Q5 c (decyzja zleceniodawcy 21.12.2026): puste wzory dokumentów programów do pobrania tylko po zalogowaniu – dziś pusty wzór
+-- ankiety ERGO Hestii do zabiegów a–h (OC beauty, Aneks nr 5 pkt 2; 11 §10.1a). Prywatny kubełek, tylko PDF; ścieżka
+-- <produkt>/<nazwa>.pdf (oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf), plik = kopia z repozytorium (sha256 w
+-- snippets/dokumenty-produktowe.json, dostep „strefa-klienta”). Wgrywa i podmienia wyłącznie serwer (service_role) po zmianie
+-- wzoru u ubezpieczyciela – brak polityk INSERT/UPDATE/DELETE dla authenticated. Odczyt (= podpisany URL na 60 s z download,
+-- tworzony SESJĄ użytkownika w trasie /strefa-klienta/wzory/<wzór>): aktywny członek aktywnego konta salonu (kind = 'client') –
+-- właściciel w sesji aal2, pracownik jak w client_account_ids() – i personel; konto pracodawcy z rejestracji, organizator
+-- i osoba szukająca pracy – bez dostępu (w Strefie kartę „Wzory dokumentów” ma tylko pulpit salonu; rozszerzenie – decyzja
+-- zleceniodawcy). Wzór nie zawiera danych osobowych ani danych salonu; odpowiedzi ankiety portal nie przechowuje (wypełnianie
+-- i podpis – osobisty link w CRM, 00 D32 c). Testy: narzedzia/sql-testy/testy/wzory.sql.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('client-forms', 'client-forms', false, 5242880, array['application/pdf'])
+on conflict (id) do update
+  set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+create policy client_forms_member_read on storage.objects
+  for select to authenticated
+  using (bucket_id = 'client-forms'
+         and exists (select 1 from public.client_accounts a
+                     where a.id in (select public.client_account_ids()) and a.kind = 'client'));
+create policy client_forms_staff_read on storage.objects
+  for select to authenticated
+  using (bucket_id = 'client-forms' and public.app_is_staff());
 
 -- 00, D42: faktury od organizatorów (opcjonalnie – portal faktur nie wystawia). Prywatny kubełek, tylko PDF,
 -- ścieżka {organizer_id}/{order_id}/{uuid}.pdf nadawana przez serwer. Bez polityk dla authenticated:

@@ -17,7 +17,7 @@ SNIP=$REPO/docs/koncepcja/snippets
 STREFA_SQL=${STREFA_SQL:-$SNIP/strefa-klienta.sql}
 PG_BIN=${PG_BIN:-/usr/lib/postgresql/16/bin}
 PORT=${SQL_TESTY_PORT:-55450}
-WSZYSTKIE=(strefa-p1 strefa-t2 zabiegi platnosci platnosci-redteam zakladki wyscigi)
+WSZYSTKIE=(strefa-p1 strefa-t2 zabiegi platnosci platnosci-redteam zakladki wzory wyscigi)
 
 AKTUALIZUJ=0
 if [ "${1:-}" = "--aktualizuj-wzorce" ]; then AKTUALIZUJ=1; shift; fi
