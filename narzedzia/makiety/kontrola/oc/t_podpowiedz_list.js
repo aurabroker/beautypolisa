@@ -197,7 +197,8 @@ async function krok(p, opis, akcja, oczekiwane) {
       const zdania = (t) => sp(t).split(/(?<=\.)\s+/).map((x) => x.trim()).filter(Boolean);
       const wspolne = w.st.flatMap(zdania).filter((z) => w.pod.some((t) => zdania(t).includes(z)));
       ok(w.st.length >= 1 && wspolne.length === 0, 'pozycja h) z wyszukiwarki: #calc-status powtarza zdanie podpowiedzi: ' + JSON.stringify({ st: w.st, pod: w.pod, wspolne }));
-      ok(w.st.some((t) => sp(t).startsWith('Zaznaczono: Zabiegi z użyciem toksyny botulinowej.')), 'pozycja h) z wyszukiwarki: #calc-status bez „Zaznaczono: …”: ' + JSON.stringify(w.st));
+      // Q5 a: litera i brzmienie Aneksu nr 5 („h) Toksyna botulinowa”); fraza „toksyny botul” – dawne brzmienie (alias z CRM)
+      ok(w.st.some((t) => sp(t).startsWith('Zaznaczono: h) Toksyna botulinowa.')), 'pozycja h) z wyszukiwarki: #calc-status bez „Zaznaczono: h) Toksyna botulinowa.”: ' + JSON.stringify(w.st));
       ok(JSON.stringify(s2.rodzaje) === JSON.stringify(['kosmetyczny']), 'pozycja h) z wyszukiwarki: rodzaje bez zmian: ' + s2.rodzaje);
     }
     await krok(p, 'odznaczenie pozycji h) (2)', () => klik(p, 'g4-02'), {});

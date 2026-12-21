@@ -7,13 +7,15 @@ z 18.11.2026) i CRM – tę zgodność (z wyjątkiem Q4: pozycje[].nazwa_pdf) sp
 dokładnie snippets/zabiegi-oc-beauty.json (wersja 2):
   1. walidacja schematu i archiwum wycofanych (zabiegi_model.waliduj), slug = transliteracja nazwy (1.1);
   2. makieta-v3.html, #zabiegi-data = rekordy list nr 1, 2 i 3 ({id, slug, nazwa, listy[, nazwa_pdf]}) i ankiety ({id, slug, nazwa,
-     ankieta}), w kolejności pliku, bez pól spoza schematu;
+     ankieta, aliasy} – nazwa = brzmienie Aneksu nr 5 pkt 2, aliasy = dawne brzmienia: nazwa_crm i dawne_nazwy; Q5 a), w kolejności
+     pliku, bez pól spoza schematu;
   3. oc-beauty.html: sekcje #lista-1, #lista-2, #podologia (lista nr 3), #ankieta – <li> w kolejności, numeracji (value = nr z PDF,
      ankieta 1–8 = a–h) i brzmieniu pozycji (także „Masaż Kobido” na liście nr 2), kotwice <slug> / <slug>-lista-2, odnośniki
-     „także na liście nr …”, przypis „w PDF programu: »…«” tylko przy wyjątku Q4; aliasy dawnych kotwic (#grupa-1…4, dawne slugi –
-     także przywróconych pozycji listy nr 3 i Q4, slugi wycofanych w sekcji #podologia) bez hidden (K2); w sekcjach list nie ma
+     „także na liście nr …”, przypis „w PDF programu: »…«” tylko przy wyjątku Q4; pozycje a–h z data-aliasy (dawne brzmienia dla
+     filtra, Q5 a) i opisem źródła (Aneks nr 5, pkt 2 lit. a–h); aliasy dawnych kotwic (#grupa-1…4, dawne slugi – także przywróconych
+     pozycji listy nr 3, Q4 i a–h w brzmieniu CRM, slugi wycofanych w sekcji #podologia) bez hidden (K2); w sekcjach list nie ma
      oznaczeń pojęć a.bp-termin (K3);
-  4. strefa/dam-prace.html, #zabiegi-data = listy (klucz, nazwa, liczba), zabiegi (id, nazwa, listy[, nazwa_pdf]) i wycofane (id, nazwa);
+  4. strefa/dam-prace.html, #zabiegi-data = listy (klucz, nazwa, liczba), zabiegi (id, nazwa, listy[, nazwa_pdf][, aliasy]) i wycofane (id, nazwa);
      checkboxy każdego bloku: sekcje lista-1, lista-2, lista-3, ankieta w kolejności pozycji, nazwy jak na liście, value = id;
   5. snippets/strefa-klienta.sql, zabiegi_ids(): aktywne = id z pliku, wycofane = archiwum.
 Uruchom: python3 -I narzedzia/makiety/check_zabiegi_1do1.py [--bez-pdf]
@@ -49,6 +51,8 @@ for z in J['zabiegi']:
     r = {'id': z['id'], 'slug': z['slug'], 'nazwa': z['nazwa']}
     if lst == ['ankieta']:
         r['ankieta'] = z['pozycje'][0]['nr']
+        if zm.aliasy_wyszukiwania(z):
+            r['aliasy'] = zm.aliasy_wyszukiwania(z)
     else:
         r['listy'] = lst
         pdf = [p['nazwa_pdf'] for p in z['pozycje'] if 'nazwa_pdf' in p]
@@ -68,12 +72,14 @@ for l in J['listy']:
         blad('oc-beauty.html: brak sekcji #%s' % l['kotwica'])
         continue
     tresc = sek.group(1)
-    li = re.findall(r'<li id="([^"]+)" value="(\d+)">(.*?)</li>', tresc, re.S)
+    li = re.findall(r'<li id="([^"]+)" value="(\d+)"(?: data-aliasy="([^"]*)")?>(.*?)</li>', tresc, re.S)
     pozycje = zm.pozycje_listy(J, l['klucz'])
     if len(li) != len(pozycje):
         blad('oc-beauty.html #%s: %d pozycji, w JSON %d' % (l['kotwica'], len(li), len(pozycje)))
-    for i, ((lid, val, body), (nr, nazwa, z)) in enumerate(zip(li, pozycje), 1):
+    for i, ((lid, val, dawne, body), (nr, nazwa, z)) in enumerate(zip(li, pozycje), 1):
         gdzie = 'oc-beauty.html #%s poz. %s' % (l['kotwica'], nr)
+        if html.unescape(dawne) != ('|'.join(zm.aliasy_wyszukiwania(z)) if l['klucz'] == 'ankieta' else ''):
+            blad('%s: data-aliasy %r ≠ dawne brzmienia z JSON (Q5 a)' % (gdzie, dawne))
         if lid != kot[(z['id'], l['klucz'])]:
             blad('%s: kotwica %r ≠ %r' % (gdzie, lid, kot[(z['id'], l['klucz'])]))
         if val != str(i if isinstance(nr, str) else nr):
@@ -91,6 +97,10 @@ for l in J['listy']:
             blad('%s: odnośniki do drugiej listy %s ≠ %s' % (gdzie, inne, ocz_inne))
     if 'bp-termin' in tresc:
         blad('oc-beauty.html #%s: oznaczenie pojęcia (a.bp-termin) w sekcji listy (K3)' % l['kotwica'])
+opis_ank = re.search(r'id="ankieta-tytul">.*?<p class="zlista-desc">([^<]*)</p>', oc, re.S)
+if not opis_ank or not porownaj(html.unescape(opis_ank.group(1))).startswith(
+        'Lista zabiegów podlegających indywidualnej ocenie – Aneks nr 5 z 06.11.2026, pkt 2 lit. a–h.'):
+    blad('oc-beauty.html #ankieta: brak opisu źródła (Aneks nr 5 z 06.11.2026, pkt 2 lit. a–h – Q5 a)')
 ids = re.findall(r'\sid="([^"]+)"', oc)
 if len(ids) != len(set(ids)):
     blad('oc-beauty.html: powtórzone id %s' % sorted({i for i in ids if ids.count(i) > 1}))
@@ -117,7 +127,11 @@ if D.get('listy') != [{'klucz': k, 'nazwa': n, 'liczba': len(zm.pozycje_listy(J,
 def wiersz_dp(z):
     r = {'id': z['id'], 'nazwa': z['nazwa'], 'listy': [p['lista'] for p in z['pozycje']]}
     pdf = [p['nazwa_pdf'] for p in z['pozycje'] if 'nazwa_pdf' in p]
-    return dict(r, nazwa_pdf=pdf[0]) if pdf else r
+    if pdf:
+        r['nazwa_pdf'] = pdf[0]
+    if zm.aliasy_wyszukiwania(z):   # Q5 a: dawne brzmienia pozycji a–h (nazwa_crm, dawne_nazwy)
+        r['aliasy'] = zm.aliasy_wyszukiwania(z)
+    return r
 
 
 if D.get('zabiegi') != [wiersz_dp(z) for z in J['zabiegi']]:

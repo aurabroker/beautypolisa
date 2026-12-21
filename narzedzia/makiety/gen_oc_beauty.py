@@ -22,6 +22,11 @@ dawne slugi (także przywróconych pozycji listy nr 3 i „metaterapia” – Q4
 przewinięcia do #fragmentu).
 Wyjątek od brzmienia 1:1 (Q4, zabiegi_model.WYJATKI_PDF): pozycja z pozycje[].nazwa_pdf ma nazwę z pliku i przypis
 <span class="z-pdf" data-nazwa-pdf="…">(w PDF programu: »…«)</span> (filtr listy szuka też po brzmieniu z PDF).
+Sekcja #ankieta (Q5 a, decyzja zleceniodawcy z 21.12.2026): litera + brzmienie z Aneksu nr 5 pkt 2 (wyjątek przecinka:
+zabiegi_model.WYJATKI_ANEKS), eyebrow „Aneks nr 5, pkt 2” i opis źródła z wyciągu Aneksu (snippets/aneks-5-wa50-003353-24-a.json:
+„Lista zabiegów podlegających indywidualnej ocenie – Aneks nr 5 z 06.11.2026, pkt 2 lit. a–h.”); dawne brzmienia (nazwa_crm z CRM,
+dawne_nazwy sprzed Aneksu) w atrybucie <li data-aliasy="…|…"> – filtr listy szuka też po nich, na stronie ich nie widać; dawne slugi
+(także w brzmieniu CRM) – aliasy kotwic.
 Zakazane frazy (plan 6.8, uwaga K7) – sprawdzane w blokach tego generatora (oc_frazy.py).
 Polska typografia (raport 16, 3.1): widoczny tekst bloków przez typografia.py (twarde spacje po jednoliterowych wyrazach, „nr 1”,
 „poz. 5”, „8 pozycji”, „5 osób”, półpauza zamiast pauzy); brzmienie list, klauzuli i zdań CRM bez zmian, FAQPage (JSON-LD) –
@@ -72,7 +77,12 @@ S = load('schema-produkt-oc-beauty.json')
 H = load('schema-home.json')
 F = load('faq-oc-beauty.json')
 LISTY_NUM = [l for l in Z['listy'] if l.get('numer')]           # listy nr 1, 2 i 3 (numery pozycji z PDF)
-ANKIETA = zm.ankieta(Z)                                         # jedna mapa a–h: litera, id, nazwa, slug
+ANKIETA = zm.ankieta(Z)                                         # jedna mapa a–h: litera, id, nazwa, nazwa_crm, slug
+ANEKS = zm.wczytaj_aneks()                                      # wyciąg Aneksu nr 5 (PDF poza repozytorium – dane osobowe; Q5)
+_bledy = zm.waliduj_aneks(Z, ANEKS)
+if _bledy:
+    sys.exit('pozycje a–h ≠ Aneks nr 5 pkt 2:\n' + '\n'.join(_bledy))
+DATA_ANEKSU = '.'.join(reversed(ANEKS['obowiazuje_od'].split('-')))   # 06.11.2026
 LICZBY = {l['klucz']: len(zm.pozycje_listy(Z, l['klucz'])) for l in Z['listy']}
 
 
@@ -192,9 +202,10 @@ def _alias(i, ind):
     return f'{ind}<span class="z-alias" id="{e(i)}"></span>'
 
 
-# opis pod nazwą listy (poza nagłówkiem z PDF)
+# opis pod nazwą listy (poza nagłówkiem z PDF); ankieta – źródło z Aneksu nr 5 (Q5 a: pkt 2 lit. a–h, data z wyciągu)
 OPIS_LISTY = {
-    'ankieta': 'Przy tych zabiegach całą składkę wycenia indywidualnie ubezpieczyciel na podstawie ankiety.',
+    'ankieta': 'Lista zabiegów podlegających indywidualnej ocenie – Aneks nr 5 z %s, pkt 2 lit. a–h. Przy tych zabiegach całą składkę '
+               'wycenia indywidualnie ubezpieczyciel na podstawie ankiety.' % DATA_ANEKSU,
     'lista-3': 'Aneks nr 5 tej listy nie zmienił – zmienił tylko listy nr 1 i 2. Zabieg z listy nr 3 wymaga rodzaju działalności '
                '„Gabinet podologiczny” (taryfa pełna).',
 }
@@ -230,7 +241,7 @@ def block_listy():
             assert m, l['zalacznik']
             out.append(f'      <p class="eyebrow">{ty.esc(m.group(1) + " · " + pozycji(n))}</p>')
         elif n:
-            out.append(f'      <p class="eyebrow">Brzmienie Aneksu nr&nbsp;5 · {ty.esc(pozycji(n))}</p>')
+            out.append(f'      <p class="eyebrow">{ty.esc("Aneks nr 5, pkt 2 · " + pozycji(n))}</p>')
         else:
             out.append('      <p class="eyebrow">Dokumenty programu</p>')
         out.append(f'      <h3 id="{e(a)}-tytul">{ty.esc(l["nazwa"])}</h3>')
@@ -259,7 +270,9 @@ def block_listy():
                     if lst != k:
                         inne += (f' <a class="z-inna" href="#{e(kot[(z["id"], lst)])}">także na liście nr&nbsp;{L[lst]["numer"]}, '
                                  f'poz.&nbsp;{nr2}</a>')
-                out.append(f'      <li id="{e(kotw)}" value="{idx if litery else nr}">{aliasy}<span class="z-nr">{znak}</span> '
+                dawne = '|'.join(zm.aliasy_wyszukiwania(z)) if litery else ''   # Q5 a: dawne brzmienia a–h – tylko dla filtra
+                atr_dawne = f' data-aliasy="{e(dawne)}"' if dawne else ''
+                out.append(f'      <li id="{e(kotw)}" value="{idx if litery else nr}"{atr_dawne}>{aliasy}<span class="z-nr">{znak}</span> '
                            f'<span class="z-name">{ty.esc(nazwa)}</span>{przypis_pdf(poz_k)}{inne}</li>')
             out.append('    </ol>')
             out.append('    <p class="zback"><a class="link-quiet" href="#zabiegi">Wróć na początek listy</a></p>')
@@ -421,7 +434,7 @@ def check(src):
     for l in Z['listy']:
         sek = re.search(r'<section class="zlista[^"]*"[^>]* id="%s"[^>]*>(.*?)</section>' % re.escape(l['kotwica']), B['zabiegi'], re.S)
         assert sek, l['kotwica']
-        li = re.findall(r'<li id="[^"]+" value="(\d+)">(?:<span class="z-alias"[^>]*></span>)*<span class="z-nr">([^<]+)</span> '
+        li = re.findall(r'<li id="[^"]+" value="(\d+)"(?: data-aliasy="[^"]*")?>(?:<span class="z-alias"[^>]*></span>)*<span class="z-nr">([^<]+)</span> '
                         r'<span class="z-name">([^<]*)</span>', sek.group(1))
         ocz = [(str(i if isinstance(nr, str) else nr), (f'{nr})' if isinstance(nr, str) else f'{nr}.'), ty.esc(n))
                for i, (nr, n, _) in enumerate(zm.pozycje_listy(Z, l['klucz']), 1)]
@@ -435,6 +448,12 @@ def check(src):
         assert sek.group(1).count('class="z-pdf"') == sum(1 for _, _, z in zm.pozycje_listy(Z, l['klucz'])
                                                          for p in z['pozycje'] if p['lista'] == l['klucz'] and 'nazwa_pdf' in p)
         assert 'bp-termin' not in sek.group(1), f'lista {l["klucz"]}: oznaczenie pojęcia w nazwie pozycji (K3)'
+        # Q5 a: dawne brzmienia pozycji a–h (nazwa_crm, dawne_nazwy) w data-aliasy – tylko w sekcji ankiety, każda pozycja
+        al = re.findall(r'<li id="[^"]+" value="\d+" data-aliasy="([^"]*)">', sek.group(1))
+        ocz_al = ['|'.join(zm.aliasy_wyszukiwania(z)) for _, _, z in zm.pozycje_listy(Z, l['klucz'])] if l['klucz'] == 'ankieta' else []
+        assert [html.unescape(a) for a in al] == [a for a in ocz_al if a], f'lista {l["klucz"]}: data-aliasy ≠ dawne brzmienia (Q5 a)'
+    # Q5 a: źródło pozycji a–h – Aneks nr 5 z datą i punktem z wyciągu
+    assert ty.esc(OPIS_LISTY['ankieta']) in B['zabiegi'], 'Q5: brak opisu źródła pozycji a–h (Aneks nr 5, pkt 2 lit. a–h)'
     assert 'data-syn' not in src and 'z-via' not in src, 'lista 1:1: bez synonimów'
     # klauzula słowo w słowo (z polską typografią – twarde spacje nie zmieniają brzmienia)
     for p in K['punkty']:

@@ -3,7 +3,9 @@
   <!-- gen:zabiegi-data -->   <script type="application/json" id="zabiegi-data"> z snippets/zabiegi-oc-beauty.json (wersja 2):
                              tablica w kolejności pliku – pozycje list nr 1, 2 i 3: {id, slug, nazwa, listy:["lista-1","lista-2"]}
                              (+ nazwa_pdf przy udokumentowanym wyjątku od brzmienia PDF – Q4, wyszukiwarka szuka też po nim),
-                             pozycje ankiety: {id, slug, nazwa, ankieta:"a"…"h"}
+                             pozycje ankiety: {id, slug, nazwa, ankieta:"a"…"h", aliasy:[…]} – nazwa = brzmienie Aneksu nr 5 pkt 2
+                             (Q5 a, 21.12.2026), aliasy = dawne brzmienia (nazwa_crm z CRM i dawne_nazwy sprzed Aneksu;
+                             zabiegi_model.aliasy_wyszukiwania) – wyszukiwarka znajduje pozycję także po nich
   <!-- gen:taryfa-data -->    <script type="application/json" id="taryfa-data"> = snippets/taryfa-oc-beauty.json bez pól $comment,
                              teksty_crm i opisów źródeł (zrodlo, limit_zrodlo – ścieżki kodu CRM)
                              (stawki, dopłata, ochrona prawna, rodzaje, osoby, pytania, powody, komunikaty)
@@ -17,7 +19,8 @@ Pola kalkulatora (krok 4 planu „OC beauty po Aneksie nr 5”, rozdz. 2) – ge
   <!-- gen:kalk-osoby -->     legenda (pytanie APK z CRM, decyzja Q10) i 3 pola radio name="osoby" (1-5, 6-8, 9+), bez zaznaczenia domyślnego
   <!-- gen:kalk-sumy -->      3 pola radio name="suma" (100000, 200000, 300000; etykiety „100 tys. zł” – Q9), druga linia kafelka span#kw-<suma>
                              (kwotę wpisuje skrypt), bez zaznaczenia domyślnego i bez plakietek (P9)
-  <!-- gen:kalk-ankieta -->   8 pól checkbox name="ankieta" (value = id g4-xx, litery a)–h), brzmienie Aneksu nr 5 z JSON)
+  <!-- gen:kalk-ankieta -->   8 pól checkbox name="ankieta" (value = id g4-xx, litery a)–h), brzmienie Aneksu nr 5 pkt 2 z JSON
+                             (Q5 a; do leadu idą id – serwer zamienia je na nazwa_crm, brzmienie ZABIEGI_ANKIETA w CRM)
   <!-- gen:kalk-ankieta-info --> zdanie o ankiecie i wymagane dokumenty – dosłownie z CRM (teksty_crm, uwaga K16, oc_taryfa.teksty_crm)
   <!-- gen:faq-ankieta-dokumenty --> te same dokumenty w FAQ strony głównej
   <!-- gen:faq-zasada-listy --> zasada jednej listy (D47) w FAQ „Jak sprawdzić, czy mój zabieg jest na liście programu?”
@@ -98,6 +101,8 @@ def zabiegi_block(J):
         item = {'id': z['id'], 'slug': z['slug'], 'nazwa': z['nazwa']}
         if lst == ['ankieta']:
             item['ankieta'] = z['pozycje'][0]['nr']
+            if zm.aliasy_wyszukiwania(z):  # Q5 a: dawne brzmienia (CRM, sprzed Aneksu) – wyszukiwarka znajduje pozycję także po nich
+                item['aliasy'] = zm.aliasy_wyszukiwania(z)
         else:
             assert set(lst) <= {'lista-1', 'lista-2', 'lista-3'}, (z['id'], lst)
             item['listy'] = lst

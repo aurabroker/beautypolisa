@@ -498,7 +498,7 @@ alter table outbox_emails
 -- gen:zabiegi-ids
 -- Wygenerowane skryptem narzedzia/makiety/gen_zabiegi_sql.py z snippets/zabiegi-oc-beauty.json – NIE EDYTOWAĆ RĘCZNIE.
 -- Wersja listy 2 (Aneks nr 5 z 06.11.2026 r.; lista nr 3 – Załącznik nr 3 bez zmian w aneksie): lista nr 1 – 49, lista nr 2 – 63 (wspólne 20),
--- lista nr 3 – 41, ankieta – 8; aktywne identyfikatory: 141 (w tym przywrócone z archiwum: 20), sha256 pliku b231eba2a91ebfad9bc30b9ff8da03a08fae807fe75276d5051c0207a8b5c9e1.
+-- lista nr 3 – 41, ankieta – 8; aktywne identyfikatory: 141 (w tym przywrócone z archiwum: 20), sha256 pliku 1977cdf62e707bbc95b5360d1094f512ddfc580bd4cf52467fec7d9fef67af18.
 -- Wycofane (usunięte z pliku – dozwolone tylko w ogłoszeniach, które już je mają; nazwy: zabiegi-oc-beauty-wycofane.json): 11 – g3-04, g3-07, g3-08, g3-09, g3-14, g3-18, g3-20, g3-24, g3-25, g3-27, g3-31.
 create or replace function public.zabiegi_ids(p_tylko_aktywne boolean default false)
 returns text[]

@@ -3,7 +3,7 @@
 //             #cena bez zmian, chip „<nazwa> lista nr 2” w „Wybranych zabiegach” (wybór nie zmienia składki – P2);
 //   „ozono” → „Ozonoterapia” z plakietką „Lista nr 3” (lista podologiczna – Q1, 18.11.2026); wybór: chip „Ozonoterapia lista nr 3”,
 //             bez zaznaczenia rodzaju, #cena bez zmian;
-//   „nici”  → podpowiedź poz. g) z plakietką „Ankieta, poz. g)”; wybór zaznacza „Wykonuję zabiegi wymagające ankiety ERGO Hestii”
+//   „nici”  → podpowiedź poz. g) „Nici PDO, PLLA i PLA/CL” (brzmienie Aneksu nr 5, Q5 a) z plakietką „Ankieta, poz. g)”; wybór zaznacza „Wykonuję zabiegi wymagające ankiety ERGO Hestii”
 //             i pozycję g) (g4-06), panel: „Składka do indywidualnej wyceny”;
 //   dialog klauzuli: 12 punktów, Esc zamyka i oddaje fokus przyciskowi „Pokaż treść klauzuli”.
 // Uruchom: node narzedzia/makiety/kontrola/oc/calc_search_check.js [ścieżka makieta-v3.html]   (kod wyjścia 1 przy błędzie)
@@ -42,7 +42,8 @@ const plik = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__di
     && (await p.locator('input[name="rodzaj"]:checked').count()) === 0 && (await p.textContent('#cena')) === cenaPrzed);
   await cb.fill('nici'); await p.waitForTimeout(200);
   const nici = nbsp(await p.locator('[role="option"]').allTextContents());
-  ma('„nici”: poz. g) w brzmieniu Aneksu nr 5', nici.some((o) => o.includes('Zabiegi z użyciem nici PDO, PLLA i PLA/CL') && o.includes('Ankieta, poz. g)')));
+  // Q5 a (21.12.2026): brzmienie z samego Aneksu nr 5 pkt 2 lit. g (dawniej – brzmienie z CRM „Zabiegi z użyciem nici PDO, PLLA i PLA/CL”)
+  ma('„nici”: poz. g) w brzmieniu Aneksu nr 5', nici.some((o) => o.startsWith('Nici PDO, PLLA i PLA/CL') && o.includes('Ankieta, poz. g)')));
   await p.click('#zab-opt-g4-06'); await p.waitForTimeout(600);
   const ank = await p.locator('#ankieta').isChecked(), g = await p.locator('#g4-06').isChecked();
   const cena = await p.textContent('#cena');

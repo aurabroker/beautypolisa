@@ -53,8 +53,10 @@ export const OcCalcInput = z.object({
   teamSize: LiczbaOsob.optional(),
   sumInsured: z.union([z.literal(100_000), z.literal(200_000), z.literal(300_000)]).optional(),
   legalProtection: z.boolean().default(false),
-  // Zabiegi wymagające ankiety ERGO Hestii (Aneks nr 5, poz. a–h): każda pozycja → cała składka do wyceny indywidualnej.
-  // Do CRM idą jako dosłowne nazwy z ZABIEGI_ANKIETA (mapa id ↔ litera ↔ nazwa: zabiegi-oc-beauty.json → pozycje[].nr).
+  // Zabiegi wymagające ankiety ERGO Hestii (Aneks nr 5, pkt 2 lit. a–h): każda pozycja → cała składka do wyceny indywidualnej.
+  // Do CRM idą jako dosłowne nazwy z ZABIEGI_ANKIETA: pole nazwa_crm (mapa id ↔ litera ↔ nazwa ↔ nazwa_crm: zabiegi-oc-beauty.json,
+  // pozycje[].nr), dopóki CRM nie zmieni ZABIEGI_ANKIETA na brzmienie Aneksu nr 5 (00, Q5 a; brief do-crm/2026-12-21-…);
+  // nazwa = brzmienie Aneksu nr 5 – tylko na stronach (CRM bez komunikatu pomija nazwy spoza swojej listy).
   surveyProcedureIds: z.array(z.enum(ANKIETA_IDS)).max(ANKIETA_IDS.length)
     .refine(bezPowtorzen, "Zabieg wybrany dwa razy").default([]),
   // Zabiegi z list nr 1–3 wybrane w wyszukiwarce kalkulatora – informacja dla doradcy, bez wpływu na składkę.

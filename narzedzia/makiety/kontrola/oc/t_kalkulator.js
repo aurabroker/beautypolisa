@@ -37,8 +37,12 @@ const Z = JSON.parse(fs.readFileSync(path.join(SN, 'zabiegi-oc-beauty.json'), 'u
 const NB = ' ';
 
 // --- dane pomocnicze z plików (nie z kodu strony) ---
-const ANKIETA_ID = {};  // dosłowna nazwa CRM (fixture) → id g4-xx (mapa a–h w zabiegi-oc-beauty.json, pozycje[].nr)
-for (const z of Z.zabiegi) for (const p of z.pozycje) if (p.lista === 'ankieta') ANKIETA_ID[z.nazwa] = z.id;
+// dosłowna nazwa CRM (fixture; pole nazwa_crm – Q5 a) → id g4-xx (mapa a–h w zabiegi-oc-beauty.json, pozycje[].nr);
+// na stronie pozycja ma brzmienie Aneksu nr 5 (pole nazwa) z literą – NAZWA_STRONY: id → „h) Toksyna botulinowa”
+const ANKIETA_ID = {}, NAZWA_STRONY = {};
+for (const z of Z.zabiegi) for (const p of z.pozycje) if (p.lista === 'ankieta') {
+  ANKIETA_ID[z.nazwa_crm || z.nazwa] = z.id; NAZWA_STRONY[z.id] = p.nr + ') ' + z.nazwa;
+}
 const KAT_RODZAJOW = new Map(F.kombinacje_rodzajow.map((x) => [[...x.rodzaje].sort().join(','), x.kategoria]));
 const NAZWA_KAT = Object.fromEntries(T.kategorie.map((k) => [k.klucz, k.nazwa]));
 const OSOBY_ID = { '1-5': '#o-1-5', '6-8': '#o-6-8', '9+': '#o-9-plus' };
@@ -305,7 +309,10 @@ async function poPrzycisku(b) {
   await p.check('#ankieta'); await p.check('#' + H[1]); await p.waitForTimeout(50);
   l = await lead();
   rowne('ankieta po przycisku: pole ankieta', l.pola.ankieta, H[1]);
-  rowne('ankieta po przycisku: zdanie', sp(l.wynik).startsWith('Wynik kalkulatora: składka do indywidualnej wyceny – ' + powodAnk + '.') && sp(l.wynik).includes(H[0]), true);
+  rowne('ankieta po przycisku: zdanie bez brzmienia CRM (nazwa_crm tylko w leadzie do CRM)', sp(l.wynik).includes(H[0]), false);
+  // Q5 a: zdanie #kontakt-wynik (tylko do wyświetlenia) – litera i brzmienie Aneksu nr 5, nie brzmienie CRM; do CRM idzie id (serwer → nazwa_crm)
+  rowne('ankieta po przycisku: zdanie z „h) Toksyna botulinowa” (Aneks nr 5)', [sp(l.wynik).startsWith('Wynik kalkulatora: składka do indywidualnej wyceny – ' + powodAnk + '.'),
+    sp(l.wynik).includes('Zabiegi wymagające ankiety: ' + NAZWA_STRONY[H[1]] + '.'), NAZWA_STRONY[H[1]]], [true, true, 'h) Toksyna botulinowa']);
   await p.uncheck('#ankieta'); await p.waitForTimeout(50);
   l = await lead();
   rowne('odznaczenie ankiety: pole ankieta puste, kwota wraca', [l.pola.ankieta, sp(l.wynik).endsWith(sp(zl(kwotaTaryfy(kat, 200000, '1-5', false))) + ' rocznie.')], ['', true]);

@@ -7,34 +7,58 @@
      pozycji listy w PDF (zabiegi_model.brzmienie_pdf: nazwa_pdf przy udokumentowanym wyjątku WYJATKI_PDF, np. Q4 „Metaterapia”
      → na stronach „Mezoterapia”; inaczej nazwa na liście) co do znaku i numeru; jedyny znak nieliterowy spoza ASCII to półpauza
      U+2013; sha256 PDF = snippets/dokumenty-produktowe.json;
-  3. PDF ankiety (brzmienie sprzed Aneksu nr 5): każda z 8 pozycji = pozycja a–h z JSON albo jej dawne brzmienie
-     (bez wielkości liter) – raport, które pozycje PDF ma w dawnym brzmieniu;
-  4. CRM (crmaura/src/lib/renewals/program.ts jako tekst): ZABIEGI_LISTA_1/2 = brzmienie PDF list (CRM = PDF, także „Metaterapia”),
-     ZABIEGI_ANKIETA = a–h (listy nr 3 CRM nie ma – tylko odnośnik do dokumentu),
-     ZABIEGI_ANKIETA_DAWNE = dawne_nazwy, ZABIEGI_ANKIETA_PODSTAWA = podstawa, ZABIEGI_LISTY (suma bez powtórzeń,
+  3. PDF ankiety (pusty wzór – AKTUALNY: zleceniodawca 21.12.2026 „w ankiecie nie zmieniło się nic, poza uszczegółowieniem opisów
+     procedur”, 00 Q5): pkt 2 wzoru wymienia te same 8 zabiegów co Aneks nr 5 pkt 2, w innym brzmieniu – jawna mapa pozycja wzoru ↔
+     litera Aneksu (ANKIETA_WZOR; różnica brzmienia to nie błąd), a dla kontroli mapy brzmienie pozycji wzoru = nazwa_crm albo
+     dawne brzmienie (dawne_nazwy) pozycji o tej literze (bez wielkości liter);
+  4. Aneks nr 5 (Q5, 21.12.2026; PDF poza repozytorium – podpis i pieczęć imienna pracownika ubezpieczyciela): wyciąg
+     snippets/aneks-5-wa50-003353-24-a.json – struktura (pkt 1–3, pkt 2 lit. a–h, data 06.11.2026, sha256), pozycje a–h z JSON =
+     pkt 2 lit. a–h 1:1 (zabiegi_model.waliduj_aneks; wyjątek WYJATKI_ANEKS – przecinek końca wyliczenia po „Toksyna botulinowa,”),
+     PDF o sha256 Aneksu nie leży w repozytorium; z --aneks ŚCIEŻKA także PDF: sha256 i liczba stron = wyciąg, każdy fragment wyciągu
+     w tekście PDF (pdftotext -raw, białe znaki złączone) w tej samej kolejności, pkt 2 z PDF = wyliczenie wyciągu; bez --aneks ta część
+     jest pominięta (z komunikatem), --wymagaj-aneksu zamienia pominięcie w błąd; test mutacyjny (MUTACJE_ANEKS) – każda mutacja
+     danych, wyciągu albo mapy wzoru ankiety musi dać błąd;
+  5. CRM (crmaura/src/lib/renewals/program.ts jako tekst): ZABIEGI_LISTA_1/2 = brzmienie PDF list (CRM = PDF, także „Metaterapia”),
+     ZABIEGI_ANKIETA = nazwa_crm pozycji a–h (brzmienie wysyłane w leadzie; listy nr 3 CRM nie ma – tylko odnośnik do dokumentu),
+     ZABIEGI_ANKIETA_DAWNE = dawne_nazwy → nazwa_crm, ZABIEGI_ANKIETA_PODSTAWA = podstawa, ZABIEGI_LISTY (suma bez powtórzeń,
      bez wielkości liter) = rekordy list nr 1 i 2. Bez repozytorium CRM ta część jest pominięta (z komunikatem);
      --wymagaj-crm zamienia pominięcie w błąd;
-  5. liczby z planu (OCZEKIWANE): 49 / 63 / 41 / 8, 20 wspólnych list nr 1 i 2, 141 aktywnych id, 11 wycofanych, 20 przywróconych
-     (mapa dawnych pozycji podologicznych → lista nr 3, PRZYWROCONE), 31 aliasów slugów (18 sprzed wersji 2, 12 przywróconych
-     pozycji, „metaterapia” – Q4), 10 przyciętych slugów, g2-14 z „Masaż Kobido” na liście nr 2, wyjątek Q4 (g2-42).
+  6. liczby z planu (OCZEKIWANE): 49 / 63 / 41 / 8, 20 wspólnych list nr 1 i 2, 141 aktywnych id, 11 wycofanych, 20 przywróconych
+     (mapa dawnych pozycji podologicznych → lista nr 3, PRZYWROCONE), 38 aliasów slugów (17 sprzed wersji 2, 12 przywróconych
+     pozycji, „metaterapia” – Q4, 8 slugów a–h w brzmieniu CRM – Q5), 9 przyciętych slugów, g2-14 z „Masaż Kobido” na liście nr 2,
+     wyjątek Q4 (g2-42), wyjątek Q5 (g4-02) i nazwa_crm przy wszystkich 8 pozycjach a–h.
      Przy nowym aneksie – zaktualizować razem z danymi.
 
-Uruchom: python3 -I narzedzia/makiety/check_zabiegi_pdf.py [--crm KATALOG] [--wymagaj-crm]   (kod 1 przy błędzie)
+Uruchom: python3 -I narzedzia/makiety/check_zabiegi_pdf.py [--crm KATALOG] [--wymagaj-crm] [--aneks ŚCIEŻKA] [--wymagaj-aneksu]
+(kod 1 przy błędzie)
 """
-import hashlib, json, pathlib, re, sys, unicodedata
+import copy, hashlib, json, pathlib, re, subprocess, sys, unicodedata
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # python3 -I nie dodaje katalogu skryptu
 import crm_tekst
 import zabiegi_model as zm
 
 DOKUMENTY = zm.SN / 'dokumenty-produktowe.json'
-# pusty formularz ankiety sprzed Aneksu nr 5 (do 15.11.2026: ankieta-oceny-ryzyka-grupa-4-wa50-003353-24-a.pdf – nazwa
-# zmieniona po D43 bez zmiany treści i sha256)
+# pusty formularz ankiety – wzór aktualny (zleceniodawca 21.12.2026, 00 Q5; nazwa pliku z 15.11.2026, kiedy wzór uznano za nieaktualny –
+# do zmiany przy wdrożeniu w Strefie Klienta, Q5 c; do 15.11.2026: ankieta-oceny-ryzyka-grupa-4-wa50-003353-24-a.pdf)
 PDF_ANKIETY = 'dokumenty/oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a-sprzed-aneksu-5.pdf'
+# pkt 2 wzoru ankiety: pozycja wzoru (kolejność w PDF) ↔ litera Aneksu nr 5 pkt 2 – ten sam zabieg, inne (krótsze albo węższe) brzmienie;
+# opisy procedur uszczegółowił Aneks nr 5 (zleceniodawca 21.12.2026). Mapa jawna – nie wynika z porównania nazw.
+ANKIETA_WZOR = [
+    ('zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal ultradźwiękowych o dużym natężeniu)', 'd'),
+    ('zabiegi z użyciem toksyny botulinowej', 'h'),
+    ('zabiegi z użyciem osocza bogatopłytkowego', 'c'),
+    ('zabiegi z użyciem urządzeń wykorzystujących technologię PLASMA', 'e'),
+    ('zabiegi z użyciem wypełniaczy na bazie kwasu hialuronowego', 'a'),
+    ('zabiegi z użyciem nici PDO', 'g'),
+    ('zabiegi lipolizy iniekcyjnej', 'b'),
+    ('zabiegi laserem ablacyjnym', 'f'),
+]
+SHA_HEX = re.compile(r'^[0-9a-f]{64}$')
 OCZEKIWANE = {
     'pozycje': {'lista-1': 49, 'lista-2': 63, 'lista-3': 41, 'ankieta': 8},
     'wspolne_1_2': 20, 'tylko_lista_1': 29, 'tylko_lista_2': 43, 'tylko_lista_3': 41, 'wspolne_3_z_1_2': 0,
-    'aktywne_id': 141, 'wycofane_id': 11, 'przywrocone_id': 20, 'aliasy_slugow': 31,
-    'przyciete_slugi': ['g1-34', 'g1-39', 'g2-34', 'g2-36', 'g3-32', 'g3-19', 'g3-17', 'g3-28', 'g3-44', 'g4-01'],
+    'aktywne_id': 141, 'wycofane_id': 11, 'przywrocone_id': 20, 'aliasy_slugow': 38,
+    'przyciete_slugi': ['g1-34', 'g1-39', 'g2-34', 'g2-36', 'g3-32', 'g3-19', 'g3-17', 'g3-28', 'g3-44'],
 }
 # Q1 (decyzja zleceniodawcy z 18.11.2026): dawne id pozycji podologicznych (wersja 1) wracają przy pozycji listy nr 3 o tej samej
 # treści (dopuszczalne doprecyzowanie w nawiasie, zapis „/” i kreski); id → nr pozycji na liście nr 3. Pozostałe g3-01…g3-31 – archiwum.
@@ -63,6 +87,120 @@ def porownaj(opis, jest, ma):
 
 def nieliterowe(nazwy):
     return sorted({'U+%04X' % ord(c) for n in nazwy for c in n if ord(c) > 127 and not c.isalpha()})
+
+
+def mapa_wzoru(J, pdf_ank, mapa):
+    """Pkt 2 wzoru ankiety ↔ litery Aneksu nr 5: pozycje wzoru = mapa (kolejność i brzmienie), litery a–h po jednej, a brzmienie pozycji
+    wzoru to nazwa_crm albo dawne brzmienie pozycji o tej literze (kontrola mapy; inne brzmienie niż w Aneksie nie jest błędem)."""
+    e = []
+    if [s for s, _ in mapa] != pdf_ank:
+        e.append('PDF ankiety: pkt 2 wzoru %s ≠ ANKIETA_WZOR %s' % (pdf_ank, [s for s, _ in mapa]))
+    if sorted(l for _, l in mapa) != list('abcdefgh'):
+        e.append('ANKIETA_WZOR: litery %s – oczekiwane a–h po jednej' % sorted(l for _, l in mapa))
+    lit = {a['litera']: a for a in zm.ankieta(J)}
+    for i, (s, l) in enumerate(mapa, 1):
+        a = lit.get(l)
+        znane = [a['nazwa_crm']] + a['dawne_nazwy'] if a else []
+        if s.lower() not in [n.lower() for n in znane]:
+            e.append('ANKIETA_WZOR poz. %d („%s”) → %s): brzmienie wzoru nie jest nazwa_crm ani dawnym brzmieniem tej pozycji (%s)'
+                     % (i, s, l, znane))
+    return e
+
+
+def waliduj_wyciag(A):
+    """Struktura wyciągu Aneksu nr 5 (snippets/aneks-5-wa50-003353-24-a.json)."""
+    e = []
+    pdf = A.get('pdf', {})
+    if not SHA_HEX.match(pdf.get('sha256', '')) or pdf.get('strony') != 1 or pdf.get('w_repozytorium') is not False:
+        e.append('wyciąg Aneksu: pole pdf (sha256 64 znaki hex, strony 1, w_repozytorium false)')
+    if [p.get('nr') for p in A.get('punkty', [])] != [1, 2, 3]:
+        e.append('wyciąg Aneksu: punkty ≠ 1, 2, 3')
+    if A.get('obowiazuje_od') != '2026-11-06' or A.get('miejsce_i_data') != 'Warszawa, dnia 06.11.2026 r.' or 'z dniem 06.11.2026 r.' not in A.get('wstep', ''):
+        e.append('wyciąg Aneksu: data 06.11.2026 (obowiazuje_od, miejsce_i_data, wstęp)')
+    if A.get('numer_programu') != 'WA50/003353/24/A':
+        e.append('wyciąg Aneksu: numer programu')
+    return e
+
+
+def fragmenty_wyciagu(A):
+    """Fragmenty wyciągu w kolejności dokumentu (tak jak w tekście PDF: „1. …”, „a. …”)."""
+    f = list(A['naglowek']) + [A['ubezpieczyciel'], A['wstep']]
+    for p in A['punkty']:
+        f.append('%d. %s' % (p['nr'], p['tekst']))
+        f += ['%s. %s' % (w['lit'], w['tekst']) for w in p.get('wyliczenie', [])]
+    return f + [A['zakonczenie'], A['miejsce_i_data'], A['stopka']]
+
+
+def aneks_pdf(A, sciezka):
+    """--aneks: PDF Aneksu nr 5 (poza repozytorium) = wyciąg – sha256, liczba stron, fragmenty w kolejności, pkt 2 lit. a–h."""
+    e = []
+    if not sciezka.is_file():
+        return ['--aneks: brak pliku %s' % sciezka]
+    if hashlib.sha256(sciezka.read_bytes()).hexdigest() != A['pdf']['sha256']:
+        e.append('Aneks nr 5 (PDF): sha256 ≠ wyciąg (inny plik albo nowa wersja Aneksu)')
+    info_pdf = subprocess.run(['pdfinfo', str(sciezka)], capture_output=True, text=True).stdout
+    m = re.search(r'^Pages:\s+(\d+)', info_pdf, re.M)
+    if not m or int(m.group(1)) != A['pdf']['strony']:
+        e.append('Aneks nr 5 (PDF): liczba stron ≠ wyciąg')
+    t = zm.pdf_tekst(sciezka)
+    n = re.sub(r'\s+', ' ', t.replace('\f', ' ')).strip()
+    poz = 0
+    for f in fragmenty_wyciagu(A):
+        i = n.find(f, poz)
+        if i < 0:
+            e.append('Aneks nr 5 (PDF): fragmentu wyciągu nie ma w tekście PDF (albo stoi w innej kolejności): „%s…”' % f[:70])
+        else:
+            poz = i + len(f)
+    pkt2 = [(a, b.strip()) for a, b in re.findall(r'^([a-z])\. (.+)$', t, re.M)]
+    if pkt2 != zm.aneks_pkt2(A):
+        e.append('Aneks nr 5 (PDF): pkt 2 lit. a–h z PDF %s ≠ wyciąg %s' % (pkt2, zm.aneks_pkt2(A)))
+    return e
+
+
+def _mut_dane(J, lit, f):
+    J = copy.deepcopy(J)
+    z = next(z for z in J['zabiegi'] if z['pozycje'][0] == {'lista': 'ankieta', 'nr': lit})
+    f(z)
+    return J
+
+
+def _mut_wyciag(A, f):
+    A = copy.deepcopy(A)
+    f(A)
+    return A
+
+
+def _pkt2(A):
+    return next(p for p in A['punkty'] if p['nr'] == 2)['wyliczenie']
+
+
+# Test mutacyjny (Q5): (opis, dane, wyciąg, mapa wzoru) – każda mutacja musi dać co najmniej jeden błąd.
+def MUTACJE_ANEKS(J, A):
+    zam = lambda a, b: _mut_wyciag(A, lambda x: _pkt2(x).__setitem__(slice(None), [dict(w, lit=b if w['lit'] == a else a if w['lit'] == b else w['lit']) for w in _pkt2(x)]))
+    return [
+        ('nazwa d) „Hifu” zamiast „HIFU”', _mut_dane(J, 'd', lambda z: z.__setitem__('nazwa', 'Hifu')), A, ANKIETA_WZOR),
+        ('nazwa e) dawnym brzmieniem CRM', _mut_dane(J, 'e', lambda z: z.__setitem__('nazwa', z['nazwa_crm'])), A, ANKIETA_WZOR),
+        ('nazwa h) z przecinkiem Aneksu', _mut_dane(J, 'h', lambda z: z.__setitem__('nazwa', 'Toksyna botulinowa,')), A, ANKIETA_WZOR),
+        ('nazwa g) bez „PLA/CL”', _mut_dane(J, 'g', lambda z: z.__setitem__('nazwa', 'Nici PDO, PLLA')), A, ANKIETA_WZOR),
+        ('wyciąg: lit. h bez przecinka', J, _mut_wyciag(A, lambda x: _pkt2(x)[7].__setitem__('tekst', 'Toksyna botulinowa')), ANKIETA_WZOR),
+        ('wyciąg: lit. c i d zamienione', J, zam('c', 'd'), ANKIETA_WZOR),
+        ('wyciąg: 7 pozycji pkt 2', J, _mut_wyciag(A, lambda x: _pkt2(x).pop()), ANKIETA_WZOR),
+        ('wyciąg: inna data', J, _mut_wyciag(A, lambda x: x.__setitem__('obowiazuje_od', '2026-11-07')), ANKIETA_WZOR),
+        ('wyciąg: PDF „w repozytorium”', J, _mut_wyciag(A, lambda x: x['pdf'].__setitem__('w_repozytorium', True)), ANKIETA_WZOR),
+        ('mapa wzoru: poz. 1 → c (zamiast d)', J, A, [('zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal '
+                                                     'ultradźwiękowych o dużym natężeniu)', 'c')] + ANKIETA_WZOR[1:]),
+        ('mapa wzoru: lasery → g', J, A, ANKIETA_WZOR[:7] + [('zabiegi laserem ablacyjnym', 'g')]),
+        ('nazwa_crm usunięta przy b)', _mut_dane(J, 'b', lambda z: z.pop('nazwa_crm')), A, ANKIETA_WZOR),
+    ]
+
+
+def test_mutacyjny(J, A, pdf_ank):
+    e = []
+    for opis, Jm, Am, mapa in MUTACJE_ANEKS(J, A):
+        bl = zm.waliduj(Jm) + zm.waliduj_aneks(Jm, Am) + waliduj_wyciag(Am) + mapa_wzoru(Jm, pdf_ank, mapa)
+        if not bl:
+            e.append('test mutacyjny Q5: mutacja „%s” nie dała błędu' % opis)
+    return e
 
 
 def main(argv):
@@ -105,51 +243,57 @@ def main(argv):
         info.append('%s: PDF %d pozycji – %s' % (k, len(poz), 'nagłówki, brzmienie, numery i sha256 zgodne' if len(bledy) == przed
                                                else 'różnice: %d (BŁĄD wyżej)' % (len(bledy) - przed)))
 
-    # 3. PDF ankiety (sprzed Aneksu nr 5)
+    # 3. PDF ankiety – wzór aktualny; pkt 2 ↔ litery Aneksu nr 5 (ANKIETA_WZOR)
     t = zm.pdf_tekst(zm.V3 / PDF_ANKIETY)
     m = re.search(r'zaznaczenie zabiegów.*?:\n(.*?)\nInny', t, re.S)
     pdf_ank = [s.strip() for s in m.group(1).split('\n') if s.strip()] if m else []
-    if len(pdf_ank) != 8:
-        bledy.append('PDF ankiety: %d pozycji zamiast 8' % len(pdf_ank))
-    dawne_w_pdf = []
-    mapa = {}
-    for a in zm.ankieta(J):
-        mapa[a['nazwa'].lower()] = (a['litera'], False)
-        for d in a['dawne_nazwy']:
-            mapa[d.lower()] = (a['litera'], True)
-    trafione = set()
-    for s in pdf_ank:
-        if s.lower() not in mapa:
-            bledy.append('PDF ankiety: pozycja „%s” bez odpowiednika a–h w JSON' % s)
-            continue
-        lit, dawna = mapa[s.lower()]
-        trafione.add(lit)
-        if dawna:
-            dawne_w_pdf.append(lit)
-    if trafione != set('abcdefgh'):
-        bledy.append('PDF ankiety: brak odpowiedników pozycji %s' % sorted(set('abcdefgh') - trafione))
-    info.append('PDF ankiety (sprzed Aneksu nr 5): 8 pozycji, w dawnym brzmieniu: %s' % ', '.join(sorted(dawne_w_pdf)))
+    bledy.extend(mapa_wzoru(J, pdf_ank, ANKIETA_WZOR))
+    info.append('PDF ankiety (wzór aktualny, 00 Q5): pkt 2 – %d pozycji, mapa pozycja wzoru ↔ litera Aneksu nr 5: %s'
+                % (len(pdf_ank), ', '.join('%d→%s)' % (i, l) for i, (_, l) in enumerate(ANKIETA_WZOR, 1))))
 
-    # 4. CRM
+    # 4. Aneks nr 5 – wyciąg (PDF poza repozytorium) i zgodność a–h
+    A = zm.wczytaj_aneks()
+    przed = len(bledy)
+    bledy.extend(waliduj_wyciag(A))
+    bledy.extend(zm.waliduj_aneks(J, A))
+    dom = sorted(str(p.relative_to(zm.REPO)) for p in zm.REPO.rglob('*.pdf')
+                 if '.git' not in p.parts and 'node_modules' not in p.parts and hashlib.sha256(p.read_bytes()).hexdigest() == A['pdf']['sha256'])
+    if dom:
+        bledy.append('PDF Aneksu nr 5 w repozytorium (dane osobowe – ma być poza repozytorium): %s' % dom)
+    info.append('Aneks nr 5: wyciąg %s – pozycje a–h = pkt 2 lit. a–h %s (wyjątek WYJATKI_ANEKS: %s)'
+                % (zm.ANEKS.name, 'zgodne' if len(bledy) == przed else 'RÓŻNICE (BŁĄD wyżej)', ', '.join(sorted(zm.WYJATKI_ANEKS))))
+    sciezka_aneksu = argv[argv.index('--aneks') + 1] if '--aneks' in argv and argv.index('--aneks') + 1 < len(argv) else None
+    if sciezka_aneksu:
+        przed = len(bledy)
+        bledy.extend(aneks_pdf(A, pathlib.Path(sciezka_aneksu)))
+        info.append('Aneks nr 5 (PDF): sha256, liczba stron, tekst i pkt 2 = wyciąg – %s'
+                    % ('zgodne' if len(bledy) == przed else 'RÓŻNICE (BŁĄD wyżej)'))
+    elif '--wymagaj-aneksu' in argv:
+        bledy.append('brak PDF Aneksu nr 5 (podaj --aneks ŚCIEŻKA)')
+    else:
+        info.append('Aneks nr 5 (PDF): pominięto porównanie wyciągu z PDF – PDF poza repozytorium (podaj --aneks ŚCIEŻKA)')
+    bledy.extend(test_mutacyjny(J, A, pdf_ank))
+
+    # 5. CRM
     crm = crm_tekst.katalog_crm(argv)
     if (crm / crm_tekst.PROGRAM).is_file():
         src = crm_tekst.czytaj(crm)
         porownaj('lista-1 ↔ CRM ZABIEGI_LISTA_1', nazwy_pdf['lista-1'], crm_tekst.ts_lista(src, 'ZABIEGI_LISTA_1'))
         porownaj('lista-2 ↔ CRM ZABIEGI_LISTA_2', nazwy_pdf['lista-2'], crm_tekst.ts_lista(src, 'ZABIEGI_LISTA_2'))
-        porownaj('ankieta ↔ CRM ZABIEGI_ANKIETA', nazwy_json['ankieta'], crm_tekst.ts_lista(src, 'ZABIEGI_ANKIETA'))
-        dawne = {d: a['nazwa'] for a in zm.ankieta(J) for d in a['dawne_nazwy']}
+        porownaj('ankieta (nazwa_crm) ↔ CRM ZABIEGI_ANKIETA', [a['nazwa_crm'] for a in zm.ankieta(J)], crm_tekst.ts_lista(src, 'ZABIEGI_ANKIETA'))
+        dawne = {d: a['nazwa_crm'] for a in zm.ankieta(J) for d in a['dawne_nazwy']}
         porownaj('dawne_nazwy ↔ CRM ZABIEGI_ANKIETA_DAWNE', dawne, crm_tekst.ts_slownik_napisow(src, 'ZABIEGI_ANKIETA_DAWNE'))
         porownaj('podstawa ↔ CRM ZABIEGI_ANKIETA_PODSTAWA', J['podstawa'], crm_tekst.ts_stala(src, 'ZABIEGI_ANKIETA_PODSTAWA'))
         unia = {n.lower() for k in ('ZABIEGI_LISTA_1', 'ZABIEGI_LISTA_2') for n in crm_tekst.ts_lista(src, k)}
         rek = sum(1 for z in J['zabiegi'] if {p['lista'] for p in z['pozycje']} & {'lista-1', 'lista-2'})
         porownaj('rekordy list nr 1 i 2 ↔ CRM ZABIEGI_LISTY (bez powtórzeń)', rek, len(unia))
-        info.append('CRM: listy nr 1 i 2, ankieta a–h, dawne brzmienia i podstawa zgodne (%s)' % crm_tekst.PROGRAM)
+        info.append('CRM: listy nr 1 i 2, ankieta a–h (nazwa_crm), dawne brzmienia i podstawa zgodne (%s)' % crm_tekst.PROGRAM)
     elif '--wymagaj-crm' in argv:
         bledy.append('brak repozytorium CRM: %s' % crm)
     else:
         info.append('CRM: pominięto – brak %s (podaj --crm KATALOG albo CRMAURA_DIR)' % (crm / crm_tekst.PROGRAM))
 
-    # 5. Liczby z planu
+    # 6. Liczby z planu
     pod = zm.podsumowanie(J, W)
     for k, v in OCZEKIWANE.items():
         if pod[k] != v:
@@ -165,6 +309,17 @@ def main(argv):
     else:
         info.append('Q4: jedyny wyjątek od brzmienia PDF – g2-42 „Mezoterapia” (w PDF listy nr 2 poz. 29 „Metaterapia”; porównanie z PDF '
                     'przez pozycje[].nazwa_pdf, zabiegi_model.WYJATKI_PDF)')
+    # Q5 a – jedyny wyjątek od brzmienia Aneksu: g4-02 (przecinek końca wyliczenia); brzmienie CRM przy wszystkich pozycjach a–h
+    ank = zm.ankieta(J)
+    if set(zm.WYJATKI_ANEKS) != {'g4-02'} or zm.WYJATKI_ANEKS['g4-02'][0] != 'Toksyna botulinowa,':
+        bledy.append('Q5: oczekiwany jedyny wyjątek WYJATKI_ANEKS – g4-02 „Toksyna botulinowa,” (przecinek końca wyliczenia)')
+    bez_crm = [a['litera'] for a in ank if a['nazwa_crm'] == a['nazwa']]
+    if bez_crm:
+        bledy.append('Q5: pozycje a–h bez nazwa_crm (brzmienie do CRM = brzmienie Aneksu): %s – CRM nie zmienił jeszcze ZABIEGI_ANKIETA '
+                     '(brief docs/koncepcja/do-crm/2026-12-21-Q5-zabiegi-ankiety-aneks-5.md); po zmianie w CRM zaktualizuj tę kontrolę' % bez_crm)
+    else:
+        info.append('Q5: pozycje a–h w brzmieniu Aneksu nr 5, do CRM – nazwa_crm (8 pozycji; jedyny wyjątek od brzmienia Aneksu – g4-02 bez '
+                    'końcowego przecinka, zabiegi_model.WYJATKI_ANEKS)')
     # Q1 – mapa przywróconych id (lista nr 3) = archiwum „przywrocone”; pozostałe dawne g3 – w archiwum wycofanych
     prz = {w['id']: (w['lista'], w['nr']) for w in W.get('przywrocone', [])}
     if prz != {i: ('lista-3', n) for i, n in PRZYWROCONE.items()}:

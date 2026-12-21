@@ -2,9 +2,11 @@
 //   * lista vs JSON: sekcje .zlista #lista-1, #lista-2, #podologia (lista nr 3 – Q1, 18.11.2026), #ankieta (pozycje: kolejność,
 //     numer/value, brzmienie, id = slug przy pierwszym wystąpieniu, <slug>-lista-2 przy drugim, odnośnik „także na liście nr …”);
 //     przypis „w PDF programu: »Metaterapia«” tylko przy „Mezoterapia” (Q4); bez oznaczeń pojęć w listach; id na stronie bez powtórzeń;
-//   * bez JS: cała lista widoczna (49 + 63 + 41 + 8), wyszukiwarka ukryta; każda dawna kotwica (#grupa-1…4, 31 dawnych slugów –
-//     także przywróconych pozycji podologicznych i „metaterapia”, 11 slugów pozycji z archiwum wycofanych → #podologia) przewija do
-//     widocznego elementu (odbiór pkt 4);
+//   * bez JS: cała lista widoczna (49 + 63 + 41 + 8), wyszukiwarka ukryta; każda dawna kotwica (#grupa-1…4, 38 dawnych slugów –
+//     także przywróconych pozycji podologicznych, „metaterapia” i 8 slugów a–h w brzmieniu CRM sprzed Q5 a, 11 slugów pozycji z archiwum
+//     wycofanych → #podologia) przewija do widocznego elementu (odbiór pkt 4);
+//   * Q5 a (21.12.2026): pozycje a–h w brzmieniu Aneksu nr 5 pkt 2 (= JSON nazwa), opis źródła sekcji (Aneks nr 5 z 06.11.2026, pkt 2
+//     lit. a–h); filtr znajduje je także po dawnym brzmieniu (data-aliasy: „laserami”, „zabiegi z uzyciem toksyny”);
 //   * z JS: filtr („klamra” – lista nr 3 poz. 16 i 27, „manicure” – 2 pozycje: lista nr 1 poz. 17 i lista nr 2 poz. 19, „kobido” – 2,
 //     MEZO = mezo, „metaterapia” – „Mezoterapia” (lista nr 2 poz. 29, brzmienie z PDF), brak wyników bez zdania o liście podologicznej),
 //     licznik i „Wyczyść”; kotwice sekcji, aliasy i pozycje – widoczne pod nagłówkiem, także przy zamkniętych <details> i aktywnym filtrze;
@@ -77,6 +79,14 @@ function LISTY_N() { return Z.listy.reduce((n, l) => n + (l.liczba_pozycji || 0)
       !(await p.textContent('#podologia')).replace(/\u00a0/g, ' ').includes('w dokumentach programu'));
     const q4 = dom.flatMap((d) => d.items).filter((x) => x.pdf);
     ma('Q4: jeden przypis „w PDF programu” – przy „Mezoterapia”', q4.length === 1 && q4[0].id === 'mezoterapia' && q4[0].nazwa === 'Mezoterapia', q4);
+    // Q5 a: sekcja #ankieta – litera i brzmienie z Aneksu nr 5 pkt 2 (wyciąg; przecinek końca wyliczenia po lit. h – bez niego), opis źródła
+    const ANEKS = JSON.parse(fs.readFileSync(SN + 'aneks-5-wa50-003353-24-a.json', 'utf8'));
+    const pkt2 = ANEKS.punkty.find((x) => x.nr === 2).wyliczenie.map((x) => x.lit + ') ' + x.tekst.replace(/,$/, ''));
+    const ank = dom.find((x) => x.id === 'ankieta');
+    ma('Q5 a: pozycje a–h = Aneks nr 5 pkt 2 (litera + brzmienie)', JSON.stringify(ank.items.map((x) => x.nr + ' ' + x.nazwa)) === JSON.stringify(pkt2),
+      ank.items.map((x) => x.nr + ' ' + x.nazwa));
+    const opisAnk = (await p.textContent('#ankieta .zlista-desc')).replace(/\u00a0/g, ' ');
+    ma('Q5 a: opis źródła sekcji #ankieta (Aneks nr 5 z 06.11.2026, pkt 2 lit. a–h)', opisAnk.startsWith('Lista zabiegów podlegających indywidualnej ocenie – Aneks nr 5 z 06.11.2026, pkt 2 lit. a–h.'), opisAnk);
     const dup = await p.evaluate(() => { const a = [...document.querySelectorAll('[id]')].map((e) => e.id); return a.filter((x, i) => a.indexOf(x) !== i); });
     ma('id bez powtórzeń', dup.length === 0, dup);
     const naglowki = await p.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((h) => h.checkVisibility()).map((h) => +h.tagName[1]));
@@ -111,7 +121,7 @@ function LISTY_N() { return Z.listy.reduce((n, l) => n + (l.liczba_pozycji || 0)
       if (ok !== 'ok') zle.push(alias + ': ' + ok);
     }
     ma(`bez JS ${w}: ${ALIASY_SEK.length + ALIASY_ZAB.length + ALIASY_WYC.length} dawnych kotwic prowadzi do widocznego elementu`, zle.length === 0, zle);
-    ma('dawne kotwice: 4 sekcje, 31 slugów, 11 wycofanych', ALIASY_SEK.length === 4 && ALIASY_ZAB.length === 31 && ALIASY_WYC.length === 11,
+    ma('dawne kotwice: 4 sekcje, 38 slugów, 11 wycofanych', ALIASY_SEK.length === 4 && ALIASY_ZAB.length === 38 && ALIASY_WYC.length === 11,
       [ALIASY_SEK.length, ALIASY_ZAB.length, ALIASY_WYC.length]);
     await ctx.close();
   }
@@ -143,6 +153,12 @@ function LISTY_N() { return Z.listy.reduce((n, l) => n + (l.liczba_pozycji || 0)
     ma(`filtr ${w}: wielkość liter`, m1.n > 0 && m1.n === m2.n, [m1.n, m2.n]);
     const nici = await wynik('nici pdo');
     ma(`filtr ${w}: „nici pdo” – poz. g)`, nici.poz.includes('ankieta/g)'), nici.poz);
+    // Q5 a: dawne brzmienia pozycji a–h (z CRM i sprzed Aneksu nr 5) – w data-aliasy, na stronie niewidoczne
+    for (const [fraza, poz] of [['laserami', 'ankieta/f)'], ['zabiegi z uzyciem toksyny', 'ankieta/h)'], ['technologii hifu', 'ankieta/d)'],
+      ['osocza', 'ankieta/c)'], ['toksyna', 'ankieta/h)']]) {
+      const r = await wynik(fraza);
+      ma(`filtr ${w}: „${fraza}” – ${poz} (Q5 a)`, JSON.stringify(r.poz) === JSON.stringify([poz]), r.poz);
+    }
     const x = await wynik('xyzzy');
     ma(`filtr ${w}: brak wyników`, x.n === 0 && x.brak.length > 0 && x.wyczysc, x);
     ma(`filtr ${w}: brak wyników bez zdania o liście podologicznej (Q1 rozstrzygnięte)`, !/podologi/i.test(x.brak) && (await p.locator('#z-brak a[href="#podologia"]').count()) === 0, x);

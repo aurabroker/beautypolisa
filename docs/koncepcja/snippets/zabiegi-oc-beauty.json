@@ -1,5 +1,5 @@
 {
- "$comment": "Listy zabiegów programu OC nr WA50/003353/24/A dla branży beauty – 1:1 ze źródłami: Załącznik nr 1 (49 pozycji) i Załącznik nr 2 (63 pozycje) w brzmieniu Aneksu nr 5 – PDF w design/v3/dokumenty/oc-beauty, takie same jak ZABIEGI_LISTA_1 i ZABIEGI_LISTA_2 w CRM; Załącznik nr 3 – lista zabiegów podologicznych (41 pozycji; Aneks nr 5 jej nie zmienił – decyzja zleceniodawcy z 18.11.2026, Q1), PDF w tym samym katalogu, w CRM tylko odnośnik do dokumentu; zabiegi wymagające ankiety – 8 pozycji a–h w brzmieniu Aneksu nr 5 według CRM (ZABIEGI_ANKIETA; dawne brzmienia – ZABIEGI_ANKIETA_DAWNE). Zabieg jest jednym rekordem, gdy ma na kilku listach to samo brzmienie bez rozróżniania wielkości liter (jak ZABIEGI_LISTY w CRM); pozycje[].nazwa tylko przy innej wielkości liter na danej liście; pozycje[].nazwa_pdf – brzmienie PDF przy udokumentowanym wyjątku (zabiegi_model.WYJATKI_PDF; Q4: „Metaterapia” w PDF listy nr 2 poz. 29 – na stronach „Mezoterapia” z przypisem). Kolejność i numery pozycji – z PDF; ankieta – litery a–h (jedyna mapa litera ↔ id ↔ nazwa). Składka nie zależy od zabiegów – taryfa: taryfa-oc-beauty.json. Pola id, slug i dawne_slugi są techniczne: id stałe (prefiks g1–g4 jest historyczny, nie oznacza listy; id wycofane wraca tylko przy pozycji o tej samej treści – mapa w zabiegi-oc-beauty-wycofane.json, przywrocone), dawne_slugi – kotwice sprzed wersji 2, przywróconych pozycji listy nr 3 i Q4. Zbudowane przez narzedzia/makiety/migruj_zabiegi_v2.py z wersji 1, PDF i CRM, lista nr 3 dodana 18.11.2026 z PDF Załącznika nr 3; walidacja: zabiegi_model.py, zgodność z PDF i CRM: check_zabiegi_pdf.py. Zakres i wyłączenia określają warunki ubezpieczenia programu.",
+ "$comment": "Listy zabiegów programu OC nr WA50/003353/24/A dla branży beauty – 1:1 ze źródłami: Załącznik nr 1 (49 pozycji) i Załącznik nr 2 (63 pozycje) w brzmieniu Aneksu nr 5 – PDF w design/v3/dokumenty/oc-beauty, takie same jak ZABIEGI_LISTA_1 i ZABIEGI_LISTA_2 w CRM; Załącznik nr 3 – lista zabiegów podologicznych (41 pozycji; Aneks nr 5 jej nie zmienił – decyzja zleceniodawcy z 18.11.2026, Q1), PDF w tym samym katalogu, w CRM tylko odnośnik do dokumentu; zabiegi wymagające ankiety – 8 pozycji a–h 1:1 z Aneksu nr 5 z 06.11.2026, pkt 2 lit. a–h („listę zabiegów podlegającą indywidualnej ocenie”; PDF od zleceniodawcy z 21.12.2026 poza repozytorium – wyciąg aneks-5-wa50-003353-24-a.json; decyzja zleceniodawcy z 21.12.2026, 00 Q5 a; przecinek po „Toksyna botulinowa,” – znak końca wyliczenia, na stronach bez niego: zabiegi_model.WYJATKI_ANEKS); nazwa_crm – brzmienie z CRM (ZABIEGI_ANKIETA), które portal wysyła w leadzie do CRM, dopóki CRM nie zmieni ZABIEGI_ANKIETA na brzmienie Aneksu (brief docs/koncepcja/do-crm/2026-12-21-Q5-zabiegi-ankiety-aneks-5.md), i alias wyszukiwania; dawne_nazwy – brzmienia sprzed Aneksu nr 5 (= klucze ZABIEGI_ANKIETA_DAWNE w CRM), też alias wyszukiwania. Zabieg jest jednym rekordem, gdy ma na kilku listach to samo brzmienie bez rozróżniania wielkości liter (jak ZABIEGI_LISTY w CRM); pozycje[].nazwa tylko przy innej wielkości liter na danej liście; pozycje[].nazwa_pdf – brzmienie PDF przy udokumentowanym wyjątku (zabiegi_model.WYJATKI_PDF; Q4: „Metaterapia” w PDF listy nr 2 poz. 29 – na stronach „Mezoterapia” z przypisem). Kolejność i numery pozycji – z PDF; ankieta – litery a–h z Aneksu nr 5 (jedyna mapa litera ↔ id ↔ nazwa ↔ nazwa_crm). Składka nie zależy od zabiegów – taryfa: taryfa-oc-beauty.json. Pola id, slug i dawne_slugi są techniczne: id stałe (prefiks g1–g4 jest historyczny, nie oznacza listy; id wycofane wraca tylko przy pozycji o tej samej treści – mapa w zabiegi-oc-beauty-wycofane.json, przywrocone), dawne_slugi – kotwice sprzed wersji 2, przywróconych pozycji listy nr 3, Q4 i pozycji a–h w brzmieniu CRM (do 21.12.2026, Q5 a). Zbudowane przez narzedzia/makiety/migruj_zabiegi_v2.py z wersji 1, PDF i CRM, lista nr 3 dodana 18.11.2026 z PDF Załącznika nr 3; walidacja: zabiegi_model.py, zgodność z PDF i CRM: check_zabiegi_pdf.py. Zakres i wyłączenia określają warunki ubezpieczenia programu.",
  "wersja": 2,
  "program": {
   "nazwa": "Program Ubezpieczenia Odpowiedzialności Cywilnej dla branży beauty",
@@ -48,7 +48,7 @@
   {
    "klucz": "ankieta",
    "nazwa": "Zabiegi wymagające ankiety ERGO Hestii",
-   "zrodlo": "brzmienie Aneksu nr 5 według CRM (ZABIEGI_ANKIETA)",
+   "zrodlo": "Aneks nr 5 z 06.11.2026 do Programu nr WA50/003353/24/A, pkt 2 lit. a–h – lista zabiegów podlegająca indywidualnej ocenie (wyciąg: aneks-5-wa50-003353-24-a.json; 00, Q5 a); do CRM – nazwa_crm (ZABIEGI_ANKIETA)",
    "liczba_pozycji": 8,
    "kotwica": "ankieta",
    "dawne_kotwice": [
@@ -1677,8 +1677,9 @@
   },
   {
    "id": "g4-05",
-   "slug": "zabiegi-z-uzyciem-wypelniaczy-na-bazie-kwasu-hialuronowego",
-   "nazwa": "Zabiegi z użyciem wypełniaczy na bazie kwasu hialuronowego",
+   "slug": "wypelniacze-na-bazie-kwasu-hialuronowego",
+   "nazwa": "Wypełniacze na bazie kwasu hialuronowego",
+   "nazwa_crm": "Zabiegi z użyciem wypełniaczy na bazie kwasu hialuronowego",
    "pozycje": [
     {
      "lista": "ankieta",
@@ -1686,13 +1687,15 @@
     }
    ],
    "dawne_slugi": [
-    "wypelniacze-kwas-hialuronowy"
+    "wypelniacze-kwas-hialuronowy",
+    "zabiegi-z-uzyciem-wypelniaczy-na-bazie-kwasu-hialuronowego"
    ]
   },
   {
    "id": "g4-07",
-   "slug": "zabiegi-lipolizy-iniekcyjnej",
-   "nazwa": "Zabiegi lipolizy iniekcyjnej",
+   "slug": "lipoliza-iniekcyjna",
+   "nazwa": "Lipoliza iniekcyjna",
+   "nazwa_crm": "Zabiegi lipolizy iniekcyjnej",
    "pozycje": [
     {
      "lista": "ankieta",
@@ -1700,13 +1703,14 @@
     }
    ],
    "dawne_slugi": [
-    "lipoliza-iniekcyjna"
+    "zabiegi-lipolizy-iniekcyjnej"
    ]
   },
   {
    "id": "g4-03",
-   "slug": "zabiegi-z-uzyciem-fibryny-osocza-bogatoplytkowego-i-wypelniaczy-autologicznych",
-   "nazwa": "Zabiegi z użyciem fibryny, osocza bogatopłytkowego i wypełniaczy autologicznych",
+   "slug": "fibryna-osocze-bogatoplytkowe-wypelniacze-autologiczne",
+   "nazwa": "Fibryna, osocze bogatopłytkowe, wypełniacze autologiczne",
+   "nazwa_crm": "Zabiegi z użyciem fibryny, osocza bogatopłytkowego i wypełniaczy autologicznych",
    "pozycje": [
     {
      "lista": "ankieta",
@@ -1714,7 +1718,8 @@
     }
    ],
    "dawne_slugi": [
-    "zabiegi-osoczem-bogatoplytkowym-prp"
+    "zabiegi-osoczem-bogatoplytkowym-prp",
+    "zabiegi-z-uzyciem-fibryny-osocza-bogatoplytkowego-i-wypelniaczy-autologicznych"
    ],
    "dawne_nazwy": [
     "Zabiegi z użyciem osocza bogatopłytkowego"
@@ -1722,8 +1727,9 @@
   },
   {
    "id": "g4-01",
-   "slug": "zabiegi-urzadzeniami-opartymi-na-technologii-hifu-skupiona-wiazka-fal",
-   "nazwa": "Zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal ultradźwiękowych o dużym natężeniu)",
+   "slug": "hifu",
+   "nazwa": "HIFU",
+   "nazwa_crm": "Zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal ultradźwiękowych o dużym natężeniu)",
    "pozycje": [
     {
      "lista": "ankieta",
@@ -1731,13 +1737,15 @@
     }
    ],
    "dawne_slugi": [
-    "zabiegi-technologia-hifu"
+    "zabiegi-technologia-hifu",
+    "zabiegi-urzadzeniami-opartymi-na-technologii-hifu-skupiona-wiazka-fal"
    ]
   },
   {
    "id": "g4-04",
-   "slug": "zabiegi-z-uzyciem-urzadzen-wykorzystujacych-technologie-plasma",
-   "nazwa": "Zabiegi z użyciem urządzeń wykorzystujących technologię PLASMA",
+   "slug": "plasma",
+   "nazwa": "Plasma",
+   "nazwa_crm": "Zabiegi z użyciem urządzeń wykorzystujących technologię PLASMA",
    "pozycje": [
     {
      "lista": "ankieta",
@@ -1745,13 +1753,15 @@
     }
    ],
    "dawne_slugi": [
-    "zabiegi-technologia-plasma"
+    "zabiegi-technologia-plasma",
+    "zabiegi-z-uzyciem-urzadzen-wykorzystujacych-technologie-plasma"
    ]
   },
   {
    "id": "g4-08",
-   "slug": "zabiegi-laserami-ablacyjnymi-i-frakcyjno-ablacyjnymi",
-   "nazwa": "Zabiegi laserami ablacyjnymi i frakcyjno-ablacyjnymi",
+   "slug": "lasery-ablacyjne-i-frakcyjno-ablacyjne",
+   "nazwa": "Lasery ablacyjne i frakcyjno-ablacyjne",
+   "nazwa_crm": "Zabiegi laserami ablacyjnymi i frakcyjno-ablacyjnymi",
    "pozycje": [
     {
      "lista": "ankieta",
@@ -1759,7 +1769,8 @@
     }
    ],
    "dawne_slugi": [
-    "zabiegi-laserem-ablacyjnym"
+    "zabiegi-laserem-ablacyjnym",
+    "zabiegi-laserami-ablacyjnymi-i-frakcyjno-ablacyjnymi"
    ],
    "dawne_nazwy": [
     "Zabiegi laserem ablacyjnym"
@@ -1767,8 +1778,9 @@
   },
   {
    "id": "g4-06",
-   "slug": "zabiegi-z-uzyciem-nici-pdo-plla-i-pla-cl",
-   "nazwa": "Zabiegi z użyciem nici PDO, PLLA i PLA/CL",
+   "slug": "nici-pdo-plla-i-pla-cl",
+   "nazwa": "Nici PDO, PLLA i PLA/CL",
+   "nazwa_crm": "Zabiegi z użyciem nici PDO, PLLA i PLA/CL",
    "pozycje": [
     {
      "lista": "ankieta",
@@ -1776,7 +1788,8 @@
     }
    ],
    "dawne_slugi": [
-    "zabiegi-z-uzyciem-nici-pdo"
+    "zabiegi-z-uzyciem-nici-pdo",
+    "zabiegi-z-uzyciem-nici-pdo-plla-i-pla-cl"
    ],
    "dawne_nazwy": [
     "Zabiegi z użyciem nici PDO"
@@ -1784,13 +1797,17 @@
   },
   {
    "id": "g4-02",
-   "slug": "zabiegi-z-uzyciem-toksyny-botulinowej",
-   "nazwa": "Zabiegi z użyciem toksyny botulinowej",
+   "slug": "toksyna-botulinowa",
+   "nazwa": "Toksyna botulinowa",
+   "nazwa_crm": "Zabiegi z użyciem toksyny botulinowej",
    "pozycje": [
     {
      "lista": "ankieta",
      "nr": "h"
     }
+   ],
+   "dawne_slugi": [
+    "zabiegi-z-uzyciem-toksyny-botulinowej"
    ]
   }
  ]

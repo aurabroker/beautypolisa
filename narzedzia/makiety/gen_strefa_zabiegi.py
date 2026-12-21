@@ -2,9 +2,11 @@
 """Generuje w strefa/dam-prace.html bloki zabiegów z snippets/zabiegi-oc-beauty.json (wersja 2: listy nr 1 i 2 – Aneks nr 5,
 lista nr 3 – podologia, Q1 z 18.11.2026) i archiwum snippets/zabiegi-oc-beauty-wycofane.json (bez ręcznego przepisywania):
   <!-- gen:zabiegi-data -->              <script type="application/json" id="zabiegi-data"> –
-                                         {"listy":[{klucz,nazwa,liczba}],"zabiegi":[{id,nazwa,listy[,nazwa_pdf]}],"wycofane":[{id,nazwa}]}
+                                         {"listy":[{klucz,nazwa,liczba}],"zabiegi":[{id,nazwa,listy[,nazwa_pdf][,aliasy]}],"wycofane":[{id,nazwa}]}
                                          (zabiegi – kolejność pierwszego wystąpienia: lista nr 1, 2, 3, ankieta a–h; nazwa_pdf –
-                                         brzmienie PDF przy wyjątku Q4, wyszukiwarka okna szuka też po nim; wycofane – tylko do
+                                         brzmienie PDF przy wyjątku Q4, wyszukiwarka okna szuka też po nim; aliasy – pozycje a–h:
+                                         dawne brzmienia (nazwa_crm z CRM, dawne_nazwy sprzed Aneksu nr 5; Q5 a – na stronie brzmienie
+                                         Aneksu nr 5 pkt 2), wyszukiwarka okna szuka też po nich; wycofane – tylko do
                                          wyświetlania nazw w ogłoszeniach, które już je mają; id przywrócone na listę nr 3 są aktywne)
   <!-- gen:zabiegi-checkboxy:KLUCZ [checked="g1-01 g2-13"] -->
                                          statyczne checkboxy (name="zabieg", value=id) w <details> per lista – lista nr 1,
@@ -72,11 +74,13 @@ def load():
 
 
 def wiersz_zabiegu(z):
-    """{id, nazwa, listy} (+ nazwa_pdf przy wyjątku Q4 – zabiegi_model.WYJATKI_PDF)."""
+    """{id, nazwa, listy} (+ nazwa_pdf przy wyjątku Q4 – zabiegi_model.WYJATKI_PDF; + aliasy przy pozycjach a–h – Q5 a)."""
     r = {'id': z['id'], 'nazwa': z['nazwa'], 'listy': [p['lista'] for p in z['pozycje']]}
     pdf = [p['nazwa_pdf'] for p in z['pozycje'] if 'nazwa_pdf' in p]
     if pdf:
         r['nazwa_pdf'] = pdf[0]
+    if zm.aliasy_wyszukiwania(z):
+        r['aliasy'] = zm.aliasy_wyszukiwania(z)
     return r
 
 

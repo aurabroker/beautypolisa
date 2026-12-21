@@ -7,7 +7,8 @@
 //     niżej wprost, niezależnie od oc-skladka.js) = fixture = OcSkladka.kategoria; odstepstwo_D45 dokładnie w 9 połączeniach,
 //     w których CRM (kategoriaZRodzajow) daje taryfę kosmetologiczną; grupy T.regula_kategorii – każdy rodzaj w jednej grupie;
 //   * 36 kwot taryfy (3 kategorie × 3 sumy × 1–5/6–8 osób × ochrona prawna);
-//   * spójność fixture z danymi: nazwy zabiegów z ankiety = pozycje a–h w zabiegi-oc-beauty.json, zabiegi z wyszukiwarki
+//   * spójność fixture z danymi: nazwy zabiegów z ankiety = brzmienie do CRM (nazwa_crm = ZABIEGI_ANKIETA) pozycji a–h
+//     w zabiegi-oc-beauty.json – na stronach nazwa = brzmienie Aneksu nr 5 pkt 2 (00, Q5 a), zabiegi z wyszukiwarki
 //     (E1–E4) na wskazanych listach, stałe taryfy-oc-beauty.json użyte przez funkcję;
 //   * D47 (zasada jednej listy, 18.11.2026): listyWymagane i podpowiedzList – trycholog (zabieg trychologiczny + mezoterapia igłowa
 //     → lista nr 2; + „Diagnoza skóry głowy i USG włosa” → obie listy, taryfa pełna), warianty (bez rodzaju, zgodny, obie listy,
@@ -38,12 +39,16 @@ function rowne(opis, jest, ma) {
   if (JSON.stringify(jest) !== JSON.stringify(ma)) bledy.push(`${opis}: jest ${JSON.stringify(jest)}, ma być ${JSON.stringify(ma)}`);
 }
 
-// --- mapa a–h z zabiegi-oc-beauty.json (jedno miejsce: pozycje listy „ankieta”) ---
+// --- mapa a–h z zabiegi-oc-beauty.json (jedno miejsce: pozycje listy „ankieta”); nazwa_crm – brzmienie do CRM (Q5 a) ---
 const ankieta = Z.zabiegi
-  .flatMap((z) => z.pozycje.filter((p) => p.lista === 'ankieta').map((p) => ({ litera: p.nr, id: z.id, nazwa: z.nazwa })))
+  .flatMap((z) => z.pozycje.filter((p) => p.lista === 'ankieta')
+    .map((p) => ({ litera: p.nr, id: z.id, nazwa: z.nazwa, nazwa_crm: z.nazwa_crm || z.nazwa })))
   .sort((a, b) => a.litera.localeCompare(b.litera));
 rowne('ankieta: litery a–h', ankieta.map((a) => a.litera).join(''), 'abcdefgh');
-const nazwyAnkiety = new Set(ankieta.map((a) => a.nazwa));
+// Q5 a: na stronach brzmienie Aneksu nr 5 (np. „HIFU”), w fixture (lead do CRM) – brzmienie ZABIEGI_ANKIETA (nazwa_crm)
+rowne('ankieta: d) = „HIFU” (Aneks nr 5), do CRM – dawne brzmienie', [ankieta[3].nazwa, ankieta[3].nazwa_crm],
+  ['HIFU', 'Zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal ultradźwiękowych o dużym natężeniu)']);
+const nazwyAnkiety = new Set(ankieta.map((a) => a.nazwa_crm));
 const naListach = (id) => {
   const z = Z.zabiegi.find((x) => x.id === id);
   return z ? z.pozycje.map((p) => p.lista) : null;
@@ -82,7 +87,7 @@ rowne('regula_kategorii: każdy rodzaj w dokładnie jednej grupie', [...R.lista_
 let crm = 0, portal = 0, odstepstwa = [];
 for (const p of F.przypadki) {
   p.tylko_portal ? portal++ : crm++;
-  for (const n of p.zabiegi_ankieta) if (!nazwyAnkiety.has(n)) bledy.push(`${p.id}: „${n}” nie jest pozycją a–h w zabiegi-oc-beauty.json`);
+  for (const n of p.zabiegi_ankieta) if (!nazwyAnkiety.has(n)) bledy.push(`${p.id}: „${n}” nie jest brzmieniem do CRM (nazwa_crm) pozycji a–h w zabiegi-oc-beauty.json`);
   if (p.ankieta_zaznaczona !== (p.zabiegi_ankieta.length > 0) && !p.oczekiwane.komunikat_ankiety) {
     bledy.push(`${p.id}: ankieta_zaznaczona bez pozycji a–h wymaga oczekiwane.komunikat_ankiety`);
   }
@@ -138,7 +143,7 @@ for (const p of F.przypadki) {
     if (sz.wybrano) {
       rowne(`${p.id} wybrany zabieg – listy`, naListach(sz.wybrano), sz.listy);
       const zAnk = ankieta.find((a) => a.id === sz.wybrano);
-      if (zAnk) rowne(`${p.id} zabieg z ankiety w zabiegi_ankieta`, p.zabiegi_ankieta.includes(zAnk.nazwa), true);
+      if (zAnk) rowne(`${p.id} zabieg z ankiety w zabiegi_ankieta (nazwa_crm)`, p.zabiegi_ankieta.includes(zAnk.nazwa_crm), true);
       else {
         const bez = O.skladkaOc({ rodzaje: p.rodzaje, osoby: p.osoby, suma: p.suma, ochronaPrawna: p.ochrona_prawna, zabiegiAnkieta: [] }, T);
         rowne(`${p.id} wybór z listy nie zmienia składki`, w.kwota, bez.kwota);
@@ -237,7 +242,7 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
 {
   // brak zabiegów (także same pozycje ankiety) → brak tekstu
   rowne('D47: brak zabiegów → stan brak, bez tekstu', [P([], ['kosmetyczny']).stan, P([], ['kosmetyczny']).tekst], ['brak', '']);
-  rowne('D47: tylko pozycja ankiety (bez list) → stan brak', O.listyWymagane([zab('Zabiegi z użyciem toksyny botulinowej')], T).stan, 'brak');
+  rowne('D47: tylko pozycja ankiety (bez list) → stan brak', O.listyWymagane([zab('Toksyna botulinowa')], T).stan, 'brak');
   rowne('D47: ankieta bez zabiegów z list → bez tekstu', P([], [], ['g4-02']).tekst, '');
   // trycholog: zabieg trychologiczny + mezoterapia igłowa → lista nr 2
   rowne('D47 trycholog: zabieg trychologiczny + mezoterapia igłowa → lista nr 2', O.listyWymagane([ZT, MI], T),

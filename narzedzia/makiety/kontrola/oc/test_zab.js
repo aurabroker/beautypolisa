@@ -52,6 +52,18 @@ const bledy = [];
     await p.keyboard.press('Escape'); ma('drugi Esc czyści pole', (await p.locator('#zab-q').inputValue()) === '');
     await p.keyboard.type('zabiegi z uzyciem nici');
     ma('bez polskich znaków → poz. g)', (await p.locator('#zab-lista [role=option]').allTextContents()).some((o) => o.replace(/\u00a0/g, ' ').includes('nici PDO, PLLA i PLA/CL')));
+    // Q5 a (21.12.2026): pozycje a–h w brzmieniu Aneksu nr 5; dawne brzmienie (z CRM, sprzed Aneksu) znajduje pozycję i jest pokazane w nawiasie
+    const dawne = (await p.locator('#zab-lista [role=option]').allTextContents()).map((o) => o.replace(/\u00a0/g, ' '));
+    ma('dawne brzmienie „Zabiegi z użyciem nici…” → g) „Nici PDO, PLLA i PLA/CL” z dopiskiem', dawne.some((o) =>
+      o.startsWith('Nici PDO, PLLA i PLA/CL (dawne brzmienie: »Zabiegi z użyciem nici PDO, PLLA i PLA/CL«)') && o.endsWith('Ankieta, poz. g)')));
+    for (const [fraza, ocz, dop] of [['toksyna', 'Toksyna botulinowa', 'Ankieta, poz. h)'], ['hifu', 'HIFU', 'Ankieta, poz. d)'],
+      ['zabiegi laserami', 'Lasery ablacyjne i frakcyjno-ablacyjne (dawne brzmienie: »Zabiegi laserami ablacyjnymi i frakcyjno-ablacyjnymi«)', 'Ankieta, poz. f)'],
+      ['laserem ablacyjnym', 'Lasery ablacyjne i frakcyjno-ablacyjne (dawne brzmienie: »Zabiegi laserem ablacyjnym«)', 'Ankieta, poz. f)'],
+      ['technologie plasma', 'Plasma (dawne brzmienie: »Zabiegi z użyciem urządzeń wykorzystujących technologię PLASMA«)', 'Ankieta, poz. e)']]) {
+      await p.locator('#zab-q').fill(''); await p.keyboard.type(fraza);
+      const op = (await p.locator('#zab-lista [role=option]').allTextContents()).map((o) => o.replace(/\u00a0/g, ' '));
+      ma(`Q5: „${fraza}” → ${ocz} (podpowiedzi: ${op.slice(0, 3).join(' | ')})`, op.some((o) => o === ocz + ', ' + dop));
+    }
     // „ł” bez polskiego znaku: „wlosow” → pozycje z „włosów” (norm: ł → l, znaki łączące \u0300–\u036f usunięte)
     await p.locator('#zab-q').fill(''); await p.keyboard.type('laminowanie wlosow');
     ma('„laminowanie wlosow” → Laminowanie włosów', (await p.locator('#zab-lista [role=option]').allTextContents()).some((o) => o.replace(/\u00a0/g, ' ').startsWith('Laminowanie włosów')));

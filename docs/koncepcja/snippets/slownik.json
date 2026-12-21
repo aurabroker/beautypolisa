@@ -173,7 +173,7 @@
         },
         {
           "typ": "koncepcja",
-          "opis": "snippets/zabiegi-oc-beauty.json – zabiegi wymagające ankiety a–h w brzmieniu Aneksu nr 5 (00, D43)"
+          "opis": "snippets/zabiegi-oc-beauty.json – zabiegi wymagające ankiety a–h w brzmieniu Aneksu nr 5, pkt 2 (00, D43, Q5)"
         }
       ]
     },
@@ -3558,7 +3558,7 @@
       ],
       "kategoria": "podstawy",
       "definicja": "Składka ustalana osobno dla Twojej sytuacji, bo stała taryfa jej nie przewiduje. Liczy się ją po zebraniu dodatkowych informacji, np. z ankiety, a o warunkach decyduje ubezpieczyciel.",
-      "przyklad": "Zabiegi wymagające ankiety ERGO Hestii (np. „Zabiegi z użyciem toksyny botulinowej”) oraz gabinety, w których zabiegi wykonuje więcej niż 8 osób, mają w OC dla branży beauty wycenę indywidualną.",
+      "przyklad": "Zabiegi wymagające ankiety ERGO Hestii (np. „Toksyna botulinowa”) oraz gabinety, w których zabiegi wykonuje więcej niż 8 osób, mają w OC dla branży beauty wycenę indywidualną.",
       "gdzie": [
         {
           "strona": "oc-beauty.html#ankieta",

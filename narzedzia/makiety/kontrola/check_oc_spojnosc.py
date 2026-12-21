@@ -33,7 +33,8 @@ C. Dane i liczby (źródło: zabiegi-oc-beauty.json, taryfa-oc-beauty.json):
    enumy = klucze CRM z taryfy, sumy, powody wyceny indywidualnej, pola opcjonalne przy wycenie indywidualnej (K10);
    schema.sql i strefa-klienta.sql – klucze w CHECK i wartości domyślne = taryfa, opis migracji (K17); dokument 02 – bloki
    kodu z lead-schema.ts i schema.sql identyczne z plikami; 00 – decyzja D43 (z oznaczeniem zmiany przez D45), decyzja D45
-   (reguła kategorii, odstępstwo od kategoriaZRodzajow w CRM) i pytania Q1–Q13 (Q3 rozstrzygnięte; Q1 i Q4 – 18.11.2026); teksty publikowane
+   (reguła kategorii, odstępstwo od kategoriaZRodzajow w CRM) i pytania Q1–Q14 (Q3 rozstrzygnięte; Q1 i Q4 – 18.11.2026; Q5 – 21.12.2026:
+   Aneks nr 5 – wyciąg, nazwa_crm, WYJATKI_ANEKS; Q14 – wariant bez działalności gospodarczej, czeka na taryfę); teksty publikowane
    (llms.txt, schema-faq-oc-beauty.json, slownik.json, makieta-v3, oc-beauty, slownik.html, design-preview) – bez opisów
    reguły kategorii sprzed D45 (STARE_OPISY_D45), a każda para „rodzaj z listy nr 1 + rodzaj z listy nr 2” (kosmetyczny, fryzjerski,
    masaż × kosmetologiczny, tatuaż; „z”, „razem z”, „i”, „oraz”, „+”, w dowolnej kolejności) zawsze z taryfą z oc_taryfa.kategoria() –
@@ -59,6 +60,7 @@ Uruchomienie: python3 -I narzedzia/makiety/kontrola/check_oc_spojnosc.py [--snip
 import html
 import json
 import pathlib
+from html import unescape as html_unescape
 import re
 import sys
 
@@ -676,6 +678,49 @@ def profession_bez_dla_kogo(ts):
     return sorted(set(DLA_KOGO) - prof)
 
 
+# ------------------------------------------------------------------ G. pozycje a–h w brzmieniu Aneksu nr 5 (Q5 a, 21.12.2026)
+NAZWY_CRM_ANKIETY = [z['nazwa_crm'] for z in Z['zabiegi'] if 'nazwa_crm' in z]
+
+
+def tekst_widoczny(t):
+    """Tekst widoczny strony / pliku: bez komentarzy, skryptów (dane #zabiegi-data, JS), stylów i znaczników z atrybutami
+    (data-aliasy); twarda spacja = spacja."""
+    t = re.sub(r'<!--.*?-->', ' ', t, flags=re.S)
+    t = re.sub(r'<(script|style)\b.*?</\1>', ' ', t, flags=re.S | re.I)
+    return re.sub(r'\s+', ' ', norm(html_unescape(re.sub(r'<[^>]+>', ' ', t))))
+
+
+def sprawdz_brzmienia_crm(teksty):
+    """[(nazwa, tekst)] → błędy: dawne brzmienie pozycji a–h z CRM (nazwa_crm) w tekście publikowanym – na stronach tylko brzmienie
+    Aneksu nr 5 (pole nazwa); nazwa_crm wolno tylko w danych (aliasy wyszukiwania, data-aliasy) i w leadzie do CRM."""
+    out = []
+    for nazwa, t in teksty:
+        w = tekst_widoczny(t) if nazwa.endswith('.html') else re.sub(r'\s+', ' ', norm(t))
+        for n in NAZWY_CRM_ANKIETY:
+            if n.lower() in w.lower():
+                out.append('%s: dawne brzmienie pozycji a–h z CRM „%s” w tekście publikowanym – na stronach brzmienie Aneksu nr 5 (Q5 a)'
+                           % (nazwa, n))
+    return out
+
+
+def brzmienia_aneksu():
+    """Q5 a: teksty publikowane bez brzmień CRM pozycji a–h; test mutacyjny (brzmienie CRM w tekście strony i w llms.txt – błąd)."""
+    if len(NAZWY_CRM_ANKIETY) not in (0, 8):
+        blad('zabiegi-oc-beauty.json: nazwa_crm przy %d pozycjach a–h (wszystkie albo żadna – Q5 a)' % len(NAZWY_CRM_ANKIETY))
+    teksty = [(n, t) for n, t in TEKSTY_PUBLIKOWANE() if n != 'slownik.json'] + [('slownik.json', czytaj(SN / 'slownik.json'))]
+    for b in sprawdz_brzmienia_crm(teksty):
+        blad(b)
+    if NAZWY_CRM_ANKIETY:
+        mut = [('mutacja.html', '<p>Wykonujesz „%s”?</p><script type="application/json">{"aliasy":["%s"]}</script>'
+                % (NAZWY_CRM_ANKIETY[3].replace(' ', '&nbsp;', 1), NAZWY_CRM_ANKIETY[3])),
+               ('mutacja.txt', 'm.in. %s' % NAZWY_CRM_ANKIETY[7])]
+        if len(sprawdz_brzmienia_crm(mut)) != 2:
+            blad('test mutacyjny Q5 a: brzmienie CRM w tekście publikowanym nie dało błędu')
+        bez = [('mutacja.html', '<li data-aliasy="%s">HIFU</li><!-- %s -->' % (NAZWY_CRM_ANKIETY[3], NAZWY_CRM_ANKIETY[3]))]
+        if sprawdz_brzmienia_crm(bez):
+            blad('test mutacyjny Q5 a: brzmienie CRM w atrybucie data-aliasy albo komentarzu potraktowane jak tekst publikowany')
+
+
 def dane():
     l1, l2, l3, an = LISTY['lista-1'], LISTY['lista-2'], LISTY['lista-3'], LISTY['ankieta']
     for k in ('lista-1', 'lista-2', 'lista-3', 'ankieta'):
@@ -895,6 +940,17 @@ def dane():
         m = re.search(r'^\| %s \|.*$' % q, d00, re.M)
         if not m or 'rozstrzygnięte 18.11.2026' not in m.group(0).lower() or not all(x in m.group(0) for x in slowa):
             blad('00: %s nie jest oznaczone jako rozstrzygnięte 18.11.2026 (z %s)' % (q, ', '.join(slowa)))
+    # Q5 (Aneks nr 5 od zleceniodawcy, decyzje a–c z 21.12.2026) i Q14 (Aneks nr 5 pkt 3 – wariant bez działalności, czeka na taryfę)
+    m = re.search(r'^\| Q5 \|.*$', d00, re.M)
+    if not m or 'rozstrzygnięte 21.12.2026' not in m.group(0).lower() or not all(
+            x in m.group(0) for x in ('aneks-5-wa50-003353-24-a.json', 'nazwa_crm', 'WYJATKI_ANEKS', 'Q14', 'Strefie Klienta')):
+        blad('00: Q5 nie jest oznaczone jako rozstrzygnięte 21.12.2026 (wyciąg Aneksu, nazwa_crm, WYJATKI_ANEKS, Q14, ankieta w Strefie Klienta)')
+    m = re.search(r'^\| Q14 \|.*$', d00, re.M)
+    if not m or 'czeka na taryfę' not in m.group(0) or 'pkt 3' not in m.group(0):
+        blad('00: brak pytania Q14 (Aneks nr 5 pkt 3 – wariant bez działalności gospodarczej, decyzja czeka na taryfę)')
+    m43 = re.search(r'^\| D43 \|.*$', d00, re.M)
+    if m43 and ('Q5 a' not in m43.group(0) or 'nazwa_crm' not in m43.group(0)):
+        blad('00: D43 lit. b bez zmiany z 21.12.2026 (Q5 a – brzmienie a–h z Aneksu nr 5, nazwa_crm do CRM)')
     m43 = re.search(r'^\| D43 \|.*$', d00, re.M)
     if m43 and ('Załącznik nr 3' not in m43.group(0) or 'błędn' not in m43.group(0)):
         blad('00: D43 lit. c bez poprawki z 18.11.2026 (lista nr 3 obowiązuje; błędne założenie z 15.11.2026 zaznaczone)')
@@ -915,6 +971,7 @@ def main():
                 blad('brak archiwum snippets/%s' % f)
         dane()
         zasada_jednej_listy()
+        brzmienia_aneksu()
     if not tylko_snip:
         for f in DOKUMENTY:
             sprawdz_dokument(K / f, f)

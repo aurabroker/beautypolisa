@@ -1,0 +1,77 @@
+{
+ "$comment": "Wyciąg treści Aneksu nr 5 do Programu nr WA50/003353/24/A – wierny, 1:1 z warstwy tekstowej PDF przekazanego przez zleceniodawcę 21.12.2026 (pdftotext -raw; wiersze złamane w PDF sklejone spacją, pisownia, interpunkcja i wielkość liter bez zmian), bez bloku podpisu i pieczęci ubezpieczyciela. PDF NIE jest w repozytorium: na stronie są podpis i pieczęć imienna pracownika ubezpieczyciela (dane osobowe), a metadane PDF podają nazwisko autora – repozytorium jest publiczne. Źródło identyfikuje pole pdf (sha256, rozmiar, liczba stron, data utworzenia z metadanych). Kto używa: narzedzia/makiety/check_zabiegi_pdf.py – pkt 2 lit. a–h = pozycje listy „ankieta” w zabiegi-oc-beauty.json (pole nazwa; wyjątek przecinka – zabiegi_model.WYJATKI_ANEKS), z --aneks ŚCIEŻKA także wyciąg = tekst PDF i sha256; zabiegi_model.py (ta sama zgodność); gen_oc_beauty.py (data i punkt Aneksu w opisie źródła sekcji #ankieta). Decyzje: 00, Q5 (rozstrzygnięte 21.12.2026: brzmienie a–h na stronach 1:1 z pkt 2), Q14 (pkt 3 – wariant bez działalności gospodarczej, czeka na taryfę), D43 lit. b. Opis dokumentu: snippets/dokumenty-produktowe.json → poza_repozytorium, 13-przeniesienie-formularzy/dokumenty-produktowe.md §2 i §3.5.",
+ "dokument": "Aneks nr 5 do Programu nr WA50/003353/24/A",
+ "numer_programu": "WA50/003353/24/A",
+ "obowiazuje_od": "2026-11-06",
+ "miejsce_i_data": "Warszawa, dnia 06.11.2026 r.",
+ "pdf": {
+  "nazwa_pliku_od_zleceniodawcy": "ANEKS_NR_5_PROGRAMU.pdf",
+  "przekazano": "2026-12-21",
+  "sha256": "c8f4776df230ebb6b238e715d7d763cf46557eefa73aaa4fb6fd0d53f91f21b7",
+  "rozmiar_bajty": 426862,
+  "strony": 1,
+  "pdf_utworzono": "Fri Nov  6 07:46:42 2026 UTC",
+  "w_repozytorium": false,
+  "uwagi": "PDF nie jest w repozytorium – na stronie są podpis i pieczęć imienna pracownika ubezpieczyciela (dane osobowe), a repozytorium jest publiczne. Tych danych (ani autora z metadanych PDF) nie przepisano do żadnego pliku. Podpis i pieczęć są obrazem – warstwa tekstowa PDF ich nie zawiera. Kopię PDF przechowuje zleceniodawca; zgodność z wyciągiem sprawdza check_zabiegi_pdf.py --aneks ŚCIEŻKA."
+ },
+ "naglowek": [
+  "ANEKS NR 5",
+  "DO PROGRAMU NR WA50/003353/24/A",
+  "dla gabinetów kosmetycznych, kosmetologicznych, fryzjerskich, podologicznych",
+  "użytkowników Platformy Beauty Razem"
+ ],
+ "ubezpieczyciel": "Ubezpieczyciel: Sopockie Towarzystwo Ubezpieczeń Ergo Hestia Spółka Akcyjna z siedzibą w Sopocie, przy ul. Hestii 1, 81-731 Sopot, wpisane do rejestru przedsiębiorców Krajowego Rejestru Sądowego, prowadzonego przez Sąd Rejonowy Gdańsk-Północ w Gdańsku, VIII Wydział Gospodarczy Krajowego Rejestru Sądowego, pod numerem KRS 0000024812; NIP 585-000-16-90, o kapitale zakładowym 196.580.900,- zł, który został opłacony w całości.",
+ "wstep": "Z zachowaniem pozostałych niezmienionych niniejszym Aneksem nr 5, postanowień Programu nr WA50/003353/24/A dla gabinetów kosmetycznych, kosmetologicznych, fryzjerskich, podologicznych - użytkowników Platformy Beauty Razem, strony uzgadniają, że z dniem 06.11.2026 r.:",
+ "punkty": [
+  {
+   "nr": 1,
+   "tekst": "Aktualizuje się listę zabiegową nr 1 oraz nr 2,"
+  },
+  {
+   "nr": 2,
+   "tekst": "Aktualizuje się listę zabiegów podlegającą indywidualnej ocenie na:",
+   "wyliczenie": [
+    {
+     "lit": "a",
+     "tekst": "Wypełniacze na bazie kwasu hialuronowego"
+    },
+    {
+     "lit": "b",
+     "tekst": "Lipoliza iniekcyjna"
+    },
+    {
+     "lit": "c",
+     "tekst": "Fibryna, osocze bogatopłytkowe, wypełniacze autologiczne"
+    },
+    {
+     "lit": "d",
+     "tekst": "HIFU"
+    },
+    {
+     "lit": "e",
+     "tekst": "Plasma"
+    },
+    {
+     "lit": "f",
+     "tekst": "Lasery ablacyjne i frakcyjno-ablacyjne"
+    },
+    {
+     "lit": "g",
+     "tekst": "Nici PDO, PLLA i PLA/CL"
+    },
+    {
+     "lit": "h",
+     "tekst": "Toksyna botulinowa,"
+    }
+   ],
+   "adnotacja": "Przecinek po „Toksyna botulinowa,” (lit. h) to znak końca wyliczenia – po nim zaczyna się pkt 3 (tak jak przecinek na końcu pkt 1). Na stronach portalu pozycja h) jest bez przecinka – udokumentowany wyjątek zabiegi_model.WYJATKI_ANEKS (decyzja zleceniodawcy z 21.12.2026, 00 Q5 a; ten sam wzór co Q4)."
+  },
+  {
+   "nr": 3,
+   "tekst": "Rozszerza się wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej o listę zabiegów dla kosmetyczek/kosmetologów nr 2."
+  }
+ ],
+ "zakonczenie": "Niniejszy Aneks nr 5 zostaje włączony do Programu nr WA50/003353/24/A dla gabinetów kosmetycznych, kosmetologicznych, fryzjerskich, podologicznych - użytkowników Platformy Beauty Razem i stanowi jej integralną część.",
+ "stopka": "Sopockie Towarzystwo Ubezpieczeń ERGO Hestia SA, 81-731 Sopot, ul. Hestii 1, KRS 0000024812 (Sąd Rejonowy Gdańsk-Północ w Gdańsku, VIII Wydział Gospodarczy KRS), NIP: 585-000-16-90. Kapitał zakładowy, opłacony w całości: 196.580.900 zł. Spółka posiada status dużego przedsiębiorcy w rozumieniu ustawy z dnia 8 marca 2013r. o przeciwdziałaniu nadmiernym opóźnieniom w transakcjach handlowych.",
+ "pominiete": "blok podpisu: słowo „Ubezpieczyciel” nad podpisem, podpis i pieczęć imienna pracownika ubezpieczyciela (obraz) – dane osobowe, poza repozytorium"
+}

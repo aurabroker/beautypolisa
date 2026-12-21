@@ -15,11 +15,20 @@ Model (plan „OC beauty po Aneksie nr 5”, 1.1–1.4; lista nr 3 – decyzja z
                 (archiwum: przywrocone), nowa pozycja dostaje nowe id;
   * slug      – transliteracja nazwy, najwyżej 80 znaków (przycięcie na granicy słowa); drugie wystąpienie na stronie
                 ma kotwicę <slug>-<klucz listy>; dawne_slugi – kotwice-aliasy (sprzed wersji 2, przywróconych pozycji, Q4);
-  * dawne_nazwy – tylko w ankiecie: brzmienia sprzed Aneksu nr 5 (= klucze ZABIEGI_ANKIETA_DAWNE w CRM);
+  * ankieta  – nazwa = brzmienie Aneksu nr 5 z 06.11.2026, pkt 2 lit. a–h (decyzja zleceniodawcy z 21.12.2026, 00 Q5 a; wyciąg
+                snippets/aneks-5-wa50-003353-24-a.json – PDF poza repozytorium, dane osobowe); wyjątek: WYJATKI_ANEKS (przecinek końca
+                wyliczenia po „Toksyna botulinowa,” – na stronach bez niego);
+  * nazwa_crm – tylko w ankiecie: brzmienie pozycji w CRM (ZABIEGI_ANKIETA) – portal wysyła je w leadzie do CRM (CRM bez komunikatu
+                pomija nazwy spoza swojej listy), dopóki CRM nie zmieni ZABIEGI_ANKIETA na brzmienie Aneksu (brief
+                docs/koncepcja/do-crm/2026-12-21-Q5-zabiegi-ankiety-aneks-5.md); wyszukiwarki znajdują pozycję także po nim; wszystkie
+                pozycje ankiety mają nazwa_crm albo żadna (CRM zmienia listę naraz) – po zmianie w CRM pole znika, a dotychczasowe
+                brzmienia przechodzą do dawne_nazwy (= ZABIEGI_ANKIETA_DAWNE);
+  * dawne_nazwy – tylko w ankiecie: brzmienia sprzed Aneksu nr 5 (= klucze ZABIEGI_ANKIETA_DAWNE w CRM); alias wyszukiwania;
   * wycofane  – archiwum: id, slug i nazwa pozycji usuniętych z listy (wyświetlanie w starych ogłoszeniach, aliasy kotwic);
   * przywrocone – archiwum: id, dawny slug i dawna nazwa pozycji, które wróciły na listę (mapa dawna pozycja → pozycja listy).
 
-Uruchom: python3 -I narzedzia/makiety/zabiegi_model.py   – walidacja obu plików i podsumowanie (kod 1 przy błędzie).
+Uruchom: python3 -I narzedzia/makiety/zabiegi_model.py   – walidacja obu plików, zgodność a–h z wyciągiem Aneksu nr 5 (waliduj_aneks)
+         i podsumowanie (kod 1 przy błędzie).
 """
 import json, pathlib, re, subprocess, sys
 
@@ -28,6 +37,7 @@ SN = REPO / 'docs/koncepcja/snippets'
 V3 = REPO / 'docs/koncepcja/design/v3'
 ZAB = SN / 'zabiegi-oc-beauty.json'
 WYC = SN / 'zabiegi-oc-beauty-wycofane.json'
+ANEKS = SN / 'aneks-5-wa50-003353-24-a.json'   # wyciąg treści Aneksu nr 5 (PDF poza repozytorium – dane osobowe; 00, Q5)
 
 ID = re.compile(r'^g[1-4]-\d{2}$')
 SLUG = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
@@ -39,13 +49,21 @@ KOTWICE_STRONY = {'zabiegi', 'taryfa', 'ochrona-prawna', 'faq'}
 KOTWICA_WYCOFANYCH = 'podologia'
 
 POLA_LISTY = {'klucz', 'numer', 'zalacznik', 'nazwa', 'zrodlo', 'liczba_pozycji', 'kotwica', 'dawne_kotwice', 'dokument', 'numeracja'}
-POLA_ZABIEGU = {'id', 'slug', 'nazwa', 'pozycje', 'dawne_slugi', 'dawne_nazwy'}
+POLA_ZABIEGU = {'id', 'slug', 'nazwa', 'nazwa_crm', 'pozycje', 'dawne_slugi', 'dawne_nazwy'}
 POLA_WYCOFANEGO = {'id', 'slug', 'nazwa', 'wersja_listy', 'wycofano_w_wersji', 'powod'}
 POLA_PRZYWROCONEGO = {'id', 'slug', 'nazwa', 'lista', 'nr', 'przywrocono', 'zmiana'}
 # Udokumentowane wyjątki od brzmienia 1:1 z PDF: id → powód (pozycje[].nazwa_pdf = brzmienie PDF, nazwa = brzmienie na stronach).
 WYJATKI_PDF = {
     'g2-42': 'Q4 (decyzja zleceniodawcy z 18.11.2026, wariant B): w PDF listy nr 2 poz. 29 „Metaterapia” – oczywista literówka; '
              'na stronach „Mezoterapia” z przypisem „w PDF programu: »Metaterapia«”, dawny slug metaterapia – alias kotwicy',
+}
+
+# Udokumentowane wyjątki od brzmienia 1:1 z Aneksu nr 5 (pkt 2 lit. a–h): id → (brzmienie w Aneksie, powód); nazwa = brzmienie na
+# stronach. Dozwolona tylko różnica końcowego przecinka (znak końca wyliczenia) – waliduj_aneks().
+WYJATKI_ANEKS = {
+    'g4-02': ('Toksyna botulinowa,',
+              'Q5 a (decyzja zleceniodawcy z 21.12.2026): przecinek po „Toksyna botulinowa,” w Aneksie nr 5 pkt 2 lit. h to znak końca '
+              'wyliczenia (po nim zaczyna się pkt 3) – na stronach pozycja h) bez niego; ten sam wzór co Q4 (WYJATKI_PDF)'),
 }
 
 _TR = str.maketrans('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ', 'acelnoszzACELNOSZZ')
@@ -65,6 +83,10 @@ def wczytaj(sciezka=ZAB):
 
 
 def wczytaj_wycofane(sciezka=WYC):
+    return json.loads(pathlib.Path(sciezka).read_text(encoding='utf-8'))
+
+
+def wczytaj_aneks(sciezka=ANEKS):
     return json.loads(pathlib.Path(sciezka).read_text(encoding='utf-8'))
 
 
@@ -110,16 +132,69 @@ def pozycje_listy(J, klucz):
     return sorted(out, key=lambda x: _klucz_nr(x[0]))
 
 
+def nazwa_crm(z):
+    """Brzmienie pozycji ankiety wysyłane do CRM (ZABIEGI_ANKIETA): nazwa_crm do czasu zmiany listy w CRM, potem nazwa."""
+    return z.get('nazwa_crm', z['nazwa'])
+
+
+def aliasy_wyszukiwania(z):
+    """Inne brzmienia pozycji ankiety, po których wyszukiwarki ją znajdują: nazwa_crm (dotychczasowe brzmienie z CRM)
+    i dawne_nazwy (sprzed Aneksu nr 5) – bez powtórzeń, bez nazwy; lista pusta dla pozycji list nr 1–3."""
+    out = []
+    for n in ([z['nazwa_crm']] if 'nazwa_crm' in z else []) + z.get('dawne_nazwy', []):
+        if n != z['nazwa'] and n not in out:
+            out.append(n)
+    return out
+
+
 def ankieta(J):
-    """Jedna mapa a–h: [{litera, id, nazwa, slug, dawne_nazwy}] w kolejności liter."""
-    return [{'litera': nr, 'id': z['id'], 'nazwa': n, 'slug': z['slug'], 'dawne_nazwy': z.get('dawne_nazwy', [])}
+    """Jedna mapa a–h: [{litera, id, nazwa, nazwa_crm, slug, dawne_nazwy}] w kolejności liter."""
+    return [{'litera': nr, 'id': z['id'], 'nazwa': n, 'nazwa_crm': nazwa_crm(z), 'slug': z['slug'],
+             'dawne_nazwy': z.get('dawne_nazwy', [])}
             for nr, n, z in pozycje_listy(J, 'ankieta')]
+
+
+def brzmienie_aneksu(J):
+    """Pozycje ankiety tak jak w Aneksie nr 5 pkt 2: [(litera, brzmienie)] – nazwa, a przy WYJATKI_ANEKS brzmienie z Aneksu."""
+    return [(nr, WYJATKI_ANEKS[z['id']][0] if z['id'] in WYJATKI_ANEKS else n) for nr, n, z in pozycje_listy(J, 'ankieta')]
+
+
+def aneks_pkt2(A):
+    """Wyciąg Aneksu nr 5 → [(litera, brzmienie)] z pkt 2 (lista zabiegów podlegająca indywidualnej ocenie)."""
+    pk = [p for p in A.get('punkty', []) if p.get('nr') == 2]
+    return [(w['lit'], w['tekst']) for w in pk[0].get('wyliczenie', [])] if pk else []
+
+
+def waliduj_aneks(J, A):
+    """Pozycje a–h z JSON = Aneks nr 5 pkt 2 lit. a–h 1:1 (wyjątek: WYJATKI_ANEKS – tylko końcowy przecinek). Lista błędów."""
+    e = []
+    rek = {z['id']: z for z in J.get('zabiegi', [])}
+    for i, (an, powod) in WYJATKI_ANEKS.items():
+        z = rek.get(i)
+        if not z or [p['lista'] for p in z['pozycje']] != ['ankieta']:
+            e.append('WYJATKI_ANEKS %s: id nie jest pozycją ankiety' % i)
+        elif not (an != z['nazwa'] and an.rstrip(',') == z['nazwa']):
+            e.append('WYJATKI_ANEKS %s: dozwolona tylko różnica końcowego przecinka (Aneks %r, nazwa %r)' % (i, an, z['nazwa']))
+        if not powod:
+            e.append('WYJATKI_ANEKS %s: brak powodu' % i)
+    jest, ma = brzmienie_aneksu(J), aneks_pkt2(A)
+    if [l for l, _ in ma] != list(LITERY[:len(ma)]):
+        e.append('wyciąg Aneksu: litery pkt 2 ≠ a, b, c…: %s' % [l for l, _ in ma])
+    for i in range(max(len(jest), len(ma))):
+        a = jest[i] if i < len(jest) else None
+        b = ma[i] if i < len(ma) else None
+        if a != b:
+            e.append('ankieta ↔ Aneks nr 5 pkt 2, poz. %d: JSON %r ≠ Aneks %r' % (i + 1, a, b))
+    if A.get('obowiazuje_od') != '2026-11-06' or J.get('podstawa') != 'Aneks nr 5 z 06.11.2026 r.':
+        e.append('data Aneksu: wyciąg %r, podstawa w JSON %r (oczekiwane 2026-11-06 / „Aneks nr 5 z 06.11.2026 r.”)'
+                 % (A.get('obowiazuje_od'), J.get('podstawa')))
+    return e
 
 
 def wyjatki_fraz(J, W=None):
     """Napisy wyłączone z kontroli zakazanych fraz (oc_frazy.sprawdz): brzmienie pozycji list (1:1 z PDF – tekst dokumentu programu,
     nie portalu; np. lista nr 3 poz. 31 „…zabiegi u osób z grup ryzyka”), dawne brzmienia ankiety i nazwy z archiwum."""
-    out = [n for z in J['zabiegi'] for n in z.get('dawne_nazwy', [])]
+    out = [n for z in J['zabiegi'] for n in z.get('dawne_nazwy', []) + ([z['nazwa_crm']] if 'nazwa_crm' in z else [])]
     out += [n for z in J['zabiegi'] for p in z['pozycje'] for n in (nazwa_pozycji(z, p), nazwa_w_pdf(z, p))]
     if W:
         out += [w['nazwa'] for k in ('wycofane', 'przywrocone') for w in W.get(k, [])]
@@ -240,8 +315,17 @@ def waliduj(J, W=None, pliki=True):
                 e.append('%s: pozycje nie w kolejności list' % zid)
             if 'nazwa' in kolej[0]:
                 e.append('%s: nazwa rekordu ≠ brzmienie pierwszego wystąpienia' % zid)
-        if 'dawne_nazwy' in z and listy_z != ['ankieta']:
-            e.append('%s: dawne_nazwy tylko w ankiecie' % zid)
+        for pole in ('dawne_nazwy', 'nazwa_crm'):
+            if pole in z and listy_z != ['ankieta']:
+                e.append('%s: %s tylko w ankiecie' % (zid, pole))
+        if 'nazwa_crm' in z:
+            nc = z['nazwa_crm']
+            if not isinstance(nc, str) or not nc or nc != nc.strip() or '  ' in nc:
+                e.append('%s: nazwa_crm pusta albo ze zbędnymi spacjami' % zid)
+            elif nc == n:
+                e.append('%s: nazwa_crm równa nazwie – pole zbędne' % zid)
+            elif nc in z.get('dawne_nazwy', []):
+                e.append('%s: nazwa_crm powtórzona w dawne_nazwy' % zid)
         for pole in ('dawne_slugi', 'dawne_nazwy'):
             if pole in z and (not z[pole] or not all(isinstance(x, str) and x for x in z[pole])):
                 e.append('%s: %s – pusta lista albo zły typ' % (zid, pole))
@@ -251,6 +335,14 @@ def waliduj(J, W=None, pliki=True):
 
     if len(set(ids)) != len(ids):
         e.append('powtórzone id: %s' % sorted({i for i in ids if ids.count(i) > 1}))
+    # nazwa_crm (Q5 a): wszystkie pozycje ankiety albo żadna (CRM zmienia ZABIEGI_ANKIETA naraz); brzmienia CRM bez powtórzeń
+    ank = [z for z in J.get('zabiegi', []) if [p.get('lista') for p in z.get('pozycje', [])] == ['ankieta']]
+    z_crm = [z for z in ank if 'nazwa_crm' in z]
+    if z_crm and len(z_crm) != len(ank):
+        e.append('nazwa_crm: tylko w części pozycji ankiety (%s) – wszystkie albo żadna' % sorted(z['id'] for z in z_crm))
+    crm = [nazwa_crm(z) for z in ank if 'nazwa' in z]
+    if len({c.lower() for c in crm}) != len(crm):
+        e.append('nazwa_crm: powtórzone brzmienie do CRM')
     wyj = {z['id'] for z in J.get('zabiegi', []) for p in z.get('pozycje', []) if 'nazwa_pdf' in p}
     if wyj != set(WYJATKI_PDF):
         e.append('wyjątki od brzmienia PDF: pozycje z nazwa_pdf %s ≠ WYJATKI_PDF %s' % (sorted(wyj), sorted(WYJATKI_PDF)))
@@ -351,6 +443,10 @@ def main():
     J = wczytaj()
     W = wczytaj_wycofane() if WYC.is_file() else None
     e = waliduj(J, W)
+    if ANEKS.is_file():   # pozycje a–h = Aneks nr 5 pkt 2 (Q5 a); pełna kontrola wyciągu i PDF – check_zabiegi_pdf.py
+        e += waliduj_aneks(J, wczytaj_aneks())
+    else:
+        e.append('brak wyciągu Aneksu nr 5: %s' % ANEKS)
     print('\n'.join('BŁĄD: ' + x for x in e) or 'OK')
     if not e:
         print(json.dumps(podsumowanie(J, W), ensure_ascii=False))

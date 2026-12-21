@@ -1767,14 +1767,14 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                   <legend class="sr-only">Zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– pozycje a–h w&nbsp;brzmieniu Aneksu nr&nbsp;5</legend>
 <!-- gen:kalk-ankieta -->
                   <ul class="ankieta-lista">
-                    <li><label class="check-row"><input type="checkbox" id="g4-05" name="ankieta" value="g4-05"> <span><span class="ankieta-lit">a)</span> Zabiegi z&nbsp;użyciem wypełniaczy na bazie kwasu hialuronowego</span></label></li>
-                    <li><label class="check-row"><input type="checkbox" id="g4-07" name="ankieta" value="g4-07"> <span><span class="ankieta-lit">b)</span> Zabiegi lipolizy iniekcyjnej</span></label></li>
-                    <li><label class="check-row"><input type="checkbox" id="g4-03" name="ankieta" value="g4-03"> <span><span class="ankieta-lit">c)</span> Zabiegi z&nbsp;użyciem fibryny, osocza bogatopłytkowego i&nbsp;wypełniaczy autologicznych</span></label></li>
-                    <li><label class="check-row"><input type="checkbox" id="g4-01" name="ankieta" value="g4-01"> <span><span class="ankieta-lit">d)</span> Zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal ultradźwiękowych o&nbsp;dużym natężeniu)</span></label></li>
-                    <li><label class="check-row"><input type="checkbox" id="g4-04" name="ankieta" value="g4-04"> <span><span class="ankieta-lit">e)</span> Zabiegi z&nbsp;użyciem urządzeń wykorzystujących technologię PLASMA</span></label></li>
-                    <li><label class="check-row"><input type="checkbox" id="g4-08" name="ankieta" value="g4-08"> <span><span class="ankieta-lit">f)</span> Zabiegi laserami ablacyjnymi i&nbsp;frakcyjno-ablacyjnymi</span></label></li>
-                    <li><label class="check-row"><input type="checkbox" id="g4-06" name="ankieta" value="g4-06"> <span><span class="ankieta-lit">g)</span> Zabiegi z&nbsp;użyciem nici PDO, PLLA i&nbsp;PLA/CL</span></label></li>
-                    <li><label class="check-row"><input type="checkbox" id="g4-02" name="ankieta" value="g4-02"> <span><span class="ankieta-lit">h)</span> Zabiegi z&nbsp;użyciem toksyny botulinowej</span></label></li>
+                    <li><label class="check-row"><input type="checkbox" id="g4-05" name="ankieta" value="g4-05"> <span><span class="ankieta-lit">a)</span> Wypełniacze na bazie kwasu hialuronowego</span></label></li>
+                    <li><label class="check-row"><input type="checkbox" id="g4-07" name="ankieta" value="g4-07"> <span><span class="ankieta-lit">b)</span> Lipoliza iniekcyjna</span></label></li>
+                    <li><label class="check-row"><input type="checkbox" id="g4-03" name="ankieta" value="g4-03"> <span><span class="ankieta-lit">c)</span> Fibryna, osocze bogatopłytkowe, wypełniacze autologiczne</span></label></li>
+                    <li><label class="check-row"><input type="checkbox" id="g4-01" name="ankieta" value="g4-01"> <span><span class="ankieta-lit">d)</span> HIFU</span></label></li>
+                    <li><label class="check-row"><input type="checkbox" id="g4-04" name="ankieta" value="g4-04"> <span><span class="ankieta-lit">e)</span> Plasma</span></label></li>
+                    <li><label class="check-row"><input type="checkbox" id="g4-08" name="ankieta" value="g4-08"> <span><span class="ankieta-lit">f)</span> Lasery ablacyjne i&nbsp;frakcyjno-ablacyjne</span></label></li>
+                    <li><label class="check-row"><input type="checkbox" id="g4-06" name="ankieta" value="g4-06"> <span><span class="ankieta-lit">g)</span> Nici PDO, PLLA i&nbsp;PLA/CL</span></label></li>
+                    <li><label class="check-row"><input type="checkbox" id="g4-02" name="ankieta" value="g4-02"> <span><span class="ankieta-lit">h)</span> Toksyna botulinowa</span></label></li>
                   </ul>
 <!-- /gen:kalk-ankieta -->
                 </fieldset>
@@ -2193,8 +2193,9 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
           <label class="check-row consent"><input type="checkbox" id="l-zgoda-tel" name="marketingPhone" value="1"><span>Zgadzam się na kontakt telefoniczny Aura&nbsp;Expert sp.&nbsp;z&nbsp;o.o. w&nbsp;celach marketingowych na podany numer. Zgodę mogę wycofać w&nbsp;każdej chwili.</span></label>
           <!-- kontekst kalkulatora OC: wypełniany po „Poproś o polisę” albo „Poproś o wycenę indywidualną” (nie przy nieaktywnym przycisku).
                Klucze jak w CRM: rodzaje – klucze rodzajów działalności po przecinku (kosmetyczny, fryzjerski, kosmetologiczny, podologiczny, masaz, tatuaz),
-               osoby – 1-5 | 6-8 | 9+, suma – 100000 | 200000 | 300000, prawna – 1 | 0, ankieta – id pozycji a–h (g4-xx; mapa id ↔ litera ↔ nazwa CRM
-               w snippets/zabiegi-oc-beauty.json, pozycje[].nr). Przy wycenie indywidualnej rodzaje, osoby i suma mogą być puste
+               osoby – 1-5 | 6-8 | 9+, suma – 100000 | 200000 | 300000, prawna – 1 | 0, ankieta – id pozycji a–h (g4-xx; mapa id ↔ litera ↔ nazwa
+               w snippets/zabiegi-oc-beauty.json, pozycje[].nr; do CRM serwer wysyła nazwa_crm – brzmienie ZABIEGI_ANKIETA, dopóki CRM nie przejdzie
+               na brzmienie Aneksu nr 5, 00 Q5 a; na stronie – brzmienie Aneksu). Przy wycenie indywidualnej rodzaje, osoby i suma mogą być puste
                (02: w OcCalcInput te pola opcjonalne, gdy wynik = wycena indywidualna – uwaga K10).
                Pola → OcCalcInput (02 §2.3, lead-schema.ts; front buduje obiekt calc, nie wysyła surowego FormData): rodzaje → businessTypes
                (split(','), puste → []), osoby → teamSize (pominąć, gdy puste), suma → sumInsured (Number, pominąć, gdy puste),
@@ -2913,7 +2914,7 @@ function przewodnikKrokow(cfg){
     return ankietaBezPozycji()&&ankPoz?ankPoz.querySelector('input[name="ankieta"]'):null;
   }
   function lc(s){return s.charAt(0).toLowerCase()+s.slice(1)}
-  /* „g) Zabiegi z użyciem nici PDO, PLLA i PLA/CL” – z etykiety pola (brzmienie Aneksu nr 5 z bloku gen:kalk-ankieta) */
+  /* „g) Nici PDO, PLLA i PLA/CL” – z etykiety pola (litera i brzmienie Aneksu nr 5 pkt 2 z bloku gen:kalk-ankieta; do CRM serwer wysyła nazwa_crm) */
   function nazwaAnkiety(id){var i=el(id), l=i&&i.closest('label');return l?l.textContent.replace(/\s+/g,' ').trim():id}
   /* wynik trafia do formularza kontaktu jako pola strukturalne (klucze jak w CRM); zdanie #kontakt-wynik tylko do wyświetlenia.
      Przy wycenie indywidualnej rodzaje, osoby i suma mogą być puste (02: pola opcjonalne przy wycenie indywidualnej – uwaga K10). */
@@ -3015,8 +3016,9 @@ function przewodnikKrokow(cfg){
     var chips=chosen.querySelector('ul'), MAX=8, hits=[], active=-1;
     /* bez wielkości liter i polskich znaków (ł nie rozkłada się w NFD) */
     function norm(s){return String(s).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
-    /* Q4: pozycja z nazwa_pdf (brzmienie PDF, np. „Metaterapia” → „Mezoterapia”) – szukana też po brzmieniu z PDF */
-    var ZID={};Z.forEach(function(z){z._n=norm(z.nazwa);z._p=z.nazwa_pdf?norm(z.nazwa_pdf):null;ZID[z.id]=z});
+    /* Q4: pozycja z nazwa_pdf (brzmienie PDF, np. „Metaterapia” → „Mezoterapia”) – szukana też po brzmieniu z PDF;
+       Q5 a: pozycja a–h (brzmienie Aneksu nr 5, np. „HIFU”) – szukana też po dawnych brzmieniach z pola aliasy (CRM, sprzed Aneksu) */
+    var ZID={};Z.forEach(function(z){z._n=norm(z.nazwa);z._p=z.nazwa_pdf?norm(z.nazwa_pdf):null;z._a=(z.aliasy||[]).map(norm);ZID[z.id]=z});
     function plural(n){var d=n%10,s=n%100;return n===1?'pozycję':(d>1&&d<5&&(s<12||s>14))?'pozycje':'pozycji'}
     /* ranking: początek nazwy, początek słowa, dowolne miejsce, wszystkie słowa frazy; potem kolejność z list programu */
     function score(t,qn,toks){
@@ -3029,9 +3031,11 @@ function przewodnikKrokow(cfg){
       var qn=norm(raw);if(qn.length<2)return null;
       var toks=qn.split(' '), out=[];
       Z.forEach(function(z,ix){
-        var s=score(z._n,qn,toks), sp=z._p?score(z._p,qn,toks):-1, pdf=s<0&&sp>-1;
+        var s=score(z._n,qn,toks), sp=z._p?score(z._p,qn,toks):-1, pdf=s<0&&sp>-1, alias=null;
         if(pdf)s=sp;
-        if(s>-1)out.push({z:z,s:s,ix:ix,pdf:pdf});
+        /* dawne brzmienie pozycji a–h – tylko gdy nazwa (i brzmienie z PDF) nie pasuje; wynik z najlepszym dopasowaniem */
+        if(s<0)z._a.forEach(function(a,i){var sa=score(a,qn,toks);if(sa>-1&&(s<0||sa<s)){s=sa;alias=z.aliasy[i]}});
+        if(s>-1)out.push({z:z,s:s,ix:ix,pdf:pdf,alias:alias});
       });
       return out.sort(function(a,b){return a.s-b.s||a.ix-b.ix});
     }
@@ -3061,8 +3065,8 @@ function przewodnikKrokow(cfg){
       hits.forEach(function(h){
         var li=document.createElement('li'), name=document.createElement('span'), badge=document.createElement('span'), sep=document.createElement('span');
         li.id='zab-opt-'+h.z.id;li.className='zab-opt';li.setAttribute('role','option');li.setAttribute('aria-selected','false');
-        /* Q4: wynik znaleziony po brzmieniu z PDF – obok nazwy to brzmienie (jak przypis na stronie OC) */
-        name.textContent=tw(h.z.nazwa+(h.pdf?' (w PDF programu: »'+h.z.nazwa_pdf+'«)':''));badge.className='zab-badge';badge.textContent=plakietka(h.z);
+        /* Q4: wynik znaleziony po brzmieniu z PDF – obok nazwy to brzmienie (jak przypis na stronie OC); Q5 a: po dawnym brzmieniu a–h */
+        name.textContent=tw(h.z.nazwa+(h.pdf?' (w PDF programu: »'+h.z.nazwa_pdf+'«)':h.alias?' (dawne brzmienie: »'+h.alias+'«)':''));badge.className='zab-badge';badge.textContent=plakietka(h.z);
         /* separator tylko dla czytników ekranu: „Manicure, Listy nr 1 i 2” */
         sep.className='sr-only';sep.textContent=', ';
         li.appendChild(name);li.appendChild(sep);li.appendChild(badge);list.appendChild(li);
@@ -3079,7 +3083,8 @@ function przewodnikKrokow(cfg){
         var cb=el(z.id);if(ank)ank.checked=true;if(cb)cb.checked=true;
         licz(true);zapiszAdres();
         /* przy wybranych zabiegach zdanie o ankiecie ogłasza już podpowiedź list (p#zab-podpowiedz) – #calc-status go nie powtarza */
-        say('Zaznaczono: '+z.nazwa+'.'+(wybrane.length?'':' Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.'));
+        /* litera + brzmienie Aneksu nr 5 (Q5 a: „d) HIFU”) – jak etykieta pola */
+        say(tw('Zaznaczono: '+z.ankieta+') '+z.nazwa+'.')+(wybrane.length?'':' Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.'));
       }else{
         var dup=wybrane.some(function(w){return w.id===z.id});
         if(!dup){wybrane.push(z);addChip(z);odswiezFormularz();podpowiedz()}
@@ -3542,7 +3547,8 @@ function przewodnikKrokow(cfg){
 
 </script>
 <!-- Dane wyszukiwarki zabiegów (kalkulator OC): listy nr 1, 2 i 3 oraz zabiegi wymagające ankiety z docs/koncepcja/snippets/zabiegi-oc-beauty.json
-     (lista 1:1, bez synonimów) – pola id, slug, nazwa i listy (lista-1, lista-2, lista-3; przy wyjątku Q4 także nazwa_pdf) albo ankieta (litera a–h).
+     (lista 1:1, bez synonimów) – pola id, slug, nazwa i listy (lista-1, lista-2, lista-3; przy wyjątku Q4 także nazwa_pdf) albo ankieta (litera a–h;
+     nazwa – brzmienie Aneksu nr 5 pkt 2, aliasy – dawne brzmienia: z CRM i sprzed Aneksu, Q5 a).
      NIE edytuj ręcznie: blok między znacznikami gen:zabiegi-data generuje skrypt z tego pliku. W Next.js te dane są importowane z tego samego
      pliku JSON przy budowaniu (statycznie w stronie, bez zapytań do bazy). Skrypt powyżej czyta je po DOMContentLoaded. -->
 <!-- gen:zabiegi-data -->
@@ -3681,14 +3687,14 @@ function przewodnikKrokow(cfg){
 {"id":"g3-22","slug":"ozonoterapia","nazwa":"Ozonoterapia","listy":["lista-3"]},
 {"id":"g3-51","slug":"dobor-i-wykonywanie-indywidualnych-wkladek-korygujacych","nazwa":"Dobór i wykonywanie indywidualnych wkładek korygujących","listy":["lista-3"]},
 {"id":"g3-52","slug":"dobor-ortez-separatorow-zelowych-silikonowych","nazwa":"Dobór ortez, separatorów żelowych/silikonowych","listy":["lista-3"]},
-{"id":"g4-05","slug":"zabiegi-z-uzyciem-wypelniaczy-na-bazie-kwasu-hialuronowego","nazwa":"Zabiegi z użyciem wypełniaczy na bazie kwasu hialuronowego","ankieta":"a"},
-{"id":"g4-07","slug":"zabiegi-lipolizy-iniekcyjnej","nazwa":"Zabiegi lipolizy iniekcyjnej","ankieta":"b"},
-{"id":"g4-03","slug":"zabiegi-z-uzyciem-fibryny-osocza-bogatoplytkowego-i-wypelniaczy-autologicznych","nazwa":"Zabiegi z użyciem fibryny, osocza bogatopłytkowego i wypełniaczy autologicznych","ankieta":"c"},
-{"id":"g4-01","slug":"zabiegi-urzadzeniami-opartymi-na-technologii-hifu-skupiona-wiazka-fal","nazwa":"Zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal ultradźwiękowych o dużym natężeniu)","ankieta":"d"},
-{"id":"g4-04","slug":"zabiegi-z-uzyciem-urzadzen-wykorzystujacych-technologie-plasma","nazwa":"Zabiegi z użyciem urządzeń wykorzystujących technologię PLASMA","ankieta":"e"},
-{"id":"g4-08","slug":"zabiegi-laserami-ablacyjnymi-i-frakcyjno-ablacyjnymi","nazwa":"Zabiegi laserami ablacyjnymi i frakcyjno-ablacyjnymi","ankieta":"f"},
-{"id":"g4-06","slug":"zabiegi-z-uzyciem-nici-pdo-plla-i-pla-cl","nazwa":"Zabiegi z użyciem nici PDO, PLLA i PLA/CL","ankieta":"g"},
-{"id":"g4-02","slug":"zabiegi-z-uzyciem-toksyny-botulinowej","nazwa":"Zabiegi z użyciem toksyny botulinowej","ankieta":"h"}
+{"id":"g4-05","slug":"wypelniacze-na-bazie-kwasu-hialuronowego","nazwa":"Wypełniacze na bazie kwasu hialuronowego","ankieta":"a","aliasy":["Zabiegi z użyciem wypełniaczy na bazie kwasu hialuronowego"]},
+{"id":"g4-07","slug":"lipoliza-iniekcyjna","nazwa":"Lipoliza iniekcyjna","ankieta":"b","aliasy":["Zabiegi lipolizy iniekcyjnej"]},
+{"id":"g4-03","slug":"fibryna-osocze-bogatoplytkowe-wypelniacze-autologiczne","nazwa":"Fibryna, osocze bogatopłytkowe, wypełniacze autologiczne","ankieta":"c","aliasy":["Zabiegi z użyciem fibryny, osocza bogatopłytkowego i wypełniaczy autologicznych","Zabiegi z użyciem osocza bogatopłytkowego"]},
+{"id":"g4-01","slug":"hifu","nazwa":"HIFU","ankieta":"d","aliasy":["Zabiegi urządzeniami opartymi na technologii HIFU (skupiona wiązka fal ultradźwiękowych o dużym natężeniu)"]},
+{"id":"g4-04","slug":"plasma","nazwa":"Plasma","ankieta":"e","aliasy":["Zabiegi z użyciem urządzeń wykorzystujących technologię PLASMA"]},
+{"id":"g4-08","slug":"lasery-ablacyjne-i-frakcyjno-ablacyjne","nazwa":"Lasery ablacyjne i frakcyjno-ablacyjne","ankieta":"f","aliasy":["Zabiegi laserami ablacyjnymi i frakcyjno-ablacyjnymi","Zabiegi laserem ablacyjnym"]},
+{"id":"g4-06","slug":"nici-pdo-plla-i-pla-cl","nazwa":"Nici PDO, PLLA i PLA/CL","ankieta":"g","aliasy":["Zabiegi z użyciem nici PDO, PLLA i PLA/CL","Zabiegi z użyciem nici PDO"]},
+{"id":"g4-02","slug":"toksyna-botulinowa","nazwa":"Toksyna botulinowa","ankieta":"h","aliasy":["Zabiegi z użyciem toksyny botulinowej"]}
 ]
 </script>
 <!-- /gen:zabiegi-data -->

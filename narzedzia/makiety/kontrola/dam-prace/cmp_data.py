@@ -1,5 +1,5 @@
 """Dane i checkboxy zabiegów w strefa/dam-prace.html = snippets/zabiegi-oc-beauty.json (wersja 2) i archiwum wycofanych:
-#zabiegi-data (listy, zabiegi z nazwa_pdf przy wyjątku Q4, wycofane), bloki gen:zabiegi-checkboxy:* (sekcje lista-1, lista-2,
+#zabiegi-data (listy, zabiegi z nazwa_pdf przy wyjątku Q4 i aliasy przy pozycjach a–h – Q5 a, wycofane), bloki gen:zabiegi-checkboxy:* (sekcje lista-1, lista-2,
 lista-3 – podologia, Q1 z 18.11.2026, ankieta w kolejności
 pozycji, nazwy jak na danej liście, value = id, checked = wybór z atrybutu znacznika – każde wystąpienie), chipy div.zab-tags
 (kolejność pierwszego wystąpienia, wycofane na końcu z dopiskiem). Nic nie zapisuje."""
@@ -21,8 +21,9 @@ S = J['zabiegi']
 E = emb['zabiegi']
 print('źródło', len(S), 'w stronie', len(E), 'wycofane', len(emb.get('wycofane', [])))
 pdf = lambda z: next((p['nazwa_pdf'] for p in z['pozycje'] if 'nazwa_pdf' in p), None)   # Q4 – brzmienie z PDF
-if [(z['id'], z['nazwa'], [p['lista'] for p in z['pozycje']], pdf(z)) for z in S] != [(z['id'], z['nazwa'], z['listy'], z.get('nazwa_pdf')) for z in E]:
-    err.append('zabiegi: id/nazwa/listy/nazwa_pdf/kolejność ≠ JSON')
+al = lambda z: zm.aliasy_wyszukiwania(z) or None   # Q5 a – dawne brzmienia pozycji a–h (nazwa_crm, dawne_nazwy) do wyszukiwarki okna
+if [(z['id'], z['nazwa'], [p['lista'] for p in z['pozycje']], pdf(z), al(z)) for z in S] != [(z['id'], z['nazwa'], z['listy'], z.get('nazwa_pdf'), z.get('aliasy')) for z in E]:
+    err.append('zabiegi: id/nazwa/listy/nazwa_pdf/aliasy/kolejność ≠ JSON')
 if [(w['id'], w['nazwa']) for w in W['wycofane']] != [(w['id'], w['nazwa']) for w in emb.get('wycofane', [])]:
     err.append('wycofane ≠ archiwum')
 print('pola', sorted({k for z in E for k in z}))

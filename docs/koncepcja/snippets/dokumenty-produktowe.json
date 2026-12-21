@@ -1,5 +1,5 @@
 {
- "$comment": "Dokumenty przedumowne i pomocnicze produktów portalu BeautyPolisa zebrane 13.11.2026 z publicznych repozytoriów zleceniodawcy (płytkie klony, tylko odczyt) i z publicznego serwisu utratadochodu.pl. Pliki leżą w docs/koncepcja/design/v3/dokumenty/<produkt>/ pod nazwami ASCII. „dokumenty” zawiera wyłącznie pliki skopiowane do repozytorium (laczna_liczba_plikow = długość tej tablicy; sciezka, sha256 i rozmiar_bajty zawsze niepuste). Dokumenty, których nie kopiujemy (np. OWU NNW – zostaje przekierowanie), są w „linki_zewnetrzne”: bez sciezka/sha256/rozmiaru, tylko opis i publiczny adres. sha256 i rozmiar dotyczą kopii w repozytorium (identycznej ze źródłem). „zrodlo” to repo/ścieżka (branzowe – gałąź ezb-najnowsza) albo publiczny URL. Typy: owu | karta-produktu | ipid | lista-zabiegow | ankieta | informacja-o-dystrybutorze | inne. obowiazuje_od: pełna data ISO (RRRR-MM-DD) z treści dokumentu; null, gdy dokument jej nie podaje albo podaje tylko miesiąc – wtedy oznaczenie z dokumentu jest w polu data_dokumentu (np. „lipiec 2026”). „brakujace” ma tę samą kolejność co tabela w §5 opisu. Opis, braki i rozbieżności: docs/koncepcja/13-przeniesienie-formularzy/dokumenty-produktowe.md.",
+ "$comment": "Dokumenty przedumowne i pomocnicze produktów portalu BeautyPolisa zebrane 13.11.2026 z publicznych repozytoriów zleceniodawcy (płytkie klony, tylko odczyt) i z publicznego serwisu utratadochodu.pl. Pliki leżą w docs/koncepcja/design/v3/dokumenty/<produkt>/ pod nazwami ASCII. „dokumenty” zawiera wyłącznie pliki skopiowane do repozytorium (laczna_liczba_plikow = długość tej tablicy; sciezka, sha256 i rozmiar_bajty zawsze niepuste). Dokumenty, których nie kopiujemy (np. OWU NNW – zostaje przekierowanie), są w „linki_zewnetrzne”: bez sciezka/sha256/rozmiaru, tylko opis i publiczny adres. Dokumenty otrzymane od zleceniodawcy, których nie kopiujemy, bo zawierają dane osobowe (np. Aneks nr 5 OC beauty – podpis i pieczęć imienna pracownika ubezpieczyciela), są w „poza_repozytorium”: sha256, rozmiar, liczba stron i data utworzenia PDF źródła, bez sciezka; „wyciag” – plik w snippets/ z wiernym wyciągiem treści bez danych osobowych (stan na 2026-12-21). sha256 i rozmiar dotyczą kopii w repozytorium (identycznej ze źródłem). „zrodlo” to repo/ścieżka (branzowe – gałąź ezb-najnowsza) albo publiczny URL. Typy: owu | karta-produktu | ipid | lista-zabiegow | ankieta | informacja-o-dystrybutorze | inne. obowiazuje_od: pełna data ISO (RRRR-MM-DD) z treści dokumentu; null, gdy dokument jej nie podaje albo podaje tylko miesiąc – wtedy oznaczenie z dokumentu jest w polu data_dokumentu (np. „lipiec 2026”). „brakujace” ma tę samą kolejność co tabela w §5 opisu. Opis, braki i rozbieżności: docs/koncepcja/13-przeniesienie-formularzy/dokumenty-produktowe.md.",
  "stan_na": "2026-11-13",
  "katalog": "docs/koncepcja/design/v3/dokumenty",
  "laczna_liczba_plikow": 25,
@@ -369,7 +369,7 @@
    "sha256": "50342aba0025d89dc981b69165de211683f12b01e283c0903b881f4accc539e8",
    "strony": 2,
    "pdf_utworzono": "Fri Nov  6 07:18:16 2026 UTC",
-   "uwagi": "49 pozycji. Data Aneksu nr 5 wg CRM (crmaura/src/lib/server/plikiPubliczne.ts:51-53, crmaura/src/lib/renewals/program.ts:114-115) – w samym PDF daty brak. Publiczny adres CRM: https://pliki.auraexpert.pl/media/beautypolisa/lista-zabiegow-kosmetyczne-fryzjerskie.pdf (z tego środowiska niedostępny). Metadane autora zawierają nazwisko – wyczyścić przed publikacją."
+   "uwagi": "49 pozycji. Data Aneksu nr 5 (06.11.2026) – z treści Aneksu nr 5 (pkt 1: „Aktualizuje się listę zabiegową nr 1 oraz nr 2”; PDF od zleceniodawcy z 21.12.2026 poza repozytorium – „poza_repozytorium”, wyciąg snippets/aneks-5-wa50-003353-24-a.json); tę samą datę podaje CRM (crmaura/src/lib/server/plikiPubliczne.ts:51-53, crmaura/src/lib/renewals/program.ts:114-115); w samym PDF listy daty brak. Publiczny adres CRM: https://pliki.auraexpert.pl/media/beautypolisa/lista-zabiegow-kosmetyczne-fryzjerskie.pdf (z tego środowiska niedostępny). Metadane autora zawierają nazwisko – wyczyścić przed publikacją."
   },
   {
    "produkt": "oc-beauty",
@@ -385,7 +385,7 @@
    "sha256": "a90ff7eef2b6d03fc5838736bea67ad64667ae80c0344de56a09a284c6b5d5ac",
    "strony": 2,
    "pdf_utworzono": "Fri Nov  6 07:23:16 2026 UTC",
-   "uwagi": "63 pozycje. Data Aneksu nr 5 wg CRM (crmaura/src/lib/server/plikiPubliczne.ts:51-53, crmaura/src/lib/renewals/program.ts:136-137). Publiczny adres CRM: https://pliki.auraexpert.pl/media/beautypolisa/lista-zabiegow-kosmetologiczne-tatuaze.pdf (z tego środowiska niedostępny). Metadane autora zawierają nazwisko – wyczyścić przed publikacją."
+   "uwagi": "63 pozycje. Data Aneksu nr 5 (06.11.2026) – z treści Aneksu nr 5 (pkt 1; PDF od zleceniodawcy z 21.12.2026 poza repozytorium – „poza_repozytorium”, wyciąg snippets/aneks-5-wa50-003353-24-a.json); tę samą datę podaje CRM (crmaura/src/lib/server/plikiPubliczne.ts:51-53, crmaura/src/lib/renewals/program.ts:136-137); w samym PDF listy daty brak. Publiczny adres CRM: https://pliki.auraexpert.pl/media/beautypolisa/lista-zabiegow-kosmetologiczne-tatuaze.pdf (z tego środowiska niedostępny). Metadane autora zawierają nazwisko – wyczyścić przed publikacją."
   },
   {
    "produkt": "oc-beauty",
@@ -407,7 +407,7 @@
    "produkt": "oc-beauty",
    "typ": "ankieta",
    "tytul": "Ankieta ubezpieczeniowa do Programu Ubezpieczenia Odpowiedzialności Cywilnej nr WA50/003353/24/A dla gabinetów kosmetologicznych wnioskujących o objęcie zakresem ubezpieczenia szkód wyrządzonych w następstwie wykonywania zabiegów, o których mowa w p 2.",
-   "kod_wersja": "Program WA50/003353/24/A, ankieta pkt 2 (brzmienie sprzed Aneksu nr 5)",
+   "kod_wersja": "Program WA50/003353/24/A, ankieta – wzór aktualny (zleceniodawca 21.12.2026: po Aneksie nr 5 zmieniły się tylko opisy procedur)",
    "ubezpieczyciel": "Sopockie Towarzystwo Ubezpieczeń ERGO Hestia S.A.",
    "obowiazuje_od": null,
    "sciezka": "docs/koncepcja/design/v3/dokumenty/oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a-sprzed-aneksu-5.pdf",
@@ -417,7 +417,7 @@
    "sha256": "af9d747f5475e0e7b683eac6ec084319206e0e5ffb958b68f330a188937e2b69",
    "strony": 2,
    "pdf_utworzono": "Mon Feb 16 10:08:23 2026 UTC",
-   "uwagi": "Pusty formularz (bez pól formularza i bez wpisanych danych). NIEAKTUALNY od 06.11.2026: 3 z 8 pozycji pkt 2 mają brzmienie sprzed Aneksu nr 5 (osocze bogatopłytkowe, nici PDO, laser ablacyjny); aktualne brzmienie: crmaura/src/lib/renewals/program.ts:92-111 – portal pokazuje pozycje a–h w brzmieniu Aneksu nr 5 za CRM (snippets/zabiegi-oc-beauty.json, lista „ankieta”; 00, D43), a ten plik służy tylko jako wzór pól ankiety (dawne brzmienia pozycji c, f, g sprawdza narzedzia/makiety/check_zabiegi_pdf.py). Nazwa pliku do 15.11.2026: ankieta-oceny-ryzyka-grupa-4-wa50-003353-24-a.pdf – zmieniona po D43 (bez dawnej numeracji grup), treść i sha256 bez zmian. CRM generuje aktualny pusty formularz sam (crmaura/src/lib/server/plikiPubliczne.ts:28-37 i 55, crmaura/src/lib/server/renewalDocs.ts:858-861) pod https://pliki.auraexpert.pl/media/beautypolisa/ankieta-oceny-ryzyka.pdf (z tego środowiska niedostępny). Metadane autora zawierają nazwisko – wyczyścić przed publikacją."
+   "uwagi": "Pusty formularz (bez pól formularza i bez wpisanych danych). Wzór AKTUALNY: zleceniodawca 21.12.2026 – „w ankiecie nie zmieniło się nic, poza uszczegółowieniem opisów procedur” (00, Q5). Pkt 2 wzoru wymienia te same 8 zabiegów co Aneks nr 5 pkt 2 lit. a–h, w innym brzmieniu (opisy procedur uszczegółowione w Aneksie nr 5); portal pokazuje pozycje a–h 1:1 z Aneksu nr 5 (snippets/zabiegi-oc-beauty.json, lista „ankieta”; wyciąg Aneksu: snippets/aneks-5-wa50-003353-24-a.json), a mapę pozycja wzoru ↔ litera Aneksu sprawdza narzedzia/makiety/check_zabiegi_pdf.py (ANKIETA_WZOR). Decyzja zleceniodawcy z 21.12.2026 (00, Q5 c): pusty wzór do pobrania tylko po zalogowaniu w Strefie Klienta, bez linku na stronach publicznych (wdrożenie w kolejnym etapie); wypełnianie i podpis – nadal pod osobistym linkiem w CRM (00, D32 c). Nazwa pliku z dopiskiem „sprzed-aneksu-5” pochodzi z 15.11.2026 (wtedy wzór uznano za nieaktualny) – do zmiany razem z wdrożeniem w Strefie; do 15.11.2026: ankieta-oceny-ryzyka-grupa-4-wa50-003353-24-a.pdf (treść i sha256 bez zmian). CRM generuje pusty formularz także sam (crmaura/src/lib/server/plikiPubliczne.ts:28-37 i 55, crmaura/src/lib/server/renewalDocs.ts:858-861) pod https://pliki.auraexpert.pl/media/beautypolisa/ankieta-oceny-ryzyka.pdf (z tego środowiska niedostępny). Metadane autora zawierają nazwisko – wyczyścić przed publikacją."
   }
  ],
  "linki_zewnetrzne": [
@@ -431,6 +431,24 @@
    "zrodlo": "ext/nnw/ulotka.md, l. 211–212; docs/koncepcja/design/v3/nnw-dzieci.html",
    "zrodlo_url_publiczny": "https://www.colonnade.pl/dla-firm/ubezpieczenia-osobowe/ubezpieczenie-nastepstw-nieszczesliwych-wypadkow-dla-dzieci",
    "uwagi": "NNW zostaje z przekierowaniem do sklepu Colonnade – pliku nie kopiujemy. OWU, kartę produktu i regulamin usług elektronicznych klient pobiera na stronie produktu (sekcja „Dokumenty”) i w każdym kroku zakupu w sklepie. Bezpośrednich adresów PDF nie ustalono (colonnade.pl niedostępny z tego środowiska)."
+  }
+ ],
+ "poza_repozytorium": [
+  {
+   "produkt": "oc-beauty",
+   "typ": "inne",
+   "tytul": "Aneks nr 5 do Programu nr WA50/003353/24/A dla gabinetów kosmetycznych, kosmetologicznych, fryzjerskich, podologicznych użytkowników Platformy Beauty Razem",
+   "kod_wersja": "Program WA50/003353/24/A, Aneks nr 5",
+   "ubezpieczyciel": "Sopockie Towarzystwo Ubezpieczeń ERGO Hestia S.A.",
+   "obowiazuje_od": "2026-11-06",
+   "zrodlo": "plik przekazany przez zleceniodawcę 21.12.2026 („ANEKS_NR_5_PROGRAMU.pdf”)",
+   "zrodlo_url_publiczny": null,
+   "rozmiar_bajty": 426862,
+   "sha256": "c8f4776df230ebb6b238e715d7d763cf46557eefa73aaa4fb6fd0d53f91f21b7",
+   "strony": 1,
+   "pdf_utworzono": "Fri Nov  6 07:46:42 2026 UTC",
+   "wyciag": "docs/koncepcja/snippets/aneks-5-wa50-003353-24-a.json",
+   "uwagi": "PDF nie jest w repozytorium – na stronie są podpis i pieczęć imienna pracownika ubezpieczyciela (dane osobowe), a repozytorium jest publiczne; metadane PDF podają nazwisko autora. Do repozytorium trafił tylko wierny wyciąg treści bez bloku podpisu i pieczęci (pole wyciag) z sha256 źródła. Treść: pkt 1 – aktualizacja list zabiegów nr 1 i 2; pkt 2 lit. a–h – lista zabiegów podlegająca indywidualnej ocenie (portal: zabiegi wymagające ankiety ERGO Hestii, brzmienie 1:1 – 00, Q5 a); pkt 3 – rozszerzenie wariantu dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej o listę nr 2 (00, Q14 – czeka na taryfę). Zgodność wyciągu z PDF: narzedzia/makiety/check_zabiegi_pdf.py --aneks ŚCIEŻKA."
   }
  ],
  "brakujace": [
@@ -453,18 +471,10 @@
   {
    "produkt": "oc-beauty",
    "typ": "inne",
-   "dokument": "Program Ubezpieczenia OC nr WA50/003353/24/A z Aneksem nr 5 albo „Wyciąg z programu Beauty Razem”",
+   "dokument": "Program Ubezpieczenia OC nr WA50/003353/24/A (pełny tekst) albo „Wyciąg z programu Beauty Razem”; Aneks nr 5 – otrzymany 21.12.2026 (poza repozytorium – „poza_repozytorium”, wyciąg snippets/aneks-5-wa50-003353-24-a.json)",
    "gdzie_szukano": "crmaura/src/lib/server/plikiPubliczne.ts:60 (zrodlo: null)",
    "od_kogo": "Zleceniodawca",
    "blokuje": true
-  },
-  {
-   "produkt": "oc-beauty",
-   "typ": "ankieta",
-   "dokument": "Ankieta ubezpieczeniowa do zabiegów wymagających ankiety (Aneks nr 5, pkt 2 lit. a–h) – pusty wzór w brzmieniu Aneksu nr 5",
-   "gdzie_szukano": "generowana przez CRM (crmaura/src/lib/server/renewalDocs.ts:858-861); w repo portalu tylko wersja sprzed aneksu",
-   "od_kogo": "Zleceniodawca (eksport z CRM)",
-   "blokuje": false
   },
   {
    "produkt": "oc-beauty",
