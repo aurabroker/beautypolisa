@@ -1013,6 +1013,10 @@
           "opis": "snippets/klauzula-ochrona-prawna.json – pełna treść klauzuli"
         },
         {
+          "typ": "koncepcja",
+          "opis": "snippets/taryfa-oc-beauty.json, ochrona_prawna – 92 zł rocznie, limit 100 000 zł; limit – decyzja zleceniodawcy z 22.12.2026 (00, Q8)"
+        },
+        {
           "typ": "strona",
           "opis": "oc-beauty.html#ochrona-prawna"
         },

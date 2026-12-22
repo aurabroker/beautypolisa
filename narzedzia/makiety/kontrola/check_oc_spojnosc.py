@@ -142,11 +142,14 @@ L. Zabieg z innej listy (D50, decyzja zleceniodawcy 22.12.2026: „jeśli conajm
 M. Limit ochrony prawnej (Q8, decyzja zleceniodawcy 22.12.2026: „q8: 100.000 zł”): kwota z taryfa-oc-beauty.json → ochrona_prawna.limit
    (oc_taryfa.LIMIT_OP, ZDANIE_LIMITU_OP) w 14 miejscach (sprawdz_limit_op: strona OC – akapit, fakt „Suma ubezpieczenia”, FAQ, FAQPage w JSON-LD
    i w schema-faq; strona główna – stopka okna klauzuli, FAQ o ochronie prawnej, opis pola; podgląd – opis pola; Strefa – stopka okna klauzuli;
-   słownik JSON i HTML, llms.txt, oferta w schema produktu); na wszystkich stronach i w tekstach publikowanych w zdaniach o klauzuli żadnej innej
-   kwoty limitu i żadnego „rocznie / na zdarzenie / na sprawę” przy limicie (źródła tego nie mówią); dosłowna treść klauzuli bez limitu (D30); bez dawnej
-   adnotacji o źródle i bez „suma ubezpieczenia wskazana w umowie”. Test mutacyjny MUTACJE_LIMITU (w każdym miejscu: bez limitu, inna kwota, „rocznie”).
+   słownik JSON i HTML, llms.txt, oferta w schema produktu); źródło kwoty przy haśle słownika; na wszystkich stronach i w tekstach publikowanych
+   (limit_publikowany) w akapicie od pierwszego zdania o klauzuli każda kwota od 1 000 zł poza sumą gwarancyjną = limit z taryfy, a zdanie
+   z limitem bez „rocznie / na zdarzenie / na sprawę” (źródła tego nie mówią; roczna może być cena); dosłowna treść klauzuli bez limitu (D30);
+   bez dawnej adnotacji o źródle i bez „suma ubezpieczenia wskazana w umowie”. Test mutacyjny MUTACJE_LIMITU (w każdym miejscu: bez limitu,
+   inna kwota, „rocznie”) i ZDANIA_BLEDNE_LIMITU.
    Dokumenty (--dokumenty): Q8 w 00 z całą odpowiedzią, listą miejsc, częścią „Otwarte” (na co jest limit; opis przy polu – zleceniodawca nie był
-   pytany), dopiski w D30 i D43, wstęp do Q1–Q15, nagłówek, 02, 04, 10, 11; test mutacyjny MUTACJE_Q8.
+   pytany), dopiski w D30 i D43, wstęp do Q1–Q15, nagłówek, 02, 04, 05, 10, 11; inna kwota limitu także w cytatach; pytania otwarte w D43, 02, 04
+   i 05 = wiersze Q w 00 bez „Rozstrzygnięte” (pytania_otwarte); test mutacyjny MUTACJE_Q8.
 
 Uruchomienie: python3 -I narzedzia/makiety/kontrola/check_oc_spojnosc.py [--snippets | --dokumenty] [-v]
 """
@@ -2513,12 +2516,22 @@ def zabieg_z_innej_listy():
 CYTAT_Q8 = 'q8: 100.000 zł'
 PYTANIE_KLAUZULA = 'Czym jest klauzula ochrony prawnej i ile kosztuje?'
 ZWROT_OP = 'Górna granica zwrotu (suma ubezpieczenia) to %s.' % ot.LIMIT_OP          # słownik; FAQ strony głównej – to samo małą literą
-# na co jest limit (rok, okres, zdarzenie, sprawa) – źródła tego nie podają, więc takie słowo przy limicie to błąd
-_NA_CO = r'(?:roczn\w*|na rok|w roku|na okres|w okresie ubezpieczenia|(?:na|za) (?:każd\w+ |jedn\w+ )?(?:zdarzeni\w*|spraw\w*|postępowani\w*))'
-RE_LIMIT_NA_CO = re.compile(r'%s[^.,;()–]{0,25}?\b%s|\broczn\w+ limit|\blimit\w* (?:kwot\w+ )?%s' % (re.escape(ot.LIMIT_OP), _NA_CO, _NA_CO), re.I)
-# kwota przy limicie klauzuli: „limit … N zł”, „w granicach klauzuli – do N zł”, „granica zwrotu … N zł”, „Koszty obrony prawnej, … do N zł”
-RE_KWOTA_LIMITU = re.compile(r'(?:\blimit\w*|w granicach klauzuli – do|granic\w+ zwrotu|[Kk]oszty obrony prawnej, )[^.;]{0,45}?(?<![\d,])(\d{1,3}(?:[ .]\d{3})+|\d{4,}) zł')
+# na co jest limit (rok, okres, zdarzenie, sprawa, polisa) – źródła tego nie podają, więc takie słowo przy limicie to błąd
+_NA_CO = (r'(?:roczn\w*|na rok|co rok\w*|w (?:skali |ciągu |każdym )?rok\w*|na okres|w (?:całym )?okresie (?:ubezpieczenia|polisy|umowy)|'
+          r'(?:(?:na|za) (?:każd\w+ |jed\w+ |wszystkie )?|w każd\w+ )(?:zdarzeni\w*|spraw\w*|sp[oó]r\w*|postępowani\w*|szkod\w*|roszczeni\w*|polis\w*))')
+RE_NA_CO = re.compile(r'\b' + _NA_CO, re.I)
+_KWOTA = r'(?<![\d,])(\d{1,3}(?:[ .]\d{3})+|\d{4,}|\d+ (?:tys|mln)%s) zł' % KROPKA_SKROTU
+RE_KWOTA = re.compile(_KWOTA)
 RE_KLAUZULA = re.compile(r'ochron\w* prawn|klauzul|obrony prawnej', re.I)
+# dokumenty – tylko słowa tuż przy limicie, bo dokumenty także opisują, czego nie wiemy
+RE_LIMIT_NA_CO = re.compile(r'%s[^.,;()–]{0,25}?\b%s|\broczn\w+ limit|\blimit\w*[^.;()–]{0,40}?\b%s' % (re.escape(ot.LIMIT_OP), _NA_CO, _NA_CO), re.I)
+# kwota przy limicie klauzuli: „limit … N zł”, „suma ubezpieczenia … N zł”, „w granicach klauzuli – do N zł”, „granica zwrotu … N zł”, „Koszty obrony prawnej, … do N zł”
+RE_KWOTA_LIMITU = re.compile(r'(?:\blimit\w*|\bsum\w+ ubezpieczenia|w granicach klauzuli – do|\bgranic\w+ zwrotu|koszty obrony prawnej, )[^.;]{0,45}?' + _KWOTA, re.I)
+# teksty publikowane – słowa o limicie; kwoty, które limitem nie są: suma gwarancyjna OC (także sama „suma 200 tys. zł” i zakres; nie „suma
+# ubezpieczenia” – tak strona OC nazywa limit klauzuli) i cena roczna
+RE_LIMIT_SLOWA = re.compile(r'\blimit\w*|\bsum\w+ ubezpieczenia|\bgranic\w+ zwrotu|w granicach klauzuli|' + re.escape(ot.LIMIT_OP), re.I)
+RE_SUMA_GWARANCYJNA = re.compile(r'\bsum\w*(?: gwarancyjn\w*)?(?=[\s:–(]*(?:od |do )?\d)(?:[\s:–/(,]|do\b|od\b|lub\b|albo\b|i\b|zł\b|tys%s|\d)*' % KROPKA_SKROTU, re.I)
+RE_CENA_ROCZNA = re.compile(r'(?<!\d)(?<!\d )\d{1,3} zł(?: rocznie| na rok|/rok)|\bskładk\w+ roczn\w+', re.I)
 
 
 def bez_klauzuli(t):
@@ -2526,24 +2539,51 @@ def bez_klauzuli(t):
     return re.sub(r'<!-- (gen|GEN):klauzula\b.*?<!-- /\1:klauzula -->', ' ', t, flags=re.S)
 
 
-def limit_w_tekscie(nazwa, zdania, zapis_crm=False):
-    """Zdania o klauzuli: kwota limitu = taryfa, bez słowa, na co jest limit. zapis_crm – w dokumentach także „100.000 zł” (zapis kwot w CRM)."""
+def zdania_m(akapity):
+    """Akapity → zdania ze skrótami bez końca zdania (norm_d45, także „tys. zł”, „mln zł”); nawias i średnik zostają w zdaniu."""
+    return [z for a in akapity for z in re.split(r'(?<=[.?!])\s+', re.sub(r'\b(tys|mln)\.? (?=zł)', r'\1%s ' % KROPKA_SKROTU, norm_d45(a))) if z]
+
+
+def _blad_kwoty(nazwa, kwota, z):
+    return '%s: limit ochrony prawnej %s zł, taryfa: %s (Q8): „%s”' % (nazwa, kwota, ot.LIMIT_OP, z[:160])
+
+
+def _blad_na_co(nazwa, slowa, z):
+    return '%s: „%s” – źródła nie mówią, na co jest limit ochrony prawnej (Q8): „%s”' % (nazwa, slowa, z[:160])
+
+
+def limit_publikowany(nazwa, akapity):
+    """Strony i teksty publikowane: w akapicie od pierwszego zdania o klauzuli każda kwota od 1 000 zł poza sumą gwarancyjną to limit z taryfy,
+    a zdanie z limitem nie mówi, na co on jest (roczna może być cena). Lista wyjątków zamiast listy zakazanych brzmień – nowe zdanie
+    z inną kwotą albo „w skali roku” nie wymaga nowego wzorca."""
     out = []
-    for z in zdania:
-        if not RE_KLAUZULA.search(z):
-            continue
-        for m in RE_KWOTA_LIMITU.finditer(z):
-            if (m.group(1).replace('.', ' ') if zapis_crm else m.group(1)) + ' zł' != ot.LIMIT_OP:
-                out.append('%s: limit ochrony prawnej %s zł, taryfa: %s (Q8): „%s”' % (nazwa, m.group(1), ot.LIMIT_OP, z[:160]))
-        m = RE_LIMIT_NA_CO.search(z)
-        if m:
-            out.append('%s: „%s” – źródła nie mówią, na co jest limit ochrony prawnej (Q8): „%s”' % (nazwa, m.group(0), z[:160]))
+    for a in akapity:
+        o_klauzuli = False
+        for z in zdania_m([a]):
+            o_klauzuli = o_klauzuli or bool(RE_KLAUZULA.search(z))
+            if not o_klauzuli:
+                continue
+            t = RE_CENA_ROCZNA.sub(' ', RE_SUMA_GWARANCYJNA.sub(' ', z))
+            out += [_blad_kwoty(nazwa, m.group(1), z) for m in RE_KWOTA.finditer(t) if m.group(1) + ' zł' != ot.LIMIT_OP]
+            m = RE_LIMIT_SLOWA.search(t) and RE_NA_CO.search(t)
+            if m:
+                out.append(_blad_na_co(nazwa, m.group(0), z))
     return out
 
 
-def zdania_m(akapity):
-    """Akapity → zdania ze skrótami bez końca zdania (norm_d45); nawias i średnik zostają w zdaniu."""
-    return [z for a in akapity for z in re.split(r'(?<=[.?!])\s+', norm_d45(a)) if z]
+def limit_w_dokumencie(nazwa, wiersze):
+    """Dokumenty, zdania o klauzuli: kwota limitu = taryfa także w cytatach (kwoty z CRM z kropką: „100.000 zł”), poza cytatami bez słowa,
+    na co jest limit."""
+    out = []
+    for w in wiersze:
+        for z in zdania_m([w]):
+            if RE_KLAUZULA.search(z):
+                out += [_blad_kwoty(nazwa, m.group(1), z) for m in RE_KWOTA_LIMITU.finditer(z) if m.group(1).replace('.', ' ') + ' zł' != ot.LIMIT_OP]
+        for z in zdania_m([bez_cytatow(w)]):
+            m = RE_KLAUZULA.search(z) and RE_LIMIT_NA_CO.search(z)
+            if m:
+                out.append(_blad_na_co(nazwa, m.group(0), z))
+    return out
 
 
 def sprawdz_limit_op(strony, snip):
@@ -2585,6 +2625,9 @@ def sprawdz_limit_op(strony, snip):
     for n, t, z in miejsca:
         if z not in t.replace(NB, ' '):
             out.append('%s: bez „%s” (limit z taryfy – Q8, decyzja zleceniodawcy z 22.12.2026)' % (n, z.rstrip('| ')))
+    if not any(z['typ'] == 'koncepcja' and 'taryfa-oc-beauty.json' in z['opis'] and 'limit %s' % L in z['opis'] and 'Q8' in z['opis']
+               for z in sl.get('ochrona-prawna', {}).get('zrodlo', [])):
+        out.append('slownik.json, „Klauzula ochrony prawnej”: „zrodlo” bez taryfy z limitem %s i decyzją z 22.12.2026 (Q8)' % L)
     for n, ile in ((oc, 2), (mk, 2), (pn, 1)):
         out += data_gen_oc(n, strony.get(n, ''), {'op-limit': ile})
     if 'w granicach klauzuli – do {op.limit}.' not in snip['faq-oc-beauty.json'].replace(NB, ' '):
@@ -2595,13 +2638,13 @@ def sprawdz_limit_op(strony, snip):
         if L in tekst(blok):
             out.append('design/v3/%s: limit dopisany do dosłownej treści klauzuli (D30, Q8)' % n)
         t = bez_klauzuli(t)
-        out += limit_w_tekscie('design/v3/' + n, zdania_m(segmenty_tekstu(t, srednik=False)))
+        out += limit_publikowany('design/v3/' + n, segmenty_tekstu(t, srednik=False))
         for fr in ('treść klauzuli go nie podaje', 'suma ubezpieczenia wskazana w umowie', 'Suma ubezpieczenia wskazana w umowie'):
             if fr in tekst(t):
                 out.append('design/v3/%s: „%s” – stan sprzed decyzji Q8' % (n, fr))
     for n in snip:
         s = snip[n].split('\n') if n.endswith('.txt') else [v for _, v in napisy(json.loads(snip[n]), pomin=('$comment', 'limit_zrodlo'))]
-        out += limit_w_tekscie(n, zdania_m([x.replace(NB, ' ') for x in s]))
+        out += limit_publikowany(n, [x.replace(NB, ' ') for x in s])
         if any('suma ubezpieczenia wskazana w umowie' in x for x in s):
             out.append('%s: „suma ubezpieczenia wskazana w umowie” zamiast limitu – stan sprzed decyzji Q8' % n)
     return out
@@ -2644,6 +2687,10 @@ def MUTACJE_LIMITU(strony, snip):
         ('dodatkowe zdanie: limit na sprawę', zm(strony, oc, dop, '. Klauzula ma limit na sprawę. Pełna treść, z'), snip),
         ('dodatkowe zdanie: roczny limit', zm(strony, 'tax-protect.html', '</main>', '<p>Klauzula ochrony prawnej ma roczny limit %s.</p></main>' % Lh), snip),
         ('dodatkowe zdanie: inna kwota na innej stronie', zm(strony, 'tax-protect.html', '</main>', '<p>Klauzula ochrony prawnej w OC ma limit 200%s000%szł.</p></main>' % (nb, nb)), snip),
+        ('dodatkowe zdanie: „Limit klauzuli…” z inną kwotą', zm(strony, 'tax-protect.html', '</main>', '<p>%s</p></main>' % ZDANIA_BLEDNE_LIMITU[0]), snip),
+        ('llms.txt: „Limit klauzuli…” z inną kwotą', strony, zm(snip, 'llms.txt', '- [Klauzula ochrony prawnej]', ZDANIA_BLEDNE_LIMITU[0] + '\n- [Klauzula ochrony prawnej]')),
+        ('slownik.json: „Limit … jest roczny” za limitem', strony, zm(snip, 'slownik.json', ZWROT_OP, ZWROT_OP + ' Limit klauzuli jest roczny.')),
+        ('slownik.json: źródła hasła bez taryfy', strony, zm(snip, 'slownik.json', 'limit %s; limit – decyzja' % L, 'limit – decyzja')),
         ('adnotacja o źródle limitu wraca do okna klauzuli', zm(strony, mk, 'Limit:&nbsp;%s.' % dg, 'Limit:&nbsp;%s. Limit według programu OC – treść klauzuli go nie podaje.' % dg), snip),
         ('limit dopisany do treści klauzuli', zm(strony, pn, 'stanowi górną granicę odpowiedzialności Ubezpieczyciela', 'stanowi górną granicę odpowiedzialności Ubezpieczyciela (%s)' % Lh), snip),
         ('faq-oc-beauty.json: inna kwota wpisana na stałe', strony, zm(snip, 'faq-oc-beauty.json', 'do {op.limit}.', 'do 50 000 zł.')),
@@ -2652,12 +2699,29 @@ def MUTACJE_LIMITU(strony, snip):
     return out
 
 
+# akapity, które kontrola tekstów publikowanych musi zgłosić (inna kwota; na co jest limit) – brzmienia spoza listy miejsc
+ZDANIA_BLEDNE_LIMITU = (
+    'Limit klauzuli ochrony prawnej to 50 000 zł.',
+    'Suma ubezpieczenia klauzuli ochrony prawnej to 50 000 zł.',
+    'Klauzula ochrony prawnej pokrywa koszty do 50 000 zł.',
+    'Klauzula ochrony prawnej ma limit 50 tys. zł.',
+    'Klauzula ochrony prawnej kosztuje 92 zł rocznie. Zwraca do 50 000 zł.',
+    'Limit klauzuli jest roczny.',
+    'Klauzula ochrony prawnej kosztuje 92 zł rocznie. Limit jest roczny.',
+    'Klauzula ma limit %s w skali roku.' % ot.LIMIT_OP,
+    'Klauzula ochrony prawnej: do %s w ciągu roku.' % ot.LIMIT_OP,
+    'Klauzula: limit na wszystkie zdarzenia %s.' % ot.LIMIT_OP,
+    'Koszty ochrony prawnej – do %s na jeden spór.' % ot.LIMIT_OP,
+    'Klauzula ochrony prawnej: %s to limit, który odnawia się co roku.' % ot.LIMIT_OP,
+    'Klauzula ochrony prawnej – limit %s rocznie, dopłata 92 zł rocznie.' % ot.LIMIT_OP)
 # zdania poprawne: sumy gwarancyjne i limity innych produktów obok klauzuli, cena roczna klauzuli w tym samym zdaniu
 ZDANIA_BEZ_LIMITU_OP = (
     'Klauzula ochrony prawnej (limit %s) dodatkowo 92 zł rocznie.' % ot.LIMIT_OP,
     'Wariant: 350 zł rocznie, suma gwarancyjna 50 000 zł, klauzula ochrony prawnej – taka sama jak w OC gabinetu: +92 zł rocznie.',
     'Limit assistance to 10 000 zł na rok polisowy.',
-    'Klauzula ochrony prawnej +92 zł rocznie przy sumach gwarancyjnych 100 000 / 200 000 / 300 000 zł.')
+    'Klauzula ochrony prawnej +92 zł rocznie przy sumach gwarancyjnych 100 000 / 200 000 / 300 000 zł.',
+    'Suma 200 tys. zł: 790 zł, z klauzulą ochrony prawnej 882 zł rocznie.',
+    'Składka zależy od klauzuli ochrony prawnej i sumy gwarancyjnej (100, 200 albo 300 tys. zł), a składka roczna wariantu to 350 zł.')
 
 
 def limit_op():
@@ -2676,9 +2740,25 @@ def limit_op():
             blad('test mutacyjny części M (Q8) – mutacja bez punktu zaczepienia (tekst się zmienił?): %s' % opis)
         elif not set(sprawdz_limit_op(st, sn)) - set(bazowe):
             blad('test mutacyjny części M (Q8) – mutacja niewykryta: %s' % opis)
+    for z in ZDANIA_BLEDNE_LIMITU:
+        if not limit_publikowany('przykład', [z]):
+            blad('test mutacyjny części M (Q8) – zdanie niewykryte: „%s”' % z)
     for z in ZDANIA_BEZ_LIMITU_OP:
-        for b in limit_w_tekscie('przykład', zdania_m([z])):
+        for b in limit_publikowany('przykład', [z]) + limit_w_dokumencie('przykład', [z]):
             blad('test mutacyjny części M (Q8) – fałszywe trafienie: %s' % b)
+
+
+def pytania_otwarte(d00):
+    """Pytania Q z 00 (OC po Aneksie nr 5) bez odpowiedzi „**Rozstrzygnięte…” – zapis jak w D43: „Q9–Q13 i Q15”."""
+    nr = sorted(int(m.group(1)) for m in re.finditer(r'^\| Q(\d+) \|.*$', d00, re.M) if not m.group(0).split(' | ')[-1].startswith('**Rozstrzygnięte'))
+    zakresy = []
+    for n in nr:
+        if zakresy and zakresy[-1][1] == n - 1:
+            zakresy[-1][1] = n
+        else:
+            zakresy.append([n, n])
+    z = ['Q%d' % a if a == b else 'Q%d–Q%d' % (a, b) for a, b in zakresy]
+    return ' i '.join([', '.join(z[:-1]), z[-1]] if len(z) > 1 else z)
 
 
 def sprawdz_q8(dok):
@@ -2709,13 +2789,22 @@ def sprawdz_q8(dok):
     if 'Q8: limit %s' % ot.LIMIT_OP not in wiersz('D30') or 'treść klauzuli, która limitu nie podaje, bez zmian' not in wiersz('D30'):
         out.append('00: D30 bez dopisku o limicie (Q8) i o treści klauzuli bez zmian')
     d43 = wiersz('D43')
-    if 'Pytania otwarte Q9–Q13 i Q15' not in d43 or 'Q8 – 22.12.2026' not in d43:
-        out.append('00: D43 – Q8 nadal wśród pytań otwartych albo bez daty rozstrzygnięcia')
+    otw = pytania_otwarte(d00)
+    if 'Pytania otwarte %s –' % otw not in d43 or 'Q8 – 22.12.2026' not in d43:
+        out.append('00: D43 – pytania otwarte inne niż w rejestrze (%s) albo Q8 bez daty rozstrzygnięcia' % otw)
+    # Q8 rozstrzygnięte tylko w części o limicie – skróty (D43, nagłówek, 02, 04, 05) nie mogą przypisywać zleceniodawcy decyzji o opisie pola
+    if 'opis przy polu nadal otwarty, zleceniodawca nie był o niego pytany' not in d43:
+        out.append('00: D43 – Q8 bez zastrzeżenia, że opis przy polu jest nadal otwarty (zleceniodawca nie był pytany)')
+    for n, ile in (('02-architektura-i-bezpieczenstwo.md', 1), ('04-seo-geo-i-schema.md', 1), ('05-strategia-tresci.md', 2)):
+        zapisy = re.findall(r'ytania o OC po Aneksie nr 5[^.;|]*? 00, (Q[^.;|]*)', dok[n])
+        if len(zapisy) != ile or not all('otwarte %s, a z Q8 – opis przy polu ochrony prawnej' % otw in z for z in zapisy):
+            out.append('%s: pytania o OC po Aneksie nr 5 inne niż w 00 (otwarte %s, a z Q8 – opis przy polu): %s' % (n, otw, zapisy))
     if not re.search(r'^\*\*OC po Aneksie nr 5 \(D43\) – pytania Q1–Q15\*\*.*Q8 – 22\.12\.2026 \(limit', d00, re.M):
         out.append('00: wstęp do Q1–Q15 nie wymienia Q8 wśród rozstrzygniętych (22.12.2026)')
-    if not re.search(r'ostatnia aktualizacja: 22 grudnia 2026 – limit ochrony prawnej %s[^|]*Q8 rozstrzygnięte' % re.escape(ot.LIMIT_OP), d00):
-        out.append('00: nagłówek bez aktualizacji z 22 grudnia 2026 (Q8)')
-    for n, slowa in (('10-design-v3-old-money.md', (ot.ZDANIE_LIMITU_OP, 'suma ubezpieczenia do %s' % ot.LIMIT_OP, 'data-gen="op-limit"')),
+    if not re.search(r'ostatnia aktualizacja: 22 grudnia 2026 – limit ochrony prawnej %s[^|]*Q8 rozstrzygnięte decyzją zleceniodawcy w części o limicie' % re.escape(ot.LIMIT_OP), d00):
+        out.append('00: nagłówek bez aktualizacji z 22 grudnia 2026 albo bez zakresu decyzji – „w części o limicie” (Q8)')
+    for n, slowa in (('10-design-v3-old-money.md', (ot.ZDANIE_LIMITU_OP, 'suma ubezpieczenia do %s' % ot.LIMIT_OP, '„Limit: %s.”' % ot.LIMIT_OP, 'data-gen="op-limit"')),
+                     ('05-strategia-tresci.md', ('limit – „do %s” w granicach klauzuli' % ot.LIMIT_OP,)),
                      ('02-architektura-i-bezpieczenstwo.md', ('`ochrona_prawna.limit`',)), ('04-seo-geo-i-schema.md', ('`{op.limit}`',)),
                      ('11-strefa-klienta.md', ('dopłata i limit %s z taryfy programu' % ot.LIMIT_OP, 'przy samej polisie limitu nie dopisujemy'))):
         for x in slowa:
@@ -2724,7 +2813,7 @@ def sprawdz_q8(dok):
     # w dokumentach także: inna kwota limitu, „rocznie / na zdarzenie” przy limicie, zapisy sprzed decyzji (poza historią w Q8)
     for n, t in dok.items():
         t = norm(t).replace(q8, '') if n.startswith('00-') else norm(t)
-        out += limit_w_tekscie(n, zdania_m([bez_cytatow(w) for w in t.split('\n')]), zapis_crm=True)
+        out += limit_w_dokumencie(n, t.split('\n'))
         for fr in ('FAQ bez limitu', 'limit wg programu w CRM', 'z adnotacją, że pochodzi z programu w CRM'):
             if fr in t:
                 out.append('%s: „%s” – zapis sprzed decyzji Q8' % (n, fr))
@@ -2734,6 +2823,9 @@ def sprawdz_q8(dok):
 def MUTACJE_Q8(dok):
     """[(opis, dok)] – każda mutacja musi dać nowy błąd części M w dokumentach."""
     n00, n10, n11 = '00-koncepcja-portalu-beautypolisa.md', '10-design-v3-old-money.md', '11-strefa-klienta.md'
+    n02, n04, n05 = '02-architektura-i-bezpieczenstwo.md', '04-seo-geo-i-schema.md', '05-strategia-tresci.md'
+    inna, otw = '50 000 zł', pytania_otwarte(dok[n00])
+    pierwsze = otw.split('–')[0].split(' ')[0].rstrip(',')
 
     def zm(n, a, b, ile=-1):
         return {**dok, n: dok[n].replace(a, b, ile)} if a in dok[n] else None
@@ -2741,6 +2833,10 @@ def MUTACJE_Q8(dok):
     def zw(id_, a, b):
         m = re.search(r'^\| %s \|.*$' % id_, dok[n00], re.M)
         return {**dok, n00: dok[n00][:m.start()] + m.group(0).replace(a, b) + dok[n00][m.end():]} if m and a in m.group(0) else None
+
+    def ostatnia(id_):
+        m = re.search(r'^\| %s \|.*$' % id_, dok[n00], re.M)
+        return ' | ' + m.group(0).split(' | ')[-1] if m else ''
     return [
         ('Q8 znowu otwarte', zw('Q8', '**Rozstrzygnięte 22.12.2026 (limit):**', '**Do odpowiedzi:**')),
         ('Q8: cytat w innym zapisie', zw('Q8', '„%s”' % CYTAT_Q8, '„100 000 zł”')),
@@ -2751,7 +2847,21 @@ def MUTACJE_Q8(dok):
         ('Q8: bez dawnego wariantu roboczego', zw('Q8', 'Dawny wariant roboczy (do 22.12.2026):', 'Uwaga:')),
         ('Q8: pytanie bez zakresu', zw('Q8', 'tylko w części o limicie', 'w całości')),
         ('D30 bez dopisku', zw('D30', 'Q8: limit', 'limit')),
-        ('D43: Q8 otwarte', zw('D43', 'Pytania otwarte Q9–Q13', 'Pytania otwarte Q8–Q13')),
+        ('D43: Q8 otwarte', zw('D43', 'Pytania otwarte ', 'Pytania otwarte Q8, ')),
+        ('D43: Q8 bez zastrzeżenia o opisie przy polu', zw('D43', ' – opis przy polu nadal otwarty, zleceniodawca nie był o niego pytany', '')),
+        ('nagłówek: Q8 rozstrzygnięte w całości', zm(n00, 'decyzją zleceniodawcy w części o limicie', 'decyzją zleceniodawcy')),
+        ('rejestr: %s rozstrzygnięte, streszczenia bez zmian' % pierwsze, zw(pierwsze, ostatnia(pierwsze), ' | **Rozstrzygnięte:** ' + ostatnia(pierwsze)[3:])),
+        ('02: dawny zakres pytań otwartych', zm(n02, '00, Q1–Q15: otwarte ' + otw, '00, Q5–Q13')),
+        ('04: dawny zakres pytań otwartych', zm(n04, '00, Q1–Q15: otwarte ' + otw, '00, Q1–Q13 (Q1–Q4 rozstrzygnięte)')),
+        ('05: dawny zakres pytań otwartych (A2.1)', zm(n05, '00, Q1–Q15: otwarte ' + otw, '00, Q1–Q13 (Q1–Q4 rozstrzygnięte)')),
+        ('05: dawny zakres pytań otwartych (decyzje)', zm(n05, '00, Q1–Q15 (otwarte ' + otw, '00, Q1–Q13 (')),
+        ('04: Q8 bez zastrzeżenia o opisie przy polu', zm(n04, ', a z Q8 – opis przy polu ochrony prawnej', '')),
+        ('04: limit z inną kwotą', zm(n04, 'z limitem %s' % ot.LIMIT_OP, 'z limitem ' + inna)),
+        ('05: limit z inną kwotą', zm(n05, '„do %s” w granicach' % ot.LIMIT_OP, '„do %s” w granicach' % inna)),
+        ('05: limit bez kwoty', zm(n05, 'limit – „do %s” w granicach klauzuli' % ot.LIMIT_OP, 'limit w granicach klauzuli')),
+        ('10: stopka okna z inną kwotą', zm(n10, '„Limit: %s.”' % ot.LIMIT_OP, '„Limit: %s.”' % inna)),
+        ('10: inna kwota w nowym cytacie', zm(n10, 'Treść klauzuli limitu nie podaje', 'Na stronie: „Limit klauzuli to %s”. Treść klauzuli limitu nie podaje' % inna)),
+        ('11: limit w skali roku', zm(n11, 'dopłata i limit %s z taryfy' % ot.LIMIT_OP, 'dopłata i limit klauzuli w skali roku z taryfy')),
         ('wstęp do Q1–Q15 bez Q8', zm(n00, 'Q8 – 22.12.2026 (limit', 'Q8 otwarte (limit')),
         ('nagłówek bez Q8', zm(n00, '22 grudnia 2026 – limit ochrony prawnej', '22 grudnia 2026 – suma')),
         ('10: adnotacja o źródle', zm(n10, 'bez adnotacji o źródle, która była tam do czasu decyzji', 'z adnotacją, że pochodzi z programu w CRM')),
