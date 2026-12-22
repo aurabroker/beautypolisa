@@ -1,5 +1,5 @@
 {
- "$comment": "Fixture kalkulatora OC (plan „OC beauty po Aneksie nr 5”, rozdz. 8) – wyniki według reguł CRM (crmaura/src/lib/renewals/program.ts: KATEGORIE, DOPLATA_6_8_OSOB, OCHRONA_PRAWNA_SKLADKA, skladkaProgramu, wycenaNowej) i reguły kategorii portalu według decyzji zleceniodawcy D45 z 16.11.2026 (00): rodzaj z listy nr 1 (kosmetyczny, fryzjerski, masaz) razem z rodzajem z listy nr 2 (kosmetologiczny, tatuaz) – pełna taryfa; podologia zawsze pełna; same rodzaje z listy nr 2 – kosmetologiczna; same rodzaje z listy nr 1 – kosmetyczna i fryzjerska. D45 to ODSTĘPSTWO od kategoriaZRodzajow w CRM (tam z listą nr 2 pełną taryfę daje tylko fryzjerski): w 9 połączeniach rodzajów (kosmetyczny lub masaz, bez fryzjerskiego i podologicznego, razem z kosmetologicznym lub tatuażem) CRM liczy taryfę „Gabinety kosmetologiczne”. Pole odstepstwo_D45: w przypadku – kwota_portalu (= oczekiwane.kwota), kwota_crm i wynik CRM dosłownie (kategoria_crm, nazwa_crm, tekst_crm, opis_crm – formatZl i opis skladkaProgramu dla kategorii z kategoriaZRodzajow); w kombinacjach – kategoria_crm. check_zgodnosc_crm.py przyjmuje różnicę z CRM tylko w przypadkach i kombinacjach z tym polem i tylko dla połączeń D45 (wypisuje je); po zmianie reguły w CRM pola odstepstwo_D45 usuwamy. Grupy: A – rodzaje → kategoria, B – sumy, osoby, ochrona prawna, grosze, C – więcej niż 8 osób, D – zabiegi wymagające ankiety, E – wyszukiwarka, F – braki danych. tylko_portal = true (F1–F5): stany interfejsu portalu, których CRM nie wycenia (wycenaNowej bez sumy zwraca null, bez rodzaju – „brak danych do wyceny”) – porównanie z CRM obejmuje 44 przypadki A–E (41 z wynikiem jak w CRM, 3 z odstępstwem D45: A7, A11, B17). zabiegi_ankieta – dosłowne nazwy z ZABIEGI_ANKIETA w CRM = pole nazwa_crm (mapa litera a–h ↔ id g4-xx ↔ nazwa ↔ nazwa_crm: snippets/zabiegi-oc-beauty.json, pozycje listy „ankieta”); na stronach pozycje mają brzmienie Aneksu nr 5 pkt 2 (pole nazwa; 00, Q5 a) – w leadzie do CRM idzie nazwa_crm, dopóki CRM nie zmieni ZABIEGI_ANKIETA. oczekiwane.tekst i opis – format portalu (kwota z groszami, spacje twarde U+00A0, sumy „200 tys. zł”); oczekiwane.tekst_crm i opis_crm – w formacie CRM (formatZl, opis skladkaProgramu) dla wyniku portalu, czyli dosłownie jak CRM poza odstępstwem D45 (tam – jak CRM po zmianie reguły; obecny CRM – w odstepstwo_D45). kombinacje_rodzajow – 64 kombinacje 6 rodzajów z kategorią portalu (D45); kwoty_taryfy – 36 kwot (3 kategorie × 3 sumy × 1–5/6–8 × ochrona prawna). Kontrole: kontrola/oc/oc-skladka.test.js (oc-skladka.js), check_zgodnosc_crm.py (niezależnie, ze stałymi i kodem CRM), kontrola/oc/t_kalkulator.js (makieta przez interfejs). oczekiwane.przycisk_portalu (D4) – stan przycisku kalkulatora w portalu, gdy zaznaczono „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h: przycisk nieaktywny (aria-disabled), po kliknięciu fokus na pozycji a) – CRM taki wniosek zatrzymuje walidacją (stan.svelte.ts, sprawdzWniosek); oczekiwane.portal_bez_kwoty (D4) – portal nie pokazuje wtedy kwoty (z ankietą składka nie jest stała – 00, Q6 z 21.12.2026, poprawka po weryfikacji 22.12.2026): w polu wyniku ten tekst, przy sumach „składka do wyceny”; stan, kwota i opis zostają wynikiem OcSkladka i CRM (CRM kwotę pokazuje – brief do-crm/2026-12-21-Q6-…, p. 7 b); bez tego pola przycisk aktywny („Poproś o polisę” / „Poproś o wycenę indywidualną”).",
+ "$comment": "Fixture kalkulatora OC (plan „OC beauty po Aneksie nr 5”, rozdz. 8) – wyniki według reguł CRM (crmaura/src/lib/renewals/program.ts: KATEGORIE, DOPLATA_6_8_OSOB, OCHRONA_PRAWNA_SKLADKA, skladkaProgramu, wycenaNowej) i reguły kategorii portalu według decyzji zleceniodawcy D45 z 16.11.2026 (00): rodzaj z listy nr 1 (kosmetyczny, fryzjerski, masaz) razem z rodzajem z listy nr 2 (kosmetologiczny, tatuaz) – pełna taryfa; podologia zawsze pełna; same rodzaje z listy nr 2 – kosmetologiczna; same rodzaje z listy nr 1 – kosmetyczna i fryzjerska. D45 to ODSTĘPSTWO od kategoriaZRodzajow w CRM (tam z listą nr 2 pełną taryfę daje tylko fryzjerski): w 9 połączeniach rodzajów (kosmetyczny lub masaz, bez fryzjerskiego i podologicznego, razem z kosmetologicznym lub tatuażem) CRM liczy taryfę „Gabinety kosmetologiczne”. Pole odstepstwo_D45: w przypadku – kwota_portalu (= oczekiwane.kwota), kwota_crm i wynik CRM dosłownie (kategoria_crm, nazwa_crm, tekst_crm, opis_crm – formatZl i opis skladkaProgramu dla kategorii z kategoriaZRodzajow); w kombinacjach – kategoria_crm. check_zgodnosc_crm.py przyjmuje różnicę z CRM tylko w przypadkach i kombinacjach z tym polem i tylko dla połączeń D45 (wypisuje je); po zmianie reguły w CRM pola odstepstwo_D45 usuwamy. D50 (decyzja zleceniodawcy z 21.12.2026, 00): jeśli co najmniej jeden wybrany zabieg jest z innej listy niż lista zaznaczonego rodzaju działalności (żadna lista zabiegu nie należy do list zaznaczonych rodzajów), składka jest z pełnej taryfy (kolumna 3). CRM tej reguły nie zna (kategoriaZRodzajow – tylko rodzaje), więc przypadki, w których podnosi ona taryfę, mają pole odstepstwo_D50 – jak odstepstwo_D45 i dodatkowo zabiegi_z_innej_listy (id w kolejności wyboru); check_zgodnosc_crm.py przyjmuje je tylko przy zabiegu z innej listy (wypisuje je); po wdrożeniu D50 w CRM pola usuwamy. Wybrane zabiegi: zabiegi (id w kolejności wyboru; w grupie E – wyszukiwarka.wybrano), zabiegi_usuniete – wybrane i usunięte przed odczytem wyniku. Grupy: A – rodzaje → kategoria, B – sumy, osoby, ochrona prawna, grosze, C – więcej niż 8 osób, D – zabiegi wymagające ankiety, E – wyszukiwarka, F – braki danych, G – zabiegi z innej listy (D50). tylko_portal = true (F1–F5): stany interfejsu portalu, których CRM nie wycenia (wycenaNowej bez sumy zwraca null, bez rodzaju – „brak danych do wyceny”) – porównanie z CRM obejmuje 56 przypadków A–E i G (46 z wynikiem jak w CRM, 4 z odstępstwem D45: A7, A11, B17, G10, 6 z odstępstwem D50: E1, G1, G2, G3, G5, G7). zabiegi_ankieta – dosłowne nazwy z ZABIEGI_ANKIETA w CRM = pole nazwa_crm (mapa litera a–h ↔ id g4-xx ↔ nazwa ↔ nazwa_crm: snippets/zabiegi-oc-beauty.json, pozycje listy „ankieta”); na stronach pozycje mają brzmienie Aneksu nr 5 pkt 2 (pole nazwa; 00, Q5 a) – w leadzie do CRM idzie nazwa_crm, dopóki CRM nie zmieni ZABIEGI_ANKIETA. oczekiwane.tekst i opis – format portalu (kwota z groszami, spacje twarde U+00A0, sumy „200 tys. zł”); oczekiwane.tekst_crm i opis_crm – w formacie CRM (formatZl, opis skladkaProgramu) dla wyniku portalu, czyli dosłownie jak CRM poza odstępstwami D45 i D50 (tam – jak CRM po zmianie reguły; obecny CRM – w odstepstwo_D45 / odstepstwo_D50). kombinacje_rodzajow – 64 kombinacje 6 rodzajów z kategorią portalu (D45); kwoty_taryfy – 36 kwot (3 kategorie × 3 sumy × 1–5/6–8 × ochrona prawna). Kontrole: kontrola/oc/oc-skladka.test.js (oc-skladka.js), check_zgodnosc_crm.py (niezależnie, ze stałymi i kodem CRM), kontrola/oc/t_kalkulator.js (makieta przez interfejs). oczekiwane.przycisk_portalu (D4) – stan przycisku kalkulatora w portalu, gdy zaznaczono „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h: przycisk nieaktywny (aria-disabled), po kliknięciu fokus na pozycji a) – CRM taki wniosek zatrzymuje walidacją (stan.svelte.ts, sprawdzWniosek); oczekiwane.portal_bez_kwoty (D4) – portal nie pokazuje wtedy kwoty (z ankietą składka nie jest stała – 00, Q6 z 21.12.2026, poprawka po weryfikacji 22.12.2026): w polu wyniku ten tekst, przy sumach „składka do wyceny”; stan, kwota i opis zostają wynikiem OcSkladka i CRM (CRM kwotę pokazuje – brief do-crm/2026-12-21-Q6-…, p. 7 b); bez tego pola przycisk aktywny („Poproś o polisę” / „Poproś o wycenę indywidualną”).",
  "przypadki": [
   {
    "id": "A1",
@@ -975,12 +975,23 @@
    },
    "oczekiwane": {
     "stan": "kwota",
-    "kategoria": "kosmetyczny_fryzjerski",
-    "nazwa": "Gabinety kosmetyczne i fryzjerskie",
-    "kwota": 500.0,
-    "tekst": "500,00\u00a0zł",
+    "kategoria": "pelny",
+    "nazwa": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne",
+    "kwota": 980.0,
+    "tekst": "980,00\u00a0zł",
+    "tekst_crm": "980,00 zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
+   },
+   "odstepstwo_D50": {
+    "zabiegi_z_innej_listy": [
+     "g2-18"
+    ],
+    "kwota_portalu": 980.0,
+    "kwota_crm": 500.0,
+    "kategoria_crm": "kosmetyczny_fryzjerski",
+    "nazwa_crm": "Gabinety kosmetyczne i fryzjerskie",
     "tekst_crm": "500,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
    }
   },
@@ -1069,6 +1080,392 @@
     "tekst_crm": "790,00 zł",
     "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
+   }
+  },
+  {
+   "id": "G1",
+   "tylko_portal": false,
+   "opis": "gabinet kosmetyczny + „Mezoterapia igłowa” (tylko lista nr 2) – taryfa pełna",
+   "rodzaje": [
+    "kosmetyczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g2-16"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "pelny",
+    "nazwa": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne",
+    "kwota": 980.0,
+    "tekst": "980,00\u00a0zł",
+    "tekst_crm": "980,00 zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł",
+    "kafelki": {
+     "100000": "850,00\u00a0zł",
+     "200000": "980,00\u00a0zł",
+     "300000": "1\u00a0250,00\u00a0zł"
+    }
+   },
+   "odstepstwo_D50": {
+    "zabiegi_z_innej_listy": [
+     "g2-16"
+    ],
+    "kwota_portalu": 980.0,
+    "kwota_crm": 500.0,
+    "kategoria_crm": "kosmetyczny_fryzjerski",
+    "nazwa_crm": "Gabinety kosmetyczne i fryzjerskie",
+    "tekst_crm": "500,00 zł",
+    "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
+   }
+  },
+  {
+   "id": "G2",
+   "tylko_portal": false,
+   "opis": "gabinet kosmetologiczny + „Diagnoza skóry głowy i USG włosa” (tylko lista nr 1) – taryfa pełna",
+   "rodzaje": [
+    "kosmetologiczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g1-05"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "pelny",
+    "nazwa": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne",
+    "kwota": 980.0,
+    "tekst": "980,00\u00a0zł",
+    "tekst_crm": "980,00 zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
+   },
+   "odstepstwo_D50": {
+    "zabiegi_z_innej_listy": [
+     "g1-05"
+    ],
+    "kwota_portalu": 980.0,
+    "kwota_crm": 790.0,
+    "kategoria_crm": "kosmetologiczny",
+    "nazwa_crm": "Gabinety kosmetologiczne",
+    "tekst_crm": "790,00 zł",
+    "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
+   }
+  },
+  {
+   "id": "G3",
+   "tylko_portal": false,
+   "opis": "jak G1, 6–8 osób i ochrona prawna – dopłata od stawki z taryfy pełnej",
+   "rodzaje": [
+    "kosmetyczny"
+   ],
+   "osoby": "6-8",
+   "suma": 200000,
+   "ochrona_prawna": true,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g2-16"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "pelny",
+    "nazwa": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne",
+    "kwota": 1317.0,
+    "tekst": "1\u00a0317,00\u00a0zł",
+    "tekst_crm": "1317,00 zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł, +25% (6–8 osób), +92 zł ochrona prawna"
+   },
+   "odstepstwo_D50": {
+    "zabiegi_z_innej_listy": [
+     "g2-16"
+    ],
+    "kwota_portalu": 1317.0,
+    "kwota_crm": 717.0,
+    "kategoria_crm": "kosmetyczny_fryzjerski",
+    "nazwa_crm": "Gabinety kosmetyczne i fryzjerskie",
+    "tekst_crm": "717,00 zł",
+    "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł, +25% (6–8 osób), +92 zł ochrona prawna"
+   }
+  },
+  {
+   "id": "G4",
+   "tylko_portal": false,
+   "opis": "gabinet podologiczny + „Pedicure kosmetyczny” (tylko lista nr 1) – taryfa pełna już z rodzaju działalności",
+   "rodzaje": [
+    "podologiczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g1-25"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "pelny",
+    "nazwa": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne",
+    "kwota": 980.0,
+    "tekst": "980,00\u00a0zł",
+    "tekst_crm": "980,00 zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
+   }
+  },
+  {
+   "id": "G5",
+   "tylko_portal": false,
+   "opis": "gabinet kosmetyczny + „Ozonoterapia” (tylko lista nr 3) – taryfa pełna",
+   "rodzaje": [
+    "kosmetyczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g3-22"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "pelny",
+    "nazwa": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne",
+    "kwota": 980.0,
+    "tekst": "980,00\u00a0zł",
+    "tekst_crm": "980,00 zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
+   },
+   "odstepstwo_D50": {
+    "zabiegi_z_innej_listy": [
+     "g3-22"
+    ],
+    "kwota_portalu": 980.0,
+    "kwota_crm": 500.0,
+    "kategoria_crm": "kosmetyczny_fryzjerski",
+    "nazwa_crm": "Gabinety kosmetyczne i fryzjerskie",
+    "tekst_crm": "500,00 zł",
+    "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
+   }
+  },
+  {
+   "id": "G6",
+   "tylko_portal": false,
+   "opis": "gabinet kosmetyczny + „Manicure” (listy nr 1 i 2) – taryfa z listy nr 1",
+   "rodzaje": [
+    "kosmetyczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g1-17"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "kosmetyczny_fryzjerski",
+    "nazwa": "Gabinety kosmetyczne i fryzjerskie",
+    "kwota": 500.0,
+    "tekst": "500,00\u00a0zł",
+    "tekst_crm": "500,00 zł",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł",
+    "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
+   }
+  },
+  {
+   "id": "G7",
+   "tylko_portal": false,
+   "opis": "gabinet kosmetyczny + dwa zabiegi z różnych list (tylko nr 1 i tylko nr 2) – taryfa pełna",
+   "rodzaje": [
+    "kosmetyczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g1-05",
+    "g2-16"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "pelny",
+    "nazwa": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne",
+    "kwota": 980.0,
+    "tekst": "980,00\u00a0zł",
+    "tekst_crm": "980,00 zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
+   },
+   "odstepstwo_D50": {
+    "zabiegi_z_innej_listy": [
+     "g2-16"
+    ],
+    "kwota_portalu": 980.0,
+    "kwota_crm": 500.0,
+    "kategoria_crm": "kosmetyczny_fryzjerski",
+    "nazwa_crm": "Gabinety kosmetyczne i fryzjerskie",
+    "tekst_crm": "500,00 zł",
+    "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
+   }
+  },
+  {
+   "id": "G8",
+   "tylko_portal": false,
+   "opis": "trycholog: gabinet kosmetologiczny + zabieg trychologiczny (listy nr 1 i 2) + mezoterapia igłowa (lista nr 2) – jedna lista, taryfa z listy nr 2",
+   "rodzaje": [
+    "kosmetologiczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g1-12",
+    "g2-16"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "kosmetologiczny",
+    "nazwa": "Gabinety kosmetologiczne",
+    "kwota": 790.0,
+    "tekst": "790,00\u00a0zł",
+    "tekst_crm": "790,00 zł",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł",
+    "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
+   }
+  },
+  {
+   "id": "G9",
+   "tylko_portal": false,
+   "opis": "gabinet kosmetyczny, „Mezoterapia igłowa” wybrana i usunięta – taryfa z listy nr 1",
+   "rodzaje": [
+    "kosmetyczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [],
+   "zabiegi_usuniete": [
+    "g2-16"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "kosmetyczny_fryzjerski",
+    "nazwa": "Gabinety kosmetyczne i fryzjerskie",
+    "kwota": 500.0,
+    "tekst": "500,00\u00a0zł",
+    "tekst_crm": "500,00 zł",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł",
+    "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
+   }
+  },
+  {
+   "id": "G10",
+   "tylko_portal": false,
+   "opis": "gabinety kosmetyczny i kosmetologiczny + „Mezoterapia igłowa” – taryfa pełna z samych rodzajów (D45), zabieg nie jest z innej listy",
+   "rodzaje": [
+    "kosmetyczny",
+    "kosmetologiczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g2-16"
+   ],
+   "oczekiwane": {
+    "stan": "kwota",
+    "kategoria": "pelny",
+    "nazwa": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne",
+    "kwota": 980.0,
+    "tekst": "980,00\u00a0zł",
+    "tekst_crm": "980,00 zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
+   },
+   "odstepstwo_D45": {
+    "kwota_portalu": 980.0,
+    "kwota_crm": 790.0,
+    "kategoria_crm": "kosmetologiczny",
+    "nazwa_crm": "Gabinety kosmetologiczne",
+    "tekst_crm": "790,00 zł",
+    "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
+   }
+  },
+  {
+   "id": "G11",
+   "tylko_portal": false,
+   "opis": "jak G1, więcej niż 8 osób – wycena indywidualna",
+   "rodzaje": [
+    "kosmetyczny"
+   ],
+   "osoby": "9+",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": false,
+   "zabiegi_ankieta": [],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g2-16"
+   ],
+   "oczekiwane": {
+    "stan": "indywidualna",
+    "powod": "gabinet zatrudnia więcej niż 8 osób"
+   }
+  },
+  {
+   "id": "G12",
+   "tylko_portal": false,
+   "opis": "jak G1 i zabieg wymagający ankiety – wycena indywidualna (pierwszeństwo ankiety)",
+   "rodzaje": [
+    "kosmetyczny"
+   ],
+   "osoby": "1-5",
+   "suma": 200000,
+   "ochrona_prawna": false,
+   "ankieta_zaznaczona": true,
+   "zabiegi_ankieta": [
+    "Zabiegi z użyciem nici PDO, PLLA i PLA/CL"
+   ],
+   "wyszukiwarka": null,
+   "zabiegi": [
+    "g2-16"
+   ],
+   "oczekiwane": {
+    "stan": "indywidualna",
+    "powod": "zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela"
    }
   },
   {

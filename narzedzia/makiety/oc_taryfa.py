@@ -10,6 +10,8 @@ pełną taryfę daje tylko salon fryzjerski) w 9 połączeniach rodzajów – ch
 odstepstwo_D45 w fixture. Tu jest też opis reguły słowami (OPIS_KATEGORII) i warunek (WARUNEK), który go wyraża; kontrola()
 sprawdza na wszystkich 63 niepustych połączeniach rodzajów, że warunek = kategoria() = fixture kontrola/kalkulator-przypadki.json
 (64 kombinacje) i że każdy rodzaj działalności jest w dokładnie jednej grupie regula_kategorii.
+D50 (21.12.2026): kalkulator liczy taryfę także z wybranych zabiegów – zabieg z innej listy niż lista zaznaczonego rodzaju daje pełną
+taryfę (OcSkladka.kategoria z trzecim argumentem). kategoria() tutaj jest tą samą regułą bez zabiegów (samych rodzajów).
 
 Formaty (decyzja Q9): tabele taryfy bez groszy („1 250 zł”), kwota z wyliczenia z groszami („987,50 zł”), sumy jak dotąd
 („200 tys. zł” w tabelach, „200 000 zł” w zdaniach FAQ); separator tysięcy i spacja przed „zł” – twarde (U+00A0).
@@ -243,7 +245,7 @@ def kwota_bez_dzialalnosci(ochrona_prawna=False):
 
 
 def kategoria(rodzaje):
-    """Reguła D45 = OcSkladka.kategoria (snippets/oc-skladka.js); grupy z taryfa-oc-beauty.json (regula_kategorii)."""
+    """Reguła D45 = OcSkladka.kategoria bez zabiegów (snippets/oc-skladka.js; zabieg z innej listy – D50 – liczy tylko JS); grupy z taryfa-oc-beauty.json (regula_kategorii)."""
     r = set(rodzaje)
     if not r:
         return None

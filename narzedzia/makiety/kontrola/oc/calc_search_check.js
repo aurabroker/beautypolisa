@@ -1,6 +1,8 @@
 // Kalkulator OC (makieta-v3.html): wyszukiwarka zabiegów i dialog klauzuli – po Aneksie nr 5 (plan rozdz. 7, krok 4).
 //   „mezo”  → podpowiedzi z plakietką listy („Lista nr 2”); Enter na pierwszej: żaden rodzaj działalności nie jest zaznaczony,
-//             #cena bez zmian, chip „<nazwa> lista nr 2” w „Wybranych zabiegach” (wybór nie zmienia składki – P2);
+//             #cena bez zmian, chip „<nazwa> lista nr 2” w „Wybranych zabiegach” (bez rodzaju działalności
+//             nie ma kwoty, więc komunikat podaje tylko listę; D50: z gabinetem kosmetycznym, do 5 osób i sumą 200 tys. zł ten sam zabieg
+//             daje składkę z taryfy pełnej – 980,00 zł w wyniku i w komunikacie, usunięcie chipa – znowu 500,00 zł);
 //   „ozono” → „Ozonoterapia” z plakietką „Lista nr 3” (lista podologiczna – Q1, 18.11.2026); wybór: chip „Ozonoterapia lista nr 3”,
 //             bez zaznaczenia rodzaju, #cena bez zmian;
 //   „nici”  → podpowiedź poz. g) „Nici PDO, PLLA i PLA/CL” (brzmienie Aneksu nr 5, Q5 a) z plakietką „Ankieta, poz. g)”; wybór zaznacza „Wykonuję zabiegi wymagające ankiety ERGO Hestii”
@@ -32,14 +34,26 @@ const plik = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__di
   ma('„mezo”: wybór nie zaznacza rodzaju działalności', rodzaje === 0);
   ma('„mezo”: wybór nie zmienia #cena', (await p.textContent('#cena')) === cenaPrzed);
   ma('„mezo”: chip z numerem listy', chips.length === 1 && / lista nr [12]$| listy nr 1 i 2$/.test(chips[0]));
-  ma('„mezo”: komunikat „Wybór nie zmienia składki.”', /Wybór nie zmienia składki\.$/.test(status1));
+  ma('„mezo”: komunikat z nazwą i listą, bez zdania o składce (nie ma jeszcze kwoty)', /^Mezoterapia[^.]* – lista nr\u00a02\.$/.test(status1));
+  // D50 (21.12.2026): zabieg z innej listy niż zaznaczony rodzaj – składka z kolumny 3 od razu, bez zmiany rodzajów
+  await p.check('#r-kosmetyczny'); await p.check('#o-1-5'); await p.check('#s-200000'); await p.waitForTimeout(600);
+  const d50 = [await p.textContent('#cena')];
+  await p.click('.zab-chip-x'); await p.waitForTimeout(600);
+  d50.push(await p.textContent('#cena'));
+  await cb.fill('mezo'); await cb.press('ArrowDown'); await cb.press('Enter'); await p.waitForTimeout(600);
+  d50.push(await p.textContent('#cena'), (await p.textContent('#calc-status')).replace(/\u00a0/g, ' ').replace(/^.*lista nr 2\. /, ''), await p.locator('input[name="rodzaj"]:checked').count());
+  ma('D50: gabinet kosmetyczny + zabieg z listy nr 2 – 980 zł, po usunięciu 500 zł, po ponownym wyborze 980 zł z komunikatem: ' + JSON.stringify(d50),
+    JSON.stringify(d50) === JSON.stringify(['980,00\u00a0zł', '500,00\u00a0zł', '980,00\u00a0zł', 'Składka roczna: 980,00 zł.', 1]));
+  await p.uncheck('#r-kosmetyczny');
+  const cenaBez = await p.textContent('#cena');
+  ma('bez rodzaju działalności – bez kwoty: ' + cenaBez, !/\d/.test(cenaBez));
   await cb.fill('ozono'); await p.waitForTimeout(200);
   const oz = nbsp(await p.locator('[role="option"]').allTextContents());
   ma('„ozono”: Ozonoterapia z plakietką „Lista nr 3”', oz.length === 1 && oz[0] === 'Ozonoterapia, Lista nr 3');
   await cb.press('ArrowDown'); await cb.press('Enter'); await p.waitForTimeout(600);
   const chips3 = (await p.locator('.zab-chip').allTextContents()).map((t) => t.replace(/\s+/g, ' ').replace('×', '').trim());
-  ma('„ozono”: chip „Ozonoterapia lista nr 3”, bez rodzaju, #cena bez zmian', chips3.length === 2 && chips3[1] === 'Ozonoterapia lista nr 3'
-    && (await p.locator('input[name="rodzaj"]:checked').count()) === 0 && (await p.textContent('#cena')) === cenaPrzed);
+  ma('„ozono”: chip „Ozonoterapia lista nr 3”, bez rodzaju, bez kwoty', chips3.length === 2 && chips3[1] === 'Ozonoterapia lista nr 3'
+    && (await p.locator('input[name="rodzaj"]:checked').count()) === 0 && (await p.textContent('#cena')) === cenaBez);
   await cb.fill('nici'); await p.waitForTimeout(200);
   const nici = nbsp(await p.locator('[role="option"]').allTextContents());
   // Q5 a (21.12.2026): brzmienie z samego Aneksu nr 5 pkt 2 lit. g (dawniej – brzmienie z CRM „Zabiegi z użyciem nici PDO, PLLA i PLA/CL”)

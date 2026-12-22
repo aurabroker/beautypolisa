@@ -264,7 +264,8 @@ const nowa = async (b, opt = {}) => {
     let s = await stan(p);
     ok(s.cena === KWOTA && s.wariant === TX.listy, 'zabieg z listy nr 2: kwota bez zmian, zdanie o zakresie list: ' + JSON.stringify([s.cena, s.wariant]));
     let o = await ogl(p);
-    rowne('zabieg z listy nr 2: jedno ogłoszenie wyszukiwarki', o, [`${L2.nazwa} – lista nr${NB}2. Wybór nie zmienia składki.`]);
+    rowne('zabieg z listy nr 2: jedno ogłoszenie wyszukiwarki', o, [`${L2.nazwa} – lista nr${NB}2. Składka bez zmian.`]);
+    ok(new URLSearchParams(s.q).getAll('zabieg').join() === L2.id && /dzialalnosc=nie/.test(s.q), '„Nie”: wybrany zabieg w adresie (D50): ' + s.q);
     await szukaj(p, 'ozono');
     await wybierz(p);
     s = await stan(p);
@@ -374,11 +375,30 @@ const nowa = async (b, opt = {}) => {
     await ctx.close();
   }
 
+  // ---------- 3b. D50 (21.12.2026): zabieg z innej listy a przełączenie „Tak” ↔ „Nie” – 980 zł → 350 zł → 980 zł, zabieg i rodzaj zostają
+  {
+    const { ctx, p } = await nowa(b, { q: `?dzialalnosc=tak&rodzaj=kosmetyczny&osoby=1-5&suma=200000&zabieg=${L2.id}` });
+    const kwoty = [];
+    for (const id of ['', 'd-nie', 'd-tak']) {
+      if (id) await klik(p, id);
+      const s = await stan(p);
+      kwoty.push([s.cena, await p.evaluate(() => document.getElementById('taryfa-powod').hidden), new URLSearchParams(s.q).getAll('zabieg').join()]);
+    }
+    rowne('D50: „Tak” → „Nie” → „Tak” z zabiegiem z listy nr 2 (kwota, przyczyna ukryta, zabieg w adresie)', kwoty,
+      [[`980,00${NB}zł`, false, L2.id], [KWOTA, true, L2.id], [`980,00${NB}zł`, false, L2.id]]);
+    ok(p._errs.length === 0, 'D50, „Tak” ↔ „Nie”: błędy JS: ' + p._errs.join('; '));
+    await ctx.close();
+  }
+
   // ---------- 4. adres i dawne odnośniki
   for (const [q, oczek] of [
     ['?dzialalnosc=nie', { dz: 'nie', cena: KWOTA, prawna: false }],
     ['?dzialalnosc=nie&prawna=1', { dz: 'nie', cena: KWOTA_OP, prawna: true }],
     ['?dzialalnosc=nie&rodzaj=kosmetyczny&osoby=6-8&suma=300000', { dz: 'nie', cena: KWOTA, prawna: false }],
+    // D50: zabiegi w adresie – w wariancie listy nr 1 i 2 jedną składką, zabieg z listy nr 3 poza wariantem; w ścieżce gabinetu taryfa pełna
+    [`?dzialalnosc=nie&zabieg=${L2.id}`, { dz: 'nie', cena: KWOTA, prawna: false }],
+    [`?dzialalnosc=nie&rodzaj=kosmetyczny&zabieg=${L2.id}`, { dz: 'nie', cena: KWOTA, prawna: false }],
+    [`?dzialalnosc=tak&rodzaj=kosmetyczny&osoby=1-5&suma=200000&zabieg=${L2.id}`, { dz: 'tak', cena: `980,00${NB}zł`, prawna: false }],
     ['?dzialalnosc=tak&rodzaj=kosmetyczny&osoby=1-5&suma=200000', { dz: 'tak', cena: `500,00${NB}zł`, prawna: false }],
     ['?rodzaj=kosmetyczny&osoby=1-5&suma=200000', { dz: '', cena: `500,00${NB}zł`, prawna: false }],
     ['?dzialalnosc=moze&rodzaj=kosmetologiczny&osoby=1-5&suma=100000', { dz: '', cena: `650,00${NB}zł`, prawna: false }],

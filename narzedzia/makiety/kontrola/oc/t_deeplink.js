@@ -1,5 +1,7 @@
 // oc-beauty.html: odnośnik #slug przy aktywnym filtrze – przewinięcie i czyszczenie filtra (raport); dawny slug pozycji g) w brzmieniu
-// z CRM (alias, Q5 a – 21.12.2026) → „Nici PDO, PLLA i PLA/CL” (werdykt). Uruchom: node narzedzia/makiety/kontrola/oc/t_deeplink.js
+// z CRM (alias, Q5 a – 21.12.2026) → „Nici PDO, PLLA i PLA/CL” (werdykt). makieta-v3.html: link do wyceny OC z wybranym zabiegiem
+// z innej listy (D50, 21.12.2026: ?zabieg=…) → 980 zł, a po przejściu na stronę OC i powrocie („Wstecz”) – ten sam wynik, zabieg,
+// podpowiedź i przyczyna; po usunięciu zabiegu i powrocie – 500 zł, bez zabiegu (werdykt). Uruchom: node narzedzia/makiety/kontrola/oc/t_deeplink.js
 const { chromium } = require('playwright');
 const REPO = require('path').resolve(__dirname, '../../../..');  // katalog główny repozytorium
 const FILE = 'file://' + REPO + '/docs/koncepcja/design/v3/oc-beauty.html';
@@ -31,8 +33,34 @@ const bledy = [];
     console.log(motion, w, JSON.stringify(res));
     await ctx.close();
   }
+  // D50: link do wyceny niesie wybrane zabiegi, więc kwota po otwarciu i po powrocie jest ta sama, co przed skopiowaniem linku
+  {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    const MAK = process.env.MAKIETA ? 'file://' + require('path').resolve(process.env.MAKIETA) : 'file://' + REPO + '/docs/koncepcja/design/v3/makieta-v3.html';
+    const stan = () => p.evaluate(() => ({ cena: document.getElementById('cena').textContent.replace(/\u00a0/g, ' '), peek: document.getElementById('calc-peek-cena').textContent.replace(/\u00a0/g, ' '),
+      powod: document.getElementById('taryfa-powod').hidden ? '' : document.getElementById('taryfa-powod').textContent.replace(/\u00a0/g, ' '),
+      podp: document.getElementById('zab-podpowiedz').dataset.wariant || '', chipy: [...document.querySelectorAll('.zab-chip')].map((c) => c.dataset.id).join(),
+      rodzaje: [...document.querySelectorAll('input[name="rodzaj"]:checked')].map((i) => i.value).join(), adres: new URLSearchParams(location.search).getAll('zabieg').join() }));
+    const PELNA = { cena: '980,00 zł', peek: '980,00 zł', powod: 'Taryfa pełna, bo wybrany zabieg jest z innej listy: Mezoterapia igłowa (lista nr 2).', podp: 'inna_lista', chipy: 'g2-16', rodzaje: 'kosmetyczny', adres: 'g2-16' };
+    const Z_RODZAJU = { cena: '500,00 zł', peek: '500,00 zł', powod: '', podp: '', chipy: '', rodzaje: 'kosmetyczny', adres: '' };
+    const por = (opis, jest, ma) => { if (JSON.stringify(jest) !== JSON.stringify(ma)) bledy.push(`${opis}: ${JSON.stringify(jest)}, ma być ${JSON.stringify(ma)}`); };
+    const wroc = async () => { await p.goto(FILE); await p.goBack(); await p.waitForTimeout(400); };
+    await p.goto(MAK + '?dzialalnosc=tak&rodzaj=kosmetyczny&osoby=1-5&suma=200000&zabieg=g2-16#kalkulator'); await p.waitForTimeout(300);
+    por('link z zabiegiem z innej listy', await stan(), PELNA);
+    await wroc();
+    por('powrót na stronę z zabiegiem', await stan(), PELNA);
+    await p.click('.zab-chip-x'); await p.waitForTimeout(100);
+    por('usunięcie zabiegu z linku', await stan(), Z_RODZAJU);
+    await wroc();
+    por('powrót po usunięciu zabiegu', await stan(), Z_RODZAJU);
+    await p.goto(MAK + '?rodzaj=kosmetyczny&osoby=1-5&suma=200000'); await p.waitForTimeout(300);
+    por('dawny link bez zabiegów', await stan(), Z_RODZAJU);
+    if (errs.length) bledy.push('kalkulator: błędy JS ' + errs.join('; '));
+    await p.close();
+  }
   await b.close();
-  // raport (pomiary wyżej); werdykt tylko dla aliasu Q5 a – dawny slug pozycji a–h w brzmieniu CRM
-  console.log(bledy.length ? 'BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : 'OK – alias Q5 a (#zabiegi-z-uzyciem-nici-pdo-plla-i-pla-cl → poz. g) przy aktywnym filtrze');
+  // raport (pomiary wyżej); werdykt dla aliasu Q5 a (dawny slug pozycji a–h w brzmieniu CRM) i linku do wyceny z zabiegiem (D50)
+  console.log(bledy.length ? 'BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : 'OK – alias Q5 a (#zabiegi-z-uzyciem-nici-pdo-plla-i-pla-cl → poz. g) przy aktywnym filtrze; link do wyceny z zabiegiem z innej listy (D50)');
   process.exit(bledy.length ? 1 : 0);
 })();

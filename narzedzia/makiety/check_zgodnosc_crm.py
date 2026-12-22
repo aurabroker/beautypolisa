@@ -7,7 +7,7 @@ Kod CRM czyta jako TEKST (bez uruchamiania). Sprawdza:
      niżej (zmiana w CRM → czerwony wynik i przegląd oc-skladka.js); powody wyceny indywidualnej i komunikaty braków
      z JSON występują w CRM; zdania z teksty_crm występują dosłownie w komponentach CRM;
   3. fixture narzedzia/makiety/kontrola/kalkulator-przypadki.json – przeliczony NIEZALEŻNĄ implementacją (Decimal,
-     stałe wczytane z CRM): 44 przypadki porównywalne z CRM (kategoria, kwota, tekst i opis jak w CRM, powód),
+     stałe wczytane z CRM): 56 przypadków porównywalnych z CRM (kategoria, kwota, tekst i opis jak w CRM, powód),
      przypadki tylko_portal muszą być niekompletne dla CRM, 64 kombinacje rodzajów, 36 kwot; nazwy zabiegów
      z ankiety w fixture = ZABIEGI_ANKIETA (CRM bez komunikatu odrzuca inne);
   4. ODSTĘPSTWO D45 (decyzja zleceniodawcy 16.11.2026, 00): portal liczy kategorię regułą D45 (kategoria_d45 niżej –
@@ -24,6 +24,12 @@ Kod CRM czyta jako TEKST (bez uruchamiania). Sprawdza:
      programu (= CRM: OCHRONA_PRAWNA_SKLADKA, OCHRONA_PRAWNA_LIMIT), suma wariantu nie jest sumą taryfy gabinetu, a w program.ts nie ma
      śladu wariantu (BEZ_DZIALALNOSCI, „nieprowadząc…”, „bez działalności”) – gdy CRM wariant wdroży, kontrola stanie się czerwona
      i trzeba porównać stałe (brief docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md).
+  6. ODSTĘPSTWO D50 (decyzja zleceniodawcy z 21.12.2026, 00): jeśli co najmniej jeden wybrany zabieg jest z innej listy niż lista
+     zaznaczonego rodzaju działalności, portal liczy składkę z pełnej taryfy. kategoriaZRodzajow w CRM zna tylko rodzaje, więc przypadki
+     fixture z zabiegami (grupa G i E1) mogą się różnić od CRM – WYŁĄCZNIE wtedy, gdy zabieg naprawdę jest z innej listy (listy
+     z zabiegi-oc-beauty.json; zabiegi_z_innej_listy niżej – niezależna implementacja), a same rodzaje dają tańszą taryfę, i tylko z polem
+     odstepstwo_D50 o treści = wynik CRM. Każdą różnicę wypisujemy (ODSTĘPSTWO D50: …). Po wdrożeniu D50 w CRM (brief w docs/koncepcja/
+     do-crm/) usuń oznaczenia odstepstwo_D50 z fixture i ten wyjątek, a WZORZEC uzupełnij o regułę z zabiegami.
 Listy zabiegów (PDF ↔ JSON ↔ CRM) sprawdza osobno check_zabiegi_pdf.py.
 
 Uruchom: python3 -I narzedzia/makiety/check_zgodnosc_crm.py [--crm KATALOG]
@@ -36,6 +42,7 @@ import crm_tekst
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 TARYFA = REPO / 'docs/koncepcja/snippets/taryfa-oc-beauty.json'
+ZABIEGI = REPO / 'docs/koncepcja/snippets/zabiegi-oc-beauty.json'
 FIXTURE = pathlib.Path(__file__).resolve().parent / 'kontrola/kalkulator-przypadki.json'
 KOMPONENTY = 'src/lib/components/renewal/'
 
@@ -149,6 +156,17 @@ def ODSTEPSTWO_D45(rodzaje):
     r = set(rodzaje)
     return ('fryzjerski' not in r and 'podologiczny' not in r and bool(r & {'kosmetyczny', 'masaz'})
             and bool(r & {'kosmetologiczny', 'tatuaz'}))
+
+
+# --- D50 (decyzja zleceniodawcy z 21.12.2026) – zabieg z innej listy; niezależnie od oc-skladka.js ---
+LISTA_RODZAJU = {'kosmetyczny': 'lista-1', 'fryzjerski': 'lista-1', 'masaz': 'lista-1',
+                 'kosmetologiczny': 'lista-2', 'tatuaz': 'lista-2', 'podologiczny': 'lista-3'}
+
+
+def zabiegi_z_innej_listy(rodzaje, zabiegi, listy):
+    """Zabiegi z list nr 1–3, których żadna lista nie jest listą zaznaczonego rodzaju; bez rodzaju – brak. listy: id → zbiór list."""
+    moje = {LISTA_RODZAJU[r] for r in rodzaje}
+    return [z for z in zabiegi if moje and listy[z] and not listy[z] & moje]
 
 
 def format_suma(s):
@@ -265,30 +283,43 @@ def main(argv):
     rozne = [r for r in wszystkie if kategoria(r) != kategoria_d45(r)]
     if sorted(map(sorted, rozne)) != sorted(sorted(r) for r in wszystkie if ODSTEPSTWO_D45(r)) or len(rozne) != 9:
         bledy.append('D45: połączenia z różną kategorią CRM/portal (%d) ≠ ODSTEPSTWO_D45 (9)' % len(rozne))
-    odstepstwa = []
+    odstepstwa, odst_d50 = [], []
     porownane = portal = 0
+    LISTY = {z['id']: {x['lista'] for x in z['pozycje']} & set(LISTA_RODZAJU.values())
+             for z in json.loads(ZABIEGI.read_text(encoding='utf-8'))['zabiegi']}
     for p in F['przypadki']:
         for n in p['zabiegi_ankieta']:
             if n not in C['ankieta']:
                 bledy.append('%s: „%s” spoza ZABIEGI_ANKIETA (CRM odrzuci bez komunikatu)' % (p['id'], n))
         w = wycena_crm(C, p['rodzaje'], p['osoby'], p['suma'], p['ochrona_prawna'], p['zabiegi_ankieta'])
-        o, od = p['oczekiwane'], p.get('odstepstwo_D45')
+        o, od, od50 = p['oczekiwane'], p.get('odstepstwo_D45'), p.get('odstepstwo_D50')
+        # wybrane zabiegi: pole zabiegi (grupa G) albo wybór w wyszukiwarce (grupa E)
+        zabiegi = p.get('zabiegi') or [x for x in [(p['wyszukiwarka'] or {}).get('wybrano')] if x]
+        obce = [z for z in zabiegi if z not in LISTY]
+        if obce:
+            bledy.append('%s: zabiegi spoza zabiegi-oc-beauty.json: %s' % (p['id'], obce))
+            continue
+        inne = zabiegi_z_innej_listy(p['rodzaje'], zabiegi, LISTY)
         if p['tylko_portal']:
             portal += 1
             if w is not None and w.get('powod') != 'brak danych do wyceny':
                 bledy.append('%s: oznaczony tylko_portal, a CRM go wycenia (%s) – porównaj z CRM' % (p['id'], w))
-            if od:
-                bledy.append('%s: odstepstwo_D45 przy przypadku tylko_portal' % p['id'])
+            if od or od50:
+                bledy.append('%s: odstepstwo_D45 / odstepstwo_D50 przy przypadku tylko_portal' % p['id'])
             continue
         porownane += 1
-        # wynik portalu: ta sama wycena z kategorią D45 – różni się od CRM tylko w połączeniach D45
-        wp = wycena_crm(C, p['rodzaje'], p['osoby'], p['suma'], p['ochrona_prawna'], p['zabiegi_ankieta'], kategoria_d45)
-        rozni = w is not None and wp is not None and w != wp
-        if rozni and not ODSTEPSTWO_D45(p['rodzaje']):
+        # wynik portalu: ta sama wycena z kategorią portalu – D45 (same rodzaje), a przy zabiegu z innej listy pełna taryfa (D50)
+        wp45 = wycena_crm(C, p['rodzaje'], p['osoby'], p['suma'], p['ochrona_prawna'], p['zabiegi_ankieta'], kategoria_d45)
+        wp = wp45 if not inne else wycena_crm(C, p['rodzaje'], p['osoby'], p['suma'], p['ochrona_prawna'], p['zabiegi_ankieta'],
+                                              lambda _: 'pelny')
+        rozni45 = w is not None and wp45 is not None and w != wp45
+        rozni50 = wp45 is not None and wp is not None and wp45 != wp
+        if rozni45 and not ODSTEPSTWO_D45(p['rodzaje']):
             bledy.append('%s: portal ≠ CRM poza połączeniami D45 (%s)' % (p['id'], '+'.join(p['rodzaje'])))
-        if bool(od) != rozni:
-            bledy.append('%s: %s' % (p['id'], 'odstepstwo_D45 bez różnicy z CRM' if od else
-                                     'różnica z CRM (D45) bez oznaczenia odstepstwo_D45'))
+        for jest, rozni, nr in ((od, rozni45, 'D45'), (od50, rozni50, 'D50')):
+            if bool(jest) != rozni:
+                bledy.append('%s: %s' % (p['id'], 'odstepstwo_%s bez różnicy z CRM' % nr if jest else
+                                         'różnica z CRM (%s) bez oznaczenia odstepstwo_%s' % (nr, nr)))
         if wp is None or wp['stan'] != o['stan']:
             bledy.append('%s: stan %s ≠ CRM %s' % (p['id'], o['stan'], wp and wp['stan']))
             continue
@@ -298,16 +329,23 @@ def main(argv):
             rowne('%s kwota' % p['id'], Decimal(str(o['kwota'])), wp['kwota'])
         else:
             rowne('%s powód' % p['id'], o['powod'], wp['powod'])
-        if od and rozni:
+        for x, rozni, nr, lista in ((od, rozni45, 'D45', odstepstwa), (od50, rozni50, 'D50', odst_d50)):
+            if not (x and rozni):
+                continue
             # treść oznaczenia = wynik CRM dosłownie; kwota portalu = oczekiwane
             for pole, crm_pole in (('kategoria_crm', 'kategoria'), ('nazwa_crm', 'nazwa'), ('tekst_crm', 'tekst_crm'),
                                    ('opis_crm', 'opis_crm')):
-                rowne('%s odstepstwo_D45.%s' % (p['id'], pole), od.get(pole), w[crm_pole])
-            rowne('%s odstepstwo_D45.kwota_crm' % p['id'], Decimal(str(od.get('kwota_crm'))), w['kwota'])
-            rowne('%s odstepstwo_D45.kwota_portalu' % p['id'], Decimal(str(od.get('kwota_portalu'))), wp['kwota'])
-            odstepstwa.append('%s %s, %s, suma %s%s: portal %s („%s”), CRM %s („%s”)' % (
-                p['id'], ' + '.join(p['rodzaje']), p['osoby'], format_suma(p['suma']), ', ochrona prawna' if p['ochrona_prawna'] else '',
+                rowne('%s odstepstwo_%s.%s' % (p['id'], nr, pole), x.get(pole), w[crm_pole])
+            rowne('%s odstepstwo_%s.kwota_crm' % (p['id'], nr), Decimal(str(x.get('kwota_crm'))), w['kwota'])
+            rowne('%s odstepstwo_%s.kwota_portalu' % (p['id'], nr), Decimal(str(x.get('kwota_portalu'))), wp['kwota'])
+            if nr == 'D50':
+                rowne('%s odstepstwo_D50.zabiegi_z_innej_listy' % p['id'], x.get('zabiegi_z_innej_listy'), inne)
+            lista.append('%s %s%s, %s, suma %s%s: portal %s („%s”), CRM %s („%s”)' % (
+                p['id'], ' + '.join(p['rodzaje']), ' + zabieg z innej listy: ' + ', '.join(inne) if nr == 'D50' else '',
+                p['osoby'], format_suma(p['suma']), ', ochrona prawna' if p['ochrona_prawna'] else '',
                 wp['tekst_crm'], wp['nazwa'], w['tekst_crm'], w['nazwa']))
+    if not odst_d50:
+        bledy.append('D50: fixture bez przypadku z zabiegiem z innej listy (odstepstwo_D50)')
     maski = set()
     komb_d45 = []
     for k in F['kombinacje_rodzajow']:
@@ -336,14 +374,16 @@ def main(argv):
     info.append('celowe różnice portalu: brak wyróżnionej sumy (CRM: SUMA_NAJCZESCIEJ_WYBIERANA = %d); kwota z groszami '
                 'w typografii portalu (CRM: formatZl); sumy „200 tys. zł” (CRM: formatSuma „200.000 zł”); stany braków '
                 'danych tylko w portalu (przypadków tylko_portal: %d); kategoria taryfy według decyzji D45 – %d połączeń '
-                'rodzajów, CRM do zmiany (docs/koncepcja/do-crm/2026-11-16-D45-kategoria-taryfy-oc.md)'
+                'rodzajów, CRM do zmiany (docs/koncepcja/do-crm/2026-11-16-D45-kategoria-taryfy-oc.md); zabieg z innej listy '
+                '– pełna taryfa (D50), CRM liczy tylko z rodzajów działalności'
                 % (C['najczesciej'], portal, len(komb_d45)))
     print('\n'.join('BŁĄD: ' + b for b in bledy) or 'OK')
-    print('przypadki porównane z CRM: %d (w tym z odstępstwem D45: %d; tylko portal: %d); kombinacje: %d (odstępstwo D45: %d); '
-          'kwoty: %d; ankieta w CRM: %d pozycji' % (porownane, len(odstepstwa), portal, len(F['kombinacje_rodzajow']),
+    print('przypadki porównane z CRM: %d (w tym z odstępstwem D45: %d, D50: %d; tylko portal: %d); kombinacje: %d (odstępstwo D45: %d); '
+          'kwoty: %d; ankieta w CRM: %d pozycji' % (porownane, len(odstepstwa), len(odst_d50), portal, len(F['kombinacje_rodzajow']),
                                                      len(komb_d45), len(F['kwoty_taryfy']), len(C['ankieta'])))
     print('\n'.join('ODSTĘPSTWO D45 (przypadek): ' + x for x in odstepstwa))
     print('\n'.join('ODSTĘPSTWO D45 (kombinacja): ' + x for x in komb_d45))
+    print('\n'.join('ODSTĘPSTWO D50 (przypadek): ' + x for x in odst_d50))
     print('\n'.join('INFO: ' + i for i in info))
     return 1 if bledy else 0
 

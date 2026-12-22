@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Kalkulator OC na makieta-v3.html przez interfejs (Playwright) – fixture kontrola/kalkulator-przypadki.json (plan „OC beauty
 // po Aneksie nr 5”, rozdz. 7 i 8; krok 4).
-//   * 49 przypadków: 44 porównywalne z CRM (A–E, wynik policzony regułami CRM z kategorią taryfy według decyzji D45 – w A7, A11
-//     i B17 odstępstwo od CRM oznaczone odstepstwo_D45: strona pokazuje kwotę portalu, nie kwotę CRM) + 5 stanów interfejsu
-//     portalu (F1–F5, tylko_portal).
+//   * 61 przypadków: 56 porównywalnych z CRM (A–E i G, wynik policzony regułami CRM z kategorią taryfy według decyzji D45 i D50 –
+//     odstępstwa od CRM oznaczone odstepstwo_D45 / odstepstwo_D50: strona pokazuje kwotę portalu, nie kwotę CRM) + 5 stanów interfejsu
+//     portalu (F1–F5, tylko_portal). Grupa G i E1 (D50 – zabieg z innej listy niż zaznaczony rodzaj, składka z kolumny 3): zabiegi
+//     wybierane w wyszukiwarce, kwota, kafelki sum, pasek ceny i taryfa z tej samej kategorii, przyczyna przy wyniku (#taryfa-powod).
 //     Dla każdego: świeża strona, pola ustawione kliknięciami (rodzaje, osoby, suma, ochrona prawna, „Wykonuję zabiegi wymagające
 //     ankiety…” i pozycje a–h, wyszukiwarka), potem porównanie: #taryfa, #cena (tekst z twardymi spacjami, jak w fixture), #cena-dop,
 //     #cena-opis, druga linia kafelków sum, zdanie pod kafelkami, przycisk (tekst, aria-disabled), komunikat przy pozycjach a–h,
@@ -26,6 +27,12 @@
 //     i bez odpowiedzi nota #calc-note ze zdaniem oc_taryfa.SKLADKA_STALA (do 8 osób i bez ankiety), bez zdania o wariancie. Poprawka po
 //     weryfikacji (22.12.2026): „Wykonuję…” bez pozycji a–h (D4, oczekiwane.portal_bez_kwoty) – także bez kwoty w polu wyniku, przy
 //     sumach, na pasku ceny i w #calc-status.
+//   * D50 (decyzja zleceniodawcy z 21.12.2026, „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”): scenariusz
+//     zabiegZInnejListy – wybór zmienia kwotę od razu, bez zmiany rodzajów (500 → 980), usunięcie przywraca 500, wskazówka z podpowiedzi
+//     (rodzaj z listy nr 2 zamiast nr 1) daje 790, przyczyna przy kwocie przy 1, 2 i 3 zabiegach, komunikat #calc-status z kwotą, bez
+//     powtórzenia; link do wyceny: adres niesie zabiegi (?zabieg=…), otwarty na nowej stronie i po odświeżeniu daje tę samą kwotę, chipy
+//     i podpowiedź; dawny link bez parametru – kwota z rodzajów; nieznane, powtórzone i spoza list nr 1–3 identyfikatory pomijane;
+//     lead i zdanie #kontakt-wynik mówią o taryfie pełnej z powodu zabiegu z innej listy.
 //   * zmiany po kliknięciu przycisku (weryfikacja, runda 1): pola #lead i zdanie #kontakt-wynik idą za kalkulatorem (ankieta, suma,
 //     ochrona prawna, chip w wyszukiwarce), stan „brak” je czyści i wyłącza; bez przycisku kalkulatora pola OC nie idą z formularzem
 //     (02: LeadInput.calc opcjonalne), także przy temacie z adresu ?produkt=oc-beauty. Runda 2: powiązanie z kalkulatorem trwa po
@@ -72,11 +79,27 @@ function zl(k) {
   const gr = Math.round(k * 100), c = String(Math.floor(gr / 100)), g = String(gr % 100).padStart(2, '0');
   return c.replace(/\B(?=(\d{3})+(?!\d))/g, NB) + ',' + g + NB + 'zł';
 }
+// D50 – reguła zapisana wprost (niezależnie od strony i oc-skladka.js): rodzaj działalności → lista; zabiegi z list nr 1–3 z innej listy
+const RODZ_LISTY = { kosmetyczny: 'lista-1', fryzjerski: 'lista-1', masaz: 'lista-1', kosmetologiczny: 'lista-2', tatuaz: 'lista-2', podologiczny: 'lista-3' };
+const ZAB = Object.fromEntries(Z.zabiegi.map((z) => [z.id, { nazwa: z.nazwa, listy: z.pozycje.map((x) => x.lista).filter((l) => /^lista-[123]$/.test(l)) }]));
+const wybrane = (c) => c.zabiegi || (c.wyszukiwarka && c.wyszukiwarka.wybrano && ZAB[c.wyszukiwarka.wybrano].listy.length ? [c.wyszukiwarka.wybrano] : []);
+const zInnejListy = (rodzaje, ids) => (rodzaje.length ? ids.filter((i) => ZAB[i].listy.length && !ZAB[i].listy.some((l) => rodzaje.some((r) => RODZ_LISTY[r] === l))) : []);
+const katRodzajow = (rodzaje) => KAT_RODZAJOW.get([...rodzaje].sort().join(','));
+const katPrzypadku = (c) => (zInnejListy(c.rodzaje, wybrane(c)).length ? 'pelny' : katRodzajow(c.rodzaje));
+// przyczyna przy wyniku – tylko gdy taryfę podnosi zabieg (a nie same rodzaje)
+function powodMa(rodzaje, ids) {
+  const inne = katRodzajow(rodzaje) === 'pelny' ? [] : zInnejListy(rodzaje, ids);
+  const poz = (i) => `${ZAB[i].nazwa} (lista nr ${ZAB[i].listy.map((l) => l.slice(-1)).join(' i ')})`;
+  if (!inne.length) return null;
+  if (inne.length === 1) return `Taryfa pełna, bo wybrany zabieg jest z innej listy: ${poz(inne[0])}.`;
+  if (inne.length === 2) return `Taryfa pełna, bo wybrane zabiegi są z innej listy: ${inne.map(poz).join('; ')}.`;
+  return `Taryfa pełna, bo ${inne.length} ${inne.length < 5 ? 'wybrane zabiegi są' : 'wybranych zabiegów jest'} z innej listy, m.in. ${poz(inne[0])}.`;
+}
 const sp = (s) => String(s == null ? '' : s).replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 function kafelkiOczekiwane(c) {
   const out = {};
   const ankieta = c.ankieta_zaznaczona;   // także bez pozycji a–h (Q6)
-  const kat = KAT_RODZAJOW.get([...c.rodzaje].sort().join(','));
+  const kat = katPrzypadku(c);
   for (const s of T.sumy) {
     if (ankieta) out[s] = 'składka do wyceny';
     else if (!kat || !c.osoby) out[s] = '';
@@ -103,6 +126,8 @@ async function stan(p) {
     const cta = $('cta-oferta');
     return {
       taryfa: $('taryfa-blok').hidden ? null : $('taryfa').textContent.replace(/\u00a0/g, ' '),   // nazwa z twardymi spacjami (tw) – porównanie jak spacja
+      powod: $('taryfa-powod').hidden || $('taryfa-blok').hidden ? null : $('taryfa-powod').textContent,
+      podp: $('zab-podpowiedz').hidden ? '' : $('zab-podpowiedz').textContent, adres: location.search, status: $('calc-status').textContent,
       cena: $('cena').textContent, dop: $('cena-dop').textContent,
       opis: $('cena-opis').hidden ? null : $('cena-opis').textContent,
       cta: cta.textContent, ctaDis: cta.getAttribute('aria-disabled') === 'true',
@@ -125,6 +150,14 @@ async function stan(p) {
     };
   });
 }
+
+// wybór zabiegu w wyszukiwarce: pełna nazwa → pozycja listy podpowiedzi o tym identyfikatorze
+async function wybierz(p, id) {
+  await p.fill('#zab-q', ZAB[id].nazwa);
+  await p.waitForSelector('#zab-opt-' + id);
+  await p.click('#zab-opt-' + id);
+}
+const usun = (p, id) => p.click(`.zab-chip[data-id="${id}"] .zab-chip-x`);
 
 async function przypadek(b, c, tak = false) {
   const p = await b.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
@@ -162,9 +195,10 @@ async function przypadek(b, c, tak = false) {
       await p.click('#zab-opt-' + w.wybrano);
       const po = await stan(p);
       if (!przezWyszukiwarke) {
-        // P2: wybór zabiegu z list nr 1 i 2 nie zmienia rodzajów ani składki; trafia do „Wybranych zabiegów”
+        // P2: wybór zabiegu z listy nie zmienia rodzajów; składkę zmienia od razu tylko zabieg z innej listy (D50) – na taryfę pełną
         rowne(`${id}: wyszukiwarka nie zmienia rodzajów`, po.rodzaje, przed.rodzaje);
-        rowne(`${id}: wyszukiwarka nie zmienia składki`, po.cena, przed.cena);
+        rowne(`${id}: wybór zmienia składkę tylko przy zabiegu z innej listy`, [przed.cena, po.cena],
+          [katRodzajow(c.rodzaje), katPrzypadku(c)].map((k) => zl(kwotaTaryfy(k, c.suma, c.osoby, c.ochrona_prawna))));
         rowne(`${id}: chip wybranego zabiegu`, po.chips, [w.wybrano]);
       } else {
         rowne(`${id}: wybór pozycji a–h zaznacza „Wykonuję…”`, po.ankietaTak, true);
@@ -172,6 +206,13 @@ async function przypadek(b, c, tak = false) {
         rowne(`${id}: pozycja a–h bez chipa`, po.chips, []);
       }
     }
+  }
+  if (c.zabiegi) {
+    for (const z of [...c.zabiegi, ...(c.zabiegi_usuniete || [])]) await wybierz(p, z);
+    const zk = await stan(p);
+    rowne(`${id}: zabiegi nie zmieniają rodzajów, chipy w kolejności wyboru`, [[...zk.rodzaje].sort(), zk.chips], [[...c.rodzaje].sort(), [...c.zabiegi, ...(c.zabiegi_usuniete || [])]]);
+    if (c.zabiegi_usuniete) rowne(`${id}: przed usunięciem – taryfa pełna`, zk.taryfa, NAZWA_KAT.pelny);
+    for (const z of c.zabiegi_usuniete || []) await usun(p, z);
   }
   if (c.ankieta_zaznaczona && !przezWyszukiwarke) {
     await p.check('#ankieta');
@@ -183,7 +224,7 @@ async function przypadek(b, c, tak = false) {
   await p.waitForTimeout(50);
   const s = await stan(p);
   const o = c.oczekiwane;
-  const kat = KAT_RODZAJOW.get([...c.rodzaje].sort().join(','));
+  const kat = katPrzypadku(c);
   // bieżący krok 1 (pytanie o działalność): bez odpowiedzi i bez pól gabinetu – brak dotyczy pytania (Q14, poprawka po weryfikacji)
   const pytanie = !tak && o.stan === 'brak' && !c.rodzaje.length && !c.osoby && !c.suma;
   // „Wykonuję…” bez pozycji a–h (D4): bez kwoty (Q6), przycisk nieaktywny – jak walidacja wniosku w CRM
@@ -199,6 +240,14 @@ async function przypadek(b, c, tak = false) {
   rowne(`${id}: komunikat przy pozycjach a–h`, s.ankietaBrak, o.komunikat_ankiety || null);
   rowne(`${id}: dokumenty przy pozycjach a–h`, s.ankietaInfo, c.ankieta_zaznaczona && c.zabiegi_ankieta.length > 0);
   rowne(`${id}: bez plakietek przy wariantach`, s.plakietka, false);
+  // D50: przyczyna taryfy pełnej przy wyniku – dokładnie wtedy, gdy podnosi ją zabieg z innej listy i taryfa jest widoczna
+  rowne(`${id}: przyczyna przy wyniku (#taryfa-powod)`, s.powod === null ? null : sp(s.powod), s.taryfa ? powodMa(c.rodzaje, wybrane(c)) : null);
+  rowne(`${id}: zabiegi w adresie`, new URLSearchParams(s.adres).getAll('zabieg'), wybrane(c));
+  if (c.odstepstwo_D50) {
+    const od = c.odstepstwo_D50;
+    rowne(`${id}: odstępstwo D50 – kwota portalu, nie CRM`, [s.cena === zl(od.kwota_portalu), s.cena === zl(od.kwota_crm), s.taryfa === od.nazwa_crm],
+      [true, false, false]);
+  }
   if (c.odstepstwo_D45) {
     // D45: strona liczy według decyzji zleceniodawcy, nie według obecnej reguły CRM (kategoriaZRodzajow)
     const od = c.odstepstwo_D45;
@@ -252,11 +301,13 @@ async function przypadek(b, c, tak = false) {
     rowne(`${id}: pola #lead`, l.lead, {
       rodzaje: T.rodzaje_gabinetu.map((r) => r.klucz).filter((k) => c.rodzaje.includes(k)).join(','),
       osoby: c.osoby || '', suma: c.suma ? String(c.suma) : '', prawna: c.ochrona_prawna ? '1' : '0',
-      ankieta: ankStrony.join(','), zabiegi: w && w.wybrano && !przezWyszukiwarke ? w.wybrano : '',
+      ankieta: ankStrony.join(','), zabiegi: wybrane(c).join(','),
     });
     const zd = sp(l.wynikKontakt);
     if (o.stan === 'kwota') rowne(`${id}: zdanie #kontakt-wynik z kwotą`, zd.includes(sp(o.tekst) + ' rocznie') && zd.includes(o.nazwa), true);
-    else rowne(`${id}: zdanie #kontakt-wynik z powodem`, zd.startsWith('Wynik kalkulatora: składka do indywidualnej wyceny – ' + o.powod + '.'), true);
+    if (s.powod) rowne(`${id}: zdanie #kontakt-wynik – taryfa pełna przez zabieg z innej listy`, /Taryfa pełna, bo (?:co najmniej jeden )?wybrany zabieg jest z innej listy niż rodzaj działalności\./.test(zd), true);
+    else rowne(`${id}: zdanie #kontakt-wynik bez taryfy pełnej z zabiegu`, zd.includes('z innej listy'), false);
+    if (o.stan !== 'kwota') rowne(`${id}: zdanie #kontakt-wynik z powodem`, zd.startsWith('Wynik kalkulatora: składka do indywidualnej wyceny – ' + o.powod + '.'), true);
   }
   rowne(`${id}: błędy JS`, errs, []);
   await p.close();
@@ -323,6 +374,122 @@ async function dlaKogo(b) {
     rowne(`Dla kogo – ${profile.join(' + ')}: kafelki sum`, t.kafelki, { 100000: `400,00${NB}zł rocznie`, 200000: `500,00${NB}zł rocznie`, 300000: `650,00${NB}zł rocznie` });
     await r.close();
   }
+}
+
+// D50: zabieg z innej listy → składka z kolumny 3; oczekiwania wpisane wprost (wyniki zapowiedziane zleceniodawcy)
+async function zabiegZInnejListy(b) {
+  const KW = { p: `980,00${NB}zł`, k: `500,00${NB}zł`, l: `790,00${NB}zł` };
+  const PELNE = { 100000: `850,00${NB}zł rocznie`, 200000: `980,00${NB}zł rocznie`, 300000: `1${NB}250,00${NB}zł rocznie` };
+  for (const szer of [1280, 390]) {
+    const p = await b.newPage({ viewport: { width: szer, height: 900 }, reducedMotion: 'reduce' });
+    const errs = [], t = `D50 (${szer} px)`;
+    p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(PAGE, { waitUntil: 'load' });
+    await p.check('#d-tak'); await p.check('#r-kosmetyczny'); await p.check('#o-1-5'); await p.check('#s-200000');
+    await p.waitForTimeout(700);
+    const s0 = await stan(p);
+    rowne(`${t}: przed wyborem – 500 zł, bez przyczyny`, [s0.cena, s0.peek, s0.powod, s0.podp], [KW.k, KW.k, null, '']);
+    // komunikaty #calc-status: zmiany treści od wyboru zabiegu (jedno ogłoszenie na wybór)
+    await p.evaluate(() => { window.__st = []; new MutationObserver(() => { const x = document.getElementById('calc-status').textContent; if (x) window.__st.push(x); }).observe(document.getElementById('calc-status'), { childList: true, characterData: true, subtree: true }); });
+    await wybierz(p, 'g2-16');
+    const s1 = await stan(p);
+    rowne(`${t}: wybór zabiegu z listy nr 2 – kwota, pasek ceny, kafelki i taryfa od razu z kolumny 3, rodzaje bez zmian`, [s1.cena, s1.peek, s1.kafelki, s1.taryfa, s1.rodzaje],
+      [KW.p, KW.p, PELNE, NAZWA_KAT.pelny, ['kosmetyczny']]);
+    rowne(`${t}: przyczyna przy kwocie`, sp(s1.powod), 'Taryfa pełna, bo wybrany zabieg jest z innej listy: Mezoterapia igłowa (lista nr 2).');
+    rowne(`${t}: podpowiedź – co zaznaczyć i tańsza taryfa`, [/zaznacz zamiast tego rodzaj z tej listy \(gabinet kosmetologiczny lub salon tatuażu\)/.test(sp(s1.podp)), sp(s1.podp).includes(`„${NAZWA_KAT.kosmetologiczny}”`)], [true, true]);
+    await p.waitForTimeout(900);
+    rowne(`${t}: jeden komunikat dla czytnika ekranu – z nową kwotą, bez powtórzenia przyczyny`, [...new Set((await p.evaluate(() => window.__st)).map(sp))], ['Mezoterapia igłowa – lista nr 2. Składka roczna: 980,00 zł.']);
+    rowne(`${t}: przyczyna przy kwocie nie jest drugim regionem aria-live`, await p.evaluate(() => { const x = document.getElementById('taryfa-powod').closest('[aria-live], [role="status"], [role="alert"]'); return x ? x.id : null; }), null);
+    rowne(`${t}: bez przewijania w poziomie`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    // link do wyceny: ten sam wynik na nowej stronie i po odświeżeniu
+    const link = await p.evaluate(() => location.href);
+    rowne(`${t}: adres niesie zabieg`, new URLSearchParams(s1.adres).getAll('zabieg'), ['g2-16']);
+    const q = await b.newPage({ viewport: { width: szer, height: 900 }, reducedMotion: 'reduce' });
+    q.on('pageerror', (e) => errs.push(e.message));
+    for (const krok of ['otwarty link', 'odświeżenie']) {
+      if (krok === 'otwarty link') await q.goto(link, { waitUntil: 'load' }); else await q.reload({ waitUntil: 'load' });
+      await q.waitForTimeout(100);
+      const l = await stan(q);
+      rowne(`${t}: ${krok} – ta sama kwota, przyczyna, chip, podpowiedź i adres`, [l.cena, l.peek, l.kafelki, l.powod, l.chips, l.podp, l.adres, l.rodzaje],
+        [s1.cena, s1.peek, s1.kafelki, s1.powod, s1.chips, s1.podp, s1.adres, s1.rodzaje]);
+    }
+    await q.close();
+    // usunięcie przywraca poprzednią kwotę
+    await usun(p, 'g2-16');
+    await p.waitForTimeout(700);   // komunikat #calc-status – po chwili od ostatniej zmiany
+    const s2 = await stan(p);
+    rowne(`${t}: usunięcie zabiegu – znowu 500 zł, bez przyczyny i podpowiedzi, adres bez zabiegu`, [s2.cena, s2.peek, s2.kafelki, s2.taryfa, s2.powod, s2.podp, s2.adres], [s0.cena, s0.peek, s0.kafelki, s0.taryfa, null, '', s0.adres]);
+    rowne(`${t}: komunikat po usunięciu – taryfa i kwota`, sp(s2.status), 'Usunięto z wybranych: Mezoterapia igłowa. Taryfa: Gabinety kosmetyczne i fryzjerskie. Składka roczna: 500,00 zł.');
+    // wskazówka z podpowiedzi: rodzaj z listy nr 2 zamiast nr 1 → 790 zł
+    await wybierz(p, 'g2-16');
+    await p.check('#r-kosmetologiczny');
+    const s3 = await stan(p);
+    rowne(`${t}: + gabinet kosmetologiczny – taryfa pełna z rodzajów (D45), bez przyczyny z zabiegu`, [s3.cena, s3.powod], [KW.p, null]);
+    await p.uncheck('#r-kosmetyczny');
+    const s4 = await stan(p);
+    rowne(`${t}: po wykonaniu wskazówki – 790 zł z taryfy listy nr 2`, [s4.cena, s4.taryfa, s4.powod], [KW.l, NAZWA_KAT.kosmetologiczny, null]);
+    // gabinet kosmetologiczny + zabieg tylko z listy nr 1 → 980 zł; dwa i trzy zabiegi z innych list – zwięzła przyczyna
+    await usun(p, 'g2-16'); await wybierz(p, 'g1-05');
+    const s5 = await stan(p);
+    rowne(`${t}: gabinet kosmetologiczny + zabieg tylko z listy nr 1 – 980 zł`, [s5.cena, sp(s5.powod)], [KW.p, powodMa(['kosmetologiczny'], ['g1-05'])]);
+    await p.waitForTimeout(700);
+    await wybierz(p, 'g3-22'); await p.waitForTimeout(700);
+    const s6 = await stan(p);
+    rowne(`${t}: dwa zabiegi z innych list`, [s6.cena, sp(s6.powod), sp(s6.status)], [KW.p, powodMa(['kosmetologiczny'], ['g1-05', 'g3-22']), 'Ozonoterapia – lista nr 3. Składka bez zmian.']);
+    await wybierz(p, 'g1-25');
+    const s7 = await stan(p);
+    rowne(`${t}: trzy zabiegi z innych list – liczba i pierwszy z nich`, [s7.cena, sp(s7.powod)], [KW.p, powodMa(['kosmetologiczny'], ['g1-05', 'g3-22', 'g1-25'])]);
+    // zabieg na obu listach nie podnosi składki
+    for (const z of ['g1-05', 'g3-22', 'g1-25']) await usun(p, z);
+    await p.waitForTimeout(700);
+    await wybierz(p, 'g1-17'); await p.waitForTimeout(700);
+    const s8 = await stan(p);
+    rowne(`${t}: zabieg z list nr 1 i 2 – 790 zł, bez przyczyny`, [s8.cena, s8.powod, sp(s8.status)], [KW.l, null, 'Manicure – listy nr 1 i 2. Składka bez zmian.']);
+    // odznaczenie wszystkich rodzajów – brak wyniku; zabieg zostaje w adresie
+    await p.uncheck('#r-kosmetologiczny');
+    const s9 = await stan(p);
+    rowne(`${t}: bez rodzaju działalności – brak wyniku`, [s9.cena, s9.taryfa, s9.powod, s9.stanW, new URLSearchParams(s9.adres).getAll('zabieg')], [T.komunikaty_brakow.rodzaje, null, null, 'empty', ['g1-17']]);
+    rowne(`${t}: błędy JS`, errs, []);
+    await p.close();
+  }
+  // adres: dawny link bez parametru, nieznane / powtórzone / spoza list identyfikatory, kilka zabiegów, wycena indywidualna
+  const BAZA = '?dzialalnosc=tak&rodzaj=kosmetyczny&osoby=1-5&suma=200000';
+  for (const [opis, adres, cena, chipy] of [
+    ['dawny link bez zabiegów', BAZA, KW.k, []],
+    ['nieznany identyfikator', BAZA + '&zabieg=g9-99&zabieg=%3Cb%3E&zabieg=', KW.k, []],
+    ['pozycja a–h w parametrze zabieg', BAZA + '&zabieg=g4-02', KW.k, []],
+    ['powtórzony identyfikator', BAZA + '&zabieg=g2-16&zabieg=g2-16', KW.p, ['g2-16']],
+    ['zabieg z obu list', BAZA + '&zabieg=g1-17', KW.k, ['g1-17']],
+    ['kilka zabiegów – kolejność z adresu', BAZA + '&zabieg=g1-17&zabieg=g9-99&zabieg=g3-22&zabieg=g2-16', KW.p, ['g1-17', 'g3-22', 'g2-16']],
+  ]) {
+    const p = await b.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(PAGE + adres, { waitUntil: 'load' });
+    await p.waitForTimeout(100);
+    const l = await stan(p);
+    rowne(`D50, link – ${opis}`, [l.cena, l.chips, l.powod === null ? null : sp(l.powod), errs], [cena, chipy, powodMa(['kosmetyczny'], chipy), []]);
+    // po pierwszej zmianie w kalkulatorze adres ma tylko rozpoznane zabiegi, bez powtórzeń
+    await p.check('#s-300000');
+    rowne(`D50, link – ${opis}: adres po zmianie`, new URLSearchParams((await stan(p)).adres).getAll('zabieg'), chipy);
+    await p.close();
+  }
+  // lead: przycisk przy taryfie pełnej z powodu zabiegu; dopisanie i usunięcie zabiegu po przycisku zmienia zdanie i kwotę
+  const p = await b.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  await p.goto(PAGE + BAZA, { waitUntil: 'load' });
+  await wybierz(p, 'g2-16');
+  await p.click('#cta-oferta'); await p.waitForTimeout(50);
+  let l = await stan(p);
+  rowne('D50, lead: pola i zdanie z taryfą pełną, kwotą i powodem', [l.lead, sp(l.wynikKontakt).includes(NAZWA_KAT.pelny), sp(l.wynikKontakt).includes('980,00 zł rocznie'),
+    sp(l.wynikKontakt).includes('Taryfa pełna, bo wybrany zabieg jest z innej listy niż rodzaj działalności.')],
+  [{ rodzaje: 'kosmetyczny', osoby: '1-5', suma: '200000', prawna: '0', ankieta: '', zabiegi: 'g2-16' }, true, true, true]);
+  await wybierz(p, 'g1-17'); await p.waitForTimeout(50);
+  l = await stan(p);
+  rowne('D50, lead: dwa wybrane, jeden z innej listy – „co najmniej jeden wybrany zabieg”', [l.lead.zabiegi, sp(l.wynikKontakt).includes('Taryfa pełna, bo co najmniej jeden wybrany zabieg jest z innej listy niż rodzaj działalności.')], ['g2-16,g1-17', true]);
+  await usun(p, 'g2-16'); await p.waitForTimeout(50);
+  l = await stan(p);
+  rowne('D50, lead: po usunięciu zabiegu z innej listy – 500 zł, bez zdania o taryfie pełnej', [l.lead.zabiegi, sp(l.wynikKontakt).includes('500,00 zł rocznie'), sp(l.wynikKontakt).includes('Taryfa pełna')], ['g1-17', true, false]);
+  await p.close();
 }
 
 async function poPrzycisku(b) {
@@ -470,11 +637,12 @@ async function startowy(b) {
     if (bledy.length === przed) tak++;
   }
   await dlaKogo(b);
+  await zabiegZInnejListy(b);
   await poPrzycisku(b);
   await startowy(b);
   await b.close();
   const wszystkie = F.przypadki.length, crmMax = F.przypadki.filter((c) => !c.tylko_portal).length;
-  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); zmiany po przycisku; asercje: ${asercje}`);
+  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); D50 – zabieg z innej listy (kwota, przyczyna, link, lead); zmiany po przycisku; asercje: ${asercje}`);
   if (bledy.length) {
     console.log('BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n'));
     process.exit(1);

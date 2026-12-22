@@ -123,6 +123,10 @@ K. Decyzje zleceniodawcy z 21.12.2026 w dokumentach (tryb --dokumenty): 00 – Q
    „z ankietą” (nie jest stała, ustala ERGO Hestia, portal nie pokazuje kwoty – REGULA_Z_ANKIETA_*); brzmienie sprzed poprawki, bez progu
    8 osób (DAWNY_WARUNEK), tylko w wierszu, który podaje próg; 02 i 10 – „Wykonuję…” bez pozycji a–h bez kwoty; brief – więcej niż 8 osób
    przy odnowieniu z obecną składką (p. 3, 7 d). Test mutacyjny MUTACJE_DECYZJI.
+L. Zabieg z innej listy (D50, decyzja zleceniodawcy 21.12.2026: „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”):
+   makieta-v3 – #zab-opis ze zdaniem o taryfie pełnej (OPIS_D50) i zdaniem CRM, #taryfa-powod przy wyniku, bez „wybór nie zmienia składki”,
+   każde wywołanie skladkaOc w skrypcie kalkulatora z polem zabiegi; lead-schema.ts – otherListProcedureIds i zdanie dla doradcy;
+   strefa-klienta.sql – oc_zabiegi_inna_lista (CHECK z taryfą pełną, 3 granty kolumnowe). Test mutacyjny MUTACJE_D50.
 
 Uruchomienie: python3 -I narzedzia/makiety/kontrola/check_oc_spojnosc.py [--snippets | --dokumenty] [-v]
 """
@@ -2041,6 +2045,79 @@ def decyzje_dokumenty():
             blad('test mutacyjny części K – fałszywe trafienie: %s' % b)
 
 
+# ------------------------------------------------------------------ L. zabieg z innej listy – taryfa pełna (D50)
+OPIS_D50 = 'Już jeden zabieg z innej listy niż zaznaczony rodzaj działalności oznacza taryfę pełną.'
+
+
+def sprawdz_d50(p):
+    """L (D50, 21.12.2026: „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”) – p: teksty plików
+    (makieta-v3.html, oc-skladka.js, lead-schema.ts, strefa-klienta.sql) → lista błędów. Kwoty sprawdzają oc-skladka.test.js i t_kalkulator.js."""
+    out = []
+    mak, ts, js = p['makieta-v3.html'], p['lead-schema.ts'], p['oc-skladka.js']
+    sql = '\n'.join(l for l in p['strefa-klienta.sql'].split('\n') if not l.lstrip().startswith('--'))
+    m = re.search(r'<p class="zab-opis" id="zab-opis">(.*?)</p>', mak, re.S)
+    opis = norm(m.group(1)) if m else ''
+    for z in (OPIS_D50, Z_INNEJ):
+        if z not in opis:
+            out.append('makieta-v3.html: opis wyszukiwarki zabiegów (#zab-opis) bez zdania „%s” (D50)' % z)
+    if not re.search(r'<p[^>]* id="taryfa-powod"[^>]*>', mak):
+        out.append('makieta-v3.html: brak przyczyny taryfy pełnej przy wyniku (#taryfa-powod, D50)')
+    for nazwa, t in (('makieta-v3.html', mak), ('oc-skladka.js', js)):
+        for m in re.finditer(r'wybór(?: zabiegu)? nie zmienia składki', norm(t), re.I):
+            out.append('%s: „%s” – sprzeczne z D50 (zabieg z innej listy: taryfa pełna)' % (nazwa, m.group(0)))
+    # każde liczenie składki OC w kalkulatorze dostaje wybrane zabiegi – inaczej kafelek sumy albo wynik pokaże niższą składkę
+    skrypt = re.sub(r'<!-- gen:oc-skladka.*?<!-- /gen:oc-skladka -->|/\* gen:oc-skladka.*?/gen:oc-skladka \*/', '', mak, flags=re.S)
+    for m in re.finditer(r'O\.skladkaOc\(\{(.*?)\},T\)', skrypt, re.S):
+        if not re.search(r'\bzabiegi:', m.group(1)):
+            out.append('makieta-v3.html: skladkaOc bez pola zabiegi (%s…) – D50' % m.group(1)[:50])
+    quote = ts[ts.find('export const QuoteResult'):ts.find('export const ClaimInput')]
+    if quote.count('otherListProcedureIds: z.array(z.enum(LISTY_IDS)).min(1)') != 2:
+        out.append('lead-schema.ts: QuoteResult bez otherListProcedureIds w obu wariantach wyniku (D50)')
+    if 'Taryfa pełna, bo zabieg jest z innej listy niż rodzaj działalności' not in ts:
+        out.append('lead-schema.ts: lead do CRM bez zdania o taryfie pełnej w notatka_dla_doradcy (D50)')
+    if not re.search(r"oc_zabiegi_inna_lista text\[\] not null default '\{\}'", sql):
+        out.append('strefa-klienta.sql: brak kolumny client_policies.oc_zabiegi_inna_lista (D50)')
+    if not re.search(r"constraint client_policies_oc_inna_lista check \(cardinality\(oc_zabiegi_inna_lista\) = 0\s+or \(oc_wariant is not distinct "
+                     r"from 'gabinet' and oc_kategoria is not distinct from 'pelny'\)\)", sql):
+        out.append('strefa-klienta.sql: brak CHECK client_policies_oc_inna_lista (zabieg z innej listy tylko z taryfą pełną, D50)')
+    if sql.count('oc_zabiegi_ankieta, oc_zabiegi_inna_lista') != 3:
+        out.append('strefa-klienta.sql: granty kolumnowe client_policies bez oc_zabiegi_inna_lista (sekcja 8.3, D50)')
+    return out
+
+
+def MUTACJE_D50(p):
+    """Test mutacyjny części L: każda zmiana musi dać błąd (None – brak punktu zaczepienia, też błąd)."""
+    def zm(k, a, b, ile=1):
+        return dict(p, **{k: p[k].replace(a, b, ile)}) if a in p[k] else None
+    mk, sk = 'makieta-v3.html', 'strefa-klienta.sql'
+    return [
+        ('opis wyszukiwarki z dawną regułą', zm(mk, 'Już jeden zabieg z&nbsp;innej listy niż zaznaczony rodzaj działalności oznacza taryfę pełną.',
+                                               'Sam wybór w&nbsp;wyszukiwarce nie zmienia składki.')),
+        ('opis wyszukiwarki bez zdania CRM', zm(mk, 'oznacza taryfę pełną. Dopisanie zabiegów z&nbsp;innej listy zmienia', 'oznacza taryfę pełną. Zabieg zmienia')),
+        ('wynik bez przyczyny', zm(mk, 'id="taryfa-powod"', 'id="inne"')),
+        ('komunikat „Wybór nie zmienia składki.”', zm(mk, "' Składka bez zmian.'", "' Wybór nie zmienia składki.'")),
+        ('kafelki sum bez zabiegów', zm(mk, 'suma:s,ochronaPrawna:odp.ochronaPrawna,zabiegiAnkieta:odp.zabiegiAnkieta,zabiegi:odp.zabiegi}',
+                                       'suma:s,ochronaPrawna:odp.ochronaPrawna,zabiegiAnkieta:odp.zabiegiAnkieta}')),
+        ('lead bez zabiegów z innej listy', zm('lead-schema.ts', 'otherListProcedureIds: z.array', 'innePole: z.array')),
+        ('lead bez zdania dla doradcy', zm('lead-schema.ts', 'Taryfa pełna, bo zabieg jest z innej listy', 'Taryfa pełna')),
+        ('polisa: CHECK bez taryfy pełnej', zm(sk, "or (oc_wariant is not distinct from 'gabinet' and oc_kategoria is not distinct from 'pelny')", 'or true')),
+        ('polisa: grant bez kolumny', zm(sk, 'oc_zabiegi_ankieta, oc_zabiegi_inna_lista', 'oc_zabiegi_ankieta')),
+    ]
+
+
+def zabieg_z_innej_listy():
+    """Część L – kalkulator, lead i polisa (D50); test mutacyjny MUTACJE_D50."""
+    p = {n: czytaj(SN / n) for n in ('oc-skladka.js', 'lead-schema.ts', 'strefa-klienta.sql')}
+    p['makieta-v3.html'] = czytaj(K / 'design/v3/makieta-v3.html')
+    for b in sprawdz_d50(p):
+        blad(b)
+    for opis, m in MUTACJE_D50(p):
+        if m is None:
+            blad('test mutacyjny części L: „%s” – brak punktu zaczepienia (zmieniony tekst?)' % opis)
+        elif not sprawdz_d50(m):
+            blad('test mutacyjny części L: „%s” – nie wykryto' % opis)
+
+
 def main():
     tylko_snip = '--snippets' in sys.argv
     tylko_dok = '--dokumenty' in sys.argv
@@ -2060,6 +2137,7 @@ def main():
         wzor_ankiety()
         bez_dzialalnosci()
         stalosc_skladki()
+        zabieg_z_innej_listy()
     if not tylko_snip:
         for f in DOKUMENTY:
             sprawdz_dokument(K / f, f)

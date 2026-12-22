@@ -7,7 +7,10 @@
 --   2. polisy w Strefie (strefa-klienta.sql): client_policies.oc_wariant – każda polisa OC ma wariant, inne produkty – nie;
 --      wariant bez działalności bez rodzajów działalności, kategorii taryfy gabinetu i liczby osób, suma tylko 50 000 zł (aktywna polisa
 --      z kwotą – suma i ochrona prawna wymagane; szkic i wycena indywidualna a–h – bez sumy); polisa gabinetu bez sumy 50 000 zł;
---      ścieżka gabinetu jak dotąd; granty kolumnowe z oc_wariant; właścicielka widzi wariant swojej polisy.
+--      ścieżka gabinetu jak dotąd; granty kolumnowe z oc_wariant; właścicielka widzi wariant swojej polisy;
+--   3. zabieg z innej listy niż rodzaj działalności (00, D50 – decyzja zleceniodawcy z 21.12.2026): client_policies.oc_zabiegi_inna_lista –
+--      polisa z rodzajem z listy nr 1 i taryfą 'pelny' przechodzi z zapisanym powodem (zabieg z listy nr 2); powód bez taryfy pełnej,
+--      poza OC gabinetu, spoza listy zabiegów albo z pozycji a–h – odrzucony.
 -- Dane wyłącznie przykładowe (example.com).
 \set ON_ERROR_STOP 0
 \pset tuples_only on
@@ -182,12 +185,53 @@ select t.eq('polisy OC w tabeli: 4 wariantu bez działalności, 1 gabinetu; Tax 
   (select count(*) filter (where oc_wariant = 'bez_dzialalnosci') || '/' || count(*) filter (where oc_wariant = 'gabinet')
        || '/' || count(*) filter (where product = 'tax-protect' and oc_wariant is null) from client_policies), '4/1/1');
 
+-- zabieg z innej listy niż rodzaj działalności (00, D50): taryfa pełna (980 zł przy 200 000 zł, do 5 osób) z powodem w oc_zabiegi_inna_lista
+select '--- 2a. zabieg z innej listy: client_policies.oc_zabiegi_inna_lista (D50) ---';
+select t.eq('dotychczasowa polisa gabinetu – bez zabiegów z innej listy (wartość domyślna)',
+  (select oc_zabiegi_inna_lista from client_policies where policy_number = 'BP/OC/0030 (przykład)'), '{}'::text[]);
+select t.ok('gabinet kosmetyczny + zabieg z listy nr 2 → taryfa pełna, 980,00 zł', format($q$
+  insert into client_policies(account_id, product, insurer, product_label, policy_number, status, valid_from, valid_to,
+    premium_amount, premium_period, oc_wariant, oc_rodzaje, oc_kategoria, oc_sum_insured, oc_legal_protection, oc_team_size_band,
+    oc_zabiegi_inna_lista, pricing_version_id)
+  values (%L, 'oc-beauty', 'ergo-hestia', 'OC', 'BP/OC/0040 (przykład)', 'active', '2026-12-21', '2027-12-20',
+    980.00, 'year', 'gabinet', array['kosmetyczny'], 'pelny', 200000, false, '1-5', array['g2-16'], %L)$q$, :A, :V1));
+select t.ok('gabinet kosmetologiczny + zabieg z listy nr 1, więcej niż 8 osób → wycena indywidualna, taryfa pełna', format($q$
+  insert into client_policies(account_id, product, insurer, product_label, policy_number, status, valid_from, valid_to,
+    oc_wariant, oc_rodzaje, oc_kategoria, oc_team_size_band, oc_zabiegi_inna_lista, oc_individual_quote)
+  values (%L, 'oc-beauty', 'ergo-hestia', 'OC', 'BP/OC/0041 (przykład)', 'active', '2026-12-21', '2027-12-20',
+    'gabinet', array['kosmetologiczny'], 'pelny', '9+', array['g1-01'], true)$q$, :A));
+select t.expect('zabieg z innej listy z taryfą z samych rodzajów (500,00 zł) → CHECK', format($q$
+  insert into client_policies(account_id, product, insurer, product_label, policy_number, status, valid_from, valid_to,
+    premium_amount, premium_period, oc_wariant, oc_rodzaje, oc_kategoria, oc_sum_insured, oc_legal_protection, oc_team_size_band,
+    oc_zabiegi_inna_lista, pricing_version_id)
+  values (%L, 'oc-beauty', 'ergo-hestia', 'OC', 'BP/OC/0042 (przykład)', 'active', '2026-12-21', '2027-12-20',
+    500.00, 'year', 'gabinet', array['kosmetyczny'], 'kosmetyczny_fryzjerski', 200000, false, '1-5', array['g2-16'], %L)$q$, :A, :V1), '23514');
+select t.expect('zabieg z innej listy bez kategorii (szkic) → CHECK', format($q$
+  insert into client_policies(account_id, product, insurer, product_label, policy_number, status, valid_from, valid_to,
+    oc_wariant, oc_rodzaje, oc_zabiegi_inna_lista)
+  values (%L, 'oc-beauty', 'ergo-hestia', 'OC', 'BP/OC/0043 (przykład)', 'draft', '2026-12-21', '2027-12-20',
+    'gabinet', array['kosmetyczny'], array['g2-16'])$q$, :A), '23514');
+select t.expect('zmiana taryfy pełnej na tańszą przy zostawionym zabiegu z innej listy → CHECK',
+  $q$update client_policies set oc_kategoria = 'kosmetyczny_fryzjerski' where policy_number = 'BP/OC/0040 (przykład)'$q$, '23514');
+select t.expect('pozycja a–h jako zabieg z innej listy → CHECK',
+  $q$update client_policies set oc_zabiegi_inna_lista = array['g4-01'] where policy_number = 'BP/OC/0040 (przykład)'$q$, '23514');
+select t.expect('zabieg spoza listy zabiegów (g2-99) → CHECK',
+  $q$update client_policies set oc_zabiegi_inna_lista = array['g2-99'] where policy_number = 'BP/OC/0040 (przykład)'$q$, '23514');
+select t.expect('wariant bez działalności z zabiegiem z innej listy → CHECK',
+  $q$update client_policies set oc_zabiegi_inna_lista = array['g2-16'] where policy_number = 'BP/OC/0001 (przykład)'$q$, '23514');
+select t.expect('Tax Protect z zabiegiem z innej listy → CHECK',
+  $q$update client_policies set oc_zabiegi_inna_lista = array['g2-16'] where policy_number = 'BP/TP/0022 (przykład)'$q$, '23514');
+
 -- granty kolumnowe (sekcja 8.3) i odczyt przez właścicielkę
 select '--- 2b. granty i odczyt ---';
 select t.eq('authenticated: SELECT, INSERT, UPDATE kolumny oc_wariant',
   has_column_privilege('authenticated', 'client_policies', 'oc_wariant', 'SELECT')
   and has_column_privilege('authenticated', 'client_policies', 'oc_wariant', 'INSERT')
   and has_column_privilege('authenticated', 'client_policies', 'oc_wariant', 'UPDATE'), true);
+select t.eq('authenticated: SELECT, INSERT, UPDATE kolumny oc_zabiegi_inna_lista',
+  has_column_privilege('authenticated', 'client_policies', 'oc_zabiegi_inna_lista', 'SELECT')
+  and has_column_privilege('authenticated', 'client_policies', 'oc_zabiegi_inna_lista', 'INSERT')
+  and has_column_privilege('authenticated', 'client_policies', 'oc_zabiegi_inna_lista', 'UPDATE'), true);
 select t.eq('anon: bez dostępu do polis', has_table_privilege('anon', 'client_policies', 'SELECT'), false);
 select public.app_activate_client_account(:A, :uf1, 'ownera@example.com', t.h('tokA')) is not null;
 select public.app_accept_invitation(t.h('tokA'), :ua, 'ownera@example.com') is not null;

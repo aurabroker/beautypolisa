@@ -89,9 +89,33 @@ DELETE 1
 
  ok   polisy OC w tabeli: 4 wariantu bez działalności, 1 gabinetu; Tax Protect: 1 bez wariantu = 4/1/1
 
+ --- 2a. zabieg z innej listy: client_policies.oc_zabiegi_inna_lista (D50) ---
+
+ ok   dotychczasowa polisa gabinetu – bez zabiegów z innej listy (wartość domyślna) = {}
+
+ ok   gabinet kosmetyczny + zabieg z listy nr 2 → taryfa pełna, 980,00 zł
+
+ ok   gabinet kosmetologiczny + zabieg z listy nr 1, więcej niż 8 osób → wycena indywidualna, taryfa pełna
+
+ ok   zabieg z innej listy z taryfą z samych rodzajów (500,00 zł) → CHECK [23514]
+
+ ok   zabieg z innej listy bez kategorii (szkic) → CHECK [23514]
+
+ ok   zmiana taryfy pełnej na tańszą przy zostawionym zabiegu z innej listy → CHECK [23514]
+
+ ok   pozycja a–h jako zabieg z innej listy → CHECK [23514]
+
+ ok   zabieg spoza listy zabiegów (g2-99) → CHECK [23514]
+
+ ok   wariant bez działalności z zabiegiem z innej listy → CHECK [23514]
+
+ ok   Tax Protect z zabiegiem z innej listy → CHECK [23514]
+
  --- 2b. granty i odczyt ---
 
  ok   authenticated: SELECT, INSERT, UPDATE kolumny oc_wariant = true
+
+ ok   authenticated: SELECT, INSERT, UPDATE kolumny oc_zabiegi_inna_lista = true
 
  ok   anon: bez dostępu do polis = false
 

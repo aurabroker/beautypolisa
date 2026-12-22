@@ -162,6 +162,44 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await ctx.close();
   }
 
+  // ---------- 2a. wybór zabiegu w wyszukiwarce (D50, 21.12.2026: zabieg z innej listy – składka z kolumny 3): kroki przewodnika bez zmian,
+  //     jedno ogłoszenie #calc-status na wybór i na usunięcie, bez numeru kroku; przed kompletem odpowiedzi – bez kwoty, krok zostaje
+  {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+    const p = await ctx.newPage();
+    const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(PAGE);
+    await p.waitForTimeout(300);
+    const wybierz = async (fraza, id) => { await p.fill('#zab-q', fraza); await p.waitForSelector('#zab-opt-' + id); await p.click('#zab-opt-' + id); await p.waitForTimeout(650); };
+    // ogłoszenia bez liczby wyników wyszukiwania („Znaleziono 3 pozycje…” – przy wpisywaniu, przed wyborem)
+    const oglWyn = async () => (await ogl(p)).filter((t) => !/^Znaleziono /.test(t));
+    const kroki = async () => (await stan(p)).map((x) => [x.stan, x.cur].join('/')).join();
+    await klik(p, 'r-kosmetyczny');
+    await p.waitForTimeout(650);
+    await nasluch(p);
+    let k0 = await kroki();
+    await wybierz('mezoterapia ig', 'g2-16');
+    let o = await oglWyn();
+    ok(o.length === 1 && o[0] === `Mezoterapia igłowa – lista nr${NB}2.`, 'zabieg przed kompletem: jedno ogłoszenie bez kwoty: ' + JSON.stringify(o));
+    ok((await kroki()) === k0, 'zabieg przed kompletem: kroki bez zmian');
+    ok(await p.evaluate(() => document.getElementById('wynik-krok').textContent .replace(/\u00a0/g, ' ') === 'Krok 3 z 4: liczba osób'), 'zabieg przed kompletem: wskazówka pod wynikiem – krok 3');
+    await klik(p, 'o-1-5'); await p.waitForTimeout(650); await klik(p, 's-200000');
+    o = await oglWyn();
+    ok(/^Taryfa: Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne\. Składka roczna: 980,00 zł\.$/.test(o[o.length - 1].replace(/\u00a0/g, ' ')), 'komplet z zabiegiem z innej listy: ogłoszenie taryfy pełnej i 980 zł: ' + JSON.stringify(o.slice(-1)));
+    k0 = await kroki();
+    let n = o.length;
+    await p.click('.zab-chip-x'); await p.waitForTimeout(650);
+    o = await oglWyn();
+    ok(o.length === n + 1 && /Składka roczna: 500,00 zł\.$/.test(o[n].replace(/\u00a0/g, ' ')) && !/Krok/.test(o[n]), 'usunięcie zabiegu: jedno ogłoszenie z kwotą 500 zł bez kroku: ' + JSON.stringify(o.slice(n)));
+    n = o.length;
+    await wybierz('mezoterapia ig', 'g2-16');
+    o = await oglWyn();
+    ok(o.length === n + 1 && o[n].replace(/\u00a0/g, ' ') === 'Mezoterapia igłowa – lista nr 2. Składka roczna: 980,00 zł.', 'wybór zabiegu przy komplecie: jedno ogłoszenie z nową kwotą: ' + JSON.stringify(o.slice(n)));
+    ok((await kroki()) === k0 && await p.evaluate(() => document.getElementById('wynik-krok').hidden), 'wybór i usunięcie zabiegu przy komplecie: kroki bez zmian');
+    ok(errs.length === 0, '2a: błędy JS: ' + errs);
+    await ctx.close();
+  }
+
   // ---------- 2b. szybka zmiana wyniku zaraz po zmianie kroku (raport weryfikacji, runda 1): Spacja na „do 5 osób” (krok 3 → 4; od Q14
   //     – 4 kroki), od razu dwie strzałki w prawo do „więcej niż 8 osób” – komunikat w opóźnieniu jest zastępowany, ale „Krok 4 z 4…” zostaje
   //     (numer kroku zależy od ostatnio OGŁOSZONEGO kroku, nie od poprzedniego wywołania)

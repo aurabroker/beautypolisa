@@ -1,5 +1,6 @@
 // Kalkulator OC na makieta-v3.html po Aneksie nr 5 (krok 4): wyszukiwarka zabiegów (combobox ARIA 1.2: klawiatura, mysz, Esc,
-// brak wyników), chipy „Wybrane zabiegi” (wybór z list nr 1–3 nie zaznacza rodzaju i nie zmienia składki), pozycja a–h
+// brak wyników), chipy „Wybrane zabiegi” (wybór z list nr 1–3 nie zaznacza rodzaju; zabieg
+// z innej listy niż zaznaczony rodzaj – składka z taryfy pełnej, D50: 400 → 850 zł, po usunięciu chipa znowu 400 zł), pozycja a–h
 // z wyszukiwarki, lista nr 3 (Q1 z 18.11.2026: „pedicure podolog” → plakietka „Lista nr 3”), Q4 („metaterapia” → „Mezoterapia”
 // z brzmieniem z PDF), przekazanie do formularza kontaktu, dialog klauzuli słowo w słowo, odnośnik z FAQ, bez JS.
 // Po weryfikacji Q5 (21.12.2026): dopasowanie jak filtr listy na stronie OC (każde słowo frazy – początek wyrazu, słowa od 5 znaków
@@ -45,7 +46,7 @@ const bledy = [];
     const chips1 = await p.locator('.zab-chip').count();
     log('rodzaje', await p.locator('input[name=rodzaj]:checked').count(), 'chips', await p.locator('.zab-chip').allTextContents(), 'status', await p.locator('#calc-status').textContent(), 'price', await p.locator('#cena').textContent());
     ma('wybór z listy nie zmienia rodzajów', (await p.locator('input[name=rodzaj]:checked').count()) === 1);
-    ma('wybór z listy nie zmienia składki', (await p.locator('#cena').textContent()) === cena0);
+    ma('zabieg z listy nr 2 przy gabinecie kosmetycznym – składka z taryfy pełnej (D50)', /lista nr\s2$/.test(await p.locator('.zab-chip small').first().textContent()) && /^850,00\szł$/.test(await p.locator('#cena').textContent()));
     ma('chip po wyborze', chips1 === 1);
     ma('fokus wraca do pola, lista zamknięta', (await p.evaluate(() => document.activeElement.id)) === 'zab-q' && (await p.locator('#zab-q').getAttribute('aria-expanded')) === 'false');
     // polskie znaki i wielkość liter
@@ -131,6 +132,7 @@ const bledy = [];
     ma('pola #lead', lead[0] === 'kosmetyczny' && lead[1] === '1-5' && lead[2] === '100000' && lead[3] === '0' && lead[4] === 'g4-01' && /^g\d-\d\d$/.test(lead[5]) && lead[6] === 'oc-beauty');
     // usunięcie chipa: fokus na polu, rodzaj zostaje
     await p.locator('.zab-chip-x').first().click(); await p.waitForTimeout(600);
+    ma('usunięcie zabiegu z innej listy – w wyniku znowu taryfa z rodzaju działalności (D50; tu wycena indywidualna – poz. d) zaznaczona, więc bez kwoty)', (await p.locator('#cena').textContent()) === 'Składka do indywidualnej wyceny');
     ma('usunięcie chipa', (await p.locator('.zab-chip').count()) === chips1 - 1 && (await p.locator('input[name=rodzaj]:checked').count()) === 1);
     // dialog klauzuli
     await p.locator('#klauzula-open').scrollIntoViewIfNeeded();

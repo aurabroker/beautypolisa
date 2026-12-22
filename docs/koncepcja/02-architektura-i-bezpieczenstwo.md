@@ -234,8 +234,11 @@ export const LegalVersions = z.object({
 
 // OC beauty (00, D43): klucze i wartości = CRM (crmaura program.ts: RODZAJE_GABINETU, LICZBA_OSOB, SUMY), żeby doradca
 // przeniósł odpowiedzi do APK i wniosku w CRM bez tłumaczenia (CRM bez komunikatu pomija wartości spoza swoich list).
-// Stałe: snippets/taryfa-oc-beauty.json. Taryfę (kategorię) wyznaczają rodzaje działalności – serwer liczy ją i kwotę sam,
-// funkcją quoteOc = snippets/oc-skladka.js (skladkaOc); zabiegi z list nr 1–3 są tylko informacją i nie zmieniają składki.
+// Stałe: snippets/taryfa-oc-beauty.json. Taryfę (kategorię) wyznaczają rodzaje działalności i wybrane zabiegi z list nr 1–3
+// (00, D50, 21.12.2026): co najmniej jeden zabieg z innej listy niż lista zaznaczonego rodzaju → taryfa pełna ("pelny", kolumna 3).
+// Serwer liczy ją i kwotę sam z businessTypes + procedureIds, funkcją quoteOc = snippets/oc-skladka.js (skladkaOc; procedureIds
+// zamienia przed wyceną na rekordy z zabiegi-oc-beauty.json z polem listy – samego identyfikatora funkcja nie przyjmie), więc taryfa
+// i kwota w leadzie i w CRM są takie jak na ekranie; kategorii ani kwoty z przeglądarki serwer nie bierze.
 export const RodzajGabinetu = z.enum(["kosmetyczny", "fryzjerski", "kosmetologiczny", "podologiczny", "masaz", "tatuaz"]);
 export const LiczbaOsob = z.enum(["1-5", "6-8", "9+"]);   // osoby wykonujące zabiegi (łącznie z klientem) – pytanie APK CRM
 export const KategoriaOc = z.enum(["kosmetyczny_fryzjerski", "kosmetologiczny", "pelny"]); // taryfa = zakres na certyfikacie
@@ -267,8 +270,10 @@ export const OcCalcInput = z.object({
   // nazwa = brzmienie Aneksu nr 5 – tylko na stronach (CRM bez komunikatu pomija nazwy spoza swojej listy).
   surveyProcedureIds: z.array(z.enum(ANKIETA_IDS)).max(ANKIETA_IDS.length)
     .refine(bezPowtorzen, "Zabieg wybrany dwa razy").default([]),
-  // Zabiegi z list nr 1–3 wybrane w wyszukiwarce kalkulatora – informacja dla doradcy, bez wpływu na składkę (w wariancie bez
-  // działalności zabieg z listy nr 3 jest poza wariantem: wynik bez kwoty, powód "outside_variant" – lead przyjęty, decyduje doradca).
+  // Zabiegi z list nr 1–3 wybrane w wyszukiwarce kalkulatora – razem z businessTypes wyznaczają taryfę: zabieg z innej listy niż
+  // zaznaczony rodzaj → taryfa pełna (00, D50; QuoteResult.otherListProcedureIds), zabieg z listy zaznaczonego rodzaju – bez zmiany.
+  // W wariancie bez działalności listy nr 1 i 2 są w jednej składce, a zabieg z listy nr 3 jest poza wariantem (wynik bez kwoty,
+  // powód "outside_variant" – lead przyjęty, decyduje doradca).
   procedureIds: z.array(z.enum(LISTY_IDS)).max(LISTY_IDS.length)
     .refine(bezPowtorzen, "Zabieg wybrany dwa razy").default([]),
 }).superRefine((v, ctx) => {
@@ -365,13 +370,17 @@ export type LeadInput = z.infer<typeof LeadInput>;
 
 // annualPremium – kwota do grosza (OC: round2(stawka × (6–8 osób ? 1,25 : 1) + ochrona prawna), jak skladkaProgramu w CRM;
 // wariant bez działalności: round2(350 + ochrona prawna) – 350,00 / 442,00 zł, kategoria bez wartości, suma 50 000 zł).
+// otherListProcedureIds – OC gabinetu (00, D50): zabiegi z innej listy niż zaznaczone rodzaje działalności, przez które taryfa jest pełna
+// (zabiegiZInnejListy z skladkaOc, w kolejności z procedureIds); brak – taryfa wynika z samych rodzajów (także pełna).
 export const QuoteResult = z.discriminatedUnion("individual", [
   z.object({ individual: z.literal(false), annualPremium: z.number(),
     category: KategoriaOc.optional(), legalProtection: z.number().optional(),   // tylko OC
     variant: WariantOc.optional(), sumInsured: z.number().int().optional(),     // tylko OC (00, Q14)
+    otherListProcedureIds: z.array(z.enum(LISTY_IDS)).min(1).max(LISTY_IDS.length).optional(), // tylko OC (00, D50)
     pricingVersionId: z.string().uuid() }),
   z.object({ individual: z.literal(true), category: KategoriaOc.optional(),   // OC: przy więcej niż 8 osobach
     variant: WariantOc.optional(),                                             // tylko OC (00, Q14)
+    otherListProcedureIds: z.array(z.enum(LISTY_IDS)).min(1).max(LISTY_IDS.length).optional(), // tylko OC (00, D50)
     reasons: z.array(z.enum([
     "survey_procedures", "team_over_8",          // OC: zabiegi wymagające ankiety (cała składka), więcej niż 8 osób
     "outside_variant",                           // OC, wariant bez działalności: zabieg z listy nr 3 – poza wariantem (bez kwoty)
@@ -386,6 +395,9 @@ export const QuoteResult = z.discriminatedUnion("individual", [
 // (stałe zdanie z wariantem, kwotą i informacją, że CRM wariantu nie obsługuje – bez danych osobowych); BEZ kluczy rodzaje, osoby
 // i kategoria. Przed wdrożeniem wariantu w CRM (brief docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md) taki lead
 // to zgłoszenie OC z zadaniem dla doradcy (crm_wnioski_portalu.dane – widoczne na karcie zgłoszenia), bez automatycznego APK.
+// OC gabinetu z zabiegiem z innej listy (00, D50): kategoria = "pelny" i skladka_taryfowa = kwota z ekranu, zabiegi[] jak dotąd, a w
+// notatka_dla_doradcy stałe zdanie „Taryfa pełna, bo zabieg jest z innej listy niż rodzaj działalności: {nazwy z numerami list}. CRM
+// liczy taryfę tylko z rodzajów działalności – we wniosku ustaw taryfę pełną.” (bez danych osobowych; druga część do czasu zmiany w CRM).
 
 export const ClaimInput = z.object({
   idempotencyKey: z.string().uuid(),
@@ -510,9 +522,10 @@ create table pricing_oc_params (
   check ((no_business_annual_premium is null) = (no_business_sum_insured is null))
 );
 
--- Taryfa = kategoria wyznaczona z rodzajów działalności (reguła D45 z 00 – kod w packages/pricing, grupy rodzajów z taryfy;
--- w CRM kategoriaZRodzajow, do zmiany według D45);
--- zabiegi z list nr 1–3 nie mają wierszy i nie zmieniają składki. Zabiegi wymagające ankiety (a–h) i więcej niż 8 osób
+-- Taryfa = kategoria wyznaczona z rodzajów działalności i wybranych zabiegów (reguła D45 i D50 z 00 – kod w packages/pricing, grupy
+-- rodzajów i listy z taryfy; w CRM kategoriaZRodzajow, do zmiany): co najmniej jeden zabieg z innej listy niż lista zaznaczonego
+-- rodzaju → 'pelny' (D50, 21.12.2026). Zabiegi z list nr 1–3 nie mają własnych wierszy – zmieniają tylko kategorię, nie stawki.
+-- Zabiegi wymagające ankiety (a–h) i więcej niż 8 osób
 -- – wycena indywidualna (bez wiersza). Kwota: round(annual_premium * (case when 6–8 osób then 1 + team_6_8_surcharge
 -- else 1 end) + case when ochrona prawna then legal_protection_addon else 0 end, 2) – do grosza, jak w CRM.
 create table pricing_oc_tiers (

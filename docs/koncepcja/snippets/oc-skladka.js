@@ -2,24 +2,29 @@
  * Wycena OC beauty (program WA50/003353/24/A) – czysta funkcja wspólna dla makiety, aplikacji i testów.
  * Przepisanie reguł CRM (crmaura/src/lib/renewals/program.ts): skladkaProgramu – ta sama kolejność działań i zaokrąglenie;
  * wycenaNowej – ten sam wynik dla kompletu odpowiedzi. Kategoria taryfy – reguła portalu według decyzji zleceniodawcy D45
- * (16.11.2026; 00), ODSTĘPSTWO od kategoriaZRodzajow w CRM (opis przy funkcji kategoria). Stałe nie są tu wpisane:
- * przychodzą jako T = snippets/taryfa-oc-beauty.json (grupy rodzajów działalności – T.regula_kategorii).
+ * (16.11.2026; 00) i D50 (21.12.2026: zabieg z innej listy – taryfa pełna), ODSTĘPSTWO od kategoriaZRodzajow w CRM (opis przy funkcji
+ * kategoria). Stałe nie są tu wpisane: przychodzą jako T = snippets/taryfa-oc-beauty.json (grupy rodzajów i listy – T.regula_kategorii).
  *
  * Dla kompletu odpowiedzi (rodzaje, osoby, suma) wynik jest taki sam jak w CRM – kwota do grosza, powód wyceny
  * indywidualnej, opis (pole opisCrm) – z wyjątkiem 9 połączeń rodzajów z D45: tam portal liczy pełną taryfę, a CRM do czasu
  * zmiany kategoriaZRodzajow – taryfę „Gabinety kosmetologiczne” (fixture: pole odstepstwo_D45 z kwotą CRM; opisCrm = opis
- * w formacie CRM dla kategorii portalu). Przy brakach – stany interfejsu portalu (fixture F1–F5, tylko_portal): w CRM bez
+ * w formacie CRM dla kategorii portalu) – i z wyjątkiem zabiegów z innej listy (D50): CRM liczy taryfę tylko z rodzajów działalności
+ * (fixture: pole odstepstwo_D50). Przy brakach – stany interfejsu portalu (fixture F1–F5, tylko_portal): w CRM bez
  * sumy nie ma wyceny (wycenaNowej zwraca null), a taki wniosek zatrzymuje walidacja.
  * Kolejność sprawdzeń w portalu: zabiegi wymagające ankiety (cała składka do wyceny indywidualnej), rodzaje, osoby,
  * więcej niż 8 osób, suma – wycenaNowej w CRM najpierw sprawdza sumę.
  *
  * Wejście po walidacji (jak w CRM po listOf/oneOf): rodzaje – klucze z T.rodzaje_gabinetu, osoby – klucz
  * z T.liczba_osob albo pusty, suma – wartość z T.sumy albo pusta, zabiegiAnkieta – wybrane pozycje a–h
- * (identyfikatory g4-xx albo nazwy z CRM; funkcja liczy tylko, czy są). Nieznana wartość = błąd programisty (TypeError).
+ * (identyfikatory g4-xx albo nazwy z CRM; funkcja liczy tylko, czy są), zabiegi – wybrane zabiegi z list nr 1–3 (rekordy z polem listy
+ * albo pozycje[].lista; bez nich taryfa wynika z samych rodzajów). Nieznana wartość = błąd programisty (TypeError).
  *
+ * Zabieg z innej listy (D50, 21.12.2026; 00): rodzaj działalności to deklaracja listy, więc jeśli co najmniej jeden wybrany zabieg jest
+ * z innej listy niż listy zaznaczonych rodzajów, składka jest z taryfy pełnej (kolumna 3) – zabiegiZInnejListy i kategoria.
  * Zasada jednej listy (D47, 18.11.2026; 00): listyWymagane i podpowiedzList – z wybranych zabiegów (listy nr 1, 2 i 3) i zaznaczonych
- * rodzajów działalności opisują, z której listy wystarczy rodzaj działalności; nie zmieniają zaznaczeń ani wyniku skladkaOc
- * (podpowiedź w wyszukiwarce zabiegów kalkulatora; ta sama funkcja może zasilić wniosek w CRM – docs/koncepcja/do-crm/).
+ * rodzajów działalności opisują, skąd jest taryfa i z której listy wystarczy rodzaj działalności; nie zmieniają zaznaczeń, a taryfę biorą
+ * z tej samej funkcji co skladkaOc (podpowiedź w wyszukiwarce zabiegów kalkulatora; ta sama funkcja może zasilić wniosek w CRM –
+ * docs/koncepcja/do-crm/).
  *
  * Wariant bez działalności gospodarczej (Aneks nr 5 pkt 3; decyzje zleceniodawcy z 21.12.2026 – 00, Q14): pierwsze pytanie kalkulatora
  * „Prowadzisz działalność gospodarczą?” – pole dzialalnosc: 'tak' | 'nie' | brak. Brak odpowiedzi i 'tak' – ścieżka gabinetu, wynik
@@ -42,16 +47,36 @@
   // Grupy rodzajów: T.regula_kategorii. ODSTĘPSTWO od CRM (kategoriaZRodzajow w program.ts): tam pełną taryfę z listą nr 2
   // daje tylko salon fryzjerski, więc gabinet kosmetyczny lub salon masażu razem z gabinetem kosmetologicznym lub salonem
   // tatuażu (9 połączeń) ma w CRM taryfę kosmetologiczną – do zmiany w CRM (docs/koncepcja/do-crm/, 14 §4.7).
-  function kategoria(rodzaje, T) {
+  // zabiegi (opcjonalnie) – decyzja zleceniodawcy D50 (21.12.2026): „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie
+  // z kolumny 3!” – co najmniej jeden zabieg z innej listy (zabiegiZInnejListy) – pełna, także przy jednym rodzaju działalności.
+  // Wywołanie bez zabiegów – taryfa z samych rodzajów, jak dotąd. CRM tej reguły jeszcze nie zna (brief w docs/koncepcja/do-crm/).
+  function kategoria(rodzaje, T, zabiegi) {
     if (!rodzaje.length) return null;
     var R = T && T.regula_kategorii;
     if (!R) throw new TypeError('Brak T.regula_kategorii (snippets/taryfa-oc-beauty.json)');
+    if (zabiegi && zabiegiZInnejListy(rodzaje, zabiegi, T).length) return 'pelny';
     var ma = function (grupa) {
       return grupa.some(function (x) { return rodzaje.indexOf(x) >= 0; });
     };
     if (ma(R.zawsze_pelna) || (ma(R.lista_1) && ma(R.lista_2))) return 'pelny';
     if (ma(R.lista_2)) return 'kosmetologiczny';
     return 'kosmetyczny_fryzjerski';
+  }
+
+  // Zabiegi z innej listy (D50): rekordy z wejścia z co najmniej jedną listą z T.regula_kategorii.listy (nr 1–3), z których żadna nie
+  // należy do list zaznaczonych rodzajów działalności – w kolejności wejścia. Zabieg z kilku list, także z listy zaznaczonego rodzaju –
+  // nie jest z innej listy; pozycja a–h (bez listy z T) – pomijana; bez rodzaju działalności – [] (nie ma listy do porównania).
+  function zabiegiZInnejListy(rodzaje, zabiegi, T) {
+    if (!rodzaje.length) return [];
+    var L = listyT(T), R = T.regula_kategorii;
+    var nazwy = L.map(function (l) { return l.lista; });
+    var zazn = L.filter(function (l) {
+      return R[l.grupa].some(function (r) { return rodzaje.indexOf(r) >= 0; });
+    }).map(function (l) { return l.lista; });
+    return (zabiegi || []).filter(function (z) {
+      var zl = listyZabiegu(z).filter(function (x) { return nazwy.indexOf(x) >= 0; });
+      return zl.length > 0 && !zl.some(function (x) { return zazn.indexOf(x) >= 0; });
+    });
   }
 
   function klucze(lista) {
@@ -98,8 +123,10 @@
   //   { stan: 'brak', pole: 'rodzaje'|'osoby'|'suma', komunikat }
   //   { stan: 'indywidualna', powodKlucz: 'ankieta'|'osoby', powod, kategoria (null przy ankiecie), nazwa }
   //   { stan: 'kwota', kategoria, nazwa, suma, baza, kwota, opis, opisCrm }
+  // Każdy wynik z kategorią (kwota, więcej niż 8 osób, brak liczby osób albo sumy) ma też pole zabiegiZInnejListy – zabiegi, przez które
+  // taryfa jest pełna (D50; rekordy z wejścia, w kolejności wejścia); [] – taryfa wynika z samych rodzajów działalności (także pełna).
   // dzialalnosc: 'nie' – wariant bez działalności gospodarczej (skladkaBezDzialalnosci, wynik z polem wariantOc); brak albo 'tak' – ścieżka
-  // gabinetu jak dotąd (pole zabiegi – zabiegi z list nr 1–3 – tylko w wariancie; w ścieżce gabinetu nie zmienia wyniku).
+  // gabinetu (pole zabiegi – wybrane zabiegi z list nr 1–3: zabieg z innej listy niż zaznaczony rodzaj – taryfa pełna).
   function skladkaOc(odp, T) {
     if (wariantOc(odp) === 'bez_dzialalnosci') return skladkaBezDzialalnosci(odp, T);
     var rodzaje = odp.rodzaje || [];
@@ -118,15 +145,16 @@
     if (ankieta.length) {
       return { stan: 'indywidualna', powodKlucz: 'ankieta', powod: T.powody_wyceny_indywidualnej.ankieta, kategoria: null, nazwa: null };
     }
-    var k = kategoria(rodzaje, T);
+    var k = kategoria(rodzaje, T, odp.zabiegi);
     if (!k) return { stan: 'brak', pole: 'rodzaje', komunikat: T.komunikaty_brakow.rodzaje };
     var kat = kategoriaT(T, k);
-    if (!osoby) return { stan: 'brak', pole: 'osoby', komunikat: T.komunikaty_brakow.osoby, kategoria: k, nazwa: kat.nazwa };
+    var zInnej = k === kategoria(rodzaje, T) ? [] : zabiegiZInnejListy(rodzaje, odp.zabiegi, T);
+    if (!osoby) return { stan: 'brak', pole: 'osoby', komunikat: T.komunikaty_brakow.osoby, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
     // = skladkaProgramu (program.ts): więcej niż 8 osób – wycena indywidualna.
     if (osoby === '9+') {
-      return { stan: 'indywidualna', powodKlucz: 'osoby', powod: T.powody_wyceny_indywidualnej.osoby, kategoria: k, nazwa: kat.nazwa };
+      return { stan: 'indywidualna', powodKlucz: 'osoby', powod: T.powody_wyceny_indywidualnej.osoby, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
     }
-    if (suma === null) return { stan: 'brak', pole: 'suma', komunikat: T.komunikaty_brakow.suma, kategoria: k, nazwa: kat.nazwa };
+    if (suma === null) return { stan: 'brak', pole: 'suma', komunikat: T.komunikaty_brakow.suma, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
 
     // = skladkaProgramu: stawka × 1,25 tylko przy 6–8 osobach, potem + ochrona prawna (bez dopłaty), zaokrąglenie do grosza.
     var baza = kat.skladka[String(suma)];
@@ -145,7 +173,7 @@
       portal.push('+' + T.ochrona_prawna.skladka + NB + 'zł ochrona prawna');
     }
     return {
-      stan: 'kwota', kategoria: k, nazwa: kat.nazwa, suma: suma, baza: baza, kwota: kwota,
+      stan: 'kwota', kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej, suma: suma, baza: baza, kwota: kwota,
       opis: portal.join(', '), opisCrm: crm.join(', ')
     };
   }
@@ -156,7 +184,8 @@
   // T.regula_kategorii.listy (Q2, wariant A: lista nr 1 – gabinet kosmetyczny, salon fryzjerski, salon masażu; lista nr 2 – gabinet
   // kosmetologiczny, salon tatuażu; lista nr 3 – gabinet podologiczny, grupa zawsze_pelna – Q1, 18.11.2026); listy zabiegu – pole
   // listy (dane #zabiegi-data w makiecie) albo pozycje[].lista (snippets/zabiegi-oc-beauty.json).
-  // Funkcje tylko opisują stan: nie zmieniają zaznaczeń ani składki (składkę liczy skladkaOc z rodzajów działalności).
+  // Funkcje tylko opisują stan: nie zmieniają zaznaczeń. Taryfę w podpowiedzi liczy ta sama funkcja co w skladkaOc (kategoria z rodzajów
+  // i zabiegów, D50), więc podpowiedź i kwota zawsze mówią to samo.
 
   // twarde spacje po jednoliterowych wyrazach – także w nazwach z T („Gabinety kosmetyczne i fryzjerskie”); dwa przebiegi: „i w”
   var JEDNOLITEROWE = /(^|[\s(„])([aiouwzAIOUWZ]) /g;
@@ -170,7 +199,10 @@
     return R.listy;
   }
 
+  // Rekord zabiegu z polem listy (kalkulator) albo pozycje[].lista (zabiegi-oc-beauty.json). Sam identyfikator – błąd programisty:
+  // bez list zabieg z innej listy dałby po cichu za niską składkę (D50).
   function listyZabiegu(z) {
+    if (!z || typeof z !== 'object') throw new TypeError('Zabieg bez rekordu z listami: ' + z);
     if (z.listy) return z.listy;
     return (z.pozycje || []).map(function (p) { return p.lista; });
   }
@@ -214,8 +246,11 @@
   //   o składce decyduje lista zabiegów, nie nazwa gabinetu): gabinet podologiczny przy zabiegach z listy nr 1 – inna_lista; razem
   //   z rodzajem z listy nr 1 – obie_listy („wystarczy” rodzaj z listy nr 1); zabiegi z list nr 1 i 3 – brak_listy albo zgodny;
   //   brakujace – listy bez zaznaczonego rodzaju (w stanie dowolna i przy remisie w stanie kilka – do wyboru jedna z nich);
-  //   kategoria – taryfa zaznaczonych rodzajów (= skladkaOc; null bez rodzaju i przy ankiecie); kategoriaZasady – taryfa, którą daje
-  //   zasada jednej listy (jedna – taryfa tej listy, kilka – pełna, dowolna – taryfa listy zaznaczonego rodzaju albo null).
+  //   kategoria – taryfa składki przy tych rodzajach i zabiegach (= skladkaOc, D50; null bez rodzaju i przy ankiecie); kategoriaZasady –
+  //   taryfa, którą daje zasada jednej listy (jedna – taryfa tej listy, kilka – pełna, dowolna – taryfa listy zaznaczonego rodzaju albo null).
+  //   Teksty (D50): inna_lista – dlaczego składka jest z taryfy pełnej i co zaznaczyć zamiast tego, jeśli wszystkie zabiegi są na jednej
+  //   liście; brak_listy – taryfa pełna już obowiązuje, więc tekst nie wzywa do dopisania brakującego rodzaju; podpowiedź nigdy nie wybiera
+  //   za klienta. Pełna nazwa każdej taryfy – najwyżej raz.
   //   W wariancie bez działalności gospodarczej (dzialalnosc: 'nie') nie ma rodzajów działalności – podpowiedź pusta (stan 'brak',
   //   tekst ''); zakres list wariantu opisuje zakresBezDzialalnosci, a zabieg spoza wariantu – wynik skladkaOc (stan 'poza_wariantem').
   function podpowiedzList(odp, T) {
@@ -230,7 +265,7 @@
       stan: w.stan, wariant: null, lista: w.stan === 'jedna' ? w.wymagane[0] : null,
       opcje: w.stan === 'dowolna' ? w.opcje.map(function (S) { return S[0]; }) : [],
       wymagane: w.wymagane.slice(), zaznaczone: [], brakujace: [], ankieta: ankieta,
-      kategoria: ankieta || !rodzaje.length ? null : kategoria(rodzaje, T), kategoriaZasady: null, tekst: ''
+      kategoria: ankieta || !rodzaje.length ? null : kategoria(rodzaje, T, zabiegi), kategoriaZasady: null, tekst: ''
     };
     if (w.stan === 'brak') return out;
     var ma = function (grupa) { return grupa.some(function (r) { return rodzaje.indexOf(r) >= 0; }); };
@@ -249,9 +284,10 @@
       return 'nr' + NB + (n.length > 1 ? n.slice(0, -1).join(', ') + ' i' + NB + n[n.length - 1] : n[0]);
     };
     var wyliczenie = function (t) { return t.length > 1 ? t.slice(0, -1).join(', ') + ' lub ' + t[t.length - 1] : t[0]; };
-    var rodzajeListy = function (k) {
-      return wyliczenie(T.rodzaje_gabinetu.filter(function (r) { return R[lista(k).grupa].indexOf(r.klucz) >= 0; })
-        .map(function (r) { return r.nazwa.charAt(0).toLowerCase() + r.nazwa.slice(1); }));
+    var rodzajeListy = function (k, tylkoZaznaczone) {
+      return wyliczenie(T.rodzaje_gabinetu.filter(function (r) {
+        return R[lista(k).grupa].indexOf(r.klucz) >= 0 && (!tylkoZaznaczone || rodzaje.indexOf(r.klucz) >= 0);
+      }).map(function (r) { return r.nazwa.charAt(0).toLowerCase() + r.nazwa.slice(1); }));
     };
     var taryfa = function (k) { return (k === PELNA ? 'taryfa pełna' : 'taryfa') + ' „' + nazwaKat(k) + '”'; };
     var taryfy = function (k) { return (k === PELNA ? 'taryfy pełnej' : 'taryfy') + ' „' + nazwaKat(k) + '”'; };
@@ -260,8 +296,14 @@
     var obuList = function (ks) { return ks.length === 2 && LI.length === 2 ? 'obu list' : 'list ' + nrListy(ks); };
     var zListy = function (ks) { return (ks.length > 1 ? 'list ' : 'listy ') + nrListy(ks); };
     var ANKIETA = 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.';
+    // rodzaje z kilku list – taryfa pełna; ta sama taryfa co z zasady (lista nr 3) – bez powtórzenia nazwy
     var teraz = function () {
-      return 'Teraz zaznaczone są rodzaje z' + NB + obuList(zazn) + NB + '– ' + taryfa(kategoria(rodzaje, T)) + '.';
+      return 'Teraz zaznaczone są rodzaje z' + NB + obuList(zazn) + NB + '– ' + (out.kategoriaZasady === out.kategoria ? 'taryfa jest ta sama' : taryfa(out.kategoria)) + '.';
+    };
+    // D50: „…, a zaznaczony rodzaj działalności jest z listy nr 1, więc składka jest z taryfy pełnej „…”.”
+    var wiecPelna = function () {
+      return ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + zListy(zazn)
+        + ', więc składka jest z' + NB + taryfy(out.kategoria) + '.';
     };
     var t;
 
@@ -277,10 +319,11 @@
       } else if (out.wariant === 'zgodny') {
         t = naX + NB + '– ' + (nX > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + 'tej listy, składka z' + NB + taryfy(out.kategoriaZasady) + '.';
       } else if (out.wariant === 'obie_listy') {
-        t = naX + ', więc wystarczy rodzaj działalności z' + NB + 'tej listy i' + NB + 'składka z' + NB + 'jej ' + taryfy(out.kategoriaZasady) + '. ' + teraz();
+        t = naX + ', więc wystarczy rodzaj działalności z' + NB + 'tej listy (' + rodzajeListy(X, true) + ') i' + NB + 'składka z' + NB + 'jej '
+          + taryfy(out.kategoriaZasady) + '. ' + teraz();
       } else {
-        t = naX + ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB
-          + zListy(zazn) + '. Zaznacz rodzaj z' + NB + 'listy ' + nr(X) + ': ' + rodzajeListy(X) + '.';
+        t = naX + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na liście ' + nr(X) + ', zaznacz zamiast tego rodzaj z' + NB + 'tej listy ('
+          + rodzajeListy(X) + ')' + NB + '– ' + (out.kategoriaZasady === out.kategoria ? 'taryfa będzie ta sama' : 'składka będzie z' + NB + taryfy(out.kategoriaZasady)) + '.';
       }
     } else if (w.stan === 'dowolna') {
       var opc = out.opcje, wOp = opc.filter(zaznaczona);
@@ -296,11 +339,14 @@
         t = naO + NB + '– ' + (nO > 1 ? 'zaznaczone rodzaje działalności' : 'zaznaczony rodzaj działalności') + ' z' + NB + 'listy ' + nr(wOp[0])
           + (nO > 1 ? ' wystarczą' : ' wystarczy') + ', składka z' + NB + taryfy(out.kategoriaZasady) + '.';
       } else if (out.wariant === 'obie_listy' && wOp.length === 1) {
-        t = naO + ', więc wystarczy rodzaj działalności z' + NB + 'listy ' + nr(wOp[0]) + ' i' + NB + 'składka z' + NB + 'jej ' + taryfy(out.kategoriaZasady) + '. ' + teraz();
-      } else if (out.wariant === 'obie_listy') t = wystarczy + ' ' + teraz();
-      else if (out.wariant === 'inna_lista') {
-        t = naO + ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB
-          + zListy(zazn) + '. Zaznacz rodzaj z' + NB + 'jednej z' + NB + 'list ' + nrListy(opc) + ' (' + opc.map(rodzajeListy).join('; ') + ').';
+        t = naO + ', więc wystarczy rodzaj działalności z' + NB + 'listy ' + nr(wOp[0]) + ' (' + rodzajeListy(wOp[0], true) + ') i' + NB + 'składka z' + NB + 'jej '
+          + taryfy(out.kategoriaZasady) + '. ' + teraz();
+      } else if (out.wariant === 'obie_listy') {
+        t = naO + NB + '– wystarczy rodzaj działalności z' + NB + 'jednej z' + NB + 'nich (' + wOp.map(function (k) { return rodzajeListy(k, true); }).join(' albo ')
+          + ') i' + NB + 'składka z' + NB + 'jej taryfy. ' + teraz();
+      } else if (out.wariant === 'inna_lista') {
+        t = naO + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na jednej z' + NB + 'tych list, zaznacz zamiast tego rodzaj z' + NB + 'listy '
+          + opc.map(function (k) { return nr(k) + ' (' + rodzajeListy(k) + ')'; }).join(' albo ') + NB + '– składka będzie z' + NB + 'jej taryfy.';
       } else t = wystarczy;
     } else {
       // kilka list: najmniejsze zestawy list (opcje, każdy z co najmniej dwóch list); wymagane – listy wspólne wszystkich opcji.
@@ -322,7 +368,9 @@
         return zabiegi.some(function (z) { var zl = listyZabiegu(z); return zl.length === 1 && zl[0] === k; });
       });
       var czesc = wylacznie
-        ? 'Część wybranych zabiegów jest tylko na liście ' + W.map(nr).join(', a' + NB + 'część' + NB + '– tylko na liście ')
+        ? 'Część wybranych zabiegów jest tylko na liście ' + W.map(function (k, i) {
+          return (!i ? '' : (i === W.length - 1 ? ', a' + NB : ', ') + 'część' + NB + '– tylko na liście ') + nr(k);
+        }).join('')
         : 'Wybrane zabiegi są na różnych listach';
       var zestaw = OP.length === 1 ? obuList(W)
         : W.length ? zListy(W) + ' i' + NB + 'z' + NB + 'jednej z' + NB + 'list ' + nrListy(alt)
@@ -332,15 +380,11 @@
       out.wariant = !zazn.length ? 'bez_rodzaju' : brak.length ? 'brak_listy' : 'zgodny';
       if (ankieta) t = czesc + '. Rodzaje działalności zaznacz z' + NB + zestaw + '. ' + ANKIETA;
       else if (out.wariant === 'bez_rodzaju') {
-        t = czesc + '. Zaznacz rodzaje działalności z' + NB + zestaw + NB + '– obowiązuje wtedy ' + taryfa(PELNA) + '.';
-      } else if (out.wariant === 'brak_listy' && brakJednej) {
-        t = czesc + '. Brakuje rodzaju z' + NB + 'jednej z' + NB + 'list ' + nrListy(brakJednej) + ' (' + brakJednej.map(rodzajeListy).join('; ') + ')' + NB
-          + '– z' + NB + 'rodzajami z' + NB + zestaw + ' obowiązuje ' + taryfa(PELNA) + '.';
-      } else if (out.wariant === 'brak_listy') {
-        t = czesc + '. Brakuje ' + (brak.length > 1 ? 'rodzajów' : 'rodzaju') + ' z' + NB + zListy(brak) + ' (' + brak.map(rodzajeListy).join('; ') + ')' + NB
-          + '– z' + NB + 'rodzajami z' + NB + obuList(cel) + ' obowiązuje ' + taryfa(PELNA) + '.';
+        t = czesc + '. Zaznacz rodzaj działalności' + NB + '– składka będzie z' + NB + taryfy(PELNA) + '.';
       } else {
-        t = czesc + '. Zaznaczone są rodzaje z' + NB + obuList(cel) + NB + '– ' + taryfa(PELNA) + '.';
+        // brak_listy i zgodny: żadna lista nie obejmuje wszystkich zabiegów, więc przy każdym rodzaju działalności obowiązuje taryfa pełna
+        // (D50 – zabieg z innej listy; D45 – rodzaje z kilku list); brakujący rodzaj nie jest warunkiem ceny, stąd bez wezwania
+        t = czesc + ', więc składka jest z' + NB + taryfy(PELNA) + '.';
       }
     }
     out.tekst = twarde(t);
@@ -417,6 +461,7 @@
 
   return {
     kategoria: kategoria,
+    zabiegiZInnejListy: zabiegiZInnejListy,
     skladkaOc: skladkaOc,
     listyWymagane: listyWymagane,
     podpowiedzList: podpowiedzList,
