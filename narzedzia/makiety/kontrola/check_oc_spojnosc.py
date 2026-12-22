@@ -155,7 +155,8 @@ N. Sumy pełną kwotą (Q9, decyzja zleceniodawcy 22.12.2026: „pełna”): sum
    skryptów, komentarze) i we wszystkich plikach snippets/ (poza archiwum list i wyciągiem z Aneksu) skrót kwoty – „tys.”, „tysięcy złotych”,
    „mln” – tylko przy progach przychodu firmy w Tax Protect (RE_PROG_TAX: „do 250 tys. zł”, „do 500 tys. zł”, „do 1 mln zł”, „do 3 mln zł”,
    „powyżej 3 mln zł”; tylko w plikach STRONY_PROGOW, nie po słowie „suma”); bez wyliczeń skróconych inaczej („100–300 000 zł”,
-   „100, 200 albo 300 000 zł” – RE_NIEPELNE); nagłówki tabel taryfy i kafelki sum = oc_taryfa.suma_pelna, suma w hero Tax Protect. Test
+   „100, 200 albo 300 000 zł” – RE_NIEPELNE) i bez innych zapisów tej samej sumy („200000 zł”, „200.000 zł”, „200tys. zł”, „200 TYS. ZŁ” –
+   RE_INNY_ZAPIS; wyjątek: cytat odpowiedzi na Q14 w komentarzach); llms.txt sprawdzany jak tekst stron; nagłówki tabel taryfy i kafelki sum = oc_taryfa.suma_pelna, suma w hero Tax Protect. Test
    mutacyjny MUTACJE_SUM (skrót w każdym rodzaju miejsca) i ZDANIA_DOBRE_SUM. Dokumenty (--dokumenty): Q9 w 00 z cytatem, wnioskiem, listą
    miejsc, interpretacją wykonawcy oznaczoną jako nie cytat, częścią „o to zleceniodawca nie był pytany” (format składek) i dawnym wariantem;
    D43, wstęp do Q1–Q15, nagłówek, 04, 10, DESIGN.md; skrót sumy tylko w opisie dawnego stanu (sumy_w_dokumencie); test mutacyjny MUTACJE_Q9.
@@ -165,7 +166,8 @@ O. Kogo liczymy i ankieta przy każdej wycenie indywidualnej (22.12.2026, Q10, Q
    sprzątających.” raz pod pytaniem o osoby (strona główna, podgląd), widoczny i w opisie grupy (aria-describedby), zdanie o recepcji poza
    kalkulatorem tylko w FAQ i llms.txt; powód „zabiegi wykonuje więcej niż 8 osób”, nigdzie „zatrudnia więcej niż 8 osób” (RE_ZATRUDNIA);
    żadne zdanie o wycenie przy więcej niż 8 osobach bez ankiety w tym samym albo sąsiednim zdaniu i żadne „doradca wyceni / przygotuje wycenę” o
-   OC (RE_DORADCA_WYCENIA; wyjątek – dosłowny opis wyniku w wariancie bez działalności gospodarczej, OPIS_WARIANTU_JS); nota #calc-ankieta:
+   OC (RE_DORADCA_WYCENIA, także w szyku „ustala indywidualnie doradca”; bez wyjątków – opis wyniku jest jeden dla gabinetu i wariantu bez
+   działalności gospodarczej, OPIS_WYNIKU_JS); nota #calc-ankieta:
    dwa zdania według powodu i warunki w skrypcie (SKRYPT_NOTY); stałe miejsca (MIEJSCA_O: FAQ, strona OC, JSON-LD, llms.txt, słownik, karty
    Strefy, lead, SQL) z liczbą wystąpień; test mutacyjny MUTACJE_OSOB i zdania bez trafień (ZDANIA_DOBRE_OSOB). W --dokumenty: Q10 i Q11 w 00
    (dosłowne cytaty, wniosek, interpretacja oznaczona jako nie cytat, treść ubezpieczyciela bez zmian, warunek uruchomienia portalu, dawny
@@ -2910,8 +2912,9 @@ def limit_op_dokumenty():
 # ------------------------------------------------------------------ N. sumy pełną kwotą (Q9)
 CYTAT_Q9 = 'pełna'
 # skrót kwoty: „tys.”, „tysięcy”, „mln” – sprawdzany, gdy obok stoi liczba albo „zł” (nie „tysiące razy dziennie”)
-RE_SKROT = re.compile(r'\b(?:tys\b\.?|tysi[ąę]c\w*|mln\b\.?|milion\w*)', re.I)
-RE_ZA_SKROTEM = re.compile(r'\s*(?:zł|PLN|złot)')
+# (także zapisany łącznie z liczbą – „200tys. zł” – i wielkimi literami – „200 TYS. ZŁ”)
+RE_SKROT = re.compile(r'(?<![a-ząćęłńóśźż])(?:tys\b\.?|tysi[ąę]c\w*|mln\b\.?|milion\w*)', re.I)
+RE_ZA_SKROTEM = re.compile(r'\s*(?:zł|PLN|złot)', re.I)
 RE_PRZED_SKROTEM = re.compile(r'\d[\d\s,./–-]*$')
 # jedyny dozwolony skrót: progi przychodu firmy w Tax Protect (przychód, nie suma) – decyzja Q9 ich nie dotyczy
 RE_PROG_TAX = re.compile(r'\b(?:do|powyżej) (?:(?:250|500) tys\.|[13] mln)(?: zł)?')
@@ -2921,6 +2924,11 @@ RE_SUMA_PRZED = re.compile(r'\bsum\w*(?: gwarancyjn\w*| ubezpieczenia)?:? $', re
 # wyliczenie albo zakres skrócone bez „tys.”: „100–300 000 zł”, „100, 200 albo 300 000 zł”, „50 lub 100 000 zł” – pierwsza liczba czytana dosłownie
 _SUMY = '|'.join(sorted({str(s // 1000) for s in list(T['sumy']) + [T['bez_dzialalnosci']['suma']]}))
 RE_NIEPELNE = re.compile(r'(?<![\d.,])(?<!\d )(?:%s)(?: ?[–/-] ?|, ?| (?:i|lub|albo|do|oraz) )(?:%s) 000\b' % (_SUMY, _SUMY))
+# pełna kwota w innym zapisie niż „200 000 zł”: bez odstępu („200000 zł”) albo z kropką („200.000 zł”, „100.000–300.000 zł” – tak pisze CRM,
+# dlatego tylko w plikach publikowanych, nie w dokumentach); wyjątek: dosłowny cytat odpowiedzi na Q14 („350 zł rocznie, suma gwarancyjna
+# 50.000 zł”) w komentarzach trzech plików
+RE_INNY_ZAPIS = re.compile(r'(?<![\d.,])(?<!\d )(?:%s)\.?000(?=(?:(?: ?[–/-] ?|, ?| (?:i|lub|albo|do|oraz) )(?:%s)[. ]?000)* ?(?:zł|PLN))' % (_SUMY, _SUMY), re.I)
+CYTAT_Q14_ZAPIS = ('50.000 zł”', ('taryfa-oc-beauty.json', 'oc-skladka.js', 'makieta-v3.html'))
 
 
 def _norm_n(t):
@@ -2948,6 +2956,9 @@ def skroty_sum(nazwa, rodzaj, t):
                            % (nazwa, t[max(0, m.start() - 60):m.end() + 20]))
     out += ['%s: „…%s…” – wyliczenie sum skrócone; każda suma pełną kwotą („100 000, 200 000 albo 300 000 zł”; 00, Q9)'
             % (nazwa, t[max(0, m.start() - 40):m.end() + 20]) for m in RE_NIEPELNE.finditer(t)]
+    cytat, pliki = CYTAT_Q14_ZAPIS
+    out += ['%s: „…%s…” – suma w innym zapisie; na portalu „200 000 zł” (00, Q9)' % (nazwa, t[max(0, m.start() - 40):m.end() + 20])
+            for m in RE_INNY_ZAPIS.finditer(t) if not (rodzaj == 'zrodlo' and plik in pliki and t.startswith(cytat, m.start()))]
     return out
 
 
@@ -2955,10 +2966,11 @@ _PAMIEC_N = {}
 
 
 def sumy_pelna_kwota(nazwa, t):
-    """Wszystkie skrócone sumy w pliku publikowanym: tekst widoczny, atrybuty, JSON i JSON-LD, napisy skryptów oraz wiersze źródła (komentarze)."""
+    """Wszystkie skrócone sumy w pliku publikowanym: tekst widoczny, atrybuty, JSON i JSON-LD, wiersze llms.txt (tekst, nie samo źródło – skrót
+    bez „zł” też jest błędem), napisy skryptów oraz wiersze źródła (komentarze)."""
     if (nazwa, t) not in _PAMIEC_N:
         out = []
-        if nazwa.endswith(('.html', '.json')):
+        if nazwa.endswith(('.html', '.json', '.txt')):
             for rodzaj, ak in akapity_j(nazwa, t):
                 out += skroty_sum(nazwa, rodzaj, ak)
         if nazwa.endswith('.js'):
@@ -3039,9 +3051,19 @@ def MUTACJE_SUM(strony, snip):
         ('inna strona produktu', 'nnw-dzieci.html', '</main>', '<p>Suma %s.</p></main>' % s(100)),
         ('strona bez progów przychodu: „do 250 tys. zł”', oc, '</main>', '<p>Suma gwarancyjna do %s, przychód firmy bez znaczenia.</p></main>' % s(250)),
     ]
+    # inne zapisy tej samej sumy na stronie OC i stronie głównej (poprawka po weryfikacji)
+    m += [('%s: „%s”' % (n, x), n, '</main>', '<p>Suma gwarancyjna: %s.</p></main>' % x) for n in (oc, mk)
+          for x in ('200 TYS. ZŁ', '200tys. zł', '200000 zł', '200.000 zł', '100.000–300.000 zł', '100000, 200000 albo 300000 zł')]
+    m.append(('cytat z Q14 poza komentarzem', mk, '</main>', '<p>„350 zł rocznie, suma gwarancyjna 50.000 zł”</p></main>'))
     out = [(o, zm(strony, k, a, b), snip) for o, k, a, b in m]
     m = [
         ('llms.txt', 'llms.txt', 'przy sumach gwarancyjnych 100 000 / 200 000 / 300 000 zł', 'przy sumach gwarancyjnych 100 / 200 / 300 tys. zł'),
+        ('llms.txt: „100 tys. / 200 000 / 300 000 zł”', 'llms.txt', '100 000 / 200 000 / 300 000 zł', '100 tys. / 200 000 / 300 000 zł'),
+        ('llms.txt: „100 000 / 200 tys. / 300 000 zł”', 'llms.txt', '100 000 / 200 000 / 300 000 zł', '100 000 / 200 tys. / 300 000 zł'),
+        ('llms.txt: „200000 zł”', 'llms.txt', '100 000 / 200 000 / 300 000 zł', '100 000 / 200000 / 300000 zł'),
+        ('llms.txt: „200 TYS. ZŁ”', 'llms.txt', 'suma gwarancyjna 50 000 zł', 'suma gwarancyjna 50 TYS. ZŁ'),
+        ('lead-schema.ts: „50000 zł”', 'lead-schema.ts', 'suma gwarancyjna 50 000 zł."', 'suma gwarancyjna 50000 zł."'),
+        ('oc-skladka.js: „50.000 zł” poza cytatem', 'oc-skladka.js', '50.000 zł”', '50.000 zł,'),
         ('llms.txt, wariant', 'llms.txt', 'suma gwarancyjna 50 000 zł', 'suma gwarancyjna 50 tys. zł'),
         ('llms.txt, Tax Protect', 'llms.txt', 'suma 50 000 zł: 1 532', 'suma 50 tys. zł: 1 532'),
         ('slownik.json', 'slownik.json', 'wybierasz 100 000, 200 000 albo 300 000 zł', 'wybierasz 100, 200 albo 300 tys. zł'),
@@ -3068,7 +3090,8 @@ ZDANIA_DOBRE_SUM = (
     ('llms.txt', 'tekst', 'Przychód powyżej 3 mln zł lub 2–4 spory – wycena indywidualna.'),
     ('utrata-dochodu.html', 'tekst', 'Ucisk kciukiem powtarzany tysiące razy dziennie.'),
     ('oc-beauty.html', 'tekst', 'Sumy 100 000, 200 000 albo 300 000 zł, w wariancie 50 000 zł; składki 400 / 500 / 650 zł.'),
-    ('oc-beauty.html', 'tekst', 'Zakres 50 000–300 000 zł, do 5 osób.'))
+    ('oc-beauty.html', 'tekst', 'Zakres 50 000–300 000 zł, do 5 osób.'),
+    ('makieta-v3.html', 'zrodlo', '// 50.000 zł”, ochrona prawna'), ('oc-beauty.html', 'tekst', 'Składka 1 200 zł, numer 100000, klauzula 1.200.000 PLN w innej umowie.'))
 
 
 def pliki_sum():
@@ -3151,6 +3174,12 @@ def sprawdz_q9(dok):
                  ('04-seo-geo-i-schema.md', 'sumy 100 000–300 000 zł. Oblicz składkę.')):
         if x not in dok[n]:
             out.append('%s: bez „%s” (Q9)' % (n.rsplit('/', 1)[-1], x))
+    # sumy pełną kwotą są dłuższe niż skrót – opisy stron w 04 muszą się nadal mieścić w limicie z nagłówka tabeli
+    tab = dok['04-seo-geo-i-schema.md'].partition('| Strona | Title (≤60) | Meta description (≤155) |\n')[2].partition('\n\n')[0].split('\n')[1:]
+    opisy = [re.split(r'(?<!\\)\s*\|\s*', w)[1:4] for w in tab if w.startswith('|')]
+    if len(opisy) < 10 or not any(o[0] == '`/kalkulator/oc`' for o in opisy):
+        out.append('04: tabela „Title / Meta description (≤155)” – brak albo bez wiersza `/kalkulator/oc`')
+    out += ['04: meta description %s ma %d znaków, limit 155' % (o[0], len(o[2])) for o in opisy if len(o) == 3 and len(o[2]) > 155]
     for n, t in dok.items():
         out += sumy_w_dokumencie(n, t)
     return out
@@ -3180,6 +3209,7 @@ def MUTACJE_Q9(dok):
         ('D48: sumy skrótem', zm(n00, '„50 000–300 000 zł”; hero', '„50–300 tys. zł”; hero')),
         ('02: sumy skrótem', zm(n02, 'przy sumach 100 000/200 000/300 000 zł', 'przy sumach 100/200/300 tys. zł')),
         ('02: „100–300 000 zł”', zm(n02, 'suma 100 000–300 000 zł', 'suma 100–300 000 zł')),
+        ('04: meta description kalkulatora ponad limit', zm(n04, 'kalkulator pokaże składkę OC z taryfy programu.', 'kalkulator pokaże składkę roczną OC z taryfy programu. Bez zobowiązań.')),
         ('04: meta description skrótem', zm(n04, 'sumy 100 000–300 000 zł. Oblicz', 'sumy 100–300 tys. zł. Oblicz')),
         ('10: tabela taryfy skrótem', zm(n10, '| 200 000 zł |', '| 200 tys. zł |')),
         ('10: format sum bez decyzji', zm(n10, 'sumy pełną kwotą („200 000 zł” – decyzja', 'sumy jak na stronach („200 000 zł” – decyzja')),
@@ -3213,14 +3243,16 @@ NOTA_AH = 'Zabiegi wymagające ankiety wycenia ERGO Hestia na podstawie ankiety.
 KONIEC_STALEJ = 'w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia na podstawie ankiety.'
 KARTA_WZORU = ('Ankieta jest potrzebna, gdy salon wykonuje któryś z tych zabiegów albo gdy zabiegi wykonuje więcej niż 8 osób – wtedy całą składkę OC '
                'wycenia indywidualnie ERGO Hestia.')
-RE_9 = re.compile(r'(?:więcej niż|powyżej|ponad|przekracza) 8\b|\b9 (?:i|lub) więcej\b|\bod 9 osób|co najmniej 9 osób', re.I)
+RE_9 = re.compile(r'(?:więcej niż|powyżej|ponad|przekracza) 8\b|\b9 (?:osób )?(?:i|lub|albo) więcej\b|\b9\+ ?os(?:ób|oby|\b)|\bod 9 osób|co najmniej 9 osób', re.I)
 RE_WYCENA_O = re.compile(r'wycen|ustala|indywidualn', re.I)
 RE_ZATRUDNIA = re.compile(r'zatrudni\w*[^.;]{0,40}?(?:więcej niż|powyżej|ponad) 8\b|(?:więcej niż|powyżej|ponad) 8 (?:zatrudnion|pracowni)\w*', re.I)
 RE_RECEPCJA = re.compile(r'recepcj\w+ (?:ani|i|czy|oraz|lub) (?:osób )?sprzątając', re.I)
 RE_DORADCA_WYCENIA = re.compile(r'doradc\w+(?: Aura Expert)?[^.;–]{0,70}?(?:przygotuj\w+ (?:\w+ ){0,2}?wycen|\bwyceni\w*|\bustal\w+ (?:\w+ ){0,2}?składk)|'
-                                r'wycen\w+ (?:\w+ ){0,2}?(?:przez|przygotuje|przygotowuje|robi) doradc|(?:składkę|kwotę) (?:\w+ ){0,2}?ustal\w+ doradca', re.I)
-# jedyny wyjątek: opis wyniku w wariancie bez działalności gospodarczej (Q14 (7), poza zakresem Q11) – cały napis, tylko w tym warunku skryptu
-OPIS_WARIANTU_JS = "(r.wariantOc?' Doradca przygotuje wycenę i skontaktuje się z Tobą.':' Doradca skontaktuje się z Tobą.')"
+                                r'wycen\w+ (?:\w+ ){0,2}?(?:przez|przygotuje|przygotowuje|robi) doradc|(?:składkę|kwotę) (?:\w+ ){0,2}?ustal\w+ doradca|'
+                                r'\b(?:wyceni\w*|ustal\w+) (?:\w+ ){0,2}?doradc\w+', re.I)
+# opis wyniku „wycena indywidualna” – jeden dla gabinetu i wariantu bez działalności: wariant mówi pod opisem „składkę ustala indywidualnie
+# ubezpieczyciel na podstawie ankiety”, więc „Doradca przygotuje wycenę” było z nim sprzeczne (poprawka po weryfikacji 22.12.2026)
+OPIS_WYNIKU_JS = "opis=tw(zdanie(r.powod)+' Doradca skontaktuje się z Tobą.');"
 # ile razy zdanie o recepcji (tekst widoczny / wiersze llms.txt): w innych miejscach go nie powtarzamy
 RECEPCJA_ILE = {'design/v3/makieta-v3.html': 2, 'design/v3/design-preview.html': 1, 'llms.txt': 1}
 SKRYPT_NOTY = ("el('calc-ankieta').hidden=r.stan!=='indywidualna'||!!r.wariantOc;",
@@ -3228,6 +3260,7 @@ SKRYPT_NOTY = ("el('calc-ankieta').hidden=r.stan!=='indywidualna'||!!r.wariantOc
                "rs.stan==='indywidualna'?txt('calc-ankieta-'+rs.powodKlucz)")
 _FAQ_9 = ('Liczą się tylko osoby wykonujące zabiegi, łącznie z Tobą – bez recepcji i osób sprzątających. Gdy jest ich więcej niż 8, składkę ustala '
           'indywidualnie ERGO Hestia na podstawie ankiety, także bez zabiegów z pozycji a–h.')
+FAQ_AH_HTML = 'Przy nich całą składkę wycenia indywidualnie ERGO&nbsp;Hestia na podstawie ankiety.'
 _HASLA_9 = ('które wykonują zabiegi wymagające ankiety (Aneks nr 5, 8 pozycji) albo w których zabiegi wykonuje więcej niż 8 osób.',
             'indywidualnie, na podstawie ankiety indywidualnej oceny ryzyka, wyceniane są zabiegi, które jej wymagają, i gabinety, w których zabiegi wykonuje więcej niż 8 osób.',
             'mają w OC dla branży beauty wycenę indywidualną – w obu przypadkach na podstawie ankiety.')
@@ -3235,7 +3268,7 @@ _LEAD_9 = ('powod_wyceny_indywidualnej = „%s”' % POWOD_OSOB, '„Zabiegi wyk
            'zanim wyślesz link, ustal, jak klient wypełni ankietę.”')
 # {plik: ((fragment, ile razy), …)} – tekst bez znaczników, encji i twardych spacji, razem ze skryptami i JSON-LD
 MIEJSCA_O = {
-    'design/v3/makieta-v3.html': ((_FAQ_9, 1), ('"osoby":"%s"' % POWOD_OSOB, 1), ('"osoby_podpowiedz":"%s"' % DOPISEK_OSOB, 1), (KONIEC_STALEJ, 2),
+    'design/v3/makieta-v3.html': ((_FAQ_9, 1), ('Przy nich całą składkę wycenia indywidualnie ERGO Hestia na podstawie ankiety.', 1), ('"osoby":"%s"' % POWOD_OSOB, 1), ('"osoby_podpowiedz":"%s"' % DOPISEK_OSOB, 1), (KONIEC_STALEJ, 2),
                                   ("(r.powodKlucz==='osoby'?' Składkę ustala ERGO'+NB+'Hestia na podstawie ankiety.':'')", 1)),
     'design/v3/oc-beauty.html': (('Więcej niż 8 osób – wycena indywidualna na podstawie ankiety ERGO Hestii.', 1),
                                  ('Więcej niż 8 osób wykonujących zabiegi – wycena indywidualna na podstawie ankiety ERGO Hestii.', 1),
@@ -3277,7 +3310,7 @@ def zdania_o(nazwa, t):
     if (nazwa, t) in _PAMIEC_OZ:
         return _PAMIEC_OZ[(nazwa, t)]
     out, plik = [], nazwa.rsplit('/', 1)[-1]
-    akapity = akapity_j(nazwa, t.replace(OPIS_WARIANTU_JS, "''")) if nazwa.endswith(('.html', '.json', '.txt')) else []
+    akapity = akapity_j(nazwa, t) if nazwa.endswith(('.html', '.json', '.txt')) else []
     if nazwa.endswith('.js'):
         kod = re.sub(r'/\*.*?\*/|(?<![:\w"\'])//[^\n]*', ' ', t, flags=re.S)
         akapity = [('js', _norm_n(a)) for a in re.findall(r"'((?:[^'\\\n]|\\.)*)'", kod)]
@@ -3334,8 +3367,8 @@ def sprawdz_osoby(strony, snip):
     for x in SKRYPT_NOTY:
         if mk.count(x) != 1:
             out.append('design/v3/makieta-v3.html: skrypt – „%s” %d raz(y), ma być 1 (Q11: nota przy każdej wycenie indywidualnej gabinetu)' % (x, mk.count(x)))
-    if mk.count(OPIS_WARIANTU_JS) != 1:
-        out.append('design/v3/makieta-v3.html: opis wyniku – zdanie o wycenie przez doradcę tylko w wariancie bez działalności gospodarczej (Q11)')
+    if mk.count(OPIS_WYNIKU_JS) != 1:
+        out.append('design/v3/makieta-v3.html: opis wyceny indywidualnej inny niż „{powód}. Doradca skontaktuje się z Tobą.” w obu ścieżkach (Q11, D49)')
     ind = re.search(r"var INDYWIDUALNIE = indywidualna === 'osoby' \? (.*?)\n", snip.get('oc-skladka.js', ''))
     zlozone = _norm_n(re.sub(r"' \+ NB \+ '", ' ', ind.group(1)).strip().strip("'")) if ind else ''
     if zlozone != NOTA_OSOB:
@@ -3386,10 +3419,16 @@ def MUTACJE_OSOB(strony, snip):
         ('nota: oba zdania widoczne bez skryptu', *zs(mk, '<span id="calc-ankieta-osoby" hidden>', '<span id="calc-ankieta-osoby">')),
         ('nota: przy osobach bez ankiety', *zs(mk, esc(NOTA_OSOB) + '</span>', esc('Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia.') + '</span>')),
         ('nota widoczna od początku', *zs(mk, '<p class="note" id="calc-ankieta" hidden>', '<p class="note" id="calc-ankieta">')),
-        ('opis wyniku gabinetu: wycenę robi doradca', *zs(mk, OPIS_WARIANTU_JS, "' Doradca przygotuje wycenę i skontaktuje się z Tobą.'")),
-        ('opis wyniku: warunek odwrócony', *zs(mk, OPIS_WARIANTU_JS, OPIS_WARIANTU_JS.replace('r.wariantOc?', '!r.wariantOc?'))),
+        ('opis wyniku: wycenę robi doradca', *zs(mk, OPIS_WYNIKU_JS, OPIS_WYNIKU_JS.replace('Doradca skontaktuje', 'Doradca przygotuje wycenę i skontaktuje'))),
+        ('opis wyniku w wariancie bez działalności: wycenę robi doradca', *zs(mk, OPIS_WYNIKU_JS, OPIS_WYNIKU_JS.replace(
+            "' Doradca skontaktuje się z Tobą.'", "(r.wariantOc?' Doradca przygotuje wycenę i skontaktuje się z Tobą.':' Doradca skontaktuje się z Tobą.')"))),
         ('zdanie przy formularzu bez ankiety', *zs(mk, 'Składkę ustala ERGO', 'Kwotę ustala ERGO')),
         ('podpowiedź list bez ankiety', *zn('oc-skladka.js', "osób, składkę ustala ERGO' + NB + 'Hestia na podstawie ankiety.'", "osób, składkę ustala indywidualnie ubezpieczyciel.'")),
+        ('FAQ o zabiegach a–h: „wycenia indywidualnie doradca”', *zs(mk, FAQ_AH_HTML, FAQ_AH_HTML.replace('ERGO&nbsp;Hestia na podstawie ankiety', 'doradca'))),
+        ('FAQ o zabiegach a–h: bez „na podstawie ankiety”', *zs(mk, FAQ_AH_HTML, FAQ_AH_HTML.replace(' na podstawie ankiety', ''))),
+        ('strona główna: „ustala indywidualnie doradca”', *dop(mk, 'Przy więcej niż 8 osobach składkę ustala indywidualnie doradca Aura Expert na podstawie ankiety.')),
+        ('strona OC: „ustala indywidualnie doradca”', *dop(oc, 'Przy więcej niż 8 osobach składkę ustala indywidualnie doradca Aura Expert na podstawie ankiety.')),
+        ('llms.txt: „ustala indywidualnie doradca”', *zn('llms.txt', 'ustala ją indywidualnie ERGO Hestia na podstawie ankiety.', 'ustala ją indywidualnie doradca Aura Expert na podstawie ankiety.')),
         ('FAQ: bez informacji, kogo liczyć', *zs(mk, 'bez recepcji i&nbsp;osób sprzątających', 'razem z&nbsp;całym zespołem')),
         ('FAQ: wycena bez ankiety', *zs(mk, 'ERGO&nbsp;Hestia na podstawie ankiety, także bez zabiegów', 'ERGO&nbsp;Hestia, także bez zabiegów')),
         ('stała składka: dawny koniec w nocie kalkulatora', *zs(mk, konc, 'ERGO&nbsp;Hestia.</span>')),
@@ -3399,6 +3438,7 @@ def MUTACJE_OSOB(strony, snip):
         ('stała składka: dawny koniec w llms.txt', *zn('llms.txt', 'ustala ją indywidualnie ERGO Hestia na podstawie ankiety.', 'ustala ją indywidualnie ERGO Hestia.')),
         ('stała składka: dawny koniec w słowniku', *zn('slownik.json', KONIEC_STALEJ, KONIEC_STALEJ.replace(' na podstawie ankiety', ''))),
         ('strona OC: wycena przy więcej niż 8 osobach bez ankiety', *dop(oc, 'Więcej niż 8 osób wykonujących zabiegi – wycena indywidualna.')),
+        *[('strona OC: „%s”' % x, *dop(oc, x)) for x in ('Dla 9+ osób wycena indywidualna.', 'Większy zespół (9 osób i więcej) – wycena indywidualna.', '9 osób lub więcej: wycena indywidualna.')],
         ('strona OC: wycena przez doradcę', *dop(oc, 'Przy większym zespole składkę OC wycenia ankieta, a potem doradca Aura Expert przygotuje indywidualną wycenę OC.')),
         ('strona główna: „doradca wyceni”', *dop(mk, 'Doradca wyceni OC Twojego gabinetu.')),
         ('strona OC: nota taryfy bez ankiety', *zs(oc, 'Więcej niż 8&nbsp;osób&nbsp;– wycena indywidualna na podstawie ankiety ERGO&nbsp;Hestii.', 'Więcej niż 8&nbsp;osób&nbsp;– wycena indywidualna.')),
@@ -3424,6 +3464,8 @@ ZDANIA_DOBRE_OSOB = (
     ('oc-beauty.html', 'Wybierz: do 5 osób, 6–8 osób albo więcej niż 8 osób.'),
     ('oc-beauty.html', 'Przy więcej niż 8 osobach składkę ustala indywidualnie ERGO Hestia. Podstawą jest ankieta.'),
     ('oc-beauty.html', 'Doradca Aura Expert wyśle Ci e-mail z osobistym linkiem.'),
+    ('oc-beauty.html', 'Składkę ustala ERGO Hestia na podstawie ankiety. Doradca skontaktuje się z Tobą.'),
+    ('oc-beauty.html', 'Dla 9+ osób składkę wycenia indywidualnie ERGO Hestia na podstawie ankiety, a doradca wyśle Ci link.'),
     ('makieta-v3.html', 'Tax Protect: doradca przygotuje wycenę indywidualną.'))
 
 
@@ -3445,6 +3487,8 @@ def osoby_publikowane():
 
 DOKUMENTY_OSOB = DOKUMENTY + ['09-design-v2-bloom.md', '../../DESIGN.md', BRIEF_Q6, BRIEF_D45, BRIEF_Q7, BRIEF_Q10, 'do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md']
 RE_HISTORIA_Q10 = re.compile(r'\bCRM\b|program\.ts|WycenaInfo|renewalDocs|\bdawn|\bwcześniej|\bzamiast\b|\bdo 22\.12\.2026|Q10|Q11|D51|P1-17', re.I)
+# o odnowienia zleceniodawca nie był pytany – „odpowiedź na Q11 wskazuje kierunek dla odnowień” to wniosek wykonawcy (poprawka po weryfikacji)
+RE_KIERUNEK_Q11 = re.compile(r'[Kk]ierunek\b[^.|]{0,40}\bwskaza\w+[^.|]{0,40}\bodpowied\w+|[Oo]dpowied\w+[^.|]{0,40}\bwskazuj\w+[^.|]{0,20}\bkierunek')
 # (dokument, fragmenty) – zapisy po decyzjach z 22.12.2026; {n14} – wiersze tabel sprawdza sprawdz_q10_q11 osobno
 ZAPISY_O = {
     '02-architektura-i-bezpieczenstwo.md': ('więcej niż 8 osób wykonujących zabiegi → wycena indywidualna na podstawie ankiety (00, D51)', 'oba oznaczają wycenę na podstawie ankiety ERGO Hestii – 00, D51',
@@ -3455,20 +3499,27 @@ ZAPISY_O = {
                                             '„Składka do indywidualnej wyceny – %s”' % POWOD_OSOB, 'składkę ustala ERGO Hestia na podstawie ankiety, a doradca wysyła osobisty link (00, D51)'),
     '09-design-v2-bloom.md': ('zawsze na podstawie ankiety ERGO Hestii (00, D51)',),
     '10-design-v3-old-money.md': ('dopisek „%s” (`#osoby-podpowiedz`, w opisie grupy przez `aria-describedby`' % DOPISEK_OSOB, 'Powód przy osobach: „%s” (od 22.12.2026, 00 Q10' % POWOD_OSOB,
-                                  '**Każda wycena indywidualna gabinetu to ankieta ERGO Hestii (00, Q11 i D51', '„%s”' % NOTA_AH, '„%s”; drugie zdanie wspólne' % NOTA_OSOB,
+                                  '**Każda wycena indywidualna gabinetu to ankieta ERGO Hestii (00, Q11 i D51', '„%s”' % NOTA_AH, '„%s”; drugie zdanie wspólne' % NOTA_OSOB, 'tak samo w wariancie bez działalności gospodarczej, gdzie opis wariantu mówi',
                                   '„%s” – 00, D51)' % NOTA_OSOB, KONIEC_STALEJ + '”'),
     '11-strefa-klienta.md': ('(w obu przypadkach składkę ustala indywidualnie ERGO Hestia na podstawie ankiety – 00, D49 i D51)', 'więcej niż 8 osób wykonujących zabiegi) i że wypełnienie',
                              '## 37. Zmiany po decyzjach z 22.12.2026 (00, Q10, Q11 i D51'),
     '12-integracja-apk-wniosek-polisa.md': ('przy więcej niż 8 osobach wykonujących zabiegi (00, D51, 22.12.2026) ankieta jest częścią tego samego linku', 'więcej niż 8 osób wykonujących zabiegi (00, D51 – po zmianie w CRM, 14 P1-17)',
                                             'więcej niż 8 osób – 00, D51; CRM do zmiany, 14 P1-17'),
     '13-przeniesienie-formularzy/dokumenty-produktowe.md': ('potrzebna też przy więcej niż 8 osobach wykonujących zabiegi (00, D51',),
-    '14-integracja-wnioskow-z-crm.md': ('P1-17 (00, D51) – krok ankiety w CRM także przy więcej niż 8 osobach', 'tylko osoby wykonujące zabiegi, bez recepcji i osób sprzątających – 00, Q10',
+    '14-integracja-wnioskow-z-crm.md': ('**Ankieta ERGO Hestii przy zabiegach wymagających ankiety i przy więcej niż 8 osobach wykonujących zabiegi** (program',
+                                        '**OC – ankieta ERGO Hestii przy zabiegach wymagających ankiety i przy więcej niż 8 osobach wykonujących zabiegi**',
+                                        'Ankieta ERGO Hestii przy zabiegach wymagających ankiety i przy więcej niż 8 osobach wykonujących zabiegi (00, D51; CRM do zmiany – P1-17) zostaje w linku',
+                                        'P1-17 (00, D51) – krok ankiety w CRM także przy więcej niż 8 osobach', 'tylko osoby wykonujące zabiegi, bez recepcji i osób sprzątających – 00, Q10',
                                         'bez zabiegów a–h `notatka_dla_doradcy`: „Zabiegi wykonuje więcej niż 8 osób – składkę ustala ERGO Hestia na podstawie ankiety. CRM przy tej odpowiedzi nie otwiera ankiety'),
-    '../../DESIGN.md': ('**Dopisek pod pytaniem o osoby `.osoby-podpowiedz`**', '„%s”; `--text-xs`/1.55' % DOPISEK_OSOB, '**Nota wyceny indywidualnej `#calc-ankieta`**', KONIEC_STALEJ + '” (koniec zdania od 22.12.2026 – 00 D51)'),
-    BRIEF_Q6: ('2026-12-22-Q10-Q11-osoby-i-ankieta.md', 'wycena indywidualna na podstawie ankiety.”'),
+    '../../DESIGN.md': ('**Dopisek pod pytaniem o osoby `.osoby-podpowiedz`**', '„%s”; `--text-xs`/1.55' % DOPISEK_OSOB, '**Nota wyceny indywidualnej `#calc-ankieta`**', 'Przy wyniku – gabinetu i wariantu bez działalności gospodarczej – nie pisz „Doradca przygotuje wycenę”', KONIEC_STALEJ + '” (koniec zdania od 22.12.2026 – 00 D51)'),
+    BRIEF_Q6: ('2026-12-22-Q10-Q11-osoby-i-ankieta.md', 'wycena indywidualna na podstawie ankiety.”', '„do indywidualnej wyceny przez doradcę” z bloku niżej zmienia brief',
+               'brzmienia `renewalDocs.ts:273` i `:380` oraz `+page.svelte:326` i `:353` zmienia brief', 'osobne dla więcej niż 8 osób – brief', 'wniosek wykonawcy z Q11, nie cytat: wycena indywidualna z ankietą'),
     BRIEF_Q10: ('> „%s”' % CYTAT_Q10, '> „%s”' % CYTAT_Q11, 'to wniosek wykonawcy z tych odpowiedzi, nie cytat zleceniodawcy', '**warunek uruchomienia portalu** (część Q11, p. 4)', '„%s”' % DOPISEK_OSOB,
                 '„gabinet zatrudnia więcej niż 8 osób” → **„%s”**' % POWOD_OSOB, '## 6. Przypadki testowe', '## 7. Kryteria odbioru', '## 8. Otwarte pytania – odpowiada zleceniodawca albo ERGO Hestia', 'bez kroku ankiety',
-                '`crmaura` @ `e11c8d2`'),
+                '`crmaura` @ `e11c8d2`', 'Wniosek wykonawcy z odpowiedzi na Q11 (nie cytat – o odnowienia zleceniodawca nie był pytany)', '`renewalDocs.ts:442-443` (`mailPotwierdzenie`: odnowienie bez zmian)',
+                '„do indywidualnej wyceny przez ERGO Hestię na podstawie ankiety”', '`KrokWniosek.svelte:146-150`, `KrokWniosekNowy.svelte:184-188`', '`KrokWniosekNowy.svelte:245`',
+                '`src/lib/policyImport/wniosek.ts:135`', '`renewalFlow.ts:463` (tytuł zadania)', '`KrokPodsumowanie.svelte:181`', '`+page.svelte:350-363` (po wysłaniu)', '**klient nie przejdzie dalej**',
+                '| 14 | Pierwsza polisa, APK `9+`', '| 15 | Pierwsza polisa, APK `9+`', 'Przypadki 1–15 z p. 6'),
 }
 
 
@@ -3491,7 +3542,7 @@ def sprawdz_q10_q11(dok):
     i10, _, z10 = r10.partition('**Bez zmian – treść ubezpieczyciela:**')
     u10, _, h10 = z10.partition('Dawny wariant roboczy (do 22.12.2026):')
     sloty('00: Q10 (wniosek)', w10, ('zadane zleceniodawcy: kogo liczymy w tym pytaniu', 'wyłącznie osoby wykonujące zabiegi, łącznie z klientką lub klientem – bez recepcji i osób sprzątających',
-                                     '„Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?”', '„%s”' % DOPISEK_OSOB, '„%s”' % POWOD_OSOB, 'FAQ „Co, jeśli', '`llms.txt`', 'lead do CRM', 'opisy w SQL', '`pytania.osoby_podpowiedz`'))
+                                     '„Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?”', '„%s”' % DOPISEK_OSOB, '„%s”' % POWOD_OSOB, 'FAQ „Co, jeśli', 'FAQPage strony głównej jest jeszcze do dodania', '`llms.txt`', 'lead do CRM', 'opisy w SQL', '`pytania.osoby_podpowiedz`'))
     sloty('00: Q10 (interpretacja)', i10, ('dopłata 25% i kwoty bez zmian',))
     sloty('00: Q10 (treść ubezpieczyciela, CRM)', u10, ('„Liczba zatrudnionych osób”', '„Liczba zatrudnionych od 6 do 8”', '14, C21', BRIEF_Q10, '14 P1-17', '`check_zgodnosc_crm.py` (odstępstwo Q10)'))
     sloty('00: Q10 (dawny wariant roboczy)', h10, ('bez dopisku, kogo liczyć',))
@@ -3502,12 +3553,15 @@ def sprawdz_q10_q11(dok):
     sloty('00: Q11 (wniosek)', w11, ('zadane zleceniodawcy: czy przy więcej niż 8 osobach potrzebna jest ankieta', 'każda wycena indywidualna w programie OC odbywa się na podstawie ankiety ERGO Hestii – także przy więcej niż 8 osobach',
                                      '„…ustala ją indywidualnie ERGO Hestia na podstawie ankiety.”', '`#calc-ankieta`', 'podpowiedź list', 'FAQ', 'noty taryfy', 'JSON-LD produktu', '`llms.txt`', 'słownik', 'lead do CRM', 'Strefie Klienta'))
     sloty('00: Q11 (interpretacja)', i11, ('pod osobistym linkiem', 'tylko po zalogowaniu w Strefie (Q5 c)', 'wariant bez działalności gospodarczej nie pyta o liczbę osób'))
-    sloty('00: Q11 (warunek uruchomienia)', c11, ('**nie otwiera ankiety**', 'Zanim portal ruszy, CRM musi otwierać ankietę także w tym przypadku', BRIEF_Q10, '14 P1-17', '`notatka_dla_doradcy`', 'brief Q6, p. 7 d'))
+    sloty('00: Q11 (warunek uruchomienia)', c11, ('**nie otwiera ankiety**', 'Zanim portal ruszy, CRM musi otwierać ankietę także w tym przypadku', BRIEF_Q10, '14 P1-17', '`notatka_dla_doradcy`', 'brief Q6, p. 7 d',
+                                                       '**Wniosek wykonawcy dla odnowień (nie cytat; zleceniodawca nie był o nie pytany):**'))
     sloty('00: Q11 (otwarte szczegóły)', o11, ('14 C21, C22', 'skan ankiety', 'odnowienie bez APK'))
     sloty('00: Q11 (dawny wariant roboczy)', h11, ('przez doradcę, bez wzmianki o ankiecie',))
     sloty('00: D51', d51, ('„%s”' % CYTAT_Q10, '„%s”' % CYTAT_Q11, '(rozstrzyga Q10 i Q11)', 'nie ma wyceny indywidualnej bez ankiety ERGO Hestii', '**Bez zmian (istniejące reguły, nie treść tych odpowiedzi):**',
                            '**Wdrożenie portalu (decyzje wykonawcy, nie zleceniodawcy):**', '„%s”' % ot.SKLADKA_STALA, '„%s”' % NOTA_AH, '„%s”' % NOTA_OSOB, '„%s”' % ot.NOTA_ANKIETY_LINK, '„%s”' % DOPISEK_OSOB, '„%s”' % POWOD_OSOB,
-                           '**Warunek uruchomienia portalu:**', '14 P1-17', BRIEF_Q10, 'część O'))
+                           '**Warunek uruchomienia portalu:**', '14 P1-17', BRIEF_Q10, 'część O',
+                           'bez dawnego „Doradca przygotuje wycenę”, bo ustala ją ERGO Hestia', 'tak samo w wariancie bez działalności gospodarczej (D48)'))
+    sloty('00: Q6 (odnowienia, 9+)', wiersz(d00, 'Q6'), ('wniosek wykonawcy z odpowiedzi na Q11, nie cytat: ankieta i wycena indywidualna',))
     d49 = wiersz(d00, 'D49')
     sloty('00: D49', d49, ('„%s”' % ot.SKLADKA_STALA, 'D51'))
     sloty('00: D43', wiersz(d00, 'D43'), ('Q10 i Q11 – 22.12.2026, D51', 'Pytania otwarte Q12–Q13 i Q15'))
@@ -3518,7 +3572,10 @@ def sprawdz_q10_q11(dok):
     if {'Q10', 'Q11'} & set(pytania_otwarte(d00)):
         out.append('00: Q10 albo Q11 nadal w rejestrze pytań otwartych')
     p17, c21, c22 = wiersz(d14, 'P1-17'), wiersz(d14, 'C21'), wiersz(d14, 'C22')
-    sloty('14: P1-17', p17, ('„%s”' % CYTAT_Q10, '„%s”' % CYTAT_Q11, '**Warunek uruchomienia portalu.**', 'dziś krok i serwer zależą tylko od zabiegów a–h', '„%s”' % DOPISEK_OSOB, '(`program.ts:73`)', BRIEF_Q10, 'usuwa odstępstwo Q10'))
+    sloty('14: P1-17', p17, ('„%s”' % CYTAT_Q10, '„%s”' % CYTAT_Q11, '**Warunek uruchomienia portalu.**', 'dziś krok i serwer zależą tylko od zabiegów a–h', '„%s”' % DOPISEK_OSOB, '(`program.ts:73`)', BRIEF_Q10, 'usuwa odstępstwo Q10',
+                               'odnowienia z więcej niż 8 osobami (wniosek wykonawcy z Q11, nie cytat;'))
+    sloty('14: P1-15', wiersz(d14, 'P1-15'), ('Wniosek wykonawcy z odpowiedzi na Q11 z 22.12.2026 (00, D51; nie cytat',))
+    sloty('14: C19', wiersz(d14, 'C19'), ('[22.12.2026: przy `9+` – wniosek wykonawcy z Q11 (nie cytat): ankieta i wycena indywidualna, P1-17;',))
     sloty('14: C21', c21, ('pytanie do ERGO Hestii', '„Liczba zatrudnionych osób”', '„Liczba zatrudnionych od 6 do 8”', 'też tylko osoby wykonujące zabiegi, czy cały personel?', 'Treści ubezpieczyciela portal nie zmienia'))
     sloty('14: C22', c22, ('Co wpisać w p. 2 ankiety', 'skan podpisany odręcznie', 'przy odnowieniu bez APK', BRIEF_Q10))
     for n, slowa in ZAPISY_O.items():
@@ -3531,6 +3588,8 @@ def sprawdz_q10_q11(dok):
                 for m in wz.finditer(w):
                     if not RE_HISTORIA_Q10.search(w[max(0, m.start() - 160):m.end() + 160]) or 'dawnym końcem' in co:
                         out.append('%s: „…%s…” – %s' % (n, w[max(0, m.start() - 60):m.end() + 40], co))
+            for m in RE_KIERUNEK_Q11.finditer(w):
+                out.append('%s: „…%s…” – wniosek o odnowieniach jako odpowiedź zleceniodawcy; oznacz go jako wniosek wykonawcy (Q11)' % (n, w[max(0, m.start() - 40):m.end() + 60]))
             for z in zdania_j(w):
                 if RE_9.search(z) and RE_DORADCA_WYCENIA.search(z) and not RE_HISTORIA_Q10.search(z):
                     out.append('%s: „%s” – wycenę przy więcej niż 8 osobach ustala ERGO Hestia na podstawie ankiety (Q11)' % (n, z[:200]))
@@ -3582,6 +3641,20 @@ def MUTACJE_Q10_Q11(dok):
         ('10: powód jak w CRM jako aktualny', dop('10-design-v3-old-money.md', 'Powód wyceny indywidualnej w kalkulatorze: gabinet zatrudnia więcej niż 8 osób.')),
         ('06: dawny koniec zdania', dop('06-lead-magnety-lejki-i-kampania.md', ot.SKLADKA_STALA.replace(' na podstawie ankiety', ''))),
         ('05: wycena przez doradcę', dop('05-strategia-tresci.md', 'Przy więcej niż 8 osobach doradca przygotuje wycenę.')),
+        ('Q11: wniosek o odnowieniach jako odpowiedź', zw(n00, 'Q11', '**Wniosek wykonawcy dla odnowień (nie cytat; zleceniodawca nie był o nie pytany):**', 'Odpowiedź wskazuje też kierunek dla odnowień:')),
+        ('Q6: wniosek o odnowieniach jako odpowiedź', zw(n00, 'Q6', '22.12.2026 wniosek wykonawcy z odpowiedzi na Q11, nie cytat:', 'kierunek wskazała 22.12.2026 odpowiedź na Q11:')),
+        ('Q10: FAQPage strony głównej jako gotowa', zw(n00, 'Q10', 'FAQPage strony głównej jest jeszcze do dodania', 'FAQPage strony głównej też')),
+        ('D51: wariant z wyceną przez doradcę', zw(n00, 'D51', 'tak samo w wariancie bez działalności gospodarczej (D48)', 'poza wariantem bez działalności gospodarczej (D48)')),
+        ('14: P1-15 wniosek jako odpowiedź', zw(n14, 'P1-15', 'Wniosek wykonawcy z odpowiedzi na Q11', 'Odpowiedź na Q11')),
+        ('14: P1-17 odnowienia bez oznaczenia', zw(n14, 'P1-17', '(wniosek wykonawcy z Q11, nie cytat;', '(')),
+        ('14: C19 bez dopisku o 9+', zw(n14, 'C19', '[22.12.2026: przy `9+`', '[przy `9+`')),
+        ('brief: wniosek o odnowieniach jako odpowiedź', zm(BRIEF_Q10, 'Wniosek wykonawcy z odpowiedzi na Q11 (nie cytat – o odnowienia zleceniodawca nie był pytany)', 'Odpowiedź Q11 wskazuje kierunek')),
+        ('brief: bez e-maila przy odnowieniu bez zmian', zm(BRIEF_Q10, '`renewalDocs.ts:442-443` (`mailPotwierdzenie`: odnowienie bez zmian)', '`renewalDocs.ts:439`')),
+        ('brief: „przez doradcę” w opisSkladki zostaje', zm(BRIEF_Q10, '„do indywidualnej wyceny przez ERGO Hestię na podstawie ankiety”', 'bez zmian')),
+        ('brief: bez zdania pod kafelkami sum', zm(BRIEF_Q10, '`KrokWniosek.svelte:146-150`, `KrokWniosekNowy.svelte:184-188`', '`KrokWniosek.svelte:149`')),
+        ('brief: bez zdania „bez ankiety” w pierwszej polisie', zm(BRIEF_Q10, '`KrokWniosekNowy.svelte:245`', '`KrokWniosekNowy.svelte`')),
+        ('brief: bez przypadku odznaczenia a–h', zm(BRIEF_Q10, '| 14 | Pierwsza polisa', '| 14 | Polisa')),
+        ('brief Q6: opisSkladki bez odesłania', zm(BRIEF_Q6, '„do indywidualnej wyceny przez doradcę” z bloku niżej zmienia brief', 'brief')),
         ('brief: cytat Q11 zmieniony', zm(BRIEF_Q10, CYTAT_Q11, 'tak, zawsze ankieta')),
         ('brief: wnioski jako cytat', zm(BRIEF_Q10, 'to wniosek wykonawcy z tych odpowiedzi, nie cytat zleceniodawcy', 'to decyzja zleceniodawcy')),
         ('brief: bez warunku uruchomienia', zm(BRIEF_Q10, '**warunek uruchomienia portalu**', 'zmiana')),

@@ -3277,9 +3277,10 @@ function przewodnikKrokow(cfg){
       cta.removeAttribute('aria-disabled');cta.textContent='Poproś o'+NB+'polisę';
     }else if(r.stan==='indywidualna'){
       w.dataset.state='individual';el('cena').textContent='Składka do indywidualnej wyceny';el('cena-dop').textContent='';
-      /* Q11 (22.12.2026): w ścieżce gabinetu składkę ustala ERGO Hestia na podstawie ankiety (nota #calc-ankieta) – doradca się kontaktuje,
-         nie wycenia; tekst wariantu bez działalności bez zmian (noty z linkiem tam nie ma – 00 Q14 (7)) */
-      opis=tw(zdanie(r.powod)+(r.wariantOc?' Doradca przygotuje wycenę i skontaktuje się z Tobą.':' Doradca skontaktuje się z Tobą.'));
+      /* Q11 (22.12.2026): w obu ścieżkach składkę ustala ubezpieczyciel na podstawie ankiety (gabinet – nota #calc-ankieta, wariant bez
+         działalności – zdanie #bez-dz-ankieta; 00 D49, D51), a doradca się kontaktuje, nie wycenia. Noty #calc-ankieta z linkiem w wariancie
+         nadal nie ma (00 Q14 (7)) */
+      opis=tw(zdanie(r.powod)+' Doradca skontaktuje się z Tobą.');
       cta.removeAttribute('aria-disabled');cta.textContent='Poproś o'+NB+'wycenę indywidualną';
     }else if(r.stan==='poza_wariantem'){
       /* Q14: zabieg z listy nr 3 w wariancie bez działalności – bez kwoty; zgłoszenie idzie do doradcy (lead z wynikiem „poza wariantem”) */

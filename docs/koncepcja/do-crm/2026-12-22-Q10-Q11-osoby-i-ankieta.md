@@ -7,7 +7,7 @@
 | Źródło decyzji | zleceniodawca, 22.12.2026; rejestr decyzji portalu: `docs/koncepcja/00-koncepcja-portalu-beautypolisa.md`, Q10, Q11 i D51; wymaganie 14 P1-17 |
 | Stan kodu CRM, do którego odnosi się ten opis | `crmaura` @ `e11c8d2` (v1.104.0, 2.12.2026) – numery linii z tego commita; przeszukane całe `src/` |
 | Stan portalu | od 22.12.2026 kalkulator, strony, FAQ, słownik, Strefa Klienta i lead mówią: liczą się osoby wykonujące zabiegi, a przy więcej niż 8 takich osobach składkę ustala ERGO Hestia na podstawie ankiety |
-| Zależność | **warunek uruchomienia portalu** (część Q11, p. 4): portal obiecuje ankietę w osobistym linku, a CRM przy więcej niż 8 osobach bez zabiegów a–h jej nie otwiera. Część Q10 (p. 3) można wdrożyć od razu. Niezależne od D45, D50 i Q7; z Q6 łączy się w p. 5 |
+| Zależność | **warunek uruchomienia portalu** (część Q11, p. 4): portal obiecuje ankietę w osobistym linku, a CRM przy więcej niż 8 osobach bez zabiegów a–h jej nie otwiera. Część Q10 (p. 3) można wdrożyć od razu. Niezależne od D45, D50 i Q7; z Q6 łączy się w p. 5, a w p. 4.2 i 4.4 zmienia brzmienia, które brief Q6 kazał zostawić (tam są odsyłacze) |
 
 Plik możesz w całości wkleić jako zadanie do sesji pracującej na repozytorium `crmaura`.
 
@@ -91,11 +91,13 @@ Liczba osób jest brana tak jak w wycenie: z APK, a gdy klient odmówił APK –
 | `stan.svelte.ts:263` (`zabiegiAnkiety`), `:266-267` (`zabiegiZgloszone`, `potrzebneDokumenty`) | zabiegi a–h z wniosku | bez zmian: przy samym „więcej niż 8 osób” lista jest pusta, a krok „Osoby i dokumenty” się nie włącza (do potwierdzenia, p. 8 c) |
 | `stan.svelte.ts:274-280` (`kroki`) | ankieta po „Osobach i dokumentach” | bez zmian – kolejność wynika z `potrzebnaAnkieta` |
 | `stan.svelte.ts:384` | „Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję).”, gdy pozycja jest zaznaczona, a lista pusta | bez zmian, ale komunikat nie może się pojawić przy samym „więcej niż 8 osób”: pozycji „Zabiegi wymagające ankiety” nie zaznaczaj za klienta |
-| `stan.svelte.ts:439-448` (`synchronizujOsobyAnkiety`) | osoby w ankiecie pochodzą tylko z kroku „Osoby i dokumenty” | bez a–h lista jest pusta i nie ma jej gdzie uzupełnić – ankieta musi pozwolić dodać osoby (p. 8 c) |
+| `stan.svelte.ts:439-448` (`synchronizujOsobyAnkiety`), `:147` i `:592` (`pustaAnkieta`, szkic), `KrokAnkieta.svelte:196-223` | osoby w ankiecie pochodzą tylko z kroku „Osoby i dokumenty”. Bez a–h ankieta ma jedną pustą osobę (`pustaOsoba()`): pokazuje „Osoba 1” z polami kwalifikacji i doświadczenia, ale imię i nazwisko to zwykły tekst (`:200`), a nie pole, i nie ma przycisku dodania osoby. `waliduj_ankiete` (`program.ts:624`) wymaga imienia i nazwiska, więc **klient nie przejdzie dalej**. Gdy klient miał zaznaczone a–h i je odznaczył, `synchronizujOsobyAnkiety` kończy się bez zmian (`:444`) i w ankiecie zostają osoby z zabiegów a–h | gdy nie ma kroku „Osoby i dokumenty”, ankieta ma pole imienia i nazwiska oraz dodawanie i usuwanie osób – albo sekcja 3 znika razem z wymaganiem w `waliduj_ankiete`; które z dwojga, rozstrzyga p. 8 c. Po odznaczeniu a–h osoby przeniesione z „Osób i dokumentów” znikają z ankiety (przypadek 14) |
 | `KrokAnkieta.svelte:66-67` | „Wybrane zabiegi wymagają oceny ryzyka przez ubezpieczyciela. …” | przy powodzie „osoby”: „Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety. …” |
 | `KrokAnkieta.svelte:149-153` | „Zabiegi wykonywane w gabinecie (zaznaczone we wniosku):” i lista | przy pustej liście nie zostawiaj pustego wyliczenia – treść po odpowiedzi na p. 8 b |
 | `KrokAnkieta.svelte:171`, `:175`, `:194-223` | pytania o wybrane zabiegi („jak długo…”, zgoda klientów) i sekcja 3 „Osoby wykonujące te zabiegi” | po odpowiedziach na p. 8 b i c |
 | `KrokAnkieta.svelte:225` | „Osoby, ich dyplomy i certyfikaty zmienisz w kroku „Osoby i dokumenty”.” | ukryć, gdy tego kroku nie ma |
+| `KrokWniosek.svelte:146-150`, `KrokWniosekNowy.svelte:184-188` (zdanie pod kafelkami sum) | przy a–h „Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.”, w pozostałych przypadkach „Składki orientacyjne według taryfy programu…” – także przy więcej niż 8 osobach, gdy każdy kafelek mówi „składka do wyceny” | trzeci przypadek, gdy powodem jest liczba osób: „Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety.” (to samo zdanie stoi pod sumami w kalkulatorze portalu); zdanie przy a–h bez zmian |
+| `KrokWniosekNowy.svelte:245` (opis pozycji „Wykonuję zabiegi wymagające ankiety Ergo Hestii”) | „… Zabiegi z list programu są objęte ochroną bez ankiety.” | przy więcej niż 8 osobach nieprawda; ukryć to zdanie przy `9+` albo uzupełnić na stałe: „Zabiegi z list programu nie wymagają ankiety, gdy zabiegi wykonuje do 8 osób.” |
 | `KrokWniosek.svelte:374`, `KrokWniosekNowy.svelte:318` | przycisk: „Dalej: osoby i dokumenty” albo „Dalej: podsumowanie” | trzeci przypadek: „Dalej: ankieta”, gdy ankieta jest potrzebna, a „Osoby i dokumenty” nie |
 | `KrokKwalifikacje.svelte:186`, `KrokPodsumowanie.svelte:64`, `:102-110`, `:205` | zależą od `potrzebnaAnkieta` | bez zmian – zadziałają po zmianie reguły; sprawdź przypadek bez kroku „Osoby i dokumenty” |
 | `KrokPodsumowanie.svelte:50` | „Osoby wykonujące zabiegi: …” tylko, gdy liczba jest we wniosku (odmowa APK) | bez zmian |
@@ -124,24 +126,39 @@ Liczba osób jest brana tak jak w wycenie: z APK, a gdy klient odmówił APK –
 | `renewalDocs.ts:356` (`opisZmian`) | „Zabiegi wymagające ankiety: …” tylko przy a–h | przy powodzie „osoby” osobny wiersz, np. „Ankieta ERGO Hestia: więcej niż 8 osób wykonujących zabiegi” |
 | `renewalDocs.ts:480` (`sygnalyApk`) | „APK: więcej niż 8 osób wykonujących zabiegi — poza taryfą programu” | dopisać „potrzebna ankieta ERGO Hestia” |
 | `renewalDocs.ts:416-426` (`akapitAnkiety`) | „Zabiegi, które wskazano, wymagają ankiety ERGO Hestia.” i „Bez podpisanej ankiety ubezpieczyciel nie obejmie tych zabiegów ochroną.” | przy powodzie „osoby” oba zdania są nieprawdziwe – osobny wariant, np. „Zabiegi wykonuje więcej niż 8 osób, dlatego składkę ustala ERGO Hestia na podstawie ankiety.”; skutek braku podpisu – po odpowiedzi na p. 8 e |
-| `renewalDocs.ts:439`, `:446` (`mailPotwierdzenie`) | akapit o ankiecie dochodzi, gdy `r.ankieta` | bez zmian |
+| `renewalDocs.ts:439`, `:446` (`mailPotwierdzenie`: pierwsza polisa, odnowienie ze zmianami) | akapit o ankiecie dochodzi, gdy `r.ankieta` | bez zmian |
+| `renewalDocs.ts:442-443` (`mailPotwierdzenie`: odnowienie bez zmian) | tylko „przyjęliśmy wniosek o odnowienie ubezpieczenia OC bez zmian … Przygotujemy odnowienie certyfikatu na okres …” – **bez akapitu o ankiecie**, choć przy `9+` (p. 5) ankieta będzie, a PDF ankiety pójdzie w załączniku | ten sam warunek co w `:439` i `:446` (`if (ankieta) …`, wariant „osoby”), a zdanie o certyfikacie bez zapowiedzi, że powstanie od razu, np. „przyjęliśmy wniosek o odnowienie ubezpieczenia OC bez zmian zakresu dla {nazwa}. Zabiegi wykonuje więcej niż 8 osób, dlatego składkę na okres {od}–{do} ustala ERGO Hestia na podstawie ankiety – doradca skontaktuje się z Tobą.” |
+| `renewalDocs.ts:380` (`opisSkladki`) | „do indywidualnej wyceny przez doradcę” – PDF wniosku (`:671`, `:683`), e-mail do biura (`:530`), notatka w leadzie (`renewalFlow.ts:427`), zadanie dla doradcy (`renewalFlow.ts:473`) | gdy `powodAnkiety(r.wniosek, r.apk) !== null` (a–h albo więcej niż 8 osób): „do indywidualnej wyceny przez ERGO Hestię na podstawie ankiety”; przy powodzie „brak danych do wyceny” – jak dziś. Funkcja potrzebuje `wniosek` i `apk` w typie parametru; ten sam fragment zmienia brief Q6, p. 4.3 |
 | `renewalDocs.ts:1014-1018`, `:1052-1066`, `:1085-1087`, `:1100-1130` (`pdfAnkieta`) | tytuł formularza mówi o zabiegach „o których mowa w p. 2”; w p. 2 zaznaczone są pozycje a–h, w p. 3 – osoby | układ i treść to formularz ERGO Hestii – nie zmieniać; co znaczy w nim brak zaznaczonej pozycji, rozstrzyga p. 8 b |
 | `src/lib/server/renewalFlow.ts:319-320`, `:478` | PDF ankiety i wiersz w zadaniu, gdy `r.ankieta` | bez zmian; komentarz uzupełnić |
 | `CrmRenewalPanel.svelte:396`, `:789` | nagłówek „Ankieta Ergo Hestii (zabiegi wymagające oceny ryzyka)” | nagłówek bez dopisku w nawiasie albo zależny od powodu |
 | `src/lib/policyImport/wniosek.ts:157` | „powyżej 8 osób (składka indywidualna)” trafia do „zgodne” | propozycja: gdy wniosek z 9+ nie ma ankiety – ostrzeżenie dla doradcy |
+| `src/lib/policyImport/wniosek.ts:135` (porównanie składki) | `w.skladka_nowa ?? (nowa ? null : w.skladka)` – przy odnowieniu pusta `skladka_nowa` oznacza „składka dotychczasowa” | przy wycenie indywidualnej (`powodAnkiety(…) !== null`) nie porównywać składki: dotychczasowa kwota dałaby fałszywą niezgodność z polisą po ocenie ankiety albo fałszywe „zgodna” |
 
 Wnioski złożone przed wdrożeniem zostają bez ankiety. Czy doradca ma ją od takich klientów dozbierać – p. 8 f.
 
-## 5. Odnowienia – kierunek dla p. 7 d briefu Q6
+## 5. Odnowienia – wniosek dla p. 7 d briefu Q6
 
 Brief `2026-12-21-Q6-slowa-przy-skladce.md`, p. 3 i 7 d, opisuje lukę: przy odnowieniu bez nowej sumy i bez nowej działalności `wycenaWniosku` (`program.ts:681-710`) nie sprawdza liczby osób, więc przy APK „9+” CRM pokazuje obecną składkę albo obecną składkę + 92 zł, a przy odnowieniu bez zmian serwer zapisuje obecną składkę (`+server.ts:370-374`).
 
-Odpowiedź Q11 wskazuje kierunek (wniosek wykonawcy): **więcej niż 8 osób przy odnowieniu to też ankieta i wycena indywidualna**. Dlatego:
+Wniosek wykonawcy z odpowiedzi na Q11 (nie cytat – o odnowienia zleceniodawca nie był pytany): **więcej niż 8 osób przy odnowieniu to też ankieta i wycena indywidualna**. Dlatego:
 
 1. `wycenaWniosku` przy decyzji „ze zmianami” i `9+` (z APK albo z wniosku) zwraca wycenę indywidualną z powodem „zabiegi wykonuje więcej niż 8 osób” – także przy samej ochronie prawnej, adresie i „Innych zmianach”;
-2. przy decyzji „bez zmian” i APK `9+` krok ankiety też się włącza, a `skladka_nowa` jest pusta – dziś „bez zmian” nie przechodzi przez wycenę (`program.ts:688` zwraca `null`);
-3. ekran wyboru (`KrokWniosek.svelte:36`) i ekran po wysłaniu (`+page.svelte:355-363`) nie pokazują wtedy obecnej składki jako składki na nowy okres;
+2. przy decyzji „bez zmian” i APK `9+` `wycenaWniosku` też zwraca wycenę indywidualną z tym samym powodem – dziś „bez zmian” nie przechodzi przez wycenę (`program.ts:688` zwraca `null`). To najprostsza reguła: jedna zmiana w `program.ts` daje naraz pustą `skladka_nowa` (`+server.ts:370-374`), `wycena_indywidualna: true` w odpowiedzi (`+server.ts:423`) i „do wyceny” w panelu doradcy (`CrmRenewalPanel.svelte:418`). Samo opróżnienie `skladka_nowa` nie wystarczy: panel pokazałby obecną składkę z dopiskiem „bez zmian” (`:419`). Krok ankiety włącza się wtedy z tej samej reguły `powodAnkiety` (p. 4.1);
+3. żadne miejsce nie pokazuje wtedy obecnej składki jako składki na nowy okres ani nie każe wystawić certyfikatu bez wyceny – lista niżej;
 4. gdy klient odmówił APK i nie zmienia sumy ani działalności, CRM nie zna liczby osób – p. 8 d.
+
+Miejsca, których zmiana `wycenaWniosku` nie załatwi, bo zależą od samej decyzji „bez zmian”:
+
+| Plik:linia | Dziś przy „bez zmian” | Ma być przy APK `9+` |
+|---|---|---|
+| `KrokWniosek.svelte:36` (opis wyboru „TAK — odnawiam bez zmian”) | „Ten sam zakres i suma gwarancyjna, składka X zł rocznie.” | bez kwoty, np. „Ten sam zakres i suma gwarancyjna. Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety.” |
+| `KrokPodsumowanie.svelte:181` | wiersz „Składka” tylko przy „ze zmianami” i pierwszej polisie | także przy „bez zmian”, gdy `s.wycena?.rodzaj === 'indywidualna'` |
+| `+page.svelte:350-363` (po wysłaniu) | zdanie o wycenie indywidualnej tylko przy „ze zmianami”; przy „bez zmian” nic albo – przy polisie 436… – obecna składka (`:360-363`) | najpierw warunek `s.wynik?.wycena_indywidualna`, niezależnie od decyzji; gałąź `:360` tylko bez wyceny indywidualnej |
+| `renewalFlow.ts:463` (tytuł zadania) | „Odnowienie bez zmian: wystaw certyfikat — {klient}” | np. „Odnowienie, więcej niż 8 osób: przekaż ankietę do ERGO Hestii i ustal składkę — {klient}” |
+| `renewalDocs.ts:348` (`opisZmian`), `CrmRenewalPanel.svelte:378` (`zmiany`) | przy „bez zmian” pusta lista – wiersza o ankiecie (p. 4.4) nie będzie w PDF wniosku, w e-mailu do biura, w zadaniu ani w panelu | wiersz „Ankieta ERGO Hestia: więcej niż 8 osób wykonujących zabiegi” także przy „bez zmian” |
+| `renewalDocs.ts:442-443` (e-mail do klienta) | zapowiedź certyfikatu, bez ankiety | p. 4.4 |
+| `policyImport/wniosek.ts:135` | porównanie z dotychczasową składką | p. 4.4 |
 
 Pozostała część p. 7 d (inna liczba osób niż dotąd, ale do 8; inne rodzaje działalności) nie wynika z Q11 i nadal czeka na odpowiedź.
 
@@ -157,21 +174,23 @@ Pozostała część p. 7 d (inna liczba osób niż dotąd, ale do 8; inne rodzaj
 | 6 | Pierwsza polisa, odmowa APK, `9+` wybrane we wniosku | jak 1 |
 | 7 | Pierwsza polisa, `6-8`, bez a–h | kwota z dopłatą 25%, bez ankiety – bez zmian |
 | 8 | Odnowienie, zmiana działalności, odmowa APK, `9+` | wycena indywidualna i ankieta |
-| 9 | Odnowienie, APK `9+`, tylko ochrona prawna, obecna składka 500 zł | wycena indywidualna i ankieta; bez „592,00 zł” |
-| 10 | Odnowienie bez zmian, APK `9+` | ankieta, `skladka_nowa` pusta |
+| 9 | Odnowienie, APK `9+`, tylko ochrona prawna, obecna składka 500 zł | wycena indywidualna i ankieta; bez „592,00 zł” na stronie, w PDF i w e-mailach; w panelu doradcy (`CrmRenewalPanel`) „do wyceny” z powodem „zabiegi wykonuje więcej niż 8 osób”; import polisy z inną składką bez „Niezgodność z wnioskiem … składka” |
+| 10 | Odnowienie bez zmian, APK `9+`, obecna składka 500 zł | ankieta, `skladka_nowa` pusta, `wycena_indywidualna: true`; przy wyborze, w podsumowaniu i po wysłaniu bez „500,00 zł” jako składki na nowy okres; e-mail do klienta z akapitem o ankiecie (wariant „osoby”) i bez zapowiedzi certyfikatu przed wyceną; panel doradcy: „do wyceny” z powodem, nie „500,00 zł, bez zmian”; tytuł zadania bez „wystaw certyfikat”; import polisy z inną składką bez „Niezgodność z wnioskiem … składka” |
 | 11 | Rezygnacja z odnowienia, APK `9+` | bez ankiety |
 | 12 | Klient wraca do APK i zmienia `9+` na `6-8` | krok ankiety znika, kwota wraca; ankieta nie jest wysyłana |
 | 13 | APK, wniosek i zmiana działalności: pytanie o osoby | pod pytaniem dopisek „Nie licz recepcji ani osób sprzątających.”, powiązany z grupą |
+| 14 | Pierwsza polisa, APK `9+`, zaznaczona toksyna botulinowa, w „Osobach i dokumentach” wpisana osoba; klient wraca do „Wniosku” i odznacza pozycję a–h | krok „Osoby i dokumenty” znika, „Ankieta” zostaje z powodem „osoby”; w ankiecie nie ma osoby przeniesionej z zabiegów a–h, a klient może wypełnić ją do końca (według odpowiedzi na p. 8 c) – żaden krok nie zatrzymuje się na polu, którego nie widać |
+| 15 | Pierwsza polisa, APK `9+`, krok „Wniosek” | pod kafelkami sum: „Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety.”, bez „Składki orientacyjne według taryfy programu”; na ekranie nie ma zdania „Zabiegi z list programu są objęte ochroną bez ankiety.” |
 
-Na `e11c8d2` żaden test nie sprawdza `9+` (`program.test.ts`, `policyImport/wniosek.test.ts`) – przypadki 1, 5, 7–11 dopisz jako testy jednostkowe `powodAnkiety`, `wycenaNowej` i `wycenaWniosku`.
+Na `e11c8d2` żaden test nie sprawdza `9+` (`program.test.ts`, `policyImport/wniosek.test.ts`) – przypadki 1, 5, 7–11 dopisz jako testy jednostkowe `powodAnkiety`, `wycenaNowej` i `wycenaWniosku`, a 9 i 10 także jako testy `mailPotwierdzenie`, `opisSkladki` i `porownajZWnioskiem`.
 
 ## 7. Kryteria odbioru i co zmieni się w portalu
 
 1. `grep -rn "gabinet zatrudnia" src` nic nie zwraca.
 2. Dopisek jest przy każdym z czterech pytań o osoby (p. 3) i pochodzi z jednej stałej.
-3. Przypadki 1–13 z p. 6 przechodzą na stronie i na serwerze; strona i serwer używają tej samej reguły.
+3. Przypadki 1–15 z p. 6 przechodzą na stronie i na serwerze; strona i serwer używają tej samej reguły.
 4. Nie da się złożyć wniosku z więcej niż 8 osobami bez ankiety (poza rezygnacją).
-5. Teksty dla klienta przy samym powodzie „osoby” nie mówią o „wybranych zabiegach” ani o „zabiegach, które wskazano”.
+5. Teksty dla klienta przy samym powodzie „osoby” nie mówią o „wybranych zabiegach” ani o „zabiegach, które wskazano”. Dawne „Doradca przygotuje wycenę” i „do indywidualnej wyceny przez doradcę” nie zostają przy a–h ani przy więcej niż 8 osobach w żadnym tekście – dla klienta, biura i doradcy.
 6. Po wdrożeniu dajesz znać portalowi (commit lub wersja). Portal wtedy:
    - usuwa odstępstwo Q10 w `narzedzia/makiety/check_zgodnosc_crm.py` (kontrola stanie się czerwona sama, gdy CRM zmieni powód albo dopisze zdanie, i powie, co usunąć);
    - usuwa z leadu drugie zdanie notatki: „CRM przy tej odpowiedzi nie otwiera ankiety, gdy klient nie zaznaczy zabiegów a–h – zanim wyślesz link, ustal, jak klient wypełni ankietę.” (`snippets/lead-schema.ts`);

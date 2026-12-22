@@ -52,6 +52,12 @@ const nasluch = (p) => p.evaluate(() => {
 const ogl = (p) => p.evaluate(() => window.__ogl.slice());
 // klik bez przewijania przez Playwright (element.click() w stronie) – sprawdza, że przewodnik sam nie przewija ani nie przenosi fokusu
 const klik = async (p, id) => { await p.evaluate((i) => document.getElementById(i).click(), id); await p.waitForTimeout(650); };
+// koniec skończonych animacji i przejść (transition border-color .krok, krok-puls) – styl odczytany w trakcie przejścia miałby kolor pośredni
+// (poprawka po weryfikacji 22.12.2026; jak spokoj() w t_przewodnik_tax.js)
+const spokoj = (p) => p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.timeline !== document.timeline
+  || a.effect.getComputedTiming().endTime === Infinity), null, { timeout: 10000 });
+// „rgba(r, g, b, 1)” i „rgb(r, g, b)” to ten sam kolor
+const kolor = (c) => c.replace(/^rgba\((.*), 1\)$/, 'rgb($1)');
 const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.animationName === 'krok-puls').map((a) => a.effect.target.id || (a.effect.target.closest && a.effect.target.closest('fieldset') || {}).id));
 
 (async () => {
@@ -81,9 +87,10 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     ok((await p.textContent('#calc-status')) === '', 'start: bez ogłoszenia przy wczytaniu');
     ok((await puls(p)).length === 0, 'start: bez pulsu');
     // ramka bieżącego kroku (złota obwódka) i przygaszone dalsze kroki (legenda taupe, nie przezroczystość)
+    await spokoj(p);
     const css = await p.evaluate(() => { const g = (id) => getComputedStyle(document.getElementById(id)); const l = (id) => getComputedStyle(document.querySelector('#' + id + ' > legend'));
       return { b1: g('kalk-dzialalnosc').borderTopColor, b2: g('kalk-osoby').borderTopColor, o2: g('kalk-osoby').opacity, l2: l('kalk-osoby').color, l1: l('kalk-dzialalnosc').color }; });
-    ok(css.b1 === 'rgb(184, 151, 90)' && css.b2 === 'rgba(0, 0, 0, 0)', 'obwódka tylko na bieżącym kroku: ' + JSON.stringify(css));
+    ok(kolor(css.b1) === 'rgb(184, 151, 90)' && css.b2 === 'rgba(0, 0, 0, 0)', 'obwódka tylko na bieżącym kroku: ' + JSON.stringify(css));
     ok(css.o2 === '1' && css.l2 === 'rgb(95, 87, 77)' && css.l1 === 'rgb(42, 59, 104)', 'dalszy krok: legenda taupe, pełne krycie: ' + JSON.stringify(css));
 
     await nasluch(p);

@@ -46,7 +46,8 @@
 //   * od 22.12.2026 (00, Q10 i Q11): scenariusz osobyIAnkieta przy 320, 360, 390, 768 i 1280 px – dopisek „Nie licz recepcji ani osób
 //     sprzątających.” widoczny pod pytaniem o osoby i w opisie grupy (aria-describedby, drzewo dostępności); więcej niż 8 osób bez pozycji
 //     a–h → nota #calc-ankieta z powodem „osoby”, bez żadnej kwoty, zdanie o ankiecie przy formularzu; pozycja a–h → nota jak dotąd (także
-//     przy więcej niż 8 osobach); 6–8 i 1–5 osób → kwota, bez noty; wariant bez działalności → bez zmian; FAQ; bez JS. W przypadkach fixture
+//     przy więcej niż 8 osobach); 6–8 i 1–5 osób → kwota, bez noty; wariant bez działalności → bez noty, opis wyniku bez wyceny przez doradcę;
+//     FAQ; bez JS. Nota także przed wyborem sumy (poprawka po weryfikacji). W przypadkach fixture
 //     nota i jej treść przy każdej wycenie indywidualnej. Sam scenariusz: SCENARIUSZ=osobyIAnkieta (z MAKIETA=… – testy mutacyjne).
 // Uruchom: node narzedzia/makiety/kontrola/oc/t_kalkulator.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
 'use strict';
@@ -761,8 +762,13 @@ async function osobyIAnkieta(b) {
     const gr = nodes.find((n) => n.role && n.role.value === 'group' && n.name && /Ile osób wykonuje zabiegi/.test(n.name.value));
     rowne(`${t}: czytnik ekranu dostaje dopisek jako opis grupy pytania`, [!!gr, gr && sp((gr.description || {}).value).includes(PODPOWIEDZ_OSOB), gr && sp(gr.name.value).includes('Nie licz')], [true, true, false]);
     // więcej niż 8 osób bez pozycji a–h: nota o ankiecie z właściwym powodem, żadnej kwoty
-    for (const id of ['d-tak', 'r-kosmetyczny', 'o-9-plus', 's-200000']) await klik(id);
+    // – także przed wyborem sumy gwarancyjnej (wynik „do indywidualnej wyceny” jest już wtedy)
+    for (const id of ['d-tak', 'r-kosmetyczny', 'o-9-plus']) await klik(id);
     let s = await stan(p);
+    rowne(`${t}: więcej niż 8 osób, przed wyborem sumy – nota z powodem „osoby”, bez kwoty`, [sp(s.ankietaNota), s.cena, KWOTA.test(s.wynikWidoczny), s.stanW],
+      [NOTY.osoby + ' ' + NOTA_LINK, 'Składka do indywidualnej wyceny', false, 'individual']);
+    await klik('s-200000');
+    s = await stan(p);
     rowne(`${t}: więcej niż 8 osób – widoczna nota z powodem „osoby”`, sp(s.ankietaNota), NOTY.osoby + ' ' + NOTA_LINK);
     rowne(`${t}: więcej niż 8 osób – bez kwoty w wyniku, na pasku ceny i przy sumach`, [KWOTA.test(s.wynikWidoczny), KWOTA.test(s.peek), KWOTA.test(s.nota), s.cena, s.dop, s.kafelki, s.stanW],
       [false, false, false, 'Składka do indywidualnej wyceny', '', BRAK_KWOTY, 'individual']);
@@ -793,13 +799,15 @@ async function osobyIAnkieta(b) {
       rowne(`${t}: ${os} osób – kwota z taryfy, bez noty o ankiecie`, [s.cena, s.dop, s.calcAnkieta, s.ankietaNota, sp(s.cta)],
         [zl(kwotaTaryfy('kosmetyczny_fryzjerski', 200000, os, false)), 'rocznie', false, null, 'Poproś o polisę']);
     }
-    // wariant bez działalności: zachowanie bez zmian – bez pytania o osoby, bez noty, dawne zdanie przy pozycji a–h
+    // wariant bez działalności: bez pytania o osoby i bez noty z linkiem; opis przy pozycji a–h bez „Doradca przygotuje wycenę” – obok stoi
+    // zdanie wariantu, że składkę ustala indywidualnie ubezpieczyciel na podstawie ankiety (poprawka po weryfikacji)
     await klik('o-9-plus'); await klik('d-nie');
     s = await stan(p);
     rowne(`${t}: bez działalności – kwota wariantu, bez noty`, [s.cena, s.calcAnkieta, await p.evaluate(() => document.getElementById('osoby-podpowiedz').getClientRects().length)], [zl(T.bez_dzialalnosci.skladka), false, 0]);
     await klik('ankieta');   // pozycja a) jest nadal zaznaczona z wcześniejszego kroku
     s = await stan(p);
-    rowne(`${t}: bez działalności, pozycja a–h – opis jak dotąd, bez noty`, [sp(s.opis), s.calcAnkieta], ['Zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela. Doradca przygotuje wycenę i skontaktuje się z Tobą.', false]);
+    rowne(`${t}: bez działalności, pozycja a–h – opis bez wyceny przez doradcę, bez noty`, [sp(s.opis), s.calcAnkieta], ['Zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela. Doradca skontaktuje się z Tobą.', false]);
+    rowne(`${t}: bez działalności, pozycja a–h – zdanie wariantu o ankiecie widoczne`, await p.evaluate(() => { const e = document.getElementById('bez-dz-ankieta'); return [e.getClientRects().length > 0, /składkę ustala indywidualnie ubezpieczyciel na podstawie ankiety\.$/.test(e.textContent.replace(/\s+/g, ' ').trim())]; }), [true, true]);
     // powrót do gabinetu z więcej niż 8 osobami – nota z powodem „osoby” wraca
     await klik('ankieta'); await klik('d-tak');
     s = await stan(p);

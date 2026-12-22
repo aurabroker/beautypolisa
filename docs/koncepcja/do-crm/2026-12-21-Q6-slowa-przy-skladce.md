@@ -49,7 +49,7 @@ Dzisiejszy tekst „wg programu” stoi także przy kwotach, które z taryfy nie
 | Zabiegi a–h – zawsze | `program.ts:573`, `:690` | brak kwoty – wycena indywidualna |
 | Więcej niż 8 osób albo brak danych – tylko gdy kwotę liczy taryfa (pierwsza polisa, nowa działalność, nowa suma) | `program.ts:73`, `:577`, `:696`, `:703` | brak kwoty – wycena indywidualna |
 
-**Więcej niż 8 osób nie zawsze oznacza brak kwoty.** Przy odnowieniu bez nowej działalności i bez nowej sumy `wycenaWniosku` nie sprawdza liczby osób ani rodzajów z APK. Przykład: APK „9+”, obecna składka 500 zł, zaznaczona tylko ochrona prawna → CRM pokazuje 592 zł (`program.ts:706-708`). Przy samej zmianie adresu, „Innych zmianach” i odnowieniu bez zmian zostaje obecna składka. Przy kwocie z ochroną prawną łagodzą to dziś słowa „orientacyjna” i „potwierdzi doradca”; po ich usunięciu klient dostałby ją jako pewną. Rozstrzygnięcie – p. 7 d. **[22.12.2026: kierunek wskazała odpowiedź zleceniodawcy na Q11 – „tak, wycena indywidualna w naszym programie to zawsze ankieta”: więcej niż 8 osób także przy odnowieniu to ankieta i wycena indywidualna, bez kwoty; szczegóły w briefie `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 5.]**
+**Więcej niż 8 osób nie zawsze oznacza brak kwoty.** Przy odnowieniu bez nowej działalności i bez nowej sumy `wycenaWniosku` nie sprawdza liczby osób ani rodzajów z APK. Przykład: APK „9+”, obecna składka 500 zł, zaznaczona tylko ochrona prawna → CRM pokazuje 592 zł (`program.ts:706-708`). Przy samej zmianie adresu, „Innych zmianach” i odnowieniu bez zmian zostaje obecna składka. Przy kwocie z ochroną prawną łagodzą to dziś słowa „orientacyjna” i „potwierdzi doradca”; po ich usunięciu klient dostałby ją jako pewną. Rozstrzygnięcie – p. 7 d. **[22.12.2026: wniosek wykonawcy (nie cytat) z odpowiedzi zleceniodawcy na Q11 – „tak, wycena indywidualna w naszym programie to zawsze ankieta”: więcej niż 8 osób także przy odnowieniu to ankieta i wycena indywidualna, bez kwoty; szczegóły w briefie `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 5.]**
 
 Proponowana funkcja (kolejność jak w `wycenaWniosku`; `skladkaProgramu` i `wycenaNowej` zostają bez zmian):
 
@@ -88,7 +88,7 @@ W tabelach „certyfikat” to certyfikat programu i pierwsza polisa (`polisa_in
 
 Brzmienia dla „obecnej składki” (także z ochroną prawną) dotyczą odnowień, w których APK podaje do 8 osób. Przy „9+” obowiązuje odpowiedź na p. 7 d.
 
-Zdanie „Składki według taryfy programu…” pod kafelkami sum pokazywać tylko wtedy, gdy kafelki mają kwoty (np. `Object.keys(s.skladkiSum).length > 0`). Dziś stoi także przy więcej niż 8 osobach, obok „składka do wyceny”.
+Zdanie „Składki według taryfy programu…” pod kafelkami sum pokazywać tylko wtedy, gdy kafelki mają kwoty (np. `Object.keys(s.skladkiSum).length > 0`). Dziś stoi także przy więcej niż 8 osobach, obok „składka do wyceny”. **[22.12.2026: przy więcej niż 8 osobach ma tam stać zdanie z briefu `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 4.2: „Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety.”]**
 
 ### 4.2 E-maile
 
@@ -109,7 +109,7 @@ Zdanie „Składki według taryfy programu…” pod kafelkami sum pokazywać ty
 
 W PDF APK warunek jest potrzebny: APK powstaje przed wnioskiem, więc klient nie wskazał jeszcze zabiegów a–h, a kwoty już w dokumencie są. O liczbie osób zdanie nie musi mówić: przy więcej niż 8 osobach kwot w tym miejscu nie ma, jest zdanie z `renewalDocs.ts:273`.
 
-`opisSkladki` trafia do PDF wniosku (`:671`, `:683`), e-maila do biura (`:530`), notatki w leadzie (`renewalFlow.ts:427`) i zadania dla doradcy (`renewalFlow.ts:473`) – wystarczy zmiana w jednym miejscu:
+`opisSkladki` trafia do PDF wniosku (`:671`, `:683`), e-maila do biura (`:530`), notatki w leadzie (`renewalFlow.ts:427`) i zadania dla doradcy (`renewalFlow.ts:473`) – wystarczy zmiana w jednym miejscu **[22.12.2026: brzmienie „do indywidualnej wyceny przez doradcę” z bloku niżej zmienia brief `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 4.4]**:
 
 ```ts
 export function opisSkladki(r: Pick<RenewalRow, 'decyzja' | 'skladka_nowa'> & Partial<Pick<RenewalRow, 'nr_polisy' | 'wniosek'>>): string {
@@ -161,8 +161,8 @@ Pozostałe miejsca przy polisie 436…:
 ## 6. Czego nie zmieniać
 
 - „**Składka do indywidualnej wyceny** — {powód}.” i „Doradca przygotuje wycenę i skontaktuje się z Tobą.” (`WycenaInfo.svelte:28-29`) – zabiegi a–h, więcej niż 8 osób, brak danych do wyceny. **[22.12.2026: powód przy więcej niż 8 osobach i zdanie „Doradca przygotuje wycenę…” zmienia brief `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 3 i 4 – wycenia ERGO Hestia na podstawie ankiety.]**
-- „Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.” (`KrokWniosek.svelte:147`, `KrokWniosekNowy.svelte:185`).
-- „składka do wyceny” na kafelkach sum (`KrokWniosek.svelte:136`, `KrokWniosekNowy.svelte:174`), „Składkę ustala indywidualnie … (więcej niż 8 osób wykonujących zabiegi).” (`renewalDocs.ts:273`), „do indywidualnej wyceny przez doradcę” (`:380`), „Składka zostanie wyceniona indywidualnie — doradca skontaktuje się z Tobą.” (`+page.svelte:326`, `:353`).
+- „Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.” (`KrokWniosek.svelte:147`, `KrokWniosekNowy.svelte:185`). **[22.12.2026: to zdanie zostaje, a obok dochodzi osobne dla więcej niż 8 osób – brief `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 4.2.]**
+- „składka do wyceny” na kafelkach sum (`KrokWniosek.svelte:136`, `KrokWniosekNowy.svelte:174`), „Składkę ustala indywidualnie … (więcej niż 8 osób wykonujących zabiegi).” (`renewalDocs.ts:273`), „do indywidualnej wyceny przez doradcę” (`:380`), „Składka zostanie wyceniona indywidualnie — doradca skontaktuje się z Tobą.” (`+page.svelte:326`, `:353`). **[22.12.2026: brzmienia `renewalDocs.ts:273` i `:380` oraz `+page.svelte:326` i `:353` zmienia brief `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 4.2 i 4.4; „składka do wyceny” na kafelkach zostaje.]**
 - „Doradca potwierdzi składkę i zakres…” (`+page.svelte:330`, `:357`) – stoi tylko wtedy, gdy kwoty nie ma.
 - `ADNOTACJA_OCENY_RYZYKA` i wszystkie jej użycia (p. 5).
 - „Dopisanie zabiegów z innej listy zmienia rodzaj działalności i składkę według taryfy programu — nową składkę widzisz niżej.” (`KrokWniosek.svelte:293`) – portal cytuje to zdanie dosłownie.
@@ -185,13 +185,13 @@ Reguła z p. 1 ich nie rozstrzyga. Do odpowiedzi proponuję wariant z ostatniej 
 
 1. D45 wdrożone: pierwsza polisa, gabinet kosmetyczny + kosmetologiczny, 1–5 osób, 200 000 zł, bez ochrony prawnej → „Składka wg taryfy programu: 980,00 zł”.
 2. Certyfikat, bez pozycji a–h, do 8 osób: na stronie klienta, w e-mailach i w PDF nie ma słów „orientacyjna”, „ostateczna składka”, „potwierdzi doradca” przy kwocie.
-3. Ta sama ścieżka z jedną pozycją a–h: „Składka do indywidualnej wyceny — zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela.”, żadnej kwoty składki po zmianach, w PDF wniosku „do indywidualnej wyceny przez doradcę”. Więcej niż 8 osób przy pierwszej polisie, nowej sumie albo nowej działalności – wycena indywidualna, jak dziś.
+3. Ta sama ścieżka z jedną pozycją a–h: „Składka do indywidualnej wyceny — zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela.”, żadnej kwoty składki po zmianach, w PDF wniosku „do indywidualnej wyceny przez doradcę” [22.12.2026: brzmienie zmienia brief Q10–Q11, p. 4.4]. Więcej niż 8 osób przy pierwszej polisie, nowej sumie albo nowej działalności – wycena indywidualna, jak dziś.
 4. Certyfikat, APK do 8 osób, odnowienie tylko z ochroną prawną (obecnie 500 zł) → „Składka po zmianach: 592,00 zł (obecna składka + 92 zł ochrona prawna)”, bez słów „wg taryfy programu”.
 5. Polisa 436…, nowa suma → „Proponowana składka wg taryfy programu: …”, adnotacja „może ulec zmianie po ocenie ryzyka” i zdanie o potwierdzeniu przez doradcę; tak samo adnotacja w PDF APK (p. 5).
 6. PDF APK z kwotami ma zdanie o zabiegach wymagających ankiety.
 7. `grep -rniE "orientacyjn|ostateczn\w+ składk|potwierdzi doradca|potwierdzimy przed wystawieniem" src` zwraca tylko: `renewals.ts:443` (data) oraz gałęzie polisy 436… w `WycenaInfo.svelte` i `+page.svelte` (i gałąź z p. 7 d, jeśli tam kwota zostaje). Do akceptacji nowej treści (p. 4.4) zostaje też oświadczenie w `program.ts:379` – dotyczy to również kryterium 2.
 8. Test jednostkowy `zrodloKwoty` (pierwsza polisa, nowa suma, nowa działalność, sama ochrona prawna, sam adres, bez zmian, rezygnacja).
-9. Po odpowiedzi na p. 7 d (dla `9+` – od 22.12.2026 obowiązuje wycena indywidualna z ankietą, brief Q10–Q11, p. 5) – test jednostkowy: odnowienie certyfikatu, APK „9+”, obecna składka 500 zł, tylko ochrona prawna → wycena indywidualna, bez kwoty (propozycja). Jeśli liczenie zostaje: „Składka po zmianach: 592,00 zł (obecna składka + 92 zł ochrona prawna)” i zdanie „Ostateczną składkę potwierdzi doradca.”.
+9. Po odpowiedzi na p. 7 d (dla `9+` od 22.12.2026 – wniosek wykonawcy z Q11, nie cytat: wycena indywidualna z ankietą, brief Q10–Q11, p. 5) – test jednostkowy: odnowienie certyfikatu, APK „9+”, obecna składka 500 zł, tylko ochrona prawna → wycena indywidualna, bez kwoty (propozycja). Jeśli liczenie zostaje: „Składka po zmianach: 592,00 zł (obecna składka + 92 zł ochrona prawna)” i zdanie „Ostateczną składkę potwierdzi doradca.”.
 
 ## 9. Co zmieni się w kontrolach portalu
 
