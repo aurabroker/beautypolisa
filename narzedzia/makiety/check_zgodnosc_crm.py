@@ -114,7 +114,8 @@ def stale_crm(src):
         'pytania': {k: re.search(k + r": '([^']*)'", pyt).group(1) for k in ('rodzaje', 'osoby')},
         'ankieta': crm_tekst.ts_lista(src, 'ZABIEGI_ANKIETA'),
         'ankieta_dawne': crm_tekst.ts_slownik_napisow(src, 'ZABIEGI_ANKIETA_DAWNE'),
-        'najczesciej': crm_tekst.ts_stala(src, 'SUMA_NAJCZESCIEJ_WYBIERANA'),
+        # Opcjonalna: CRM usuwa tę stałą razem z plakietką (00, Q7; docs/koncepcja/do-crm/2026-12-22-Q7-plakietka-najczesciej-wybierany.md).
+        'najczesciej': crm_tekst.ts_stala(src, 'SUMA_NAJCZESCIEJ_WYBIERANA') if 'export const SUMA_NAJCZESCIEJ_WYBIERANA' in src else None,
     }
 
 
@@ -211,6 +212,10 @@ def main(argv):
         return 2
     src = crm_tekst.czytaj(crm)
     C = stale_crm(src)
+    # po usunięciu plakietki w CRM (Q7) kontrola ma działać dalej: ten sam odczyt na tekście bez stałej (uwaga po weryfikacji 22.12.2026)
+    bez_plakietki = re.sub(r'export const SUMA_NAJCZESCIEJ_WYBIERANA[^\n]*\n', '', src)
+    rowne('CRM bez SUMA_NAJCZESCIEJ_WYBIERANA (Q7): stałe taryfy', {**stale_crm(bez_plakietki), 'najczesciej': None}, {**C, 'najczesciej': None})
+    rowne('CRM bez SUMA_NAJCZESCIEJ_WYBIERANA (Q7): plakietka', stale_crm(bez_plakietki)['najczesciej'], None)
     T = json.loads(TARYFA.read_text(encoding='utf-8'))
     F = json.loads(FIXTURE.read_text(encoding='utf-8'))
 
@@ -371,12 +376,18 @@ def main(argv):
         warianty.add((k['kategoria'], k['suma'], k['osoby'], k['ochrona_prawna']))
     rowne('kwoty: różne warianty', len(warianty), 36)
 
-    info.append('celowe różnice portalu: brak wyróżnionej sumy (CRM: SUMA_NAJCZESCIEJ_WYBIERANA = %d); kwota z groszami '
+    if C['najczesciej'] is None:
+        info.append('plakietka usunięta w CRM (Q7) – usuń z tego skryptu odczyt SUMA_NAJCZESCIEJ_WYBIERANA i pozycję o wyróżnionej sumie, '
+                    'odnotuj wdrożenie w 14 (P1-16) i 00 (Q7)')
+    else:
+        info.append('celowa różnica portalu: brak wyróżnionej sumy (CRM: SUMA_NAJCZESCIEJ_WYBIERANA = %d; do usunięcia w CRM – 14, P1-16)'
+                    % C['najczesciej'])
+    info.append('celowe różnice portalu: kwota z groszami '
                 'w typografii portalu (CRM: formatZl); sumy „200 tys. zł” (CRM: formatSuma „200.000 zł”); stany braków '
                 'danych tylko w portalu (przypadków tylko_portal: %d); kategoria taryfy według decyzji D45 – %d połączeń '
                 'rodzajów, CRM do zmiany (docs/koncepcja/do-crm/2026-11-16-D45-kategoria-taryfy-oc.md); zabieg z innej listy '
                 '– pełna taryfa (D50), CRM liczy tylko z rodzajów działalności'
-                % (C['najczesciej'], portal, len(komb_d45)))
+                % (portal, len(komb_d45)))
     print('\n'.join('BŁĄD: ' + b for b in bledy) or 'OK')
     print('przypadki porównane z CRM: %d (w tym z odstępstwem D45: %d, D50: %d; tylko portal: %d); kombinacje: %d (odstępstwo D45: %d); '
           'kwoty: %d; ankieta w CRM: %d pozycji' % (porownane, len(odstepstwa), len(odst_d50), portal, len(F['kombinacje_rodzajow']),

@@ -455,7 +455,7 @@ main > .scene,main > .band,.site-footer{border-top:1px solid rgba(217,192,137,.4
 /* lista: litera = jedna kryjąca karta, hasła oddzielone liniami włoskowymi */
 .sl-lista{display:grid;gap:clamp(20px,3vw,32px);min-width:0}
 .sl-litera{position:relative;min-width:0;padding:clamp(20px,3vw,36px);border:1px solid var(--bp-line-gold-soft);border-radius:var(--radius-card);background:var(--color-ivory);box-shadow:0 24px 48px -40px rgba(20,28,51,.45)}
-/* 96 haseł naraz (ok. 85 tys. px przy 390 px): litery poza ekranem bez renderowania; kotwice #haslo-… i #litera-… działają (raport 16, 3.1) */
+/* Wszystkie hasła naraz (ok. 85 tys. px przy 390 px): litery poza ekranem bez renderowania; kotwice #haslo-… i #litera-… działają (raport 16, 3.1) */
 .sl-litera{content-visibility:auto;contain-intrinsic-size:auto 1500px}
 .sl-litera-t{display:flex;align-items:baseline;gap:14px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--color-gold);font-size:clamp(2.6rem,2rem + 2vw,3.6rem);line-height:1}
 .sl-litera-ile{font:500 var(--text-xs)/1 var(--font-caps);letter-spacing:var(--tracking-label);color:var(--color-taupe)}
@@ -514,7 +514,7 @@ main > .scene,main > .band,.site-footer{border-top:1px solid rgba(217,192,137,.4
 .scene--silk{background-image:url(img/tlo-jedwab.webp)}.scene--marble{background-image:url(img/tlo-marmur-len.webp)}
 @media (max-width:767px){.scene--silk{background-image:url(img/tlo-jedwab-1024.webp)}.scene--marble{background-image:url(img/tlo-marmur-len-1024.webp)}}
 </style></noscript>
-<!-- JSON-LD: WebPage, BreadcrumbList, DefinedTermSet z 96 DefinedTerm (name, description = pełna definicja, url = /slownik#haslo-<id>, inDefinedTermSet),
+<!-- JSON-LD: WebPage, BreadcrumbList, DefinedTermSet z 97 DefinedTerm (name, description = pełna definicja, url = /slownik#haslo-<id>, inDefinedTermSet),
      Organization i InsuranceAgency (kopie węzłów z tax-protect.html – cel odwołań publisher). -->
 <script type="application/ld+json">
 {
@@ -565,7 +565,7 @@ main > .scene,main > .band,.site-footer{border-top:1px solid rgba(217,192,137,.4
    "publisher": {
     "@id": "https://beautypolisa.eu/#organization"
    },
-   "dateModified": "2026-11-15",
+   "dateModified": "2026-12-22",
    "hasDefinedTerm": [
     {
      "@type": "DefinedTerm",
@@ -851,7 +851,7 @@ main > .scene,main > .band,.site-footer{border-top:1px solid rgba(217,192,137,.4
      "@type": "DefinedTerm",
      "@id": "https://beautypolisa.eu/slownik#haslo-lista-zabiegow-programu",
      "name": "Lista zabiegów programu (OC dla branży beauty)",
-     "description": "Załączniki do programu OC z nazwami zabiegów: lista nr 1 „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji) i lista nr 2 „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje) w brzmieniu Aneksu nr 5 oraz lista nr 3 „Lista zabiegów – podologia” (41 pozycji), której Aneks nr 5 nie zmienił; ten sam zabieg może być na listach nr 1 i 2. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) to osobny dokument programu. Co najmniej jeden zabieg z innej listy niż rodzaj działalności oznacza taryfę pełną; zabieg z listy nr 3 wymaga rodzaju „Gabinet podologiczny”.",
+     "description": "Załączniki do programu OC z nazwami zabiegów: lista nr 1 „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji) i lista nr 2 „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje) w brzmieniu Aneksu nr 5 oraz lista nr 3 „Lista zabiegów – podologia” (41 pozycji), której Aneks nr 5 nie zmienił; ten sam zabieg może być na listach nr 1 i 2. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) to osobny dokument programu. Jeśli choć jednego zabiegu nie ma na liście Twojego rodzaju działalności, obowiązuje taryfa pełna; zabieg, który jest na obu listach nr 1 i 2, nie podnosi składki.",
      "url": "https://beautypolisa.eu/slownik#haslo-lista-zabiegow-programu",
      "inDefinedTermSet": {
       "@id": "https://beautypolisa.eu/slownik#slownik"
@@ -1323,6 +1323,16 @@ main > .scene,main > .band,.site-footer{border-top:1px solid rgba(217,192,137,.4
      "name": "Świadczenie szpitalne (dzienne)",
      "description": "Kwota za każdy dzień pobytu w szpitalu, wypłacana przez określoną liczbę dni. W pakiecie głównym ERGO Życie w Biznesie – od 1. do 180. dnia (u bliskich i w pakietach dodatkowych do 90. dnia); w NNW dla dzieci po wypadku – gdy pobyt trwał co najmniej 2 dni, maksymalnie za 90 dni.",
      "url": "https://beautypolisa.eu/slownik#haslo-swiadczenie-szpitalne",
+     "inDefinedTermSet": {
+      "@id": "https://beautypolisa.eu/slownik#slownik"
+     }
+    },
+    {
+     "@type": "DefinedTerm",
+     "@id": "https://beautypolisa.eu/slownik#haslo-taryfa-pelna",
+     "name": "Taryfa pełna (OC dla branży beauty)",
+     "description": "Taryfa programu OC dla branży beauty o nazwie „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne” – jedna z trzech w tabeli stawek. Obowiązuje przy gabinecie podologicznym, przy rodzajach działalności z list nr 1 i 2 razem oraz wtedy, gdy choć jednego zabiegu nie ma na liście dla zaznaczonego rodzaju działalności. Zabieg, który jest na obu listach nr 1 i 2, sam jej nie oznacza.",
+     "url": "https://beautypolisa.eu/slownik#haslo-taryfa-pelna",
      "inDefinedTermSet": {
       "@id": "https://beautypolisa.eu/slownik#slownik"
      }
@@ -1934,16 +1944,16 @@ details.menu[open] > summary{border-color:var(--color-navy)}
         </div>
         <div class="hero-aside">
         <dl class="figures">
-          <div><dt>Haseł w&nbsp;słowniku</dt><dd>96</dd></div>
+          <div><dt>Haseł w&nbsp;słowniku</dt><dd>97</dd></div>
           <div><dt>Kategorii</dt><dd>10</dd></div>
-          <div><dt>Stan na</dt><dd>15.11.2026</dd></div>
+          <div><dt>Stan na</dt><dd>22.12.2026</dd></div>
         </dl>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- HASŁA: narzędzia (szukaj + kategorie – tylko z JS; indeks A–Z – zawsze) i lista 96 haseł w kolejności z pliku (polska kolejność liter) -->
+  <!-- HASŁA: narzędzia (szukaj + kategorie – tylko z JS; indeks A–Z – zawsze) i lista 97 haseł w kolejności z pliku (polska kolejność liter) -->
   <section class="slownik" id="hasla" aria-label="Hasła słownika">
     <div class="container sl-uklad">
       <div class="sl-narzedzia">
@@ -1956,11 +1966,11 @@ details.menu[open] > summary{border-color:var(--color-navy)}
             </div>
             <p class="sl-pomoc" id="sl-q-pomoc">Wyszukiwarka sprawdza nazwy pojęć i&nbsp;ich odmiany&nbsp;– możesz pisać bez polskich znaków.</p>
           </div>
-          <p class="sl-licznik" id="sl-licznik" aria-live="polite" aria-atomic="true">Wszystkie hasła: 96</p>
+          <p class="sl-licznik" id="sl-licznik" aria-live="polite" aria-atomic="true">Wszystkie hasła: 97</p>
         </form>
         <nav class="sl-az" id="indeks" aria-labelledby="indeks-t">
           <p class="sl-az-t" id="indeks-t">Indeks A–Z</p>
-          <ul><li><a href="#litera-a" data-litera="a" aria-label="A – 6 haseł">A</a></li><li><a href="#litera-b" data-litera="b" aria-label="B – 1 hasło">B</a></li><li><a href="#litera-c" data-litera="c" aria-label="C – 2 hasła">C</a></li><li aria-hidden="true"><span class="sl-az-off">Ć</span></li><li><a href="#litera-d" data-litera="d" aria-label="D – 4 hasła">D</a></li><li><a href="#litera-e" data-litera="e" aria-label="E – 1 hasło">E</a></li><li aria-hidden="true"><span class="sl-az-off">F</span></li><li><a href="#litera-g" data-litera="g" aria-label="G – 1 hasło">G</a></li><li aria-hidden="true"><span class="sl-az-off">H</span></li><li><a href="#litera-i" data-litera="i" aria-label="I – 4 hasła">I</a></li><li aria-hidden="true"><span class="sl-az-off">J</span></li><li><a href="#litera-k" data-litera="k" aria-label="K – 6 haseł">K</a></li><li><a href="#litera-l" data-litera="l" aria-label="L – 5 haseł">L</a></li><li aria-hidden="true"><span class="sl-az-off">Ł</span></li><li><a href="#litera-m" data-litera="m" aria-label="M – 2 hasła">M</a></li><li><a href="#litera-n" data-litera="n" aria-label="N – 3 hasła">N</a></li><li><a href="#litera-o" data-litera="o" aria-label="O – 18 haseł">O</a></li><li aria-hidden="true"><span class="sl-az-off">Ó</span></li><li><a href="#litera-p" data-litera="p" aria-label="P – 5 haseł">P</a></li><li><a href="#litera-r" data-litera="r" aria-label="R – 7 haseł">R</a></li><li><a href="#litera-s" data-litera="s" aria-label="S – 9 haseł">S</a></li><li><a href="#litera-s-pl" data-litera="s-pl" aria-label="Ś – 2 hasła">Ś</a></li><li><a href="#litera-t" data-litera="t" aria-label="T – 2 hasła">T</a></li><li><a href="#litera-u" data-litera="u" aria-label="U – 9 haseł">U</a></li><li><a href="#litera-w" data-litera="w" aria-label="W – 5 haseł">W</a></li><li aria-hidden="true"><span class="sl-az-off">Y</span></li><li><a href="#litera-z" data-litera="z" aria-label="Z – 4 hasła">Z</a></li><li aria-hidden="true"><span class="sl-az-off">Ź</span></li><li aria-hidden="true"><span class="sl-az-off">Ż</span></li></ul>
+          <ul><li><a href="#litera-a" data-litera="a" aria-label="A – 6 haseł">A</a></li><li><a href="#litera-b" data-litera="b" aria-label="B – 1 hasło">B</a></li><li><a href="#litera-c" data-litera="c" aria-label="C – 2 hasła">C</a></li><li aria-hidden="true"><span class="sl-az-off">Ć</span></li><li><a href="#litera-d" data-litera="d" aria-label="D – 4 hasła">D</a></li><li><a href="#litera-e" data-litera="e" aria-label="E – 1 hasło">E</a></li><li aria-hidden="true"><span class="sl-az-off">F</span></li><li><a href="#litera-g" data-litera="g" aria-label="G – 1 hasło">G</a></li><li aria-hidden="true"><span class="sl-az-off">H</span></li><li><a href="#litera-i" data-litera="i" aria-label="I – 4 hasła">I</a></li><li aria-hidden="true"><span class="sl-az-off">J</span></li><li><a href="#litera-k" data-litera="k" aria-label="K – 6 haseł">K</a></li><li><a href="#litera-l" data-litera="l" aria-label="L – 5 haseł">L</a></li><li aria-hidden="true"><span class="sl-az-off">Ł</span></li><li><a href="#litera-m" data-litera="m" aria-label="M – 2 hasła">M</a></li><li><a href="#litera-n" data-litera="n" aria-label="N – 3 hasła">N</a></li><li><a href="#litera-o" data-litera="o" aria-label="O – 18 haseł">O</a></li><li aria-hidden="true"><span class="sl-az-off">Ó</span></li><li><a href="#litera-p" data-litera="p" aria-label="P – 5 haseł">P</a></li><li><a href="#litera-r" data-litera="r" aria-label="R – 7 haseł">R</a></li><li><a href="#litera-s" data-litera="s" aria-label="S – 9 haseł">S</a></li><li><a href="#litera-s-pl" data-litera="s-pl" aria-label="Ś – 2 hasła">Ś</a></li><li><a href="#litera-t" data-litera="t" aria-label="T – 3 hasła">T</a></li><li><a href="#litera-u" data-litera="u" aria-label="U – 9 haseł">U</a></li><li><a href="#litera-w" data-litera="w" aria-label="W – 5 haseł">W</a></li><li aria-hidden="true"><span class="sl-az-off">Y</span></li><li><a href="#litera-z" data-litera="z" aria-label="Z – 4 hasła">Z</a></li><li aria-hidden="true"><span class="sl-az-off">Ź</span></li><li aria-hidden="true"><span class="sl-az-off">Ż</span></li></ul>
         </nav>
         <!-- kategorie: grupa radio (jeden wybór) w rozwijanym panelu – pod indeksem, żeby indeks był zawsze w pierwszym widoku panelu;
              wiersze łamią się (bez przewijania w poziomie) -->
@@ -1969,11 +1979,11 @@ details.menu[open] > summary{border-color:var(--color-navy)}
           <fieldset class="sl-kategorie">
             <legend class="sr-only">Kategoria</legend>
             <div class="sl-chipy">
-                <label class="sl-chip"><input type="radio" name="kategoria" value="" data-krotko="Wszystkie" checked><span><span class="sl-chip-n">Wszystkie</span> <span class="sl-ile">96</span></span></label>
+                <label class="sl-chip"><input type="radio" name="kategoria" value="" data-krotko="Wszystkie" checked><span><span class="sl-chip-n">Wszystkie</span> <span class="sl-ile">97</span></span></label>
                 <label class="sl-chip"><input type="radio" name="kategoria" value="podstawy" data-nazwa="Podstawy umowy" data-krotko="Podstawy umowy"><span><span class="sl-chip-n">Podstawy umowy</span> <span class="sl-ile">15</span></span></label>
                 <label class="sl-chip"><input type="radio" name="kategoria" value="strony" data-nazwa="Strony umowy" data-krotko="Strony umowy"><span><span class="sl-chip-n">Strony umowy</span> <span class="sl-ile">10</span></span></label>
                 <label class="sl-chip"><input type="radio" name="kategoria" value="ochrona" data-nazwa="Ochrona i świadczenia" data-krotko="Ochrona i świadczenia"><span><span class="sl-chip-n">Ochrona i&nbsp;świadczenia</span> <span class="sl-ile">10</span></span></label>
-                <label class="sl-chip"><input type="radio" name="kategoria" value="oc" data-nazwa="OC i ochrona prawna" data-krotko="OC i ochrona prawna"><span><span class="sl-chip-n">OC i&nbsp;ochrona prawna</span> <span class="sl-ile">9</span></span></label>
+                <label class="sl-chip"><input type="radio" name="kategoria" value="oc" data-nazwa="OC i ochrona prawna" data-krotko="OC i ochrona prawna"><span><span class="sl-chip-n">OC i&nbsp;ochrona prawna</span> <span class="sl-ile">10</span></span></label>
                 <label class="sl-chip"><input type="radio" name="kategoria" value="tax-protect" data-nazwa="Tax Protect" data-krotko="Tax Protect"><span><span class="sl-chip-n">Tax Protect</span> <span class="sl-ile">2</span></span></label>
                 <label class="sl-chip"><input type="radio" name="kategoria" value="zycie-zdrowie" data-nazwa="Życie i zdrowie" data-krotko="Życie i zdrowie"><span><span class="sl-chip-n">Życie i&nbsp;zdrowie</span> <span class="sl-ile">22</span></span></label>
                 <label class="sl-chip"><input type="radio" name="kategoria" value="utrata-dochodu" data-nazwa="Utrata dochodu" data-krotko="Utrata dochodu"><span><span class="sl-chip-n">Utrata dochodu</span> <span class="sl-ile">7</span></span></label>
@@ -2381,10 +2391,10 @@ details.menu[open] > summary{border-color:var(--color-navy)}
               <h3 id="haslo-lista-zabiegow-programu-t">Lista zabiegów programu (OC dla branży beauty)</h3>
               <p class="haslo-kat">OC i&nbsp;ochrona prawna</p>
             </header>
-            <p class="haslo-def">Załączniki do programu OC z&nbsp;nazwami zabiegów: lista nr&nbsp;1 „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;fryzjerskie” (49&nbsp;pozycji) i&nbsp;lista nr&nbsp;2 „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;kosmetologiczne” (63&nbsp;pozycje) w&nbsp;brzmieniu Aneksu nr&nbsp;5 oraz lista nr&nbsp;3 „Lista zabiegów&nbsp;– podologia” (41&nbsp;pozycji), której Aneks nr&nbsp;5 nie zmienił; ten sam zabieg może być na listach nr&nbsp;1 i&nbsp;2. Zabiegi wymagające ankiety ERGO&nbsp;Hestii (8&nbsp;pozycji) to osobny dokument programu. Co najmniej jeden zabieg z&nbsp;innej listy niż rodzaj działalności oznacza taryfę pełną; zabieg z&nbsp;listy nr&nbsp;3 wymaga rodzaju „Gabinet podologiczny”.</p>
+            <p class="haslo-def">Załączniki do programu OC z&nbsp;nazwami zabiegów: lista nr&nbsp;1 „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;fryzjerskie” (49&nbsp;pozycji) i&nbsp;lista nr&nbsp;2 „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;kosmetologiczne” (63&nbsp;pozycje) w&nbsp;brzmieniu Aneksu nr&nbsp;5 oraz lista nr&nbsp;3 „Lista zabiegów&nbsp;– podologia” (41&nbsp;pozycji), której Aneks nr&nbsp;5 nie zmienił; ten sam zabieg może być na listach nr&nbsp;1 i&nbsp;2. Zabiegi wymagające ankiety ERGO&nbsp;Hestii (8&nbsp;pozycji) to osobny dokument programu. Jeśli choć jednego zabiegu nie ma na liście Twojego rodzaju działalności, obowiązuje taryfa pełna; zabieg, który jest na obu listach nr&nbsp;1 i&nbsp;2, nie podnosi składki.</p>
             <p class="haslo-przyklad"><span class="haslo-etyk">Na przykład</span> „Manicure” jest na liście nr&nbsp;1 (poz.&nbsp;17) i&nbsp;na liście nr&nbsp;2 (poz.&nbsp;19), a&nbsp;„Microblading”&nbsp;– tylko na liście nr&nbsp;2 (poz.&nbsp;30).</p>
             <dl class="haslo-meta">
-              <div><dt>Zobacz też</dt><dd><ul class="haslo-linki"><li><a href="#haslo-rodzaj-dzialalnosci">Rodzaj działalności (OC dla branży beauty)</a></li><li><a href="#haslo-ankieta-indywidualnej-oceny-ryzyka">Ankieta indywidualnej oceny ryzyka</a></li><li><a href="#haslo-stala-taryfa">Stała taryfa</a></li></ul></dd></div>
+              <div><dt>Zobacz też</dt><dd><ul class="haslo-linki"><li><a href="#haslo-rodzaj-dzialalnosci">Rodzaj działalności (OC dla branży beauty)</a></li><li><a href="#haslo-taryfa-pelna">Taryfa pełna (OC dla branży beauty)</a></li><li><a href="#haslo-ankieta-indywidualnej-oceny-ryzyka">Ankieta indywidualnej oceny ryzyka</a></li><li><a href="#haslo-stala-taryfa">Stała taryfa</a></li></ul></dd></div>
               <div><dt>Gdzie w&nbsp;portalu</dt><dd><ul class="haslo-linki"><li><a href="oc-beauty.html#zabiegi">OC dla branży beauty&nbsp;– listy zabiegów w&nbsp;programie</a></li><li><a href="makieta-v3.html#kalkulator-oc">Kalkulator OC&nbsp;– wyszukiwarka zabiegów</a></li></ul></dd></div>
               <div class="haslo-zrodlo"><dt>Źródło</dt><dd>strony BeautyPolisa; ustalenia programu BeautyPolisa</dd></div>
             </dl>
@@ -2812,7 +2822,7 @@ details.menu[open] > summary{border-color:var(--color-navy)}
             <p class="haslo-def">Odpowiedź na pytanie „Jaką działalność prowadzisz?” w&nbsp;kalkulatorze OC i&nbsp;w&nbsp;analizie potrzeb: gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu&nbsp;– można zaznaczyć kilka. Z&nbsp;rodzajów działalności i&nbsp;listy zabiegów wynika taryfa programu, czyli zakres na certyfikacie. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Jeśli choć jeden zabieg jest tylko na innej liście, obowiązuje taryfa pełna. W&nbsp;wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej (odpowiedź „Nie” na pytanie „Prowadzisz działalność gospodarczą?”) rodzaju działalności się nie zaznacza.</p>
             <p class="haslo-przyklad"><span class="haslo-etyk">Na przykład</span> Gabinet kosmetyczny i&nbsp;gabinet kosmetologiczny w&nbsp;jednym lokalu: taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”&nbsp;– 980&nbsp;zł rocznie przy sumie gwarancyjnej 200&nbsp;000&nbsp;zł, gdy zabiegi wykonuje do 5&nbsp;osób. Sam gabinet kosmetologiczny: taryfa „Gabinety kosmetologiczne”&nbsp;– 790&nbsp;zł. Trycholog wykonuje „Kosmetyczny zabieg trychologiczny” (listy nr&nbsp;1 i&nbsp;2) i&nbsp;„Mezoterapia igłowa” (tylko lista nr&nbsp;2): oba zabiegi są na liście nr&nbsp;2, więc wystarczy gabinet kosmetologiczny&nbsp;– taryfa „Gabinety kosmetologiczne”, 790&nbsp;zł. Gdy dochodzi „Diagnoza skóry głowy i&nbsp;USG włosa” (tylko lista nr&nbsp;1), obowiązuje taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”, 980&nbsp;zł.</p>
             <dl class="haslo-meta">
-              <div><dt>Zobacz też</dt><dd><ul class="haslo-linki"><li><a href="#haslo-stala-taryfa">Stała taryfa</a></li><li><a href="#haslo-lista-zabiegow-programu">Lista zabiegów programu (OC dla branży beauty)</a></li><li><a href="#haslo-wycena-indywidualna">Wycena indywidualna</a></li></ul></dd></div>
+              <div><dt>Zobacz też</dt><dd><ul class="haslo-linki"><li><a href="#haslo-stala-taryfa">Stała taryfa</a></li><li><a href="#haslo-taryfa-pelna">Taryfa pełna (OC dla branży beauty)</a></li><li><a href="#haslo-lista-zabiegow-programu">Lista zabiegów programu (OC dla branży beauty)</a></li><li><a href="#haslo-wycena-indywidualna">Wycena indywidualna</a></li></ul></dd></div>
               <div><dt>Gdzie w&nbsp;portalu</dt><dd><ul class="haslo-linki"><li><a href="makieta-v3.html#kalkulator-oc">Kalkulator OC&nbsp;– jaką działalność prowadzisz</a></li><li><a href="oc-beauty.html#taryfa">OC dla branży beauty&nbsp;– taryfa programu</a></li><li><a href="makieta-v3.html#dla-kogo">Strona główna&nbsp;– dla kogo</a></li></ul></dd></div>
               <div class="haslo-zrodlo"><dt>Źródło</dt><dd>strony BeautyPolisa; ustalenia programu BeautyPolisa</dd></div>
             </dl>
@@ -3018,7 +3028,20 @@ details.menu[open] > summary{border-color:var(--color-navy)}
           <p class="sl-wroc"><a class="link-quiet" href="#indeks">Wróć do indeksu A–Z</a></p>
         </section>
         <section class="sl-litera" id="litera-t" aria-labelledby="litera-t-t">
-          <h2 class="sl-litera-t" id="litera-t-t"><span class="sr-only">Hasła na literę </span>T<span class="sl-litera-ile" aria-hidden="true">2</span></h2>
+          <h2 class="sl-litera-t" id="litera-t-t"><span class="sr-only">Hasła na literę </span>T<span class="sl-litera-ile" aria-hidden="true">3</span></h2>
+          <article class="haslo" id="haslo-taryfa-pelna" data-kat="oc" data-szukaj="taryfa pelna (oc dla branzy beauty)|taryfa pelna|taryfe pelna|taryfy pelnej|taryfie pelnej" aria-labelledby="haslo-taryfa-pelna-t">
+            <header class="haslo-head">
+              <h3 id="haslo-taryfa-pelna-t">Taryfa pełna (OC dla branży beauty)</h3>
+              <p class="haslo-kat">OC i&nbsp;ochrona prawna</p>
+            </header>
+            <p class="haslo-def">Taryfa programu OC dla branży beauty o&nbsp;nazwie „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”&nbsp;– jedna z&nbsp;trzech w&nbsp;tabeli stawek. Obowiązuje przy gabinecie podologicznym, przy rodzajach działalności z&nbsp;list nr&nbsp;1 i&nbsp;2 razem oraz wtedy, gdy choć jednego zabiegu nie ma na liście dla zaznaczonego rodzaju działalności. Zabieg, który jest na obu listach nr&nbsp;1 i&nbsp;2, sam jej nie oznacza.</p>
+            <p class="haslo-przyklad"><span class="haslo-etyk">Na przykład</span> Gabinet kosmetyczny, który wykonuje też zabieg „Mezoterapia igłowa” (tylko lista nr&nbsp;2): 980&nbsp;zł rocznie przy sumie gwarancyjnej 200&nbsp;000&nbsp;zł, gdy zabiegi wykonuje do 5&nbsp;osób. Ten sam gabinet tylko z&nbsp;zabiegami z&nbsp;listy nr&nbsp;1: taryfa „Gabinety kosmetyczne i&nbsp;fryzjerskie”&nbsp;– 500&nbsp;zł.</p>
+            <dl class="haslo-meta">
+              <div><dt>Zobacz też</dt><dd><ul class="haslo-linki"><li><a href="#haslo-rodzaj-dzialalnosci">Rodzaj działalności (OC dla branży beauty)</a></li><li><a href="#haslo-lista-zabiegow-programu">Lista zabiegów programu (OC dla branży beauty)</a></li><li><a href="#haslo-stala-taryfa">Stała taryfa</a></li></ul></dd></div>
+              <div><dt>Gdzie w&nbsp;portalu</dt><dd><ul class="haslo-linki"><li><a href="oc-beauty.html#taryfa">OC dla branży beauty&nbsp;– taryfa programu</a></li><li><a href="makieta-v3.html#taryfa-tabela">Strona główna&nbsp;– tabela stawek OC</a></li></ul></dd></div>
+              <div class="haslo-zrodlo"><dt>Źródło</dt><dd>strony BeautyPolisa; ustalenia programu BeautyPolisa</dd></div>
+            </dl>
+          </article>
           <article class="haslo" id="haslo-trwala-niezdolnosc" data-kat="zycie-zdrowie" data-szukaj="trwala niezdolnosc do pracy|trwalej niezdolnosci do pracy|trwala niezdolnosc|trwalej niezdolnosci|calkowita trwala niezdolnosc do pracy|calkowitej trwalej niezdolnosci do pracy" aria-labelledby="haslo-trwala-niezdolnosc-t">
             <header class="haslo-head">
               <h3 id="haslo-trwala-niezdolnosc-t">Trwała niezdolność do pracy</h3>

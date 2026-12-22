@@ -333,7 +333,7 @@ CSS_SLOWNIK = r'''<style>
 /* lista: litera = jedna kryjąca karta, hasła oddzielone liniami włoskowymi */
 .sl-lista{display:grid;gap:clamp(20px,3vw,32px);min-width:0}
 .sl-litera{position:relative;min-width:0;padding:clamp(20px,3vw,36px);border:1px solid var(--bp-line-gold-soft);border-radius:var(--radius-card);background:var(--color-ivory);box-shadow:0 24px 48px -40px rgba(20,28,51,.45)}
-/* 96 haseł naraz (ok. 85 tys. px przy 390 px): litery poza ekranem bez renderowania; kotwice #haslo-… i #litera-… działają (raport 16, 3.1) */
+/* Wszystkie hasła naraz (ok. 85 tys. px przy 390 px): litery poza ekranem bez renderowania; kotwice #haslo-… i #litera-… działają (raport 16, 3.1) */
 .sl-litera{content-visibility:auto;contain-intrinsic-size:auto 1500px}
 .sl-litera-t{display:flex;align-items:baseline;gap:14px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--color-gold);font-size:clamp(2.6rem,2rem + 2vw,3.6rem);line-height:1}
 .sl-litera-ile{font:500 var(--text-xs)/1 var(--font-caps);letter-spacing:var(--tracking-label);color:var(--color-taupe)}

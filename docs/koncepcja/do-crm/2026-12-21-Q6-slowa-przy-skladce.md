@@ -34,7 +34,7 @@ Przykład (`narzedzia/makiety/check_zgodnosc_crm.py`, przypadek A7): gabinet kos
 
 Dlatego: D45 wdrożyć przed tą zmianą albo razem z nią. Samej zmiany słów nie wdrażać.
 
-**Zabieg z innej listy (00, D50, 22.12.2026).** Co najmniej jeden zabieg z innej listy niż lista rodzaju działalności daje taryfę pełną, a CRM zabiegów z list nr 1–3 nie zbiera (brief D45, p. 7). Gabinet kosmetyczny z „Mezoterapią igłową” zobaczyłby więc 500,00 zł jako pewną kwotę zamiast 980,00 zł. Propozycja wykonawcy: jeśli słowa zmieniają się przed częścią 2 briefu D45, przy kwocie z taryfy innej niż pełna stoi zdanie „Składka dotyczy zabiegów z listy programu dla wskazanego rodzaju działalności.” – to samo, co klient potwierdza dziś w oświadczeniu (`program.ts:378`). Po wdrożeniu części 2 zdanie jest zbędne.
+**Zabieg z innej listy (00, D50, 22.12.2026).** Co najmniej jeden zabieg, którego nie ma na liście dla zaznaczonego rodzaju działalności, daje taryfę pełną, a CRM zabiegów z list nr 1–3 nie zbiera (brief D45, p. 7). Gabinet kosmetyczny z „Mezoterapią igłową” zobaczyłby więc 500,00 zł jako pewną kwotę zamiast 980,00 zł. Propozycja wykonawcy: jeśli słowa zmieniają się przed częścią 2 briefu D45, przy kwocie z taryfy innej niż pełna stoi zdanie „Składka dotyczy zabiegów z listy programu dla wskazanego rodzaju działalności.” – to samo, co klient potwierdza dziś w oświadczeniu (`program.ts:378`) przy pierwszej polisie; przy odnowieniu takiego oświadczenia nie ma, więc tam to zdanie jest nową informacją. Po wdrożeniu części 2 zdanie jest zbędne.
 
 ## 3. Skąd jest kwota – trzy przypadki, nie jeden
 

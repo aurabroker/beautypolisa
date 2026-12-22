@@ -2,22 +2,25 @@
 // Kalkulator OC na makieta-v3.html – podpowiedź list pod chipami „Wybrane zabiegi” (decyzja zleceniodawcy D47 z 18.11.2026, wariant B:
 // zasada jednej listy; 00). Treść = OcSkladka.podpowiedzList (snippets/oc-skladka.js) z wybranych zabiegów i zaznaczonych rodzajów.
 //   * scenariusz trychologa: karta „Trycholog” (gabinet kosmetyczny) → „Kosmetyczny zabieg trychologiczny” (obie listy) → „Mezoterapia
-//     igłowa” (tylko lista nr 2 – zabieg z innej listy, D50): składka z taryfy pełnej (cena 980 zł), „zaznacz zamiast tego rodzaj z tej
-//     listy”; + gabinet kosmetologiczny: „wystarczy” lista nr 2 (cena – taryfa pełna);
+//     igłowa” (tylko lista nr 2 – zabieg z innej listy, D50): składka z taryfy pełnej (cena 980 zł), „zaznacz rodzaj z tej listy
+//     (…) i odznacz gabinet kosmetyczny”; + gabinet kosmetologiczny bez odznaczenia: „odznacz gabinet kosmetyczny – wystarczy gabinet
+//     kosmetologiczny” (cena – taryfa pełna, przyczyna przy wyniku: rodzaje z list nr 1 i 2);
 //     po odznaczeniu gabinetu kosmetycznego cena = taryfa „Gabinety kosmetologiczne” (= skladkaOc); + „Diagnoza skóry głowy i USG włosa”
 //     (tylko lista nr 1) → zabiegi z różnych list, taryfa pełna bez zmiany zaznaczeń (980 zł, D50); ankieta (pozycja h) – wycena indywidualna, bez taryfy w podpowiedzi;
-//     + gabinet podologiczny – rodzaje z list nr 1, 2 i 3, „wystarczy” lista nr 2; usuwanie chipów (podpowiedź się odświeża, bez
+//     + gabinet podologiczny – rodzaje z list nr 1, 2 i 3, do odznaczenia oba spoza listy nr 2; usuwanie chipów (podpowiedź się odświeża, bez
 //     zabiegów – pusta);
 //   * lista nr 3 (Q1, 18.11.2026): „Pedicure podologiczny (medyczny) całościowy” przy rodzajach z list nr 1 i 2 – taryfa pełna, gabinet
 //     podologiczny jej nie zmieni; + gabinet podologiczny – „wystarczy” lista nr 3 (taryfa pełna); same gabinet podologiczny – zgodny; + zabieg
 //     z list nr 1 i 2 – różne listy, taryfa pełna, bez wezwania do dopisania rodzaju (D50);
 //   * gabinet podologiczny jak rodzaj każdej innej listy (decyzja zleceniodawcy nr 4 z 18.11.2026 – o składce decyduje lista zabiegów):
-//     gabinet podologiczny + „Pedicure kosmetyczny” (tylko lista nr 1) – zaznacz zamiast tego rodzaj z listy nr 1; + gabinet kosmetyczny – „wystarczy”
-//     lista nr 1 (cena – taryfa pełna z zaznaczeń); bez „niezależnie od list zabiegów”;
+//     gabinet podologiczny + „Pedicure kosmetyczny” (tylko lista nr 1) – zaznacz rodzaj z listy nr 1 i odznacz podologiczny; + gabinet kosmetyczny –
+//     „odznacz gabinet podologiczny” (cena – taryfa pełna z zaznaczeń);
+//   * więcej niż 8 osób i „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h (poprawki po weryfikacji D50): podpowiedź bez taryfy
+//     i bez obietnicy składki, z tym, kto ją ustala; bez przyczyny taryfy przy wyniku; bez „niezależnie od list zabiegów”;
 //   * pozycja a–h wybrana w wyszukiwarce przy wybranych zabiegach: zdanie o ankiecie ogłasza tylko podpowiedź – żadne zdanie wpisu
 //     #calc-status z tej samej akcji nie występuje we wpisie podpowiedzi;
-//   * cena na stronie = OcSkladka.skladkaOc z tych samych zaznaczeń i wybranych zabiegów (D50); przyczyna przy kwocie (#taryfa-powod)
-//     dokładnie wtedy, gdy taryfę podnosi zabieg z innej listy;
+//   * cena na stronie = OcSkladka.skladkaOc z tych samych zaznaczeń i wybranych zabiegów (D50); przyczyna przy kwocie (#taryfa-powod),
+//     gdy taryfę podnosi zabieg z innej listy albo rodzaje z kilku list przy zabiegach z jednej; nigdy przy wycenie indywidualnej;
 //   * podpowiedź nigdy nie zmienia zaznaczeń (rodzaje, liczba osób, suma, ankieta) i jest równa wynikowi funkcji w Node;
 //   * region aria-live="polite" + aria-atomic="true", pod chipami; pusty – ukryty wizualnie (bez wysokości i bez odstępu siatki);
 //     jedno ogłoszenie na zmianę (najwyżej jeden wpis na akcję, żaden, gdy treść się nie zmienia); #calc-status go nie powtarza;
@@ -78,8 +81,8 @@ const wybierz = async (p, fraza, id) => {
   await p.click('#zab-opt-' + id);
 };
 // oczekiwana podpowiedź z funkcji w Node (te same wejścia co strona)
-const oczek = (s) => O.podpowiedzList({ zabiegi: s.chipy.map((id) => Z.zabiegi.find((z) => z.id === id)), rodzaje: s.rodzaje,
-  zabiegiAnkieta: s.ankTak ? s.ankieta : [] }, T);
+const oczek = (s) => O.podpowiedzList({ zabiegi: s.chipy.map((id) => Z.zabiegi.find((z) => z.id === id)), rodzaje: s.rodzaje, osoby: s.osoby[0] || null,
+  zabiegiAnkieta: s.ankTak ? s.ankieta : [], ankietaBezPozycji: s.ankTak && !s.ankieta.length }, T);
 const wynikOcz = (s) => O.skladkaOc({ rodzaje: s.rodzaje, osoby: s.osoby[0] || null, suma: s.suma[0] || null, ochronaPrawna: false,
   zabiegiAnkieta: s.ankTak ? s.ankieta : [], zabiegi: s.chipy.map((id) => Z.zabiegi.find((z) => z.id === id)) }, T);
 const cenaOcz = (s) => {
@@ -100,9 +103,15 @@ async function krok(p, opis, akcja, oczekiwane) {
   ok(w.pod.length === (zmiana ? 1 : 0), `${opis}: wpisy w podpowiedzi ${w.pod.length}, oczekiwane ${zmiana ? 1 : 0} (jedno ogłoszenie na zmianę)`);
   ok(!s.tekst || w.st.every((t) => !sp(t).includes(sp(s.tekst).slice(0, 40))), `${opis}: #calc-status powtarza podpowiedź: ${JSON.stringify(w.st)}`);
   ok(s.cena === cenaOcz(s), `${opis}: cena ${s.cena} ≠ skladkaOc ${cenaOcz(s)}`);
-  // D50: przyczyna przy wyniku tylko wtedy, gdy taryfę podnosi zabieg z innej listy; nazwy tych zabiegów w kolejności wyboru
-  const r = wynikOcz(s), inne = s.ankTak ? [] : r.zabiegiZInnejListy || [];
-  ok(inne.length ? /^Taryfa pełna, bo /.test(sp(s.powod)) && sp(s.powod).includes(inne[0].nazwa) : s.powod === '', `${opis}: przyczyna przy wyniku ${JSON.stringify(sp(s.powod))}, zabiegi z innej listy: ${inne.map((z) => z.nazwa)}`);
+  // D50: przyczyna przy wyniku, gdy taryfę podnosi zabieg z innej listy (nazwy w kolejności wyboru) albo rodzaje z kilku list, a zabiegi są na
+  // jednej (podpowiedź „odznacz …”); przy ankiecie (także bez pozycji) i więcej niż 8 osobach – bez przyczyny
+  const r = wynikOcz(s), ind = s.ankTak || s.osoby[0] === '9+', inne = ind ? [] : r.zabiegiZInnejListy || [];
+  const zRodzajow = !ind && !inne.length && f.wariant === 'obie_listy' && f.kategoriaZasady !== 'pelny';
+  ok(inne.length ? /^Taryfa pełna, bo /.test(sp(s.powod)) && sp(s.powod).includes(inne[0].nazwa) : zRodzajow ? /^Taryfa pełna, bo zaznaczone rodzaje działalności są z list nr \d(?:, \d)? i \d\.$/.test(sp(s.powod)) : s.powod === '',
+    `${opis}: przyczyna przy wyniku ${JSON.stringify(sp(s.powod))}, zabiegi z innej listy: ${inne.map((z) => z.nazwa)}`);
+  // kto może zapłacić mniej po zmianie rodzajów, czyta wprost, co odznaczyć; przy wycenie indywidualnej – żadnej taryfy ani obietnicy składki
+  ok(ind || !['inna_lista', 'obie_listy'].includes(f.wariant) || f.kategoriaZasady === 'pelny' || /odznacz /.test(s.tekst), `${opis}: podpowiedź z tańszą taryfą bez „odznacz”: ${sp(s.tekst)}`);
+  ok(!ind || !s.tekst || !/taryf|składka (?:jest|będzie)|odznacz/.test(s.tekst) && /indywidualnie/.test(s.tekst), `${opis}: wycena indywidualna, a podpowiedź mówi o taryfie: ${sp(s.tekst)}`);
   ok(!s.powod || (sp(s.tekst).match(/„[^”]*”/g) || []).every((x) => !sp(s.powod).includes(x)), `${opis}: przyczyna powtarza nazwę taryfy z podpowiedzi`);
   if (oczekiwane) {
     if (oczekiwane.rodzaje) ok(JSON.stringify(s.rodzaje) === JSON.stringify(oczekiwane.rodzaje), `${opis}: rodzaje ${s.rodzaje} ≠ ${oczekiwane.rodzaje} (podpowiedź nie zmienia zaznaczeń)`);
@@ -150,9 +159,9 @@ async function krok(p, opis, akcja, oczekiwane) {
     await krok(p, 'trycholog + „Kosmetyczny zabieg trychologiczny”', () => wybierz(p, 'kosmetyczny zabieg tryc', ZT.id),
       { rodzaje: ['kosmetyczny'], stan: 'dowolna', wariant: 'zgodny', zawiera: ['na listach nr 1 i 2', '„Gabinety kosmetyczne i fryzjerskie”'], bez: ['obu list'] });
     await krok(p, '+ „Mezoterapia igłowa” (tylko lista nr 2)', () => wybierz(p, 'mezoterapia igl', MI.id),
-      { rodzaje: ['kosmetyczny'], stan: 'jedna', wariant: 'inna_lista', zawiera: ['na liście nr 2', 'z listy nr 1, więc składka jest z taryfy pełnej', 'zaznacz zamiast tego rodzaj z tej listy (gabinet kosmetologiczny lub salon tatuażu)', '„Gabinety kosmetologiczne”'], bez: ['wystarczy'] });
+      { rodzaje: ['kosmetyczny'], stan: 'jedna', wariant: 'inna_lista', zawiera: ['na liście nr 2', 'z listy nr 1, więc składka jest z taryfy pełnej', 'zaznacz rodzaj z tej listy (gabinet kosmetologiczny lub salon tatuażu) i odznacz gabinet kosmetyczny', '„Gabinety kosmetologiczne”'], bez: ['wystarczy'] });
     await krok(p, '+ gabinet kosmetologiczny', () => klik(p, 'r-kosmetologiczny'),
-      { rodzaje: ['kosmetyczny', 'kosmetologiczny'], wariant: 'obie_listy', zawiera: ['wystarczy rodzaj działalności z tej listy', 'na liście nr 2', '„Gabinety kosmetologiczne”', 'taryfa pełna'] });
+      { rodzaje: ['kosmetyczny', 'kosmetologiczny'], wariant: 'obie_listy', zawiera: ['odznacz gabinet kosmetyczny – wystarczy gabinet kosmetologiczny', 'na liście nr 2', '„Gabinety kosmetologiczne”', 'z taryfy pełnej'] });
     await krok(p, 'liczba osób (treść bez zmian – bez ogłoszenia)', () => klik(p, 'o-1-5'), { wariant: 'obie_listy' });
     await krok(p, 'suma 200 tys. zł', () => klik(p, 's-200000'), { cena: `980,00${NB}zł` });
     // D50: sam gabinet kosmetyczny przy zabiegu z listy nr 2 – ta sama cena z powodu zabiegu (nie z rodzajów), kwota bez zmian
@@ -165,27 +174,32 @@ async function krok(p, opis, akcja, oczekiwane) {
       { rodzaje: ['kosmetologiczny'], stan: 'kilka', wariant: 'brak_listy', zawiera: ['tylko na liście nr 1', 'tylko na liście nr 2', 'więc składka jest z taryfy pełnej'], bez: ['wystarczy', 'Brakuje', 'aznacz '], cena: `980,00${NB}zł` });
     await krok(p, '+ gabinet kosmetyczny → rodzaje z obu list', () => klik(p, 'r-kosmetyczny'),
       { rodzaje: ['kosmetyczny', 'kosmetologiczny'], stan: 'kilka', wariant: 'zgodny', zawiera: ['składka jest z taryfy pełnej'], cena: `980,00${NB}zł` });
-    // ankieta: pierwszeństwo wyceny indywidualnej – podpowiedź bez taryfy
-    await krok(p, '„Wykonuję zabiegi wymagające ankiety…”', () => klik(p, 'ankieta'), { wariant: 'zgodny' });
+    // więcej niż 8 osób: pierwszeństwo wyceny indywidualnej – podpowiedź bez taryfy, w każdym wariancie; powrót do 1–5 osób ją przywraca
+    await krok(p, 'więcej niż 8 osób – kilka list', () => klik(p, 'o-9-plus'), { wariant: 'zgodny', zawiera: ['Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala indywidualnie ubezpieczyciel.'], cena: 'Składka do indywidualnej wyceny' });
+    await krok(p, 'znowu 1–5 osób', () => klik(p, 'o-1-5'), { wariant: 'zgodny', zawiera: ['taryfy pełnej'], cena: `980,00${NB}zł` });
+    // ankieta: pierwszeństwo wyceny indywidualnej – podpowiedź bez taryfy, już przy samym „Wykonuję…” (Q6: pole wyniku bez kwoty)
+    await krok(p, '„Wykonuję zabiegi wymagające ankiety…”', () => klik(p, 'ankieta'), { wariant: 'zgodny', zawiera: ['Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.'], bez: ['taryf'], cena: 'Zaznacz zabiegi wymagające ankiety.' });
     s = await krok(p, 'pozycja h) ankiety', () => klik(p, 'g4-02'), { zawiera: ['indywidualnie'], cena: 'Składka do indywidualnej wyceny' });
     ok(NAZWY_TARYF.every((n) => !sp(s.tekst).includes(n)), 'ankieta: podpowiedź bez nazwy taryfy: ' + sp(s.tekst));
-    await krok(p, 'odznaczenie pozycji h)', () => klik(p, 'g4-02'), { zawiera: ['taryfy pełnej'] });
-    await krok(p, 'odznaczenie „Wykonuję…”', () => klik(p, 'ankieta'), { wariant: 'zgodny' });
+    await krok(p, 'odznaczenie pozycji h)', () => klik(p, 'g4-02'), { zawiera: ['indywidualnie'], bez: ['taryf'] });
+    await krok(p, 'odznaczenie „Wykonuję…”', () => klik(p, 'ankieta'), { wariant: 'zgodny', zawiera: ['taryfy pełnej'] });
     // usuwanie chipów: przycisk „×” (mysz) – podpowiedź się odświeża, fokus jak dotąd
     await krok(p, 'usunięcie chipa „Diagnoza skóry głowy…”', () => p.click(`.zab-chip[data-id="${DG.id}"] .zab-chip-x`),
-      { stan: 'jedna', wariant: 'obie_listy', zawiera: ['wystarczy'] });
-    // gabinet podologiczny (lista nr 3) jak rodzaj każdej innej listy: zabiegi z listy nr 2 – „wystarczy” rodzaj z listy nr 2
+      { stan: 'jedna', wariant: 'obie_listy', zawiera: ['wystarczy', 'odznacz gabinet kosmetyczny'] });
+    await krok(p, 'więcej niż 8 osób – rodzaje z list nr 1 i 2', () => klik(p, 'o-9-plus'), { wariant: 'obie_listy', zawiera: ['rodzaj działalności z tej listy: gabinet kosmetologiczny lub salon tatuażu', 'więcej niż 8 osób'], bez: ['odznacz'] });
+    await krok(p, 'znowu 1–5 osób (2)', () => klik(p, 'o-1-5'), { wariant: 'obie_listy' });
+    // gabinet podologiczny (lista nr 3) jak rodzaj każdej innej listy: zabiegi z listy nr 2 – wystarczy rodzaj z listy nr 2
     await krok(p, '+ gabinet podologiczny', () => klik(p, 'r-podologiczny'),
-      { wariant: 'obie_listy', zawiera: ['na liście nr 2', 'wystarczy rodzaj działalności z tej listy', '„Gabinety kosmetologiczne”', 'z list nr 1, 2 i 3', 'taryfa pełna'], bez: ['niezależnie'] });
+      { wariant: 'obie_listy', zawiera: ['na liście nr 2', 'odznacz gabinet kosmetyczny i gabinet podologiczny – wystarczy gabinet kosmetologiczny', '„Gabinety kosmetologiczne”', 'z list nr 1, 2 i 3', 'z taryfy pełnej'], bez: ['niezależnie'] });
     await krok(p, 'odznaczenie gabinetu podologicznego', () => klik(p, 'r-podologiczny'), { wariant: 'obie_listy' });
     await krok(p, 'usunięcie chipa „Mezoterapia igłowa”', () => p.click(`.zab-chip[data-id="${MI.id}"] .zab-chip-x`), { stan: 'dowolna', wariant: 'obie_listy' });
     s = await krok(p, 'usunięcie ostatniego chipa', () => p.click(`.zab-chip[data-id="${ZT.id}"] .zab-chip-x`), { wariant: null, rodzaje: ['kosmetyczny', 'kosmetologiczny'] });
     ok(s.tekst === '' && s.chipy.length === 0, 'bez zabiegów: podpowiedź pusta');
     // lista nr 3 (Q1): zabieg podologiczny – rodzaj z listy nr 3 to gabinet podologiczny (taryfa pełna); podpowiedź nie zaznacza go sama
     await krok(p, '„Pedicure podologiczny…” (lista nr 3) przy rodzajach z list nr 1 i 2', () => wybierz(p, 'pedicure podolog', PP.id),
-      { rodzaje: ['kosmetyczny', 'kosmetologiczny'], stan: 'jedna', wariant: 'inna_lista', zawiera: ['na liście nr 3', 'z list nr 1 i 2', 'zaznacz zamiast tego rodzaj z tej listy (gabinet podologiczny) – taryfa będzie ta sama'], bez: ['obu list'] });
+      { rodzaje: ['kosmetyczny', 'kosmetologiczny'], stan: 'jedna', wariant: 'inna_lista', zawiera: ['na liście nr 3', 'z list nr 1 i 2', 'zaznacz rodzaj z tej listy (gabinet podologiczny) i odznacz gabinet kosmetyczny i gabinet kosmetologiczny – taryfa będzie ta sama'], bez: ['obu list'] });
     await krok(p, '+ gabinet podologiczny', () => klik(p, 'r-podologiczny'),
-      { rodzaje: ['kosmetyczny', 'kosmetologiczny', 'podologiczny'], wariant: 'obie_listy', zawiera: ['wystarczy rodzaj działalności z tej listy', 'taryfy pełnej', 'z list nr 1, 2 i 3 – taryfa jest ta sama'] });
+      { rodzaje: ['kosmetyczny', 'kosmetologiczny', 'podologiczny'], wariant: 'obie_listy', zawiera: ['wystarczy gabinet podologiczny – taryfa będzie ta sama', 'taryfy pełnej', 'z list nr 1, 2 i 3'], bez: ['odznacz'] });
     await krok(p, 'odznaczenie gabinetu kosmetycznego', () => klik(p, 'r-kosmetyczny'), { rodzaje: ['kosmetologiczny', 'podologiczny'], wariant: 'obie_listy' });
     await krok(p, 'odznaczenie gabinetu kosmetologicznego → sam gabinet podologiczny', () => klik(p, 'r-kosmetologiczny'),
       { rodzaje: ['podologiczny'], wariant: 'zgodny', zawiera: ['na liście nr 3', 'z tej listy', 'taryfy pełnej'], bez: ['niezależnie', 'wystarczy'], cena: `980,00${NB}zł` });
@@ -199,9 +213,9 @@ async function krok(p, opis, akcja, oczekiwane) {
     // gabinet podologiczny i zabieg tylko z listy nr 1 (decyzja nr 4: o składce decyduje lista zabiegów) – podpowiedź wskazuje listę nr 1
     await krok(p, 'gabinet podologiczny', () => klik(p, 'r-podologiczny'), { rodzaje: ['podologiczny'], wariant: null });
     await krok(p, '+ „Pedicure kosmetyczny” (tylko lista nr 1) przy gabinecie podologicznym', () => wybierz(p, 'pedicure kosmet', PK.id),
-      { rodzaje: ['podologiczny'], stan: 'jedna', wariant: 'inna_lista', zawiera: ['na liście nr 1', 'z listy nr 3', 'zaznacz zamiast tego rodzaj z tej listy (gabinet kosmetyczny, salon fryzjerski lub salon masażu)', '„Gabinety kosmetyczne i fryzjerskie”'], bez: ['niezależnie'], cena: `980,00${NB}zł` });
-    await krok(p, '+ gabinet kosmetyczny → „wystarczy” lista nr 1', () => klik(p, 'r-kosmetyczny'),
-      { rodzaje: ['kosmetyczny', 'podologiczny'], wariant: 'obie_listy', zawiera: ['wystarczy rodzaj działalności z tej listy', '„Gabinety kosmetyczne i fryzjerskie”', 'z list nr 1 i 3', 'taryfa pełna'], bez: ['niezależnie'], cena: `980,00${NB}zł` });
+      { rodzaje: ['podologiczny'], stan: 'jedna', wariant: 'inna_lista', zawiera: ['na liście nr 1', 'z listy nr 3', 'zaznacz rodzaj z tej listy (gabinet kosmetyczny, salon fryzjerski lub salon masażu) i odznacz gabinet podologiczny', '„Gabinety kosmetyczne i fryzjerskie”'], bez: ['niezależnie'], cena: `980,00${NB}zł` });
+    await krok(p, '+ gabinet kosmetyczny → „odznacz gabinet podologiczny”', () => klik(p, 'r-kosmetyczny'),
+      { rodzaje: ['kosmetyczny', 'podologiczny'], wariant: 'obie_listy', zawiera: ['odznacz gabinet podologiczny – wystarczy gabinet kosmetyczny', '„Gabinety kosmetyczne i fryzjerskie”', 'z list nr 1 i 3', 'z taryfy pełnej'], bez: ['niezależnie'], cena: `980,00${NB}zł` });
     await krok(p, 'odznaczenie gabinetu podologicznego → taryfa listy nr 1', () => klik(p, 'r-podologiczny'),
       { rodzaje: ['kosmetyczny'], wariant: 'zgodny', zawiera: ['„Gabinety kosmetyczne i fryzjerskie”'], cena: `500,00${NB}zł` });
     // pozycja a–h z wyszukiwarki przy wybranych zabiegach: zdanie o ankiecie tylko w podpowiedzi, #calc-status – „Zaznaczono: …”

@@ -1,6 +1,6 @@
 {
   "$comment": "Słownik pojęć dla użytkowników BeautyPolisa (właścicielki i właściciele salonów, kosmetolożki, fryzjerzy, podolodzy, rodzice – bez wiedzy ubezpieczeniowej). Zlecenie 13.11.2026: „trzeba dodać słownik z definicjami dla userów”. Hasła zebrane z makiet design/v3 (makieta-v3, oc-beauty, tax-protect, utrata-dochodu, nnw-dzieci, grupowe-ergo, opieka-medyczna, strefa/*), 25 haseł słowniczka ERGO Życie w Biznesie (typ ergo-slowniczek), stron utratadochodu.pl i ergo.beautypolisa.eu, ulotki NNW Colonnade, dokumentów koncepcji 00–12 i snippetów (klauzula-ochrona-prawna.json, legal-distributor.json, zabiegi-oc-beauty.json) oraz przepisów (KC, ustawa o dystrybucji ubezpieczeń, ustawa o działalności ubezpieczeniowej i reasekuracyjnej, RODO, ustawa o rozpatrywaniu reklamacji, Kodeks pracy). Definicje są ogólne i nie zastępują OWU – przy każdym produkcie wiążą OWU i polisa; na stronie słownika pod definicjami umieszczamy zdanie: „Definicje wyjaśniają pojęcia prostym językiem. O zakresie ochrony decydują ogólne warunki ubezpieczenia (OWU) konkretnego produktu.” Bez rekomendacji produktów; kwoty wyłącznie ze źródeł (taryfy, cenniki, słowniczek ERGO). Pola: id (slug, stały – używany w adresach /slownik#<id> i w zobacz_tez), termin, alias (odmiany i synonimy do wyszukiwarki i oznaczania pojęć w treści), kategoria (id z listy kategorie), definicja (1–3 zdania), przyklad (opcjonalnie, „Przykład z salonu”), gdzie (makiety design/v3 z kotwicami – w aplikacji mapować na trasy, np. oc-beauty.html → /ubezpieczenia/oc-beauty), zobacz_tez (id innych haseł), zrodlo (typ: ergo-slowniczek | przepis | strona | koncepcja), dawne_id (opcjonalnie – dawne id hasła zastąpionego tym hasłem; strona słownika zostawia pod nim pustą kotwicę haslo-<dawne_id>, żeby stare odnośniki działały), do_potwierdzenia (opcjonalnie – nie publikować na stronie; usunąć pole po potwierdzeniu). Oznaczanie pojęć w treści: dopasowanie bez rozróżniania wielkości liter i z normalizacją apostrofów (’ = '), najdłuższe dopasowanie wygrywa, tylko całe wyrazy, tylko pierwsze wystąpienie na stronie, bez oznaczania w nagłówkach, linkach, przyciskach, nazwach zabiegów z zabiegi-oc-beauty.json i dosłownej treści klauzuli ochrony prawnej (00, D30). Krótkie aliasy (OC, NW, SU, IOD, L4, APK, KNF, TOTP, 2FA, OIT, OIOM, NNW, RPU, OWU, agent, wariant, taryfa, abonament) oznaczać tylko w akapitach tekstu. Wyrażenia wykluczone – blokują dopasowanie w tym miejscu (porównanie jak przy aliasach): „doradca podatkowy”, „doradcy podatkowego”, „doradcę podatkowego”, „doradcą podatkowym”, „doradców podatkowych”, „adwokata lub doradcy”, „czasowa niezdolność do pracy”, „czasowej niezdolności do pracy”, „kod z e-maila”, „kodu z e-maila”. Hasło „Doradca Aura Expert” ma tylko aliasy z nazwą „Aura Expert” – goła forma „doradca” nie jest oznaczana (w Tax Protect oznacza doradcę podatkowego lub prawnego z zakresu polisy). Hasło „Limit (podlimit)” ma tylko aliasy złożone („limit świadczenia”, „limit odpowiedzialności” itd.) – w Strefie „limit” oznacza ograniczenie techniczne (np. dzienny limit przeglądania ogłoszeń). Hasła drugi-skladnik, role-w-strefie i osobisty-link oznaczać tylko na stronach strefa/*; na stronach produktów pojawiają się wyłącznie w samym słowniku. Hasła sortowane alfabetycznie według terminu: polska kolejność liter, wyraz po wyrazie, dopisek w nawiasie pomijany przy sortowaniu. Test CI: unikalne id, unikalne aliasy (także względem terminów innych haseł), zobacz_tez i kategoria wskazują istniejące id.",
-  "wersja": "2026-11-15",
+  "wersja": "2026-12-22",
   "kategorie": [
     {
       "id": "podstawy",
@@ -1176,7 +1176,7 @@
         "listach zabiegów"
       ],
       "kategoria": "oc",
-      "definicja": "Załączniki do programu OC z nazwami zabiegów: lista nr 1 „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji) i lista nr 2 „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje) w brzmieniu Aneksu nr 5 oraz lista nr 3 „Lista zabiegów – podologia” (41 pozycji), której Aneks nr 5 nie zmienił; ten sam zabieg może być na listach nr 1 i 2. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) to osobny dokument programu. Co najmniej jeden zabieg z innej listy niż rodzaj działalności oznacza taryfę pełną; zabieg z listy nr 3 wymaga rodzaju „Gabinet podologiczny”.",
+      "definicja": "Załączniki do programu OC z nazwami zabiegów: lista nr 1 „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji) i lista nr 2 „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje) w brzmieniu Aneksu nr 5 oraz lista nr 3 „Lista zabiegów – podologia” (41 pozycji), której Aneks nr 5 nie zmienił; ten sam zabieg może być na listach nr 1 i 2. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) to osobny dokument programu. Jeśli choć jednego zabiegu nie ma na liście Twojego rodzaju działalności, obowiązuje taryfa pełna; zabieg, który jest na obu listach nr 1 i 2, nie podnosi składki.",
       "przyklad": "„Manicure” jest na liście nr 1 (poz. 17) i na liście nr 2 (poz. 19), a „Microblading” – tylko na liście nr 2 (poz. 30).",
       "gdzie": [
         {
@@ -1190,6 +1190,7 @@
       ],
       "zobacz_tez": [
         "rodzaj-dzialalnosci",
+        "taryfa-pelna",
         "ankieta-indywidualnej-oceny-ryzyka",
         "stala-taryfa"
       ],
@@ -2427,6 +2428,7 @@
       ],
       "zobacz_tez": [
         "stala-taryfa",
+        "taryfa-pelna",
         "lista-zabiegow-programu",
         "wycena-indywidualna"
       ],
@@ -3031,6 +3033,45 @@
         {
           "typ": "strona",
           "opis": "nnw-dzieci.html#warianty"
+        }
+      ]
+    },
+    {
+      "id": "taryfa-pelna",
+      "termin": "Taryfa pełna (OC dla branży beauty)",
+      "alias": [
+        "taryfa pełna",
+        "taryfę pełną",
+        "taryfy pełnej",
+        "taryfie pełnej",
+        "taryfą pełną"
+      ],
+      "kategoria": "oc",
+      "definicja": "Taryfa programu OC dla branży beauty o nazwie „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne” – jedna z trzech w tabeli stawek. Obowiązuje przy gabinecie podologicznym, przy rodzajach działalności z list nr 1 i 2 razem oraz wtedy, gdy choć jednego zabiegu nie ma na liście dla zaznaczonego rodzaju działalności. Zabieg, który jest na obu listach nr 1 i 2, sam jej nie oznacza.",
+      "przyklad": "Gabinet kosmetyczny, który wykonuje też zabieg „Mezoterapia igłowa” (tylko lista nr 2): 980 zł rocznie przy sumie gwarancyjnej 200 000 zł, gdy zabiegi wykonuje do 5 osób. Ten sam gabinet tylko z zabiegami z listy nr 1: taryfa „Gabinety kosmetyczne i fryzjerskie” – 500 zł.",
+      "gdzie": [
+        {
+          "strona": "oc-beauty.html#taryfa",
+          "etykieta": "OC dla branży beauty – taryfa programu"
+        },
+        {
+          "strona": "makieta-v3.html#taryfa-tabela",
+          "etykieta": "Strona główna – tabela stawek OC"
+        }
+      ],
+      "zobacz_tez": [
+        "rodzaj-dzialalnosci",
+        "lista-zabiegow-programu",
+        "stala-taryfa"
+      ],
+      "zrodlo": [
+        {
+          "typ": "strona",
+          "opis": "oc-beauty.html#taryfa"
+        },
+        {
+          "typ": "koncepcja",
+          "opis": "snippets/taryfa-oc-beauty.json, regula_kategorii – decyzje zleceniodawcy z 16.11.2026 (00, D45) i 22.12.2026 (00, D50)"
         }
       ]
     },

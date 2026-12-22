@@ -40,8 +40,8 @@ export const LegalVersions = z.object({
 // Stałe: snippets/taryfa-oc-beauty.json. Taryfę (kategorię) wyznaczają rodzaje działalności i wybrane zabiegi z list nr 1–3
 // (00, D50, 22.12.2026): co najmniej jeden zabieg z innej listy niż lista zaznaczonego rodzaju → taryfa pełna ("pelny", kolumna 3).
 // Serwer liczy ją i kwotę sam z businessTypes + procedureIds, funkcją quoteOc = snippets/oc-skladka.js (skladkaOc; procedureIds
-// zamienia przed wyceną na rekordy z zabiegi-oc-beauty.json z polem listy – samego identyfikatora funkcja nie przyjmie), więc taryfa
-// i kwota w leadzie i w CRM są takie jak na ekranie; kategorii ani kwoty z przeglądarki serwer nie bierze.
+// zamienia przed wyceną na całe rekordy z zabiegi-oc-beauty.json, listy w pozycje[].lista – na sam identyfikator albo rekord bez list
+// funkcja zwraca TypeError), więc taryfa i kwota w leadzie i w CRM są takie jak na ekranie; kategorii ani kwoty z przeglądarki serwer nie bierze.
 export const RodzajGabinetu = z.enum(["kosmetyczny", "fryzjerski", "kosmetologiczny", "podologiczny", "masaz", "tatuaz"]);
 export const LiczbaOsob = z.enum(["1-5", "6-8", "9+"]);   // osoby wykonujące zabiegi (łącznie z klientem) – pytanie APK CRM
 export const KategoriaOc = z.enum(["kosmetyczny_fryzjerski", "kosmetologiczny", "pelny"]); // taryfa = zakres na certyfikacie
@@ -174,7 +174,8 @@ export type LeadInput = z.infer<typeof LeadInput>;
 // annualPremium – kwota do grosza (OC: round2(stawka × (6–8 osób ? 1,25 : 1) + ochrona prawna), jak skladkaProgramu w CRM;
 // wariant bez działalności: round2(350 + ochrona prawna) – 350,00 / 442,00 zł, kategoria bez wartości, suma 50 000 zł).
 // otherListProcedureIds – OC gabinetu (00, D50): zabiegi z innej listy niż zaznaczone rodzaje działalności, przez które taryfa jest pełna
-// (zabiegiZInnejListy z skladkaOc, w kolejności z procedureIds); brak – taryfa wynika z samych rodzajów (także pełna).
+// (zabiegiZInnejListy z skladkaOc, w kolejności z procedureIds); brak – taryfa wynika z samych rodzajów (także pełna). Niepuste tylko
+// z category "pelny" i poza wariantem bez działalności – jak CHECK client_policies_oc_inna_lista w bazie (superRefine niżej).
 export const QuoteResult = z.discriminatedUnion("individual", [
   z.object({ individual: z.literal(false), annualPremium: z.number(),
     category: KategoriaOc.optional(), legalProtection: z.number().optional(),   // tylko OC
@@ -189,7 +190,11 @@ export const QuoteResult = z.discriminatedUnion("individual", [
     "outside_variant",                           // OC, wariant bez działalności: zabieg z listy nr 3 – poza wariantem (bez kwoty)
     "revenue_over_3m", "disputes_2_4",           // Tax Protect
   ])) }),
-]);
+]).superRefine((v, ctx) => {
+  if (v.otherListProcedureIds && (v.category !== "pelny" || v.variant === "bez_dzialalnosci")) {
+    ctx.addIssue({ code: "custom", path: ["otherListProcedureIds"], message: "Zabieg z innej listy tylko w taryfie pełnej OC gabinetu" });
+  }
+});
 
 // Lead OC do CRM (14 §4.4, dane): wariant "bez_dzialalnosci" CRM jeszcze nie zna (APK i wniosek mają tylko RODZAJE_GABINETU i SUMY
 // 100–300 tys. zł; CRM bez komunikatu pomija wartości spoza swoich list). Żeby lead nie zginął i nie trafił do APK gabinetu, serwer
@@ -199,8 +204,10 @@ export const QuoteResult = z.discriminatedUnion("individual", [
 // i kategoria. Przed wdrożeniem wariantu w CRM (brief docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md) taki lead
 // to zgłoszenie OC z zadaniem dla doradcy (crm_wnioski_portalu.dane – widoczne na karcie zgłoszenia), bez automatycznego APK.
 // OC gabinetu z zabiegiem z innej listy (00, D50): kategoria = "pelny" i skladka_taryfowa = kwota z ekranu, zabiegi[] jak dotąd, a w
-// notatka_dla_doradcy stałe zdanie „Taryfa pełna, bo zabieg jest z innej listy niż rodzaj działalności: {nazwy z numerami list}. CRM
-// liczy taryfę tylko z rodzajów działalności – we wniosku ustaw taryfę pełną.” (bez danych osobowych; druga część do czasu zmiany w CRM).
+// notatka_dla_doradcy stały tekst „Taryfa pełna, bo co najmniej jednego zabiegu nie ma na liście dla zaznaczonego rodzaju działalności:
+// {nazwy z numerami list}. CRM liczy taryfę tylko z rodzajów działalności i pod linkiem pokaże niższą kwotę – zanim wyślesz link,
+// potwierdź klientowi składkę z taryfy pełnej (kwota ze zgłoszenia).” (bez danych osobowych; drugie zdanie do czasu zmiany w CRM; przy
+// wycenie indywidualnej – bez tego tekstu). CRM nie ma pola taryfy, a rodzaje działalności zaznacza klient pod linkiem.
 
 export const ClaimInput = z.object({
   idempotencyKey: z.string().uuid(),

@@ -52,8 +52,9 @@ OPIS_RODZAJOW = {
               'razem z gabinetem kosmetologicznym lub salonem tatuażu'),
 }
 # D50 (decyzja zleceniodawcy z 22.12.2026: „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”) – drugi
-# warunek taryfy pełnej; pełny opis (rodzaje i zabieg) = OPIS_KATEGORII
-PELNA_Z_ZABIEGU = 'albo co najmniej jeden zabieg z innej listy niż rodzaj działalności'
+# warunek taryfy pełnej; pełny opis (rodzaje i zabieg) = OPIS_KATEGORII. Brzmienie po weryfikacji: „nie ma na liście dla rodzaju”, nie „z innej
+# listy niż rodzaj działalności” – rodzaj nie jest listą, a zabieg z list nr 1 i 2 (np. „Manicure”) składki gabinetu kosmetycznego nie podnosi.
+PELNA_Z_ZABIEGU = 'albo co najmniej jeden zabieg, którego nie ma na liście dla zaznaczonego rodzaju działalności'
 OPIS_KATEGORII = dict(OPIS_RODZAJOW, pelny='%s, %s' % (OPIS_RODZAJOW['pelny'], PELNA_Z_ZABIEGU))
 # Warunek, który opis rodzajów (OPIS_RODZAJOW) wyraża (sprawdzany z kategoria() i z fixture) – zapisany nazwami rodzajów, bez grup z JSON.
 _L1_SLOWAMI, _L2_SLOWAMI = {'kosmetyczny', 'fryzjerski', 'masaz'}, {'kosmetologiczny', 'tatuaz'}
@@ -70,6 +71,9 @@ WARUNEK = {
 # OcSkladka.podpowiedzList (snippets/oc-skladka.js).
 ZASADA_JEDNEJ_LISTY = ('Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z tej listy – składka jest '
                        'wtedy z tej listy. Jeśli choć jeden zabieg jest tylko na innej liście, obowiązuje taryfa pełna.')
+# Lista nr 3 (Q1, D50): zabieg z niej daje taryfę pełną przy każdym rodzaju działalności; „Gabinet podologiczny” to rodzaj z tej listy, a nie
+# warunek ceny – kalkulator liczy 980 zł także bez niego (poprawka po weryfikacji D50; dawne „wymaga rodzaju działalności” jest błędem kontroli).
+ZDANIE_LISTA_3_PELNA = 'Zabieg z listy nr 3 (rodzaj działalności z tej listy: „Gabinet podologiczny”) oznacza taryfę pełną.'
 # Q5 c (decyzja zleceniodawcy 21.12.2026): pusty wzór ankiety ERGO Hestii (PDF) – tylko po zalogowaniu w Strefie Klienta, z każdego konta
 # Strefy (poprawka po weryfikacji 21.12.2026: także konto założone samodzielnie – pracodawca, „Szukam pracy”; strefa-klienta.sql, polityka
 # client_forms_account_read). Na stronach publicznych przy pozycjach a–h (kalkulator – gen_kalkulator_dane.py, strona OC – gen_oc_beauty.py)
@@ -78,6 +82,7 @@ ZASADA_JEDNEJ_LISTY = ('Jeśli wszystkie Twoje zabiegi są na jednej liście, za
 LOGOWANIE_STREFY = 'strefa/logowanie.html'
 ZDANIE_WZOR_ANKIETY = ('Pusty wzór ankiety pobierzesz <a href="%s">po zalogowaniu w Strefie Klienta</a> – z każdego konta, także '
                        'założonego samodzielnie.' % LOGOWANIE_STREFY)
+ZAWSZE_PELNA_LISTA_3 = REGULA['zawsze_pelna'][0]   # jedyny rodzaj działalności z listy nr 3 (kontrola: grupy w kontrola())
 LISTY_ZABIEGOW = REGULA['listy']   # [{lista, numer, grupa}] – lista zabiegów → grupa rodzajów działalności
 
 # Wariant bez działalności gospodarczej (Q14): Aneks nr 5 pkt 3 – „Rozszerza się wariant ubezpieczenia dla kosmetyczek/kosmetologów
@@ -422,9 +427,9 @@ def kontrola():
     if set(OPIS_KATEGORII) != set(KAT):
         e.append('OPIS_KATEGORII ≠ kategorie taryfy')
     # D50: warunek o zabiegu z innej listy tylko przy taryfie pełnej i dokładnie raz
-    if [k for k, v in OPIS_KATEGORII.items() if 'co najmniej jeden zabieg z innej listy' in v] != ['pelny'] \
+    if [k for k, v in OPIS_KATEGORII.items() if 'co najmniej jeden zabieg, którego nie ma na liście' in v] != ['pelny'] \
             or reguly_kategorii().count(PELNA_Z_ZABIEGU) != 1 or PELNA_Z_ZABIEGU in reguly_kategorii(zabiegi=False):
-        e.append('OPIS_KATEGORII: warunek „co najmniej jeden zabieg z innej listy” (D50) – tylko przy taryfie pełnej, raz')
+        e.append('OPIS_KATEGORII: warunek „co najmniej jeden zabieg, którego nie ma na liście…” (D50) – tylko przy taryfie pełnej, raz')
     grupy = REGULA['lista_1'] + REGULA['lista_2'] + REGULA['zawsze_pelna']
     if sorted(grupy) != sorted(RODZAJE):
         e.append('regula_kategorii: rodzaj działalności poza grupami albo w kilku grupach (%s)' % sorted(grupy))
@@ -444,6 +449,8 @@ def kontrola():
                 e.append('zasada jednej listy: rodzaje z list %s i %s razem – taryfa ≠ pełna (D45)' % (la['lista'], lb['lista']))
     if 'choć jeden zabieg jest tylko na innej liście' not in ZASADA_JEDNEJ_LISTY or re.search(r'\bobu\b|nr \d', ZASADA_JEDNEJ_LISTY):
         e.append('ZASADA_JEDNEJ_LISTY: bez „choć jeden zabieg jest tylko na innej liście” (D50) albo tylko o dwóch listach (trzy listy – Q1)')
+    if '„%s”' % NAZWA_RODZAJU[ZAWSZE_PELNA_LISTA_3] not in ZDANIE_LISTA_3_PELNA or 'wymaga' in ZDANIE_LISTA_3_PELNA:
+        e.append('ZDANIE_LISTA_3_PELNA: nazwa rodzaju z listy nr 3 ≠ taryfa albo rodzaj podany jako warunek („wymaga”)')
     if '  ' in ZASADA_JEDNEJ_LISTY or NB in ZASADA_JEDNEJ_LISTY:
         e.append('ZASADA_JEDNEJ_LISTY: podwójna albo twarda spacja (typografię dodaje typografia.py)')
     e += kontrola_bez_dzialalnosci()

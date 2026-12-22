@@ -39,7 +39,7 @@ Jedno miejsce reguły, wiele miejsc użycia. Wystarczy zmienić funkcję, ale sp
 | `src/lib/renewals/program.ts:568-579` | `wycenaNowej()` – pierwsza polisa | bez zmian w kodzie; zmienia się wynik |
 | `src/lib/renewals/program.ts:678-710` | `wycenaWniosku()` – odnowienie ze zmianą działalności lub sumy | bez zmian w kodzie; zmienia się wynik |
 | `src/lib/components/renewal/stan.svelte.ts:235-251` | `skladkiSum` – kwoty przy kafelkach sum we wniosku | bez zmian w kodzie; zmienia się wynik |
-| `src/lib/server/renewalDocs.ts:259-268` | `wariantySum()` – warianty sum w e-mailu i PDF | bez zmian w kodzie; zmienia się wynik |
+| `src/lib/server/renewalDocs.ts:259-268` | `wariantySum()` – warianty sum w PDF APK (załącznik do e-maila) | bez zmian w kodzie; zmienia się wynik |
 | `src/lib/policyImport/wniosek.ts:161-172` | porównanie zakresu na certyfikacie z kategorią z wniosku | bez zmian w kodzie; **skutek dla istniejących polis** – p. 4 |
 
 Proponowana funkcja (ten sam kontrakt i typy):
@@ -90,7 +90,7 @@ Dopłata 6–8 osób (+25 %), ochrona prawna (+92 zł, bez dopłaty), zabiegi z 
 
 1. `kategoriaZRodzajow()` daje dla wszystkich 63 kombinacji wynik z zasady w p. 1. Test może wygenerować kombinacje i porównać je z regułą zapisaną w teście albo z tabelą z p. 3 i kategoriami pozostałych 54 bez zmian.
 2. `wycenaNowej()` i `wycenaWniosku()` dla `['kosmetyczny','kosmetologiczny']`, do 5 osób, 200 000 zł, bez ochrony prawnej → 980 zł; z 6–8 osobami → 1225 zł; z ochroną prawną → 1072 zł.
-3. Kafelki sum we wniosku i warianty w e-mailu/PDF pokazują 850 / 980 / 1250 zł dla tej kombinacji.
+3. Kafelki sum we wniosku i warianty w PDF APK dołączonym do e-maila pokazują 850 / 980 / 1250 zł dla tej kombinacji.
 4. Decyzja z p. 4 (od kiedy, import polis) zapisana w kodzie i w dokumentacji CRM.
 5. Po wdrożeniu daj znać portalowi: wtedy usuwamy oznaczenia `odstepstwo_D45` z `narzedzia/makiety/kontrola/kalkulator-przypadki.json` i wyjątek D45 z `narzedzia/makiety/check_zgodnosc_crm.py`. Oznaczenia `odstepstwo_D50` zostają do wdrożenia części 2 (p. 7); po niej kontrola zgodności portalu z CRM wraca do pełnej, bez wyjątków.
 
@@ -106,9 +106,10 @@ Zleceniodawca doprecyzował (18.11.2026, 00 D47): „jeśli trycholog robi oba z
 
 Pozycja 29 listy nr 2: w CRM i PDF „Metaterapia”, w portalu „Mezoterapia” z przypisem (00, Q4) – do CRM portal przekazuje brzmienie z PDF (`nazwa_pdf`).
 
-Portal pokazuje pod wybranymi zabiegami podpowiedź z czystej funkcji `OcSkladka.podpowiedzList({ zabiegi, rodzaje, zabiegiAnkieta }, T)` (`docs/koncepcja/snippets/oc-skladka.js`; listy w `taryfa-oc-beauty.json` → `regula_kategorii.listy`). Wynik: `stan`, `wariant`, wymagane i brakujące listy, taryfa z zaznaczeń, taryfa po zaznaczeniu rodzaju z właściwej listy i gotowy `tekst`. Aktualne teksty:
+Portal pokazuje pod wybranymi zabiegami podpowiedź z czystej funkcji `OcSkladka.podpowiedzList({ zabiegi, rodzaje, zabiegiAnkieta, osoby, ankietaBezPozycji }, T)` (`docs/koncepcja/snippets/oc-skladka.js`; listy w `taryfa-oc-beauty.json` → `regula_kategorii.listy`). Wynik: `stan`, `wariant`, wymagane i brakujące listy, taryfa z zaznaczeń, taryfa po zaznaczeniu rodzaju z właściwej listy i gotowy `tekst`. Aktualne teksty:
 
-- jedna lista, rodzaj z innej listy: „Wybrany zabieg jest na liście nr 2, a zaznaczony rodzaj działalności jest z listy nr 1, więc składka jest z taryfy pełnej „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Jeśli wszystkie Twoje zabiegi są na liście nr 2, zaznacz zamiast tego rodzaj z tej listy (gabinet kosmetologiczny lub salon tatuażu) – składka będzie z taryfy „Gabinety kosmetologiczne”.”;
+- jedna lista, rodzaj z innej listy: „Wybrany zabieg jest na liście nr 2, a zaznaczony rodzaj działalności jest z listy nr 1, więc składka jest z taryfy pełnej „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Jeśli wszystkie Twoje zabiegi są na liście nr 2, zaznacz rodzaj z tej listy (gabinet kosmetologiczny lub salon tatuażu) i odznacz gabinet kosmetyczny – składka będzie z taryfy „Gabinety kosmetologiczne”.”;
+- jedna lista, rodzaje z dwóch list: „Wybrany zabieg jest na liście nr 2, a zaznaczone rodzaje działalności są z list nr 1 i 2, więc składka jest z taryfy pełnej „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Jeśli wszystkie Twoje zabiegi są na liście nr 2, odznacz gabinet kosmetyczny – wystarczy gabinet kosmetologiczny, a składka będzie z taryfy „Gabinety kosmetologiczne”.”;
 - zabiegi z dwóch list: „Część wybranych zabiegów jest tylko na liście nr 1, a część – tylko na liście nr 2, więc składka jest z taryfy pełnej „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”.”;
 - jedna lista, rodzaj z tej listy: „Wszystkie wybrane zabiegi są na liście nr 2 – zaznaczony rodzaj działalności jest z tej listy, składka z taryfy „Gabinety kosmetologiczne”.”.
 
@@ -117,7 +118,7 @@ Portal pokazuje pod wybranymi zabiegami podpowiedź z czystej funkcji `OcSkladka
 - przed częścią 2 nie pokazuj tych tekstów w CRM – mówiłyby o taryfie pełnej przy kwocie z niższej taryfy;
 - razem z częścią 2 wniosek pokazuje przyczynę taryfy pełnej przy kwocie (kryterium 6 w p. 7.6); może użyć funkcji portalu bez zmian.
 
-Podpowiedź nigdy nie zmienia zaznaczeń, a przy zabiegach z ankiety nie podaje taryfy. Komunikat CRM „Dopisanie zabiegów z innej listy zmienia rodzaj działalności i składkę według taryfy programu — nową składkę widzisz niżej.” (`KrokWniosek.svelte:293`) zostaje bez zmian.
+Podpowiedź nigdy nie zmienia zaznaczeń, a przy zabiegach z ankiety (także przy samym „Wykonuję zabiegi wymagające ankiety…” bez pozycji) i przy więcej niż 8 osobach nie podaje taryfy, tylko kto ustala składkę. Komunikat CRM „Dopisanie zabiegów z innej listy zmienia rodzaj działalności i składkę według taryfy programu — nową składkę widzisz niżej.” (`KrokWniosek.svelte:293`) zostaje bez zmian. Zmienia się tylko następna linia (294): zdanie „Pojedyncze zabiegi dopisujesz tylko z listy ankietowej (pozycja poniżej).” po części 2 jest nieprawdziwe – p. 7.3.
 
 ## 7. Część 2: co najmniej jeden zabieg z innej listy → taryfa pełna (D50, 22.12.2026)
 
@@ -153,7 +154,7 @@ Dziś nie ma skąd. `Zmiany.nowe_zabiegi` (`program.ts:240`) to pole starszych w
 Propozycja: nowe pole opcjonalne `zabiegi_list?: string[]` **obok `rodzaje`** – w `Apk` i w `Zmiany`, bo wycena bierze rodzaje raz z APK, raz z wniosku, a zabiegi muszą pochodzić z tego samego miejsca. Brak pola = „nie podano”. Źródła:
 
 1. **Pierwsza polisa** – pytanie o zabiegi z list przy pytaniu o rodzaj działalności: `KrokApk.svelte:285-289`, a przy odmowie APK `KrokWniosekNowy.svelte:197`.
-2. **Odnowienie** – sekcja „Zabiegi z innej listy programu” (`KrokWniosek.svelte:257-296`). Dziś klient zaznacza tam same rodzaje; dodaj wybór zabiegów. `zmiana_dzialalnosci` jest wtedy `true`, więc wycena idzie istniejącą gałęzią (`program.ts:692`), także gdy klient zostawi dotychczasowy rodzaj.
+2. **Odnowienie** – sekcja „Zabiegi z innej listy programu” (`KrokWniosek.svelte:257-296`) oraz pytanie o rodzaj przy nowej sumie, gdy klient odmówił APK (`KrokWniosek.svelte:155-168`, blok `{#if s.pytajODaneWyceny}`, pola `wn-rodzaje`). Dziś klient zaznacza w obu miejscach same rodzaje; dodaj wybór zabiegów. Bez niego przy nowej sumie źródłem dla `program.ts:702` jest formularz bez zabiegów i kwota wychodzi z samych rodzajów. W sekcji „Zabiegi z innej listy programu” `zmiana_dzialalnosci` jest `true`, więc wycena idzie istniejącą gałęzią (`program.ts:692`), także gdy klient zostawi dotychczasowy rodzaj.
 3. **Lead z portalu** – `zabiegi[]` (p. 7.4).
 
 Wybór ma obejmować listy nr 1, 2 i 3, więc CRM potrzebuje `ZABIEGI_LISTA_3` (41 pozycji, brzmienie z PDF). Kto podaje zabiegi przy odnowieniu bez zmian i przy wniosku założonym ręcznie – pytanie do zespołu CRM (14, C20). Do czasu odpowiedzi obowiązuje reguła „bez zabiegów – z rodzajów”.
@@ -199,10 +200,18 @@ Sprawdzone 22.12.2026 w portalu: z listami odczytanymi z `e11c8d2` i listą nr 3
 | `program.ts:702` (`wycenaWniosku`, nowa suma) | `kategoriaZRodzajow(rodzaje)` | `kategoriaTaryfy(rodzaje, zabiegi)`; źródło jak w linii 700 |
 | `stan.svelte.ts:230-241` (`rodzajeDoWyceny`, `skladkiSum`) | kwoty przy trzech sumach z samych rodzajów | obok `rodzajeDoWyceny` drugi odczyt `zabiegiDoWyceny` z tą samą kolejnością źródeł; w linii 241 `kategoriaTaryfy(…)`. Kwoty przy sumach zmieniają się od razu po wyborze zabiegu |
 | `stan.svelte.ts:303-356` (`zbudujWniosek`) | `nowe_zabiegi: []` | bez zmian, a obok `rodzaje` – `zabiegi_list` |
-| `renewalDocs.ts:263` (`wariantySum` – e-mail i PDF APK) | `kategoriaZRodzajow(a.rodzaje)` | `kategoriaTaryfy(a.rodzaje, a.zabiegi_list)` |
+| `renewalDocs.ts:263` (`wariantySum` – PDF APK, załącznik do e-maila) | `kategoriaZRodzajow(a.rodzaje)` | `kategoriaTaryfy(a.rodzaje, a.zabiegi_list)` |
 | `policyImport/wniosek.ts:164-165` | rodzaje: wniosek ze zmianą działalności, potem APK, potem wniosek | ta sama kolejność dla zabiegów i `kategoriaTaryfy(…)`; bez tego poprawny certyfikat z pełnym zakresem dostanie ostrzeżenie „z wniosku wynika „Gabinety kosmetyczne i fryzjerskie”” |
 | `program.ts:404-415` (`waliduj_apk`), `:467-480` (`waliduj_wniosek`), `:539-552` (pierwsza polisa) | brak pola | `zabiegi_list`: tylko nazwy z `czyZabiegZList`; nazwa spoza list to **błąd walidacji**, nie ciche pominięcie – pominięcie obniżyłoby składkę |
-| `renewalDocs.ts:351-362` (`opisZmian`) i `:386` (APK), `KrokPodsumowanie.svelte:46-49`, `CrmRenewalPanel.svelte:398`, `:425` | rodzaje działalności | także zabiegi z list i przyczyna, np. „Taryfa pełna – zabieg z innej listy: Mezoterapia igłowa (lista nr 2)” |
+| `renewalDocs.ts:351-362` (`opisZmian`) i `:386` (APK), `KrokApk.svelte:171` (podsumowanie zapisanej APK na stronie klienta), `KrokPodsumowanie.svelte:46-49`, `CrmRenewalPanel.svelte:398`, `:425` | rodzaje działalności | także zabiegi z list i przyczyna, np. „Taryfa pełna – zabieg z innej listy: Mezoterapia igłowa (lista nr 2)” |
+
+**Treści, które po części 2 byłyby nieprawdziwe.** Oświadczenie i APK to treści dla klienta, więc brzmienie „ma być” to propozycja wykonawcy – przed wdrożeniem potwierdza je zleceniodawca albo ERGO Hestia.
+
+| Plik i linia | Jest | Ma być (propozycja) |
+|---|---|---|
+| `program.ts:378` (`OSWIADCZENIA_NOWEJ[0]`; `KrokWniosekNowy.svelte:290`, PDF – `renewalDocs.ts:704`) | „…a w gabinecie wykonywane są zabiegi z list programu dla wskazanego rodzaju działalności oraz zabiegi wymagające ankiety wskazane w tym wniosku.” – gabinet kosmetyczny z „Mezoterapią igłową” podpisałby nieprawdę | „…a w gabinecie wykonywane są zabiegi z list programu dla wskazanego rodzaju działalności, zabiegi z innych list programu wskazane w tym wniosku oraz zabiegi wymagające ankiety wskazane w tym wniosku.” |
+| `program.ts:217-219` (`LUKI_OCHRONY`; `KrokApk.svelte:324`, PDF APK – `renewalDocs.ts:305`) | ochrona nie obejmuje „zabiegów spoza listy zabiegów programu dla Twojego rodzaju gabinetu; zabiegi z listy wymagającej ankiety są chronione dopiero po akceptacji ubezpieczyciela” – klient płaci taryfę pełną właśnie za taki zabieg | przy taryfie pełnej: „zabiegów spoza list zabiegów programu (nr 1–3); zabiegi z listy wymagającej ankiety są chronione dopiero po akceptacji ubezpieczyciela”; przy pozostałych taryfach i bez podanych zabiegów – dotychczasowe brzmienie. Tekst zależy więc od `kategoriaTaryfy(…)`, nie jest stałą |
+| `KrokWniosek.svelte:294` | „Dyplomów i certyfikatów nie dołączasz. Pojedyncze zabiegi dopisujesz tylko z listy ankietowej (pozycja poniżej).” | „Dyplomów i certyfikatów nie dołączasz.” – drugie zdanie usunięte, bo w tej samej sekcji klient wybiera zabiegi z list nr 1–3 (p. 7.2) |
 
 Bez zmian w kodzie: `skladka_nowa` (`src/routes/api/odnowienie/[klucz]/+server.ts:367-374`) bierze kwotę z tych samych funkcji, a podpis klienta (`src/lib/server/podpis.ts`, `trescApk`, `trescWniosku`) obejmuje całe `apk` i `wniosek`, więc nowe pole wchodzi do skrótu. Starych podpisów to nie zmienia, o ile brakującego pola nie dopisujesz do zapisanych wniosków.
 
@@ -218,13 +227,15 @@ Portal wysyła w leadzie OC (14 §4.7) `rodzaje`, `zabiegi[]` (brzmienie z PDF),
   "zabiegi": ["Mezoterapia igłowa"],
   "kategoria": "pelny",
   "skladka_taryfowa": 980.00,
-  "notatka_dla_doradcy": "Taryfa pełna, bo zabieg jest z innej listy niż rodzaj działalności: Mezoterapia igłowa (lista nr 2). CRM liczy taryfę tylko z rodzajów działalności – we wniosku ustaw taryfę pełną."
+  "notatka_dla_doradcy": "Taryfa pełna, bo co najmniej jednego zabiegu nie ma na liście dla zaznaczonego rodzaju działalności: Mezoterapia igłowa (lista nr 2). CRM liczy taryfę tylko z rodzajów działalności i pod linkiem pokaże niższą kwotę – zanim wyślesz link, potwierdź klientowi składkę z taryfy pełnej (kwota ze zgłoszenia)."
 }
 ```
 
-Klient zobaczył w portalu 980 zł. CRM z samych rodzajów policzy 500 zł, więc bez tej części pokazałby 500 zł zamiast 980 zł – na stronie klienta, w e-mailu i we wniosku.
+Klient zobaczył w portalu 980 zł. CRM z samych rodzajów policzy 500 zł, więc bez tej części pokazałby 500 zł zamiast 980 zł – na stronie klienta oraz w PDF APK i w PDF wniosku (załącznikach do e-maili).
 
-- **Dziś** CRM nie przyjmuje leadów z portalu automatycznie (`POST /api/leady/zgloszenia` obsługuje zgłoszenia z arkusza, a punkt dla portalu to wymaganie 14, P1-1), więc wniosek zakłada pracownik. Do wdrożenia części 2 wysyła link dopiero po sprawdzeniu `notatka_dla_doradcy`. Po wdrożeniu części 1 wystarczy, że we wniosku jest też rodzaj z listy tego zabiegu (tu gabinet kosmetologiczny) – tak opisuje to dziś sekcja „Zabiegi z innej listy programu” (`KrokWniosek.svelte:263`).
+- **Dziś** CRM nie przyjmuje leadów z portalu automatycznie (`POST /api/leady/zgloszenia` obsługuje zgłoszenia z arkusza, a punkt dla portalu to wymaganie 14, P1-1), więc wniosek zakłada pracownik. Taryfy nie ustawia: w CRM nie ma takiego pola, kategoria zawsze wynika z `kategoriaZRodzajow`, a rodzaje zaznacza klient pod linkiem (`utworzNowyWniosek`, `src/lib/server/renewals.ts:390-440`, zapisuje wniosek bez rodzajów). Do wdrożenia części 2 pracownik czyta więc `notatka_dla_doradcy`, zanim wyśle link, i potwierdza klientowi składkę z taryfy pełnej:
+  - **przed częścią 1** żadne zaznaczenie rodzajów z list nr 1 i 2 nie da 980 zł, poza połączeniem z salonem fryzjerskim. Gabinet kosmetyczny daje 500 zł, a razem z gabinetem kosmetologicznym – 790 zł, więc klient zobaczy pod linkiem niższą kwotę;
+  - **po części 1** klient zaznacza obok swojego rodzaju także rodzaj z listy tego zabiegu (tu gabinet kosmetologiczny) i widzi 980 zł. Który rodzaj zaznaczyć, mówi mu doradca; przy odnowieniu opisuje to też sekcja „Zabiegi z innej listy programu” (`KrokWniosek.svelte:263`).
 - **Punkt przyjęcia leada (P1-1)** zapisuje `zabiegi[]` do `zabiegi_list` i zachowuje `kategoria` oraz `skladka_taryfowa` z portalu. Kategorii `pelny` przy jednym rodzaju nie odrzuca i nie „poprawia”.
 - **Porównanie:** jeśli `kategoriaTaryfy(rodzaje, zabiegi)` daje inną kategorię niż lead, panel pokazuje doradcy obie kwoty i przyczynę, a link do klienta czeka na decyzję doradcy. Nazwa zabiegu spoza list to też powód do ostrzeżenia.
 
@@ -240,9 +251,11 @@ Klient zobaczył w portalu 980 zł. CRM z samych rodzajów policzy 500 zł, wię
 1. Testy `kategoriaTaryfy`: `['kosmetyczny']` + „Mezoterapia igłowa” → `pelny`; `['kosmetologiczny']` + „Diagnoza skóry głowy i USG włosa” → `pelny`; `['kosmetyczny']` + „Manicure” → `kosmetyczny_fryzjerski`; `['kosmetologiczny']` + „Kosmetyczny zabieg trychologiczny”, „Mezoterapia igłowa” → `kosmetologiczny`; `['kosmetyczny']` + „Ozonoterapia” (lista nr 3) → `pelny`; `['podologiczny']` + „Pedicure kosmetyczny” → `pelny`; bez zabiegów – wynik jak `kategoriaZRodzajow` dla wszystkich 63 kombinacji; bez rodzajów → `null`.
 2. `wycenaNowej()`, gabinet kosmetyczny + „Mezoterapia igłowa”, do 5 osób: 850 / 980 / 1250 zł przy 100 / 200 / 300 tys. zł; 6–8 osób i ochrona prawna przy 200 000 zł → 1317 zł; dodatkowo zabieg z ankiety albo więcej niż 8 osób → wycena indywidualna, bez kwoty.
 3. `wycenaWniosku()`, odnowienie: „Zabiegi z innej listy programu”, dotychczasowy rodzaj `kosmetyczny`, zabieg „Mezoterapia igłowa”, obecna suma 200 000 zł → 980 zł. To samo bez podanych zabiegów → 500 zł.
-4. Kwoty przy sumach we wniosku, w e-mailu po APK i w PDF są takie jak w p. 2. Po usunięciu zabiegu wracają do 400 / 500 / 650 zł.
+4. Kwoty przy sumach we wniosku i w PDF APK dołączonym do e-maila są takie jak w p. 2. Po usunięciu zabiegu wracają do 400 / 500 / 650 zł.
 5. Import: certyfikat z zakresem „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne” do wniosku z p. 2 → „zgodne”; certyfikat z zakresem „Gabinety kosmetyczne i fryzjerskie” → różnica.
 6. Klient widzi przy kwocie, dlaczego taryfa jest pełna i który zabieg ją podniósł.
 7. Lead z p. 7.4 daje we wniosku 980 zł. Lead z nieznaną nazwą zabiegu i `kategoria: "pelny"` → ostrzeżenie dla doradcy, nie 500 zł.
 8. Nazwa zabiegu spoza list wysłana do walidacji → błąd z nazwą zabiegu.
-9. Po wdrożeniu daj znać portalowi: usuwamy `odstepstwo_D50` z `kalkulator-przypadki.json` i wyjątek D50 z `check_zgodnosc_crm.py`, a z `notatka_dla_doradcy` znika zdanie „CRM liczy taryfę tylko z rodzajów działalności – we wniosku ustaw taryfę pełną.”.
+9. Odnowienie, odmowa APK, nowa suma 200 000 zł, gabinet kosmetyczny i „Mezoterapia igłowa” podane w pytaniu przy nowej sumie, do 5 osób → 980 zł. To samo bez podanych zabiegów → 500 zł.
+10. Klient z zabiegiem z innej listy nie dostaje oświadczenia ani luki ochrony sprzecznych z taryfą pełną: na stronie, w PDF APK i w PDF wniosku stoją brzmienia z drugiej tabeli w p. 7.3, a przy wyborze zabiegów nie ma zdania o samej liście ankietowej.
+11. Po wdrożeniu daj znać portalowi: usuwamy `odstepstwo_D50` z `kalkulator-przypadki.json` i wyjątek D50 z `check_zgodnosc_crm.py`, a z `notatka_dla_doradcy` znika zdanie „CRM liczy taryfę tylko z rodzajów działalności i pod linkiem pokaże niższą kwotę – zanim wyślesz link, potwierdź klientowi składkę z taryfy pełnej (kwota ze zgłoszenia).”.

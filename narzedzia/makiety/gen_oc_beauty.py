@@ -121,6 +121,8 @@ def pole(k):
         return ot.reguly_kategorii(zabiegi=False)
     if k == 'zasada_jednej_listy':
         return ot.ZASADA_JEDNEJ_LISTY
+    if k == 'lista_3_pelna':
+        return ot.ZDANIE_LISTA_3_PELNA
     if k == 'oc.stala':          # Q6 (21.12.2026): kiedy składka OC jest stała (warunek o ankiecie indywidualnej oceny ryzyka)
         return ot.SKLADKA_STALA
     # Q14 (3/3): wariant bez działalności gospodarczej – teksty z oc_taryfa (TEKSTY_BEZ_DZIALALNOSCI), kwoty z taryfy (bez_dzialalnosci)
@@ -234,8 +236,7 @@ def _alias(i, ind):
 OPIS_LISTY = {
     'ankieta': 'Lista zabiegów podlegających indywidualnej ocenie – Aneks nr 5 z %s, pkt 2 lit. a–h. Przy tych zabiegach całą składkę '
                'wycenia indywidualnie ubezpieczyciel na podstawie ankiety.' % DATA_ANEKSU,
-    'lista-3': 'Aneks nr 5 tej listy nie zmienił – zmienił tylko listy nr 1 i 2. Zabieg z listy nr 3 wymaga rodzaju działalności '
-               '„Gabinet podologiczny” (taryfa pełna).',
+    'lista-3': 'Aneks nr 5 tej listy nie zmienił – zmienił tylko listy nr 1 i 2. ' + ot.ZDANIE_LISTA_3_PELNA,
 }
 
 

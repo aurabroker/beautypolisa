@@ -16,8 +16,9 @@
  *
  * Wejście po walidacji (jak w CRM po listOf/oneOf): rodzaje – klucze z T.rodzaje_gabinetu, osoby – klucz
  * z T.liczba_osob albo pusty, suma – wartość z T.sumy albo pusta, zabiegiAnkieta – wybrane pozycje a–h
- * (identyfikatory g4-xx albo nazwy z CRM; funkcja liczy tylko, czy są), zabiegi – wybrane zabiegi z list nr 1–3 (rekordy z polem listy
- * albo pozycje[].lista; bez nich taryfa wynika z samych rodzajów). Nieznana wartość = błąd programisty (TypeError).
+ * (identyfikatory g4-xx albo nazwy z CRM; funkcja liczy tylko, czy są), zabiegi – wybrane zabiegi z list nr 1–3 (rekordy
+ * z zabiegi-oc-beauty.json – pozycje[].lista – albo z danych strony #zabiegi-data – listy; bez zabiegów taryfa wynika z samych
+ * rodzajów). Nieznana wartość i rekord zabiegu bez list = błąd programisty (TypeError).
  *
  * Zabieg z innej listy (D50, 22.12.2026; 00): rodzaj działalności to deklaracja listy, więc jeśli co najmniej jeden wybrany zabieg jest
  * z innej listy niż listy zaznaczonych rodzajów, składka jest z taryfy pełnej (kolumna 3) – zabiegiZInnejListy i kategoria.
@@ -199,12 +200,14 @@
     return R.listy;
   }
 
-  // Rekord zabiegu z polem listy (kalkulator) albo pozycje[].lista (zabiegi-oc-beauty.json). Sam identyfikator – błąd programisty:
-  // bez list zabieg z innej listy dałby po cichu za niską składkę (D50).
+  // Rekord zabiegu z polem listy (kalkulator) albo pozycje[].lista (zabiegi-oc-beauty.json). Sam identyfikator i rekord bez niepustej
+  // tablicy listy ani pozycje – błąd programisty: bez list zabieg z innej listy dałby po cichu za niską składkę (D50). Pozycja a–h
+  // ma listę „ankieta” – spoza T.regula_kategorii.listy, więc pomijana, nie błąd.
   function listyZabiegu(z) {
-    if (!z || typeof z !== 'object') throw new TypeError('Zabieg bez rekordu z listami: ' + z);
-    if (z.listy) return z.listy;
-    return (z.pozycje || []).map(function (p) { return p.lista; });
+    var pelna = function (t) { return Array.isArray(t) && t.length > 0; };
+    if (z && pelna(z.listy)) return z.listy;
+    if (z && pelna(z.pozycje)) return z.pozycje.map(function (p) { return p.lista; });
+    throw new TypeError('Zabieg bez list (listy albo pozycje[].lista): ' + (z && z.id ? z.id : z));
   }
 
   // Najmniejsze zestawy list, które obejmują wszystkie zabiegi (zabieg bez listy z T – np. pozycja ankiety – pomijany).
@@ -237,35 +240,39 @@
   }
 
   // Podpowiedź list w wyszukiwarce zabiegów kalkulatora OC (D47, wariant B): z wybranych zabiegów (listy nr 1, 2 i 3) i zaznaczonych
-  // rodzajów działalności. Zabiegi wymagające ankiety (a–h) mają pierwszeństwo: cała składka do wyceny indywidualnej – podpowiedź
-  // mówi wtedy tylko, z której listy jest rodzaj działalności, i nie podaje taryfy.
-  //   { stan (jak listyWymagane), wariant, lista, opcje, wymagane, zaznaczone, brakujace, ankieta, kategoria, kategoriaZasady, tekst }
+  // rodzajów działalności. Wycena indywidualna ma pierwszeństwo (jak w skladkaOc): zabiegi wymagające ankiety (zabiegiAnkieta albo
+  // ankietaBezPozycji: true – zaznaczone „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h) i więcej niż 8 osób (osoby: '9+') –
+  // podpowiedź mówi wtedy tylko, z której listy jest rodzaj działalności i kto ustala składkę, bez taryfy.
+  //   { stan (jak listyWymagane), wariant, lista, opcje, wymagane, zaznaczone, brakujace, ankieta, indywidualna, kategoria, kategoriaZasady, tekst }
   //   wariant: null (brak zabiegów) | 'bez_rodzaju' | 'zgodny' | 'obie_listy' (rodzaje z wymaganej listy i z innej – wystarczy jedna) |
   //            'inna_lista' (rodzaje tylko spoza wymaganej listy) | 'brak_listy' (stan kilka: brak rodzaju z części list);
   //   lista nr 3 (gabinet podologiczny, grupa zawsze_pelna) jak każda inna lista (decyzja zleceniodawcy z 18.11.2026 – Q2, wariant A:
   //   o składce decyduje lista zabiegów, nie nazwa gabinetu): gabinet podologiczny przy zabiegach z listy nr 1 – inna_lista; razem
   //   z rodzajem z listy nr 1 – obie_listy („wystarczy” rodzaj z listy nr 1); zabiegi z list nr 1 i 3 – brak_listy albo zgodny;
   //   brakujace – listy bez zaznaczonego rodzaju (w stanie dowolna i przy remisie w stanie kilka – do wyboru jedna z nich);
-  //   kategoria – taryfa składki przy tych rodzajach i zabiegach (= skladkaOc, D50; null bez rodzaju i przy ankiecie); kategoriaZasady –
+  //   indywidualna – powód wyceny indywidualnej: 'ankieta' | 'osoby' | null (= powodKlucz w skladkaOc); ankieta – true przy 'ankieta';
+  //   kategoria – taryfa składki przy tych rodzajach i zabiegach (= skladkaOc, D50; null bez rodzaju i przy wycenie indywidualnej); kategoriaZasady –
   //   taryfa, którą daje zasada jednej listy (jedna – taryfa tej listy, kilka – pełna, dowolna – taryfa listy zaznaczonego rodzaju albo null).
-  //   Teksty (D50): inna_lista – dlaczego składka jest z taryfy pełnej i co zaznaczyć zamiast tego, jeśli wszystkie zabiegi są na jednej
-  //   liście; brak_listy – taryfa pełna już obowiązuje, więc tekst nie wzywa do dopisania brakującego rodzaju; podpowiedź nigdy nie wybiera
+  //   Teksty (D50): inna_lista i obie_listy – dlaczego składka jest z taryfy pełnej i co zaznaczyć i odznaczyć (z nazwy – pole rodzajów
+  //   to wielokrotny wybór, więc samo dopisanie rodzaju ceny nie zmienia), jeśli wszystkie zabiegi są na jednej liście; brak_listy – taryfa pełna już obowiązuje, więc tekst nie wzywa do dopisania brakującego rodzaju; podpowiedź nigdy nie wybiera
   //   za klienta. Pełna nazwa każdej taryfy – najwyżej raz.
   //   W wariancie bez działalności gospodarczej (dzialalnosc: 'nie') nie ma rodzajów działalności – podpowiedź pusta (stan 'brak',
   //   tekst ''); zakres list wariantu opisuje zakresBezDzialalnosci, a zabieg spoza wariantu – wynik skladkaOc (stan 'poza_wariantem').
   function podpowiedzList(odp, T) {
+    var ankieta = (odp.zabiegiAnkieta || []).length > 0 || odp.ankietaBezPozycji === true;
     if (wariantOc(odp) === 'bez_dzialalnosci') {
       return { stan: 'brak', wariant: null, lista: null, opcje: [], wymagane: [], zaznaczone: [], brakujace: [],
-        ankieta: (odp.zabiegiAnkieta || []).length > 0, kategoria: null, kategoriaZasady: null, tekst: '' };
+        ankieta: ankieta, indywidualna: ankieta ? 'ankieta' : null, kategoria: null, kategoriaZasady: null, tekst: '' };
     }
     var R = T.regula_kategorii, LI = listyT(T);
-    var rodzaje = odp.rodzaje || [], zabiegi = odp.zabiegi || [], ankieta = (odp.zabiegiAnkieta || []).length > 0;
+    var rodzaje = odp.rodzaje || [], zabiegi = odp.zabiegi || [];
+    var indywidualna = ankieta ? 'ankieta' : odp.osoby === '9+' ? 'osoby' : null;
     var w = listyWymagane(zabiegi, T);
     var out = {
       stan: w.stan, wariant: null, lista: w.stan === 'jedna' ? w.wymagane[0] : null,
       opcje: w.stan === 'dowolna' ? w.opcje.map(function (S) { return S[0]; }) : [],
-      wymagane: w.wymagane.slice(), zaznaczone: [], brakujace: [], ankieta: ankieta,
-      kategoria: ankieta || !rodzaje.length ? null : kategoria(rodzaje, T, zabiegi), kategoriaZasady: null, tekst: ''
+      wymagane: w.wymagane.slice(), zaznaczone: [], brakujace: [], ankieta: ankieta, indywidualna: indywidualna,
+      kategoria: indywidualna || !rodzaje.length ? null : kategoria(rodzaje, T, zabiegi), kategoriaZasady: null, tekst: ''
     };
     if (w.stan === 'brak') return out;
     var ma = function (grupa) { return grupa.some(function (r) { return rodzaje.indexOf(r) >= 0; }); };
@@ -283,27 +290,38 @@
       var n = ks.map(function (k) { return String(lista(k).numer); });
       return 'nr' + NB + (n.length > 1 ? n.slice(0, -1).join(', ') + ' i' + NB + n[n.length - 1] : n[0]);
     };
-    var wyliczenie = function (t) { return t.length > 1 ? t.slice(0, -1).join(', ') + ' lub ' + t[t.length - 1] : t[0]; };
-    var rodzajeListy = function (k, tylkoZaznaczone) {
-      return wyliczenie(T.rodzaje_gabinetu.filter(function (r) {
-        return R[lista(k).grupa].indexOf(r.klucz) >= 0 && (!tylkoZaznaczone || rodzaje.indexOf(r.klucz) >= 0);
-      }).map(function (r) { return r.nazwa.charAt(0).toLowerCase() + r.nazwa.slice(1); }));
+    var wyliczenie = function (t, spojnik) { return t.length > 1 ? t.slice(0, -1).join(', ') + ' ' + spojnik + ' ' + t[t.length - 1] : t[0]; };
+    var nazwyRodzajow = function (warunek) {
+      return T.rodzaje_gabinetu.filter(warunek).map(function (r) { return r.nazwa.charAt(0).toLowerCase() + r.nazwa.slice(1); });
     };
-    var taryfa = function (k) { return (k === PELNA ? 'taryfa pełna' : 'taryfa') + ' „' + nazwaKat(k) + '”'; };
+    var rodzajeListy = function (k, tylkoZaznaczone) {
+      return wyliczenie(nazwyRodzajow(function (r) {
+        return R[lista(k).grupa].indexOf(r.klucz) >= 0 && (!tylkoZaznaczone || rodzaje.indexOf(r.klucz) >= 0);
+      }), 'lub');
+    };
+    // zaznaczone rodzaje spoza listy k – do odznaczenia („odznacz gabinet kosmetyczny i salon masażu”; bez k – wszystkie zaznaczone)
+    var odznacz = function (k) {
+      return 'odznacz ' + wyliczenie(nazwyRodzajow(function (r) {
+        return rodzaje.indexOf(r.klucz) >= 0 && (!k || R[lista(k).grupa].indexOf(r.klucz) < 0);
+      }), 'i');
+    };
     var taryfy = function (k) { return (k === PELNA ? 'taryfy pełnej' : 'taryfy') + ' „' + nazwaKat(k) + '”'; };
     var wszystkie = w.liczba === 1 ? 'Wybrany zabieg jest' : 'Wszystkie wybrane zabiegi są';
     // „obu list” tylko przy dwóch listach w T; przy trzech – numery („list nr 1 i 2”, „list nr 1, 2 i 3”)
     var obuList = function (ks) { return ks.length === 2 && LI.length === 2 ? 'obu list' : 'list ' + nrListy(ks); };
     var zListy = function (ks) { return (ks.length > 1 ? 'list ' : 'listy ') + nrListy(ks); };
-    var ANKIETA = 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.';
-    // rodzaje z kilku list – taryfa pełna; ta sama taryfa co z zasady (lista nr 3) – bez powtórzenia nazwy
-    var teraz = function () {
-      return 'Teraz zaznaczone są rodzaje z' + NB + obuList(zazn) + NB + '– ' + (out.kategoriaZasady === out.kategoria ? 'taryfa jest ta sama' : taryfa(out.kategoria)) + '.';
-    };
+    var INDYWIDUALNIE = (indywidualna === 'osoby' ? 'Gdy zabiegi wykonuje więcej niż 8' + NB + 'osób,' : 'Przy zabiegach wymagających ankiety')
+      + ' składkę ustala indywidualnie ubezpieczyciel.';
     // D50: „…, a zaznaczony rodzaj działalności jest z listy nr 1, więc składka jest z taryfy pełnej „…”.”
     var wiecPelna = function () {
       return ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + zListy(zazn)
         + ', więc składka jest z' + NB + taryfy(out.kategoria) + '.';
+    };
+    // obie_listy przy jednej wymaganej liście: co odznaczyć i która taryfa będzie; ta sama taryfa (lista nr 3) – bez odznaczania i nazwy
+    var wystarczyLista = function (k) {
+      return ' Jeśli wszystkie Twoje zabiegi są na liście ' + nr(k) + ', ' + (out.kategoriaZasady === out.kategoria
+        ? 'wystarczy ' + rodzajeListy(k, true) + NB + '– taryfa będzie ta sama.'
+        : odznacz(k) + NB + '– wystarczy ' + rodzajeListy(k, true) + ', a' + NB + 'składka będzie z' + NB + taryfy(out.kategoriaZasady) + '.');
     };
     var t;
 
@@ -313,17 +331,15 @@
       out.kategoriaZasady = katListy(X);
       out.wariant = !zazn.length ? 'bez_rodzaju' : !zaznaczona(X) ? 'inna_lista' : zazn.length > 1 ? 'obie_listy' : 'zgodny';
       out.brakujace = zaznaczona(X) ? [] : [X];
-      if (ankieta) t = naX + NB + '– rodzaj działalności z' + NB + 'tej listy: ' + rodzajeListy(X) + '. ' + ANKIETA;
+      if (indywidualna) t = naX + NB + '– rodzaj działalności z' + NB + 'tej listy: ' + rodzajeListy(X) + '. ' + INDYWIDUALNIE;
       else if (out.wariant === 'bez_rodzaju') {
         t = naX + '. Zaznacz rodzaj działalności z' + NB + 'tej listy (' + rodzajeListy(X) + ')' + NB + '– składka będzie z' + NB + taryfy(out.kategoriaZasady) + '.';
       } else if (out.wariant === 'zgodny') {
         t = naX + NB + '– ' + (nX > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + 'tej listy, składka z' + NB + taryfy(out.kategoriaZasady) + '.';
-      } else if (out.wariant === 'obie_listy') {
-        t = naX + ', więc wystarczy rodzaj działalności z' + NB + 'tej listy (' + rodzajeListy(X, true) + ') i' + NB + 'składka z' + NB + 'jej '
-          + taryfy(out.kategoriaZasady) + '. ' + teraz();
-      } else {
-        t = naX + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na liście ' + nr(X) + ', zaznacz zamiast tego rodzaj z' + NB + 'tej listy ('
-          + rodzajeListy(X) + ')' + NB + '– ' + (out.kategoriaZasady === out.kategoria ? 'taryfa będzie ta sama' : 'składka będzie z' + NB + taryfy(out.kategoriaZasady)) + '.';
+      } else if (out.wariant === 'obie_listy') t = naX + wiecPelna() + wystarczyLista(X);
+      else {
+        t = naX + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na liście ' + nr(X) + ', zaznacz rodzaj z' + NB + 'tej listy (' + rodzajeListy(X) + ') i' + NB
+          + odznacz() + NB + '– ' + (out.kategoriaZasady === out.kategoria ? 'taryfa będzie ta sama' : 'składka będzie z' + NB + taryfy(out.kategoriaZasady)) + '.';
       }
     } else if (w.stan === 'dowolna') {
       var opc = out.opcje, wOp = opc.filter(zaznaczona);
@@ -333,20 +349,18 @@
       out.wariant = !zazn.length ? 'bez_rodzaju' : !wOp.length ? 'inna_lista' : zazn.length > 1 ? 'obie_listy' : 'zgodny';
       out.brakujace = wOp.length ? [] : opc.slice();
       if (wOp.length === 1) out.kategoriaZasady = katListy(wOp[0]);
-      if (ankieta) t = wystarczy + ' ' + ANKIETA;
+      if (indywidualna) t = wystarczy + ' ' + INDYWIDUALNIE;
       else if (out.wariant === 'zgodny') {
         var nO = R[lista(wOp[0]).grupa].filter(function (r) { return rodzaje.indexOf(r) >= 0; }).length;
         t = naO + NB + '– ' + (nO > 1 ? 'zaznaczone rodzaje działalności' : 'zaznaczony rodzaj działalności') + ' z' + NB + 'listy ' + nr(wOp[0])
           + (nO > 1 ? ' wystarczą' : ' wystarczy') + ', składka z' + NB + taryfy(out.kategoriaZasady) + '.';
-      } else if (out.wariant === 'obie_listy' && wOp.length === 1) {
-        t = naO + ', więc wystarczy rodzaj działalności z' + NB + 'listy ' + nr(wOp[0]) + ' (' + rodzajeListy(wOp[0], true) + ') i' + NB + 'składka z' + NB + 'jej '
-          + taryfy(out.kategoriaZasady) + '. ' + teraz();
-      } else if (out.wariant === 'obie_listy') {
-        t = naO + NB + '– wystarczy rodzaj działalności z' + NB + 'jednej z' + NB + 'nich (' + wOp.map(function (k) { return rodzajeListy(k, true); }).join(' albo ')
-          + ') i' + NB + 'składka z' + NB + 'jej taryfy. ' + teraz();
+      } else if (out.wariant === 'obie_listy' && wOp.length === 1) t = naO + wiecPelna() + wystarczyLista(wOp[0]);
+      else if (out.wariant === 'obie_listy') {
+        t = naO + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na jednej z' + NB + 'tych list, zostaw zaznaczony rodzaj z' + NB + 'tej listy ('
+          + wOp.map(function (k) { return rodzajeListy(k, true); }).join(' albo ') + ') i' + NB + 'odznacz pozostałe' + NB + '– składka będzie z' + NB + 'jej taryfy.';
       } else if (out.wariant === 'inna_lista') {
-        t = naO + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na jednej z' + NB + 'tych list, zaznacz zamiast tego rodzaj z' + NB + 'listy '
-          + opc.map(function (k) { return nr(k) + ' (' + rodzajeListy(k) + ')'; }).join(' albo ') + NB + '– składka będzie z' + NB + 'jej taryfy.';
+        t = naO + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na jednej z' + NB + 'tych list, zaznacz rodzaj z' + NB + 'listy '
+          + opc.map(function (k) { return nr(k) + ' (' + rodzajeListy(k) + ')'; }).join(' albo ') + ' i' + NB + odznacz() + NB + '– składka będzie z' + NB + 'jej taryfy.';
       } else t = wystarczy;
     } else {
       // kilka list: najmniejsze zestawy list (opcje, każdy z co najmniej dwóch list); wymagane – listy wspólne wszystkich opcji.
@@ -378,7 +392,7 @@
       out.kategoriaZasady = PELNA;
       out.brakujace = brakJednej || brak;
       out.wariant = !zazn.length ? 'bez_rodzaju' : brak.length ? 'brak_listy' : 'zgodny';
-      if (ankieta) t = czesc + '. Rodzaje działalności zaznacz z' + NB + zestaw + '. ' + ANKIETA;
+      if (indywidualna) t = czesc + '. Rodzaje działalności zaznacz z' + NB + zestaw + '. ' + INDYWIDUALNIE;
       else if (out.wariant === 'bez_rodzaju') {
         t = czesc + '. Zaznacz rodzaj działalności' + NB + '– składka będzie z' + NB + taryfy(PELNA) + '.';
       } else {

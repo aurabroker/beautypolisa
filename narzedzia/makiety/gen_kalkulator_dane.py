@@ -416,7 +416,7 @@ def main():
         faq_zab = re.search(r'<summary>Jak sprawdzić, czy mój zabieg jest na liście programu\?</summary>(.*?)</details>', new, re.S)
         assert faq_zab and '<!-- gen:faq-zasada-listy -->' in faq_zab.group(1), 'D47: zasada jednej listy w FAQ „Jak sprawdzić…”'
         dla = re.search(r'<section[^>]* id="dla-kogo".*?<p class="lead[^"]*">(.*?)</p>', new, re.S).group(1)
-        assert 'kolejne rodzaje możesz dodać samodzielnie' not in dla and 'Jeśli choć jeden Twój zabieg jest tylko na innej liście, obowiązuje taryfa pełna.' in \
+        assert 'kolejne rodzaje możesz dodać samodzielnie' not in dla and 'Jeśli choć jednego Twojego zabiegu nie ma na liście tego rodzaju, obowiązuje taryfa pełna.' in \
             html.unescape(dla).replace(NB, ' '), 'D47/D50: lead „Dla kogo” bez zdania zgodnego z zasadą jednej listy'
         # Q14 (decyzje zleceniodawcy z 21.12.2026): pierwsze pytanie – fieldset#kalk-dzialalnosc to pierwsze pole formularza OC, przed
         # rodzajami; Tak / Nie bez zaznaczenia domyślnego; opis wariantu w fieldsecie za polami, bez JS widoczny (bez hidden); jedyny odnośnik

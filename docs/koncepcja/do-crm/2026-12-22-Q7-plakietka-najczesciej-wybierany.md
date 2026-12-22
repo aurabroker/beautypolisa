@@ -33,7 +33,7 @@ Pierwsze słowo dotyczy plakietki – ten brief. Drugie zdanie to osobna reguła
 | `src/lib/server/renewalDocs.ts:24` | import stałej | usunięty |
 | `src/lib/renewals/program.ts:18-19` | komentarz i `export const SUMA_NAJCZESCIEJ_WYBIERANA: Suma = 200000;` | usunięte – po zmianach wyżej nikt jej nie używa |
 
-**E-mail i PDF.** `wariantySum()` trafia do pozycji „Warianty sumy gwarancyjnej” (`renewalDocs.ts:295`) w propozycji po APK. Przykład dla gabinetu kosmetycznego do 5 osób – jest: „200.000 zł — 500,00 zł rocznie (najczęściej wybierany)”, ma być: „200.000 zł — 500,00 zł rocznie”. Zapisane PDF-y i wysłane e-maile zostają bez zmian.
+**PDF APK (załącznik do e-maila).** `wariantySum()` trafia tylko do pozycji „Warianty sumy gwarancyjnej” (`propozycjaApk()`, `renewalDocs.ts:295`), a ta tylko do PDF APK (`:882`). W treści e-maila (`mailApk()`, `:322-341`) wariantów sum ani plakietki nie ma – e-mail odsyła do załącznika. Przykład dla gabinetu kosmetycznego do 5 osób – jest: „200.000 zł — 500,00 zł rocznie (najczęściej wybierany)”, ma być: „200.000 zł — 500,00 zł rocznie”. Zapisane i wysłane już PDF-y zostają bez zmian.
 
 **Style.** Plakietka ma klasy Tailwind wpisane w znaczniku (`mt-1.5 inline-block rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800`), więc znika razem z nim. Osobnych stylów, tokenów ani komponentu nie ma.
 
@@ -47,6 +47,6 @@ Na `e11c8d2` żaden test nie sprawdza plakietki ani stałej, więc nic nie trzeb
 
 1. `grep -rniE "SUMA_NAJCZESCIEJ_WYBIERANA|najczęściej wybieran" src` zwraca tylko nowy test.
 2. Pierwsza polisa i odnowienie ze zmianą sumy: trzy sumy wyglądają tak samo, żadna nie jest oznaczona ani zaznaczona na starcie. W odnowieniu obecna suma jest nadal nieaktywna, z dopiskiem „obecna suma”.
-3. Propozycja po APK w e-mailu i w PDF: trzy warianty bez dopisku, kwoty bez zmian.
+3. Propozycja w PDF APK dołączonym do e-maila: trzy warianty bez dopisku, kwoty bez zmian.
 4. `npm test` i sprawdzenie typów przechodzą bez błędów o nieużywanym imporcie.
-5. Po wdrożeniu daj znać portalowi (commit lub wersja) – odnotujemy to w 14 (P1-16) i w 00 (Q7).
+5. Po wdrożeniu daj znać portalowi (commit lub wersja) – odnotujemy to w 14 (P1-16) i w 00 (Q7), a z „celowych różnic portalu” w `narzedzia/makiety/check_zgodnosc_crm.py` usuniemy pozycję o wyróżnionej sumie. Kontrola nie wymaga stałej `SUMA_NAJCZESCIEJ_WYBIERANA`: po jej usunięciu wypisuje „plakietka usunięta w CRM (Q7)” i dalej porównuje kwoty.

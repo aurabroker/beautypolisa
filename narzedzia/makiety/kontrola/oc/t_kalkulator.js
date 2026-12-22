@@ -86,9 +86,16 @@ const wybrane = (c) => c.zabiegi || (c.wyszukiwarka && c.wyszukiwarka.wybrano &&
 const zInnejListy = (rodzaje, ids) => (rodzaje.length ? ids.filter((i) => ZAB[i].listy.length && !ZAB[i].listy.some((l) => rodzaje.some((r) => RODZ_LISTY[r] === l))) : []);
 const katRodzajow = (rodzaje) => KAT_RODZAJOW.get([...rodzaje].sort().join(','));
 const katPrzypadku = (c) => (zInnejListy(c.rodzaje, wybrane(c)).length ? 'pelny' : katRodzajow(c.rodzaje));
-// przyczyna przy wyniku – tylko gdy taryfę podnosi zabieg (a nie same rodzaje)
-function powodMa(rodzaje, ids) {
-  const inne = katRodzajow(rodzaje) === 'pelny' ? [] : zInnejListy(rodzaje, ids);
+// przyczyna przy wyniku – gdy taryfę podnosi zabieg z innej listy albo gdy rodzaje są z kilku list, a wszystkie wybrane zabiegi na jednej
+// z nich (nr 1 albo 2 – tańsza taryfa po odznaczeniu); przy więcej niż 8 osobach (wycena indywidualna) – bez przyczyny
+function powodMa(rodzaje, ids, osoby) {
+  if (osoby === '9+') return null;
+  if (katRodzajow(rodzaje) === 'pelny') {
+    const zR = ['lista-1', 'lista-2', 'lista-3'].filter((l) => rodzaje.some((r) => RODZ_LISTY[r] === l));
+    const tansza = ids.length > 0 && zR.some((l) => l !== 'lista-3' && ids.every((i) => ZAB[i].listy.includes(l)));
+    return tansza ? `Taryfa pełna, bo zaznaczone rodzaje działalności są z list nr ${zR.map((l) => l.slice(-1)).join(', ').replace(/, (\d)$/, ' i $1')}.` : null;
+  }
+  const inne = zInnejListy(rodzaje, ids);
   const poz = (i) => `${ZAB[i].nazwa} (lista nr ${ZAB[i].listy.map((l) => l.slice(-1)).join(' i ')})`;
   if (!inne.length) return null;
   if (inne.length === 1) return `Taryfa pełna, bo wybrany zabieg jest z innej listy: ${poz(inne[0])}.`;
@@ -240,8 +247,8 @@ async function przypadek(b, c, tak = false) {
   rowne(`${id}: komunikat przy pozycjach a–h`, s.ankietaBrak, o.komunikat_ankiety || null);
   rowne(`${id}: dokumenty przy pozycjach a–h`, s.ankietaInfo, c.ankieta_zaznaczona && c.zabiegi_ankieta.length > 0);
   rowne(`${id}: bez plakietek przy wariantach`, s.plakietka, false);
-  // D50: przyczyna taryfy pełnej przy wyniku – dokładnie wtedy, gdy podnosi ją zabieg z innej listy i taryfa jest widoczna
-  rowne(`${id}: przyczyna przy wyniku (#taryfa-powod)`, s.powod === null ? null : sp(s.powod), s.taryfa ? powodMa(c.rodzaje, wybrane(c)) : null);
+  // D50: przyczyna taryfy pełnej przy wyniku – według reguły powodMa, gdy taryfa jest widoczna; nigdy przy więcej niż 8 osobach
+  rowne(`${id}: przyczyna przy wyniku (#taryfa-powod)`, s.powod === null ? null : sp(s.powod), s.taryfa ? powodMa(c.rodzaje, wybrane(c), c.osoby) : null);
   rowne(`${id}: zabiegi w adresie`, new URLSearchParams(s.adres).getAll('zabieg'), wybrane(c));
   if (c.odstepstwo_D50) {
     const od = c.odstepstwo_D50;
@@ -305,8 +312,9 @@ async function przypadek(b, c, tak = false) {
     });
     const zd = sp(l.wynikKontakt);
     if (o.stan === 'kwota') rowne(`${id}: zdanie #kontakt-wynik z kwotą`, zd.includes(sp(o.tekst) + ' rocznie') && zd.includes(o.nazwa), true);
-    if (s.powod) rowne(`${id}: zdanie #kontakt-wynik – taryfa pełna przez zabieg z innej listy`, /Taryfa pełna, bo (?:co najmniej jeden )?wybrany zabieg jest z innej listy niż rodzaj działalności\./.test(zd), true);
-    else rowne(`${id}: zdanie #kontakt-wynik bez taryfy pełnej z zabiegu`, zd.includes('z innej listy'), false);
+    const zInnej = o.stan === 'kwota' && katRodzajow(c.rodzaje) !== 'pelny' && zInnejListy(c.rodzaje, wybrane(c)).length > 0;
+    rowne(`${id}: zdanie #kontakt-wynik – taryfa pełna przez zabieg z innej listy tylko przy kwocie`,
+      [/Taryfa pełna, bo (?:co najmniej jednego )?wybranego zabiegu nie ma na liście dla zaznaczon(?:ego rodzaju|ych rodzajów) działalności\./.test(zd), zd.includes('Taryfa pełna')], [zInnej, zInnej]);
     if (o.stan !== 'kwota') rowne(`${id}: zdanie #kontakt-wynik z powodem`, zd.startsWith('Wynik kalkulatora: składka do indywidualnej wyceny – ' + o.powod + '.'), true);
   }
   rowne(`${id}: błędy JS`, errs, []);
@@ -396,7 +404,7 @@ async function zabiegZInnejListy(b) {
     rowne(`${t}: wybór zabiegu z listy nr 2 – kwota, pasek ceny, kafelki i taryfa od razu z kolumny 3, rodzaje bez zmian`, [s1.cena, s1.peek, s1.kafelki, s1.taryfa, s1.rodzaje],
       [KW.p, KW.p, PELNE, NAZWA_KAT.pelny, ['kosmetyczny']]);
     rowne(`${t}: przyczyna przy kwocie`, sp(s1.powod), 'Taryfa pełna, bo wybrany zabieg jest z innej listy: Mezoterapia igłowa (lista nr 2).');
-    rowne(`${t}: podpowiedź – co zaznaczyć i tańsza taryfa`, [/zaznacz zamiast tego rodzaj z tej listy \(gabinet kosmetologiczny lub salon tatuażu\)/.test(sp(s1.podp)), sp(s1.podp).includes(`„${NAZWA_KAT.kosmetologiczny}”`)], [true, true]);
+    rowne(`${t}: podpowiedź – co zaznaczyć i tańsza taryfa`, [/zaznacz rodzaj z tej listy \(gabinet kosmetologiczny lub salon tatuażu\) i odznacz gabinet kosmetyczny –/.test(sp(s1.podp)), sp(s1.podp).includes(`„${NAZWA_KAT.kosmetologiczny}”`)], [true, true]);
     await p.waitForTimeout(900);
     rowne(`${t}: jeden komunikat dla czytnika ekranu – z nową kwotą, bez powtórzenia przyczyny`, [...new Set((await p.evaluate(() => window.__st)).map(sp))], ['Mezoterapia igłowa – lista nr 2. Składka roczna: 980,00 zł.']);
     rowne(`${t}: przyczyna przy kwocie nie jest drugim regionem aria-live`, await p.evaluate(() => { const x = document.getElementById('taryfa-powod').closest('[aria-live], [role="status"], [role="alert"]'); return x ? x.id : null; }), null);
@@ -424,10 +432,18 @@ async function zabiegZInnejListy(b) {
     await wybierz(p, 'g2-16');
     await p.check('#r-kosmetologiczny');
     const s3 = await stan(p);
-    rowne(`${t}: + gabinet kosmetologiczny – taryfa pełna z rodzajów (D45), bez przyczyny z zabiegu`, [s3.cena, s3.powod], [KW.p, null]);
+    // rodzaj dopisany bez odznaczenia: kwota bez zmian, przyczyna przy niej i czynność z nazwą rodzaju w podpowiedzi (poprawka po weryfikacji)
+    rowne(`${t}: + gabinet kosmetologiczny – taryfa pełna z rodzajów (D45), przyczyna z rodzajów i „odznacz” w podpowiedzi`, [s3.cena, sp(s3.powod), sp(s3.podp).includes('odznacz gabinet kosmetyczny –')],
+      [KW.p, 'Taryfa pełna, bo zaznaczone rodzaje działalności są z list nr 1 i 2.', true]);
     await p.uncheck('#r-kosmetyczny');
     const s4 = await stan(p);
     rowne(`${t}: po wykonaniu wskazówki – 790 zł z taryfy listy nr 2`, [s4.cena, s4.taryfa, s4.powod], [KW.l, NAZWA_KAT.kosmetologiczny, null]);
+    // więcej niż 8 osób: wycena indywidualna ma pierwszeństwo – bez przyczyny taryfy pełnej i bez składki z taryfy w podpowiedzi
+    await p.check('#r-kosmetyczny'); await p.uncheck('#r-kosmetologiczny'); await p.check('#o-9-plus');
+    const s49 = await stan(p);
+    rowne(`${t}: więcej niż 8 osób – bez przyczyny i bez taryfy w podpowiedzi`, [s49.cena, s49.powod, /taryf|składka (?:jest|będzie)/.test(s49.podp), sp(s49.podp).endsWith('Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala indywidualnie ubezpieczyciel.')],
+      ['Składka do indywidualnej wyceny', null, false, true]);
+    await p.check('#o-1-5'); await p.check('#r-kosmetologiczny'); await p.uncheck('#r-kosmetyczny');
     // gabinet kosmetologiczny + zabieg tylko z listy nr 1 → 980 zł; dwa i trzy zabiegi z innych list – zwięzła przyczyna
     await usun(p, 'g2-16'); await wybierz(p, 'g1-05');
     const s5 = await stan(p);
@@ -481,11 +497,16 @@ async function zabiegZInnejListy(b) {
   await p.click('#cta-oferta'); await p.waitForTimeout(50);
   let l = await stan(p);
   rowne('D50, lead: pola i zdanie z taryfą pełną, kwotą i powodem', [l.lead, sp(l.wynikKontakt).includes(NAZWA_KAT.pelny), sp(l.wynikKontakt).includes('980,00 zł rocznie'),
-    sp(l.wynikKontakt).includes('Taryfa pełna, bo wybrany zabieg jest z innej listy niż rodzaj działalności.')],
+    sp(l.wynikKontakt).includes('Taryfa pełna, bo wybranego zabiegu nie ma na liście dla zaznaczonego rodzaju działalności.')],
   [{ rodzaje: 'kosmetyczny', osoby: '1-5', suma: '200000', prawna: '0', ankieta: '', zabiegi: 'g2-16' }, true, true, true]);
   await wybierz(p, 'g1-17'); await p.waitForTimeout(50);
   l = await stan(p);
-  rowne('D50, lead: dwa wybrane, jeden z innej listy – „co najmniej jeden wybrany zabieg”', [l.lead.zabiegi, sp(l.wynikKontakt).includes('Taryfa pełna, bo co najmniej jeden wybrany zabieg jest z innej listy niż rodzaj działalności.')], ['g2-16,g1-17', true]);
+  rowne('D50, lead: dwa wybrane, jeden z innej listy – „co najmniej jednego wybranego zabiegu”', [l.lead.zabiegi, sp(l.wynikKontakt).includes('Taryfa pełna, bo co najmniej jednego wybranego zabiegu nie ma na liście dla zaznaczonego rodzaju działalności.')], ['g2-16,g1-17', true]);
+  // więcej niż 8 osób po przycisku: zdanie o wycenie indywidualnej, bez „Taryfa pełna” (poprawka po weryfikacji)
+  await p.check('#o-9-plus'); await p.waitForTimeout(50);
+  l = await stan(p);
+  rowne('D50, lead: więcej niż 8 osób – wycena indywidualna bez zdania o taryfie pełnej', [l.lead.osoby, sp(l.wynikKontakt).startsWith('Wynik kalkulatora: składka do indywidualnej wyceny'), sp(l.wynikKontakt).includes('Taryfa pełna')], ['9+', true, false]);
+  await p.check('#o-1-5'); await p.waitForTimeout(50);
   await usun(p, 'g2-16'); await p.waitForTimeout(50);
   l = await stan(p);
   rowne('D50, lead: po usunięciu zabiegu z innej listy – 500 zł, bez zdania o taryfie pełnej', [l.lead.zabiegi, sp(l.wynikKontakt).includes('500,00 zł rocznie'), sp(l.wynikKontakt).includes('Taryfa pełna')], ['g1-17', true, false]);
