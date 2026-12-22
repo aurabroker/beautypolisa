@@ -1,7 +1,7 @@
 // Kalkulator OC (makieta-v3.html): wyszukiwarka zabiegów i dialog klauzuli – po Aneksie nr 5 (plan rozdz. 7, krok 4).
 //   „mezo”  → podpowiedzi z plakietką listy („Lista nr 2”); Enter na pierwszej: żaden rodzaj działalności nie jest zaznaczony,
 //             #cena bez zmian, chip „<nazwa> lista nr 2” w „Wybranych zabiegach” (bez rodzaju działalności
-//             nie ma kwoty, więc komunikat podaje tylko listę; D50: z gabinetem kosmetycznym, do 5 osób i sumą 200 tys. zł ten sam zabieg
+//             nie ma kwoty, więc komunikat podaje tylko listę; D50: z gabinetem kosmetycznym, do 5 osób i sumą 200 000 zł ten sam zabieg
 //             daje składkę z taryfy pełnej – 980,00 zł w wyniku i w komunikacie, usunięcie chipa – znowu 500,00 zł);
 //   „ozono” → „Ozonoterapia” z plakietką „Lista nr 3” (lista podologiczna – Q1, 18.11.2026); wybór: chip „Ozonoterapia lista nr 3”,
 //             bez zaznaczenia rodzaju, #cena bez zmian;

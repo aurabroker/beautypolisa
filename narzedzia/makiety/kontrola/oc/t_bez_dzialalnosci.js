@@ -181,7 +181,7 @@ const nowa = async (b, opt = {}) => {
       'ścieżka gabinetu bez odpowiedzi: przycisk i pole wyniku – liczba osób, bez komunikatu przy pytaniu: ' + JSON.stringify([s.cta, s.cena]));
     for (const id of ['o-6-8', 's-300000']) await klik(p, id);
     s = await stan(p);
-    ok(s.cena === `812,50${NB}zł`, 'ścieżka gabinetu bez odpowiedzi: kwota z taryfy gabinetu (650 zł × 1,25 – 6–8 osób, 300 tys. zł): ' + s.cena);
+    ok(s.cena === `812,50${NB}zł`, 'ścieżka gabinetu bez odpowiedzi: kwota z taryfy gabinetu (650 zł × 1,25 – 6–8 osób, suma 300 000 zł): ' + s.cena);
     let o0 = (await ogl(p)).length;
     await klik(p, 'd-nie');
     s = await stan(p);
@@ -189,7 +189,7 @@ const nowa = async (b, opt = {}) => {
     ok(s.bez && s.dz === 'nie', '„Nie”: opis wariantu widoczny');
     rowne('„Nie”: taryfa = nazwa wariantu (słowa Aneksu nr 5 pkt 3)', sp(s.taryfa), B.nazwa);
     rowne('„Nie”: kwota od razu, z groszami', [s.cena, s.dop, s.stanW], [KWOTA, 'rocznie', 'price']);
-    rowne('„Nie”: opis wyliczenia bez nazwy wariantu', sp(s.opis), `Suma ${B.suma / 1000} tys. zł: ${B.skladka} zł`);
+    rowne('„Nie”: opis wyliczenia bez nazwy wariantu', sp(s.opis), `Suma ${B.suma / 1000} 000 zł: ${B.skladka} zł`);
     ok(s.cta === `Poproś o${NB}polisę` && !s.ctaDis, '„Nie”: przycisk aktywny: ' + s.cta);
     rowne('„Nie”: przewodnik – 1 krok, gotowy, kroki gabinetu poza ścieżką', s.kroki, [`gotowe||Krok 1 z${NB}1 · Gotowe`, ...s.kroki.slice(1).map((k) => k.startsWith('poza||') ? k : 'BŁĄD:' + k)]);
     ok(s.kroki.slice(1).every((k) => k.startsWith('poza||')) && s.wk === null, '„Nie”: kroki 2–4 poza ścieżką, bez wskazówki pod wynikiem: ' + JSON.stringify(s.kroki));
@@ -211,7 +211,7 @@ const nowa = async (b, opt = {}) => {
     // ochrona prawna → 442
     await klik(p, 'prawna');
     s = await stan(p);
-    rowne('„Nie” + ochrona prawna: kwota', [s.cena, sp(s.opis)], [KWOTA_OP, `Suma ${B.suma / 1000} tys. zł: ${B.skladka} zł, +${T[B.ochrona_prawna].skladka} zł ochrona prawna`]);
+    rowne('„Nie” + ochrona prawna: kwota', [s.cena, sp(s.opis)], [KWOTA_OP, `Suma ${B.suma / 1000} 000 zł: ${B.skladka} zł, +${T[B.ochrona_prawna].skladka} zł ochrona prawna`]);
     o = await ogl(p);
     rowne('„Nie” + ochrona prawna: jedno ogłoszenie', o.slice(o0), [`Taryfa: ${B.nazwa}. Składka roczna: ${KWOTA_OP}.`]);
     ok(/prawna=1/.test(s.q) && /dzialalnosc=nie/.test(s.q), 'adres: ochrona prawna i dzialalnosc=nie: ' + s.q);
@@ -220,7 +220,7 @@ const nowa = async (b, opt = {}) => {
     await p.waitForTimeout(300);
     s = await stan(p);
     rowne('lead „Nie”: pola', { ...s.lead, wyl: s.lead.wyl }, { dzialalnosc: 'nie', rodzaje: '', osoby: '', suma: '', prawna: '1', ankieta: '', zabiegi: '', wyl: [] });
-    rowne('lead „Nie”: zdanie wyniku', sp(s.kontakt), `Wynik kalkulatora: ${B.nazwa}, suma gwarancyjna ${B.suma / 1000} tys. zł, z ochroną prawną – ${sp(KWOTA_OP)} rocznie.`);
+    rowne('lead „Nie”: zdanie wyniku', sp(s.kontakt), `Wynik kalkulatora: ${B.nazwa}, suma gwarancyjna ${B.suma / 1000} 000 zł, z ochroną prawną – ${sp(KWOTA_OP)} rocznie.`);
     ok(sp(s.leadNext) === NEXT_INNE, 'lead „Nie”: „co dalej” bez APK: ' + s.leadNext);
     // OcCalcInput (lead-schema.ts, 02 §2.3): variant z dzialalnosc, w wariancie bez businessTypes, teamSize i sumy gabinetu
     const calc = { variant: s.lead.dzialalnosc === 'nie' ? 'bez_dzialalnosci' : 'gabinet', businessTypes: s.lead.rodzaje ? s.lead.rodzaje.split(',') : [],

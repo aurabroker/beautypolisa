@@ -223,7 +223,7 @@ main > .scene,main > .band,.site-footer{border-top:1px solid rgba(217,192,137,.4
   .figures dd{font-size:1.45rem}
   .figures dt{text-align:right}
 }
-/* najwęższe ekrany (320 px): kwota „50 lub 100 tys. zł” i etykieta „Suma ubezpieczenia” nie mieszczą się w jednym wierszu – liczba nad etykietą, bez przewijania w poziomie */
+/* najwęższe ekrany (320 px): kwota „50 000 lub 100 000 zł” i etykieta „Suma ubezpieczenia” nie mieszczą się w jednym wierszu – liczba nad etykietą, bez przewijania w poziomie */
 @media (max-width:379px){
   .figures > div,.figures > div:first-child{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px}
   .figures dt{text-align:left}
@@ -1271,7 +1271,7 @@ main > .scene,main > .band,.site-footer{border-top:1px solid rgba(217,192,137,.4
      "@type": "DefinedTerm",
      "@id": "https://beautypolisa.eu/slownik#haslo-suma-gwarancyjna",
      "name": "Suma gwarancyjna",
-     "description": "Górna granica tego, ile ubezpieczyciel zapłaci poszkodowanym w ubezpieczeniu OC – np. klientce, której stała się krzywda podczas zabiegu. Za szkody ponad tę kwotę odpowiadasz z własnych pieniędzy. W programie OC dla branży beauty przy działalności gospodarczej wybierasz 100, 200 albo 300 tys. zł, a w wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej suma gwarancyjna wynosi 50 000 zł; czy suma zmniejsza się o wypłaty w okresie ubezpieczenia, określają warunki programu.",
+     "description": "Górna granica tego, ile ubezpieczyciel zapłaci poszkodowanym w ubezpieczeniu OC – np. klientce, której stała się krzywda podczas zabiegu. Za szkody ponad tę kwotę odpowiadasz z własnych pieniędzy. W programie OC dla branży beauty przy działalności gospodarczej wybierasz 100 000, 200 000 albo 300 000 zł, a w wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej suma gwarancyjna wynosi 50 000 zł; czy suma zmniejsza się o wypłaty w okresie ubezpieczenia, określają warunki programu.",
      "url": "https://beautypolisa.eu/slownik#haslo-suma-gwarancyjna",
      "inDefinedTermSet": {
       "@id": "https://beautypolisa.eu/slownik#slownik"
@@ -1683,6 +1683,15 @@ html{-webkit-tap-highlight-color:rgba(42,59,104,.12)}
 .hero-panel{grid-template-columns:minmax(0,1fr)}
 h1,h2,h3,.lead{overflow-wrap:break-word}
 @media (max-width:539px){.figures dd{white-space:normal}.figures > div,.figures > div:first-child{flex-wrap:wrap}.figures dt{min-width:0}}
+/* liczby hero przy sumach pełną kwotą (00, Q9, 22.12.2026): „50 000–300 000 zł” jest dłuższe niż dawny skrót, więc układ w wierszach
+   (wartość – etykieta) sięga do 719 px, a cyfry mają niższą górną granicę – zakres stoi w jednym wierszu, rząd nie wychodzi z panelu */
+@media (min-width:540px) and (max-width:719px){
+  .figures{flex-direction:column;padding-top:4px}
+  .figures > div,.figures > div:first-child{flex-direction:row;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0;border-left:0}
+  .figures > div + div{border-top:1px solid var(--bp-line-gold-soft)}
+  .figures dt{text-align:right}
+}
+@media (min-width:720px){.figures dd{font-size:clamp(1.5rem,1.15rem + 1vw,1.75rem)}}
 .mock-note{white-space:normal}   /* adnotacje makiety łamią się przy powiększonym tekście */
 /* logo kurczy się przy dużej czcionce domyślnej (24 px), przycisk „Menu” zostaje w belce */
 .brand{flex:0 1 auto;min-width:0}
@@ -1760,7 +1769,7 @@ h1,h2,h3,.lead{overflow-wrap:break-word}
   .page-hero .hero-aside .figures{flex-direction:column;padding-top:0;border-top:0}
   .page-hero .hero-aside .figures > div,.page-hero .hero-aside .figures > div:first-child{padding:16px 0;border-left:0}
   .page-hero .hero-aside .figures > div + div{border-top:1px solid var(--bp-line-gold-soft)}
-  .page-hero .hero-aside .figures dd{font-size:clamp(1.9rem,1.2rem + 1.1vw,2.4rem);white-space:normal}
+  .page-hero .hero-aside .figures dd{font-size:clamp(1.9rem,1.2rem + 1.1vw,2rem);white-space:normal}
 }
 @media (max-width:47.99em){
   .page-hero{padding-top:94px}
@@ -2949,7 +2958,7 @@ details.menu[open] > summary{border-color:var(--color-navy)}
               <h3 id="haslo-suma-gwarancyjna-t">Suma gwarancyjna</h3>
               <p class="haslo-kat">Ochrona i&nbsp;świadczenia</p>
             </header>
-            <p class="haslo-def">Górna granica tego, ile ubezpieczyciel zapłaci poszkodowanym w&nbsp;ubezpieczeniu OC&nbsp;– np. klientce, której stała się krzywda podczas zabiegu. Za szkody ponad tę kwotę odpowiadasz z&nbsp;własnych pieniędzy. W&nbsp;programie OC dla branży beauty przy działalności gospodarczej wybierasz 100, 200 albo 300&nbsp;tys.&nbsp;zł, a&nbsp;w&nbsp;wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej suma gwarancyjna wynosi 50&nbsp;000&nbsp;zł; czy suma zmniejsza się o&nbsp;wypłaty w&nbsp;okresie ubezpieczenia, określają warunki programu.</p>
+            <p class="haslo-def">Górna granica tego, ile ubezpieczyciel zapłaci poszkodowanym w&nbsp;ubezpieczeniu OC&nbsp;– np. klientce, której stała się krzywda podczas zabiegu. Za szkody ponad tę kwotę odpowiadasz z&nbsp;własnych pieniędzy. W&nbsp;programie OC dla branży beauty przy działalności gospodarczej wybierasz 100&nbsp;000, 200&nbsp;000 albo 300&nbsp;000&nbsp;zł, a&nbsp;w&nbsp;wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej suma gwarancyjna wynosi 50&nbsp;000&nbsp;zł; czy suma zmniejsza się o&nbsp;wypłaty w&nbsp;okresie ubezpieczenia, określają warunki programu.</p>
             <p class="haslo-przyklad"><span class="haslo-etyk">Na przykład</span> Gdy roszczenie klientki przekroczy sumę gwarancyjną, nadwyżkę pokrywasz z&nbsp;własnych środków.</p>
             <dl class="haslo-meta">
               <div><dt>Zobacz też</dt><dd><ul class="haslo-linki"><li><a href="#haslo-suma-ubezpieczenia">Suma ubezpieczenia</a></li><li><a href="#haslo-odpowiedzialnosc-cywilna">OC (ubezpieczenie odpowiedzialności cywilnej)</a></li><li><a href="#haslo-limit">Limit (podlimit)</a></li></ul></dd></div>
@@ -2967,7 +2976,7 @@ details.menu[open] > summary{border-color:var(--color-navy)}
             <p class="haslo-przyklad"><span class="haslo-etyk">Na przykład</span> W&nbsp;NNW dla dzieci w&nbsp;wariancie II suma ubezpieczenia dla uszczerbku na zdrowiu to 50&nbsp;000&nbsp;zł&nbsp;– za każdy 1% uszczerbku przysługuje 1% tej sumy, czyli 500&nbsp;zł.</p>
             <dl class="haslo-meta">
               <div><dt>Zobacz też</dt><dd><ul class="haslo-linki"><li><a href="#haslo-suma-gwarancyjna">Suma gwarancyjna</a></li><li><a href="#haslo-limit">Limit (podlimit)</a></li><li><a href="#haslo-swiadczenie">Świadczenie</a></li></ul></dd></div>
-              <div><dt>Gdzie w&nbsp;portalu</dt><dd><ul class="haslo-linki"><li><a href="nnw-dzieci.html#warianty">NNW dla dzieci&nbsp;– sumy w&nbsp;wariantach</a></li><li><a href="tax-protect.html#taryfa">Tax Protect&nbsp;– suma 50 lub 100&nbsp;tys.&nbsp;zł</a></li><li><a href="grupowe-ergo.html#warianty">Grupowe ERGO&nbsp;– warianty</a></li></ul></dd></div>
+              <div><dt>Gdzie w&nbsp;portalu</dt><dd><ul class="haslo-linki"><li><a href="nnw-dzieci.html#warianty">NNW dla dzieci&nbsp;– sumy w&nbsp;wariantach</a></li><li><a href="tax-protect.html#taryfa">Tax Protect&nbsp;– suma 50&nbsp;000 lub 100&nbsp;000&nbsp;zł</a></li><li><a href="grupowe-ergo.html#warianty">Grupowe ERGO&nbsp;– warianty</a></li></ul></dd></div>
               <div class="haslo-zrodlo"><dt>Źródło</dt><dd>Słowniczek ERGO&nbsp;Życie w&nbsp;Biznesie; strony BeautyPolisa</dd></div>
             </dl>
           </article>

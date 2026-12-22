@@ -15,8 +15,9 @@ taryfę (OcSkladka.kategoria z trzecim argumentem). kategoria() tutaj jest tą s
 o zabiegu (PELNA_Z_ZABIEGU) jest częścią opisu taryfy pełnej (OPIS_KATEGORII – tabela taryfy, llms.txt), a tam, gdzie obok stoi zasada
 jednej listy (zasady pod listami i FAQ strony OC), mówi go sama zasada – reguly_kategorii(zabiegi=False), żeby reguła była w widoku raz.
 
-Formaty (decyzja Q9): tabele taryfy bez groszy („1 250 zł”), kwota z wyliczenia z groszami („987,50 zł”), sumy jak dotąd
-(„200 tys. zł” w tabelach, „200 000 zł” w zdaniach FAQ); separator tysięcy i spacja przed „zł” – twarde (U+00A0).
+Formaty (Q9): sumy gwarancyjne zawsze pełną kwotą – „200 000 zł”, zakres „100 000–300 000 zł” (decyzja zleceniodawcy z 22.12.2026: „pełna”;
+do tego dnia w tabelach i kafelkach „200 tys. zł”; kontrola/check_oc_spojnosc.py, część N); tabele taryfy bez groszy („1 250 zł”), kwota
+z wyliczenia z groszami („987,50 zł”) – bez zmian; separator tysięcy i spacja przed „zł” – twarde (U+00A0).
 
 Uruchom: python3 -I oc_taryfa.py – kontrola opisu reguły i podgląd tabeli.
 """
@@ -198,8 +199,8 @@ KWOTA_BEZ_DZIALALNOSCI_OP = BEZ_DZIALALNOSCI['skladka'] + T[BEZ_DZIALALNOSCI['oc
 
 
 def sumy_od_do(od=None):
-    """Zakres sum gwarancyjnych OC (gabinet i wariant): „50–300 tys. zł”; od=min(T['sumy']) – sumy OC gabinetu „100–300 tys. zł”."""
-    return '%d–%d%stys.%szł' % ((SUMA_OD_OC if od is None else od) // 1000, SUMA_DO_OC // 1000, NB, NB)
+    """Zakres sum gwarancyjnych OC (gabinet i wariant): „50 000–300 000 zł”; od=min(T['sumy']) – sumy OC gabinetu „100 000–300 000 zł”."""
+    return '%s–%s' % (grupuj(SUMA_OD_OC if od is None else od), suma_pelna(SUMA_DO_OC))
 
 
 # klucz data-gen → tekst (U+00A0 w środku; w HTML – &nbsp; przez ty.esc)
@@ -207,8 +208,8 @@ DATA_GEN = {
     'oc-od': 'od ' + '%d%szł' % (SKLADKA_OD_OC, NB),                       # „od 350 zł” – OC dla branży beauty ogólnie
     'oc-od-kwota': str(SKLADKA_OD_OC),                                      # „350” (kafel produktu: „od <strong>350</strong> zł rocznie”)
     'oc-gabinet-od': 'od ' + '%d%szł' % (SKLADKA_OD_GABINETU, NB),          # „od 400 zł” – OC gabinetu (m.in. lead i liczby hero strony głównej)
-    'oc-sumy': None,                                                        # „50–300 tys. zł” (sumy_od_do)
-    'oc-sumy-gabinet': None,                                                # „100–300 tys. zł” – sumy OC gabinetu (hero strony głównej)
+    'oc-sumy': None,                                                        # „50 000–300 000 zł” (sumy_od_do)
+    'oc-sumy-gabinet': None,                                                # „100 000–300 000 zł” – sumy OC gabinetu (hero strony głównej)
     'bd-cena': None,                                                        # „350 zł rocznie, suma gwarancyjna 50 000 zł”
     'bd-ochrona': None,                                                     # ZDANIE_OCHRONY_BEZ_DZIALALNOSCI (+92 zł, razem 442 zł)
     'oc-stala': None,                                                       # SKLADKA_STALA – kiedy składka jest stała, a kiedy ustala ją ERGO Hestia (Q6)
@@ -299,14 +300,8 @@ def zl_gr(kwota):
     return '%s,%02d%szł' % (grupuj(calk), gr, NB)
 
 
-def suma_tys(s):
-    """Suma gwarancyjna w tabelach i kafelkach: „200 tys. zł”."""
-    assert s % 1000 == 0, s
-    return '%d%stys.%szł' % (s // 1000, NB, NB)
-
-
 def suma_pelna(s):
-    """Suma gwarancyjna w zdaniach: „200 000 zł”."""
+    """Suma gwarancyjna wszędzie na portalu (kafelki, tabele, zdania): „200 000 zł” (Q9, decyzja zleceniodawcy z 22.12.2026: „pełna”)."""
     return zl(s)
 
 
@@ -381,7 +376,7 @@ def tabela_bez_dzialalnosci(aria_label):
     nb = lambda s: e(s).replace(NB, '&nbsp;')
     B, op = BEZ_DZIALALNOSCI, T[BEZ_DZIALALNOSCI['ochrona_prawna']]
     numery = ' i '.join(str(l['numer']) for l in LISTY_ZABIEGOW if l['lista'] in B['listy'])
-    wiersze = [('Suma gwarancyjna', nb(suma_tys(B['suma']))),
+    wiersze = [('Suma gwarancyjna', nb(suma_pelna(B['suma']))),
                ('Składka roczna', nb(zl(B['skladka']))),
                ('Z klauzulą ochrony prawnej (+%s)' % zl(op['skladka']), nb(zl(KWOTA_BEZ_DZIALALNOSCI_OP))),
                ('Zabiegi', ty.html(e('z list nr %s' % numery)))]
@@ -395,7 +390,7 @@ def tabela_bez_dzialalnosci(aria_label):
 
 def tabela_taryfy(aria_label):
     """Linie HTML: przewijana tabela taryfy gabinetu (bez groszy) i obok (od 75em; węższe okna – pod nią) tabela wariantu bez działalności
-    gospodarczej (Q14, 3/3) w div.tariff-grid + nota (gabinet, potem lista nr 3 w wariancie). Sumy jak dotąd („100 tys. zł”).
+    gospodarczej (Q14, 3/3) w div.tariff-grid + nota (gabinet, potem lista nr 3 w wariancie). Sumy pełną kwotą („100 000 zł”, Q9).
     Jedna implementacja dla obu stron (makieta-v3.html gen:taryfa w „Pełna taryfa OC”, oc-beauty.html GEN:taryfa)."""
     e = lambda s: html.escape(s, quote=True)
     nb = lambda s: e(s).replace(NB, '&nbsp;')
@@ -404,7 +399,7 @@ def tabela_taryfy(aria_label):
            '<table>',
            '  <caption>%s</caption>' % ty.html('Składka roczna według taryfy programu OC z ERGO Hestią – do 5 osób wykonujących zabiegi'),
            '  <thead><tr><th scope="col">Taryfa (zakres na certyfikacie)</th>'
-           + ''.join('<th scope="col">%s</th>' % nb(suma_tys(s)) for s in T['sumy']) + '</tr></thead>',
+           + ''.join('<th scope="col">%s</th>' % nb(suma_pelna(s)) for s in T['sumy']) + '</tr></thead>',
            '  <tbody>']
     for k in T['kategorie']:
         out.append('    <tr><th scope="row">%s<small>%s</small></th>%s</tr>'

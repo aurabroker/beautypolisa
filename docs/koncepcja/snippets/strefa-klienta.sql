@@ -379,7 +379,7 @@ create table client_policies (
   -- oc_zabiegi_inna_lista puste → oc_kategoria = taryfa z samych rodzajów (D45), niepuste → oc_kategoria = 'pelny' (CHECK
   -- client_policies_oc_inna_lista); np. gabinet kosmetyczny z 'pelny' bez takiego zabiegu – odrzucone przez serwer.
   -- Wariant programu (00, Q14; decyzje zleceniodawcy z 21.12.2026): 'gabinet' – rodzaje działalności, kategoria, liczba osób, suma
-  -- 100–300 tys. zł; 'bez_dzialalnosci' – kosmetyczka/kosmetolog bez działalności gospodarczej (Aneks nr 5 pkt 3): bez rodzajów,
+  -- 100 000–300 000 zł; 'bez_dzialalnosci' – kosmetyczka/kosmetolog bez działalności gospodarczej (Aneks nr 5 pkt 3): bez rodzajów,
   -- kategorii i liczby osób, jedna suma 50 000 zł, składka z pricing_oc_params.no_business_annual_premium (+ ochrona prawna jak
   -- w gabinecie) – serwer liczy ją tą samą funkcją (skladkaOc z dzialalnosc 'nie'). Tylko przy oc-beauty (CHECK client_policies_oc_wariant).
   oc_wariant          text check (oc_wariant in ('gabinet','bez_dzialalnosci')),

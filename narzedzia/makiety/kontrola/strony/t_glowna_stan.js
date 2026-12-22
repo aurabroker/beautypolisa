@@ -1,6 +1,6 @@
 // Strona główna (makieta-v3.html) – stan kalkulatorów i formularza kontaktu (raport 16, rozdz. 3.3; 17.11.2026):
 //   0. hero (00, Q14 (8) – decyzja zleceniodawcy z 21.12.2026 „zostaje 400”): widoczny tekst mówi wyłącznie o OC gabinetu – lead „OC gabinetu
-//      w programie z ERGO Hestią od 400 zł rocznie.”, liczby „od 400 zł” i „100–300 tys. zł” (taryfa-oc-beauty.json), bez najniższej składki OC
+//      w programie z ERGO Hestią od 400 zł rocznie.”, liczby „od 400 zł” i „100 000–300 000 zł” (taryfa-oc-beauty.json), bez najniższej składki OC
 //      (wariant bez działalności); trzecia liczba bez „stałej” taryfy (00, Q6); najniższa składka OC zostaje na kaflu i w przełączniku;
 //   1. powrót „wstecz” bez bfcache: pola przywrócone bez zdarzenia change → pageshow przelicza OC i Tax (wynik = zaznaczenie),
 //      a formularz kontaktu dostaje właściwy tekst „co dalej” (syncCalc); od 21.12.2026 (Q14) także odpowiedź „Nie” na pytanie
@@ -31,7 +31,7 @@ const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
   // 0. hero – wyłącznie OC gabinetu (Q14 (8)), bez „stałej” taryfy (Q6); oczekiwania z taryfy, nie ze strony
   const T = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../../docs/koncepcja/snippets/taryfa-oc-beauty.json'), 'utf8'));
   const odGab = Math.min(...T.kategorie.flatMap((k) => Object.values(k.skladka))), odOc = T.bez_dzialalnosci.skladka;
-  const sumy = `${Math.min(...T.sumy) / 1000}–${Math.max(...T.sumy) / 1000}${NB}tys.${NB}zł`;
+  const sumy = `${Math.min(...T.sumy) / 1000}${NB}000–${Math.max(...T.sumy) / 1000}${NB}000${NB}zł`;
   await p.goto(URL, { waitUntil: 'load' });
   const h = await p.evaluate(() => {
     const e = document.querySelector('main .scene--hero');

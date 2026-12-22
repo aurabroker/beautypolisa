@@ -14,7 +14,7 @@ Plik możesz w całości wkleić jako zadanie do sesji pracującej na repozytori
 
 ## 1. Co zmienić – część 1: rodzaje działalności (D45)
 
-Zleceniodawca zdecydował (16.11.2026): **gabinet kosmetyczny razem z gabinetem kosmetologicznym płaci według pełnej taryfy**, czyli 850 / 980 / 1250 zł przy sumie 100 / 200 / 300 tys. zł. Dziś CRM liczy dla tej kombinacji taryfę „Gabinety kosmetologiczne”: 650 / 790 / 950 zł.
+Zleceniodawca zdecydował (16.11.2026): **gabinet kosmetyczny razem z gabinetem kosmetologicznym płaci według pełnej taryfy**, czyli 850 / 980 / 1250 zł przy sumie 100 000 / 200 000 / 300 000 zł. Dziś CRM liczy dla tej kombinacji taryfę „Gabinety kosmetologiczne”: 650 / 790 / 950 zł.
 
 Portal stosuje decyzję jako zasadę ogólną, tak jak dawny portal („grupy 1 i 2 razem → stawki grupy 3”). Zasada w języku rodzajów działalności z CRM (`RODZAJE_GABINETU`):
 
@@ -66,7 +66,7 @@ export function kategoriaZRodzajow(rodzaje: RodzajGabinetu[]): Kategoria | null 
 
 Z 63 niepustych kombinacji sześciu rodzajów zmienia się 9. Pozostałe 54 dają tę samą kategorię co dziś.
 
-| Rodzaje działalności | Dziś w CRM | Po zmianie (portal już tak liczy) | Składka do 5 osób, 100 / 200 / 300 tys. zł |
+| Rodzaje działalności | Dziś w CRM | Po zmianie (portal już tak liczy) | Składka do 5 osób, 100 000 / 200 000 / 300 000 zł |
 |---|---|---|---|
 | kosmetyczny + kosmetologiczny | kosmetologiczna | pełna | 650 / 790 / 950 → 850 / 980 / 1250 zł |
 | kosmetyczny + tatuaż | kosmetologiczna | pełna | jw. |
@@ -249,7 +249,7 @@ Klient zobaczył w portalu 980 zł. CRM z samych rodzajów policzy 500 zł, wię
 ### 7.6 Kryteria odbioru części 2
 
 1. Testy `kategoriaTaryfy`: `['kosmetyczny']` + „Mezoterapia igłowa” → `pelny`; `['kosmetologiczny']` + „Diagnoza skóry głowy i USG włosa” → `pelny`; `['kosmetyczny']` + „Manicure” → `kosmetyczny_fryzjerski`; `['kosmetologiczny']` + „Kosmetyczny zabieg trychologiczny”, „Mezoterapia igłowa” → `kosmetologiczny`; `['kosmetyczny']` + „Ozonoterapia” (lista nr 3) → `pelny`; `['podologiczny']` + „Pedicure kosmetyczny” → `pelny`; bez zabiegów – wynik jak `kategoriaZRodzajow` dla wszystkich 63 kombinacji; bez rodzajów → `null`.
-2. `wycenaNowej()`, gabinet kosmetyczny + „Mezoterapia igłowa”, do 5 osób: 850 / 980 / 1250 zł przy 100 / 200 / 300 tys. zł; 6–8 osób i ochrona prawna przy 200 000 zł → 1317 zł; dodatkowo zabieg z ankiety albo więcej niż 8 osób → wycena indywidualna, bez kwoty.
+2. `wycenaNowej()`, gabinet kosmetyczny + „Mezoterapia igłowa”, do 5 osób: 850 / 980 / 1250 zł przy 100 000 / 200 000 / 300 000 zł; 6–8 osób i ochrona prawna przy 200 000 zł → 1317 zł; dodatkowo zabieg z ankiety albo więcej niż 8 osób → wycena indywidualna, bez kwoty.
 3. `wycenaWniosku()`, odnowienie: „Zabiegi z innej listy programu”, dotychczasowy rodzaj `kosmetyczny`, zabieg „Mezoterapia igłowa”, obecna suma 200 000 zł → 980 zł. To samo bez podanych zabiegów → 500 zł.
 4. Kwoty przy sumach we wniosku i w PDF APK dołączonym do e-maila są takie jak w p. 2. Po usunięciu zabiegu wracają do 400 / 500 / 650 zł.
 5. Import: certyfikat z zakresem „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne” do wniosku z p. 2 → „zgodne”; certyfikat z zakresem „Gabinety kosmetyczne i fryzjerskie” → różnica.

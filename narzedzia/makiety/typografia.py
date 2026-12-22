@@ -185,7 +185,9 @@ def kontrola():
         ('1 000 000 zł w 2017 r.', '1&nbsp;000&nbsp;000&nbsp;zł w&nbsp;2017&nbsp;r.'),
         ('do 12 miesięcy, 8 pozycji, 5 osób', 'do 12&nbsp;miesięcy, 8&nbsp;pozycji, 5&nbsp;osób'),
         ('dla każdej osoby — tylko dyplom', 'dla każdej osoby&nbsp;– tylko dyplom'),
-        ('200 tys. zł', '200&nbsp;tys.&nbsp;zł'),
+        ('sumy 100 000, 200 000 albo 300 000 zł', 'sumy 100&nbsp;000, 200&nbsp;000 albo 300&nbsp;000&nbsp;zł'),   # sumy pełną kwotą (00, Q9)
+        ('suma 50 000–300 000 zł', 'suma 50&nbsp;000–300&nbsp;000&nbsp;zł'),
+        ('przychód do 250 tys. zł', 'przychód do 250&nbsp;tys.&nbsp;zł'),   # progi przychodu w Tax Protect – jedyne „tys. zł” na stronach
         ('<a href="#a i b">a i b</a> z <strong>w</strong>', '<a href="#a i b">a&nbsp;i&nbsp;b</a> z&nbsp;<strong>w</strong>'),
         ('znajdziesz w <a href="#x">słowniku</a>', 'znajdziesz w&nbsp;<a href="#x">słowniku</a>'),
         ('razem z <a class="bp-termin" href="#k">kartą</a> i <br>', 'razem z&nbsp;<a class="bp-termin" href="#k">kartą</a> i <br>'),

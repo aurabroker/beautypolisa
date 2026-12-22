@@ -150,6 +150,15 @@ M. Limit ochrony prawnej (Q8, decyzja zleceniodawcy 22.12.2026: „q8: 100.000 z
    Dokumenty (--dokumenty): Q8 w 00 z całą odpowiedzią, listą miejsc, częścią „Otwarte” (na co jest limit; opis przy polu – zleceniodawca nie był
    pytany), dopiski w D30 i D43, wstęp do Q1–Q15, nagłówek, 02, 04, 05, 10, 11; inna kwota limitu także w cytatach; pytania otwarte w D43, 02, 04
    i 05 = wiersze Q w 00 bez „Rozstrzygnięte” (pytania_otwarte); test mutacyjny MUTACJE_Q8.
+N. Sumy pełną kwotą (Q9, decyzja zleceniodawcy 22.12.2026: „pełna”): sumy gwarancyjne i sumy ubezpieczenia jako „200 000 zł”, zakres
+   „100 000–300 000 zł”, wyliczenie „100 000, 200 000 albo 300 000 zł”. Na wszystkich stronach makiet (tekst, atrybuty, JSON i JSON-LD, napisy
+   skryptów, komentarze) i we wszystkich plikach snippets/ (poza archiwum list i wyciągiem z Aneksu) skrót kwoty – „tys.”, „tysięcy złotych”,
+   „mln” – tylko przy progach przychodu firmy w Tax Protect (RE_PROG_TAX: „do 250 tys. zł”, „do 500 tys. zł”, „do 1 mln zł”, „do 3 mln zł”,
+   „powyżej 3 mln zł”; tylko w plikach STRONY_PROGOW, nie po słowie „suma”); bez wyliczeń skróconych inaczej („100–300 000 zł”,
+   „100, 200 albo 300 000 zł” – RE_NIEPELNE); nagłówki tabel taryfy i kafelki sum = oc_taryfa.suma_pelna, suma w hero Tax Protect. Test
+   mutacyjny MUTACJE_SUM (skrót w każdym rodzaju miejsca) i ZDANIA_DOBRE_SUM. Dokumenty (--dokumenty): Q9 w 00 z cytatem, wnioskiem, listą
+   miejsc, interpretacją wykonawcy oznaczoną jako nie cytat, częścią „o to zleceniodawca nie był pytany” (format składek) i dawnym wariantem;
+   D43, wstęp do Q1–Q15, nagłówek, 04, 10, DESIGN.md; skrót sumy tylko w opisie dawnego stanu (sumy_w_dokumencie); test mutacyjny MUTACJE_Q9.
 
 Uruchomienie: python3 -I narzedzia/makiety/kontrola/check_oc_spojnosc.py [--snippets | --dokumenty] [-v]
 """
@@ -1481,7 +1490,7 @@ def sprawdz_bez_dzialalnosci(strony, snip, d00):
     out += data_gen_oc('makieta-v3.html', mk, {'oc-od': 1, 'oc-od-kwota': 1, 'oc-gabinet-od': 2, 'oc-sumy-gabinet': 1, 'bd-cena': 1, 'bd-ochrona': 1})
     for n, t in (('oc-beauty.html', oc), ('makieta-v3.html', mk), ('design-preview.html', dp)):
         tb = tekst_tabeli_wariantu(t)
-        ocz = [nazwa_w, '%d tys. zł' % (BDZ['suma'] // 1000), '%d zł' % BDZ['skladka'], razem]
+        ocz = [nazwa_w, ot.suma_pelna(BDZ['suma']).replace(NB, ' '), '%d zł' % BDZ['skladka'], razem]
         if tb is None or not all(o in tb.replace('/ ', '/') for o in ocz):
             out.append('%s: tabela wariantu bez działalności (div.tariff-bd) bez nazwy, sumy, składki albo kwoty z ochroną prawną z taryfy (%s)'
                        % (n, ', '.join(ocz)))
@@ -1917,7 +1926,7 @@ def MUTACJE_STALOSCI(strony, snip):
         return {**snip, 'slownik.json': json.dumps(d, ensure_ascii=False)}
     lead_oc = '<p class="lead"><span data-gen="oc-stala">%s</span>' % st_html
     faq_g = '<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>. <span data-gen="oc-stala">'
-    meta = 'sumy 100–300 tys. zł. Oblicz składkę.'
+    meta = 'sumy 100 000–300 000 zł. Oblicz składkę.'
     m = [
         ('strona OC: „Składki są stałe” bez warunku', zm(strony, oc, lead_oc, '<p class="lead">Składki są stałe%s– wynikają z%staryfy programu.' % (nb, nb)), snip),
         ('strona OC: „Składki są stałe” obok, warunek dwa zdania dalej', zm(strony, oc, lead_oc, lead_oc.replace(
@@ -1952,7 +1961,7 @@ def MUTACJE_STALOSCI(strony, snip):
         ('FAQ strony głównej bez warunku', zm(strony, mk, faq_g + st_html, faq_g + st_html.replace(war_html, '')), snip),
         ('FAQ strony głównej: „ze stałej taryfy”, zdanie z warunkiem usunięte', zm(strony, mk, faq_g + st_html, 'Kwoty wynikają ze stałej taryfy programu. <span>'), snip),
         ('atut: „Stała taryfa programu” bez warunku w nagłówku', zm(strony, mk, '<strong>Taryfa programu OC</strong>', '<strong>Stała taryfa programu</strong>'), snip),
-        ('meta description strony OC: „stała taryfa”', zm(strony, oc, meta, 'sumy 100–300 tys. zł, stała taryfa. Oblicz składkę.'), snip),
+        ('meta description strony OC: „stała taryfa”', zm(strony, oc, meta, 'sumy 100 000–300 000 zł, stała taryfa. Oblicz składkę.'), snip),
         ('JSON-LD strony OC (offers): „stałej taryfy”', zm(strony, oc, '"description": "Składka roczna według taryfy programu:', '"description": "Składka roczna według stałej taryfy programu:'), snip),
         ('karta OC na stronie Tax Protect: „Stała taryfa”', zm(strony, 'tax-protect.html', 'W%sgabinecie składka z%staryfy programu zależy' % (nb, nb), 'Stała taryfa: w%sgabinecie składka zależy' % nb), snip),
         ('napis skryptu kalkulatora: „Stałe składki według taryfy”', zm(strony, mk, "'Składki według taryfy programu'", "'Stałe składki według taryfy programu'"), snip),
@@ -2160,7 +2169,7 @@ def sprawdz_decyzje_q7_d50(dok):
     wymagaj('00: D50', d50, (
         '„%s”' % CYTAT_Q7, '„%s”' % CYTAT_TRYCHOLOG, 'Doprecyzowuje D45', 'D47',
         'zabieg „z innej listy” to zabieg z list nr 1–3, którego żadna lista nie należy do list zaznaczonych rodzajów działalności',
-        'co najmniej jeden taki zabieg przy co najmniej jednym zaznaczonym rodzaju daje taryfę pełną', '%s zł przy sumie 100 / 200 / 300 tys. zł' % stawki,
+        'co najmniej jeden taki zabieg przy co najmniej jednym zaznaczonym rodzaju daje taryfę pełną', '%s zł przy sumie 100 000 / 200 000 / 300 000 zł' % stawki,
         'gabinet kosmetyczny i zabieg tylko z listy nr 2 – %d → %d zł' % (k1, pelna), 'gabinet kosmetologiczny i zabieg tylko z listy nr 1 – %d → %d zł' % (k2, pelna),
         'zabieg na obu listach', '(a–h) i więcej niż 8 osób – wycena indywidualna', 'wariant bez działalności gospodarczej (D48)',
         '**Interpretacja wykonawcy (nie cytat; zapowiedziana zleceniodawcy 22.12.2026):**', 'deklarację listy', '%d zł' % k2,
@@ -2527,7 +2536,7 @@ RE_KLAUZULA = re.compile(r'ochron\w* prawn|klauzul|obrony prawnej', re.I)
 RE_LIMIT_NA_CO = re.compile(r'%s[^.,;()–]{0,25}?\b%s|\broczn\w+ limit|\blimit\w*[^.;()–]{0,40}?\b%s' % (re.escape(ot.LIMIT_OP), _NA_CO, _NA_CO), re.I)
 # kwota przy limicie klauzuli: „limit … N zł”, „suma ubezpieczenia … N zł”, „w granicach klauzuli – do N zł”, „granica zwrotu … N zł”, „Koszty obrony prawnej, … do N zł”
 RE_KWOTA_LIMITU = re.compile(r'(?:\blimit\w*|\bsum\w+ ubezpieczenia|w granicach klauzuli – do|\bgranic\w+ zwrotu|koszty obrony prawnej, )[^.;]{0,45}?' + _KWOTA, re.I)
-# teksty publikowane – słowa o limicie; kwoty, które limitem nie są: suma gwarancyjna OC (także sama „suma 200 tys. zł” i zakres; nie „suma
+# teksty publikowane – słowa o limicie; kwoty, które limitem nie są: suma gwarancyjna OC (także sama „suma 200 000 zł” i zakres; nie „suma
 # ubezpieczenia” – tak strona OC nazywa limit klauzuli) i cena roczna
 RE_LIMIT_SLOWA = re.compile(r'\blimit\w*|\bsum\w+ ubezpieczenia|\bgranic\w+ zwrotu|w granicach klauzuli|' + re.escape(ot.LIMIT_OP), re.I)
 RE_SUMA_GWARANCYJNA = re.compile(r'\bsum\w*(?: gwarancyjn\w*)?(?=[\s:–(]*(?:od |do )?\d)(?:[\s:–/(,]|do\b|od\b|lub\b|albo\b|i\b|zł\b|tys%s|\d)*' % KROPKA_SKROTU, re.I)
@@ -2720,8 +2729,8 @@ ZDANIA_BEZ_LIMITU_OP = (
     'Wariant: 350 zł rocznie, suma gwarancyjna 50 000 zł, klauzula ochrony prawnej – taka sama jak w OC gabinetu: +92 zł rocznie.',
     'Limit assistance to 10 000 zł na rok polisowy.',
     'Klauzula ochrony prawnej +92 zł rocznie przy sumach gwarancyjnych 100 000 / 200 000 / 300 000 zł.',
-    'Suma 200 tys. zł: 790 zł, z klauzulą ochrony prawnej 882 zł rocznie.',
-    'Składka zależy od klauzuli ochrony prawnej i sumy gwarancyjnej (100, 200 albo 300 tys. zł), a składka roczna wariantu to 350 zł.')
+    'Suma 200 000 zł: 790 zł, z klauzulą ochrony prawnej 882 zł rocznie.',
+    'Składka zależy od klauzuli ochrony prawnej i sumy gwarancyjnej (100 000, 200 000 albo 300 000 zł), a składka roczna wariantu to 350 zł.')
 
 
 def limit_op():
@@ -2801,7 +2810,7 @@ def sprawdz_q8(dok):
             out.append('%s: pytania o OC po Aneksie nr 5 inne niż w 00 (otwarte %s, a z Q8 – opis przy polu): %s' % (n, otw, zapisy))
     if not re.search(r'^\*\*OC po Aneksie nr 5 \(D43\) – pytania Q1–Q15\*\*.*Q8 – 22\.12\.2026 \(limit', d00, re.M):
         out.append('00: wstęp do Q1–Q15 nie wymienia Q8 wśród rozstrzygniętych (22.12.2026)')
-    if not re.search(r'ostatnia aktualizacja: 22 grudnia 2026 – limit ochrony prawnej %s[^|]*Q8 rozstrzygnięte decyzją zleceniodawcy w części o limicie' % re.escape(ot.LIMIT_OP), d00):
+    if not re.search(r'ostatnia aktualizacja: 22 grudnia 2026 – (?:(?!\b21 grudnia)[^|])*?limit ochrony prawnej %s(?:(?!\b21 grudnia)[^|])*Q8 rozstrzygnięte decyzją zleceniodawcy w części o limicie' % re.escape(ot.LIMIT_OP), d00):
         out.append('00: nagłówek bez aktualizacji z 22 grudnia 2026 albo bez zakresu decyzji – „w części o limicie” (Q8)')
     for n, slowa in (('10-design-v3-old-money.md', (ot.ZDANIE_LIMITU_OP, 'suma ubezpieczenia do %s' % ot.LIMIT_OP, '„Limit: %s.”' % ot.LIMIT_OP, 'data-gen="op-limit"')),
                      ('05-strategia-tresci.md', ('limit – „do %s” w granicach klauzuli' % ot.LIMIT_OP,)),
@@ -2863,7 +2872,7 @@ def MUTACJE_Q8(dok):
         ('10: inna kwota w nowym cytacie', zm(n10, 'Treść klauzuli limitu nie podaje', 'Na stronie: „Limit klauzuli to %s”. Treść klauzuli limitu nie podaje' % inna)),
         ('11: limit w skali roku', zm(n11, 'dopłata i limit %s z taryfy' % ot.LIMIT_OP, 'dopłata i limit klauzuli w skali roku z taryfy')),
         ('wstęp do Q1–Q15 bez Q8', zm(n00, 'Q8 – 22.12.2026 (limit', 'Q8 otwarte (limit')),
-        ('nagłówek bez Q8', zm(n00, '22 grudnia 2026 – limit ochrony prawnej', '22 grudnia 2026 – suma')),
+        ('nagłówek bez Q8', zm(n00, 'wcześniej tego dnia – limit ochrony prawnej', 'wcześniej tego dnia – suma')),
         ('10: adnotacja o źródle', zm(n10, 'bez adnotacji o źródle, która była tam do czasu decyzji', 'z adnotacją, że pochodzi z programu w CRM')),
         ('10: zdanie o limicie z inną kwotą', zm(n10, ot.ZDANIE_LIMITU_OP, ot.ZDANIE_LIMITU_OP.replace(ot.LIMIT_OP, '50 000 zł'))),
         ('11: limit z inną kwotą', zm(n11, 'dopłata i limit %s' % ot.LIMIT_OP, 'dopłata i limit 50 000 zł')),
@@ -2882,6 +2891,301 @@ def limit_op_dokumenty():
             blad('test mutacyjny części M (dokumenty) – mutacja bez punktu zaczepienia (tekst się zmienił?): %s' % opis)
         elif not set(sprawdz_q8(d)) - set(bazowe):
             blad('test mutacyjny części M (dokumenty) – mutacja niewykryta: %s' % opis)
+
+
+# ------------------------------------------------------------------ N. sumy pełną kwotą (Q9)
+CYTAT_Q9 = 'pełna'
+# skrót kwoty: „tys.”, „tysięcy”, „mln” – sprawdzany, gdy obok stoi liczba albo „zł” (nie „tysiące razy dziennie”)
+RE_SKROT = re.compile(r'\b(?:tys\b\.?|tysi[ąę]c\w*|mln\b\.?|milion\w*)', re.I)
+RE_ZA_SKROTEM = re.compile(r'\s*(?:zł|PLN|złot)')
+RE_PRZED_SKROTEM = re.compile(r'\d[\d\s,./–-]*$')
+# jedyny dozwolony skrót: progi przychodu firmy w Tax Protect (przychód, nie suma) – decyzja Q9 ich nie dotyczy
+RE_PROG_TAX = re.compile(r'\b(?:do|powyżej) (?:(?:250|500) tys\.|[13] mln)(?: zł)?')
+STRONY_PROGOW = {'makieta-v3.html', 'tax-protect.html', 'slownik.html', 'llms.txt', 'slownik.json', 'schema-produkt-tax-protect.json', 'lead-schema.ts', 'schema.sql'}
+RE_PRZYCHOD = re.compile(r'przych[oó]d|revenue', re.I)
+RE_SUMA_PRZED = re.compile(r'\bsum\w*(?: gwarancyjn\w*| ubezpieczenia)?:? $', re.I)
+# wyliczenie albo zakres skrócone bez „tys.”: „100–300 000 zł”, „100, 200 albo 300 000 zł”, „50 lub 100 000 zł” – pierwsza liczba czytana dosłownie
+_SUMY = '|'.join(sorted({str(s // 1000) for s in list(T['sumy']) + [T['bez_dzialalnosci']['suma']]}))
+RE_NIEPELNE = re.compile(r'(?<![\d.,])(?<!\d )(?:%s)(?: ?[–/-] ?|, ?| (?:i|lub|albo|do|oraz) )(?:%s) 000\b' % (_SUMY, _SUMY))
+
+
+def _norm_n(t):
+    """Tekst bez encji, twardych spacji i zapisów \\u00a0 ze skryptów."""
+    return _norm_j(re.sub(r'\\u00a0|\\u202f', ' ', t.replace('\\u2013', '–')))
+
+
+def skroty_sum(nazwa, rodzaj, t):
+    """Błędy w jednym fragmencie. rodzaj: 'js' – napis ze skryptu (także sam skrót, bo kwotę skleja kod), 'zrodlo' – wiersz pliku razem
+    z komentarzami (tylko skrót przed „zł”), pozostałe – tekst czytany przez ludzi."""
+    out, plik = [], nazwa.rsplit('/', 1)[-1]
+    t = _norm_n(t)
+    if RE_SKROT.search(t):
+        progi = []
+        for m in RE_PROG_TAX.finditer(t) if plik in STRONY_PROGOW else ():
+            sam = re.sub(r'^.*[\'">]$', '', t[:m.start()]) == '' and re.sub(r'^[\'"<].*$', '', t[m.end():]) == ''   # cała etykieta albo cały napis
+            if (sam or RE_PRZYCHOD.search(t)) and not RE_SUMA_PRZED.search(t[:m.start()]):
+                progi.append(m.span())
+        for m in RE_SKROT.finditer(t):
+            zl = RE_ZA_SKROTEM.match(t, m.end())
+            if not (zl or rodzaj == 'js' or (rodzaj != 'zrodlo' and RE_PRZED_SKROTEM.search(t[:m.start()]))):
+                continue
+            if not any(a <= m.start() < b for a, b in progi):
+                out.append('%s: „…%s…” – suma skrótem; sumy pełną kwotą („200 000 zł”), „tys. zł” tylko przy progach przychodu Tax Protect (00, Q9)'
+                           % (nazwa, t[max(0, m.start() - 60):m.end() + 20]))
+    out += ['%s: „…%s…” – wyliczenie sum skrócone; każda suma pełną kwotą („100 000, 200 000 albo 300 000 zł”; 00, Q9)'
+            % (nazwa, t[max(0, m.start() - 40):m.end() + 20]) for m in RE_NIEPELNE.finditer(t)]
+    return out
+
+
+_PAMIEC_N = {}
+
+
+def sumy_pelna_kwota(nazwa, t):
+    """Wszystkie skrócone sumy w pliku publikowanym: tekst widoczny, atrybuty, JSON i JSON-LD, napisy skryptów oraz wiersze źródła (komentarze)."""
+    if (nazwa, t) not in _PAMIEC_N:
+        out = []
+        if nazwa.endswith(('.html', '.json')):
+            for rodzaj, ak in akapity_j(nazwa, t):
+                out += skroty_sum(nazwa, rodzaj, ak)
+        if nazwa.endswith('.js'):
+            for a, b in re.findall(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"", re.sub(r'/\*.*?\*/|(?<![:\w"\'])//[^\n]*', ' ', t, flags=re.S)):
+                out += skroty_sum(nazwa, 'js', a or b)
+        for w in t.split('\n'):
+            if re.search(r'tys|mln|milion|000', w, re.I):
+                out += skroty_sum(nazwa, 'zrodlo', w)
+        _PAMIEC_N[(nazwa, t)] = list(dict.fromkeys(out))
+    return _PAMIEC_N[(nazwa, t)]
+
+
+def sprawdz_sumy(strony, snip):
+    """Część N – {ścieżka względem design/v3: HTML} i {plik snippets: tekst}. Zwraca błędy."""
+    out = [b for n, t in strony.items() for b in sumy_pelna_kwota('design/v3/' + n, t)]
+    out += [b for n, t in snip.items() for b in sumy_pelna_kwota(n, t)]
+    # zapis z jednego źródła: funkcje oc_taryfa i elementy data-gen, nagłówki tabel taryfy i kafelki sum
+    oc, mk, dp = strony.get('oc-beauty.html', ''), strony.get('makieta-v3.html', ''), strony.get('design-preview.html', '')
+    pelne = [ot.suma_pelna(s) for s in T['sumy']]
+    for n, t in (('oc-beauty.html', oc), ('makieta-v3.html', mk), ('design-preview.html', dp)):
+        nagl = re.search(r'<thead><tr><th scope="col">Taryfa \(zakres na certyfikacie\)</th>(.*?)</tr></thead>', t, re.S)
+        if not nagl or [html_unescape(x) for x in re.findall(r'<th scope="col">([^<]*)</th>', nagl.group(1))] != pelne:
+            out.append('design/v3/%s: nagłówki tabeli taryfy inne niż %s (Q9)' % (n, ' | '.join(pelne)))
+        if n != 'oc-beauty.html' and [html_unescape(x) for x in re.findall(r'<span class="opt-suma">([^<]*)</span>', t)] != pelne:
+            out.append('design/v3/%s: kafelki sum inne niż %s (Q9)' % (n, ' | '.join(pelne)))
+    if html_unescape(''.join(re.findall(r'<dt>Suma ubezpieczenia</dt><dd>([^<]*)</dd>', strony.get('tax-protect.html', '')))) != '50%s000 lub 100%s000%szł' % (NB, NB, NB):
+        out.append('design/v3/tax-protect.html: suma ubezpieczenia w hero inna niż „50 000 lub 100 000 zł” (Q9)')
+    return out
+
+
+def MUTACJE_SUM(strony, snip):
+    """Test mutacyjny części N: skrót „tys. zł” w każdym rodzaju miejsca."""
+    def zm(d, k, a, b, ile=1):
+        return dict(d, **{k: d[k].replace(a, b, ile)}) if a in d.get(k, '') else None
+    nb = '&nbsp;'
+    oc, mk, dp, pn, sh, tx = 'oc-beauty.html', 'makieta-v3.html', 'design-preview.html', 'strefa/panel.html', 'slownik.html', 'tax-protect.html'
+    h = lambda n: '%d%s000%szł' % (n, nb, nb)
+    s = lambda n: '%d%stys.%szł' % (n, nb, nb)
+    opis = 'Program ERGO Hestia, sumy 100 000–300 000 zł. Oblicz składkę.'
+    opis_s = 'Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę.'
+    m = [
+        ('hero strony głównej', mk, 'data-gen="oc-sumy-gabinet">100%s000–300%s000%szł' % (nb, nb, nb), 'data-gen="oc-sumy-gabinet">100–300%stys.%szł' % (nb, nb)),
+        ('hero strony OC', oc, 'data-gen="oc-sumy">50%s000–300%s000%szł' % (nb, nb, nb), 'data-gen="oc-sumy">50–300%stys.%szł' % (nb, nb)),
+        ('hero strony OC: „50–300 000 zł”', oc, 'data-gen="oc-sumy">50%s000–300' % nb, 'data-gen="oc-sumy">50–300'),
+        ('hero strony OC, nota', oc, 'suma gwarancyjna 100%s000, 200%s000 albo 300%s000%szł' % (nb, nb, nb, nb), 'suma gwarancyjna 100, 200 albo 300%stys.%szł' % (nb, nb)),
+        ('kafelek sumy', mk, '<span class="opt-suma">%s' % h(200), '<span class="opt-suma">%s' % s(200)),
+        ('kafelek sumy w podglądzie', dp, '<span class="opt-suma">%s' % h(200), '<span class="opt-suma">%s' % s(200)),
+        ('tabela taryfy na stronie głównej', mk, '<th scope="col">%s</th>' % h(200), '<th scope="col">%s</th>' % s(200)),
+        ('tabela taryfy na stronie OC', oc, '<th scope="col">%s</th>' % h(200), '<th scope="col">%s</th>' % s(200)),
+        ('tabela taryfy w podglądzie', dp, '<th scope="col">%s</th>' % h(200), '<th scope="col">%s</th>' % s(200)),
+        ('tabela wariantu 50 000 zł', oc, '<th scope="row">Suma gwarancyjna</th><td>%s' % h(50), '<th scope="row">Suma gwarancyjna</th><td>%s' % s(50)),
+        ('opis wariantu pod pytaniem', mk, 'rocznie, suma gwarancyjna %s' % h(50), 'rocznie, suma gwarancyjna %s' % s(50)),
+        ('przykładowa polisa Strefy na stronie głównej', mk, '<dt>Suma gwarancyjna</dt><dd>%s' % h(200), '<dt>Suma gwarancyjna</dt><dd>%s' % s(200)),
+        ('polisa w Strefie Klienta', pn, '<dd class="money">%s' % h(200), '<dd class="money">%s' % s(200)),
+        ('nota w Strefie Klienta', pn, 'suma %s: 790' % h(200), 'suma %s: 790' % s(200)),
+        ('FAQ strony głównej', mk, '(100%s000, 200%s000 albo 300%s000%szł)' % (nb, nb, nb, nb), '(100, 200 albo 300%stys.%szł)' % (nb, nb)),
+        ('FAQ strony głównej: „100, 200 albo 300 000 zł”', mk, '(100%s000, 200%s000 albo 300' % (nb, nb), '(100, 200 albo 300'),
+        ('FAQ strony OC', oc, '<p>Listy zabiegów programu:', '<p>Suma gwarancyjna to %s.</p> <p>Listy zabiegów programu:' % s(200)),
+        ('meta description strony OC', oc, '<meta name="description" content="', '<meta name="description" content="Suma 200 tys. zł. '),
+        ('meta description: zakres', oc, opis, opis_s),
+        ('og:description strony OC', oc, '<meta property="og:description" content="', '<meta property="og:description" content="Suma 200 tys. zł. '),
+        ('JSON-LD strony OC', oc, 'sumy gwarancyjne 100 000–300 000 zł, do 5', 'sumy gwarancyjne 100–300 tys. zł, do 5'),
+        ('JSON-LD strony OC, FAQPage', oc, 'suma gwarancyjna 100 000 zł) do', 'suma gwarancyjna 100 tys. zł) do'),
+        ('słownik HTML', sh, 'wybierasz 100%s000, 200%s000 albo 300%s000%szł' % (nb, nb, nb, nb), 'wybierasz 100, 200 albo 300%stys.%szł' % (nb, nb)),
+        ('słownik HTML, przykład', sh, 'sumie gwarancyjnej %s' % h(200), 'sumie gwarancyjnej %s' % s(200)),
+        ('dymek pojęcia na stronie OC', oc, 'wybierasz 100\u00a0000, 200\u00a0000 albo 300\u00a0000\u00a0zł', 'wybierasz 100, 200 albo 300\u00a0tys.\u00a0zł'),
+        ('opis wyniku w podglądzie', dp, 'suma %s: 790' % h(200), 'suma %s: 790' % s(200)),
+        ('suma w hero Tax Protect', tx, '50%s000 lub 100%s000%szł</dd>' % (nb, nb, nb), '50 lub 100%stys.%szł</dd>' % (nb, nb)),
+        ('kafelek sumy Tax Protect', mk, '<label for="t-s2">%s' % h(100), '<label for="t-s2">%s' % s(100)),
+        ('nagłówek taryfy Tax Protect', tx, 'Suma %s</th>' % h(100), 'Suma %s</th>' % s(100)),
+        ('próg przychodu jako suma: „suma do 250 tys. zł”', mk, '<label for="t-s2">%s' % h(100), '<label for="t-s2">suma do %s' % s(250)),
+        ('skrypt: tekst sumy Tax Protect', mk, "t100:'100\\u00a0000\\u00a0zł'", "t100:'100\\u00a0tys.\\u00a0zł'"),
+        ('skrypt: formatSuma ze skrótem', mk, "return grupuj(suma) + NB + 'zł';", "return String(suma / 1000) + NB + 'tys.' + NB + 'zł';"),
+        ('komunikat skryptu', mk, "var SUMA_TXT={", "var KOMUNIKAT='Wybrana suma: 200 tys. zł'; var SUMA_TXT={"),
+        ('aria-label', mk, '<span class="opt-suma">%s' % h(300), '<span class="opt-suma" aria-label="300 tys. zł">%s' % h(300)),
+        ('komentarz w źródle strony', mk, '<span class="opt-suma">%s' % h(300), '<!-- 300 tys. zł --><span class="opt-suma">%s' % h(300)),
+        ('słownie: „200 tysięcy złotych”', oc, '<p>Listy zabiegów programu:', '<p>Suma gwarancyjna to 200%stysięcy złotych.</p> <p>Listy zabiegów programu:' % nb),
+        ('inna strona produktu', 'nnw-dzieci.html', '</main>', '<p>Suma %s.</p></main>' % s(100)),
+        ('strona bez progów przychodu: „do 250 tys. zł”', oc, '</main>', '<p>Suma gwarancyjna do %s, przychód firmy bez znaczenia.</p></main>' % s(250)),
+    ]
+    out = [(o, zm(strony, k, a, b), snip) for o, k, a, b in m]
+    m = [
+        ('llms.txt', 'llms.txt', 'przy sumach gwarancyjnych 100 000 / 200 000 / 300 000 zł', 'przy sumach gwarancyjnych 100 / 200 / 300 tys. zł'),
+        ('llms.txt, wariant', 'llms.txt', 'suma gwarancyjna 50 000 zł', 'suma gwarancyjna 50 tys. zł'),
+        ('llms.txt, Tax Protect', 'llms.txt', 'suma 50 000 zł: 1 532', 'suma 50 tys. zł: 1 532'),
+        ('slownik.json', 'slownik.json', 'wybierasz 100 000, 200 000 albo 300 000 zł', 'wybierasz 100, 200 albo 300 tys. zł'),
+        ('slownik.json, etykieta Tax Protect', 'slownik.json', 'suma 50 000 lub 100 000 zł', 'suma 50 lub 100 tys. zł'),
+        ('slownik.json, źródło hasła', 'slownik.json', 'sumy gwarancyjne 100 000, 200 000 i 300 000 zł', 'sumy gwarancyjne 100, 200 i 300 tys. zł'),
+        ('faq-oc-beauty.json', 'faq-oc-beauty.json', 'suma gwarancyjna {suma.100000}', 'suma gwarancyjna 100 tys. zł'),
+        ('schema-faq-oc-beauty.json', 'schema-faq-oc-beauty.json', 'suma gwarancyjna 50 000 zł', 'suma gwarancyjna 50 tys. zł'),
+        ('schema-produkt-oc-beauty.json', 'schema-produkt-oc-beauty.json', 'sumy gwarancyjne 100 000–300 000 zł', 'sumy gwarancyjne 100–300 tys. zł'),
+        ('schema-produkt-tax-protect.json', 'schema-produkt-tax-protect.json', '50 000 lub 100 000 zł', '50 lub 100 tys. zł'),
+        ('taryfa-oc-beauty.json', 'taryfa-oc-beauty.json', 'suma gwarancyjna 50 000 zł', 'suma gwarancyjna 50 tys. zł'),
+        ('oc-skladka.js: formatSuma ze skrótem', 'oc-skladka.js', "return grupuj(suma) + NB + 'zł';", "return String(suma / 1000) + NB + 'tys.' + NB + 'zł';"),
+        ('oc-skladka.js: skrót w jednym napisie', 'oc-skladka.js', "return grupuj(suma) + NB + 'zł';", "return suma / 1000 + ' tys. zł';"),
+        ('lead-schema.ts: komunikat', 'lead-schema.ts', 'suma gwarancyjna 50 000 zł."', 'suma gwarancyjna 50 tys. zł."'),
+        ('lead-schema.ts: komentarz', 'lead-schema.ts', '100 000 / 200 000 / 300 000 zł (taryfa', '100 / 200 / 300 tys. zł (taryfa'),
+        ('strefa-klienta.sql: komentarz', 'strefa-klienta.sql', '100 000–300 000 zł', '100–300 tys. zł'),
+    ]
+    return out + [(o, strony, zm(snip, k, a, b)) for o, k, a, b in m]
+
+
+# fragmenty poprawne: progi przychodu Tax Protect, pełne sumy, liczby, które kwotą nie są
+ZDANIA_DOBRE_SUM = (
+    ('makieta-v3.html', 'tekst', 'do 250%stys.%szł' % (NB, NB)), ('makieta-v3.html', 'js', 'do 500\\u00a0tys.\\u00a0zł'), ('makieta-v3.html', 'js', 'powyżej 3 mln zł'),
+    ('tax-protect.html', 'tekst', 'Suma 100 000 zł, przychód firmy do 250 tys. zł, jeden spór w roku.'),
+    ('llms.txt', 'tekst', 'Przychód powyżej 3 mln zł lub 2–4 spory – wycena indywidualna.'),
+    ('utrata-dochodu.html', 'tekst', 'Ucisk kciukiem powtarzany tysiące razy dziennie.'),
+    ('oc-beauty.html', 'tekst', 'Sumy 100 000, 200 000 albo 300 000 zł, w wariancie 50 000 zł; składki 400 / 500 / 650 zł.'),
+    ('oc-beauty.html', 'tekst', 'Zakres 50 000–300 000 zł, do 5 osób.'))
+
+
+def pliki_sum():
+    """({strona względem design/v3: HTML}, {plik snippets: tekst}) – wszystkie strony makiet i teksty snippets poza archiwum list i cudzym dokumentem."""
+    v3 = K / 'design/v3'
+    pomin = set(ARCHIWA) | {'aneks-5-wa50-003353-24-a.json'}
+    return ({p.relative_to(v3).as_posix(): czytaj(p) for p in sorted(v3.rglob('*.html'))},
+            {p.name: czytaj(p) for p in sorted(SN.iterdir()) if p.suffix in ('.json', '.txt', '.js', '.ts', '.sql') and p.name not in pomin})
+
+
+def sumy_publikowane():
+    """Część N – strony i teksty publikowane; test mutacyjny MUTACJE_SUM."""
+    strony, snip = pliki_sum()
+    bazowe = sprawdz_sumy(strony, snip)
+    for b in bazowe:
+        blad(b)
+    for opis, st, sn in MUTACJE_SUM(strony, snip):
+        if st is None or sn is None:
+            blad('test mutacyjny części N (Q9) – mutacja bez punktu zaczepienia (tekst się zmienił?): %s' % opis)
+        elif not set(sprawdz_sumy(st, sn)) - set(bazowe):
+            blad('test mutacyjny części N (Q9) – mutacja niewykryta: %s' % opis)
+    for n, rodzaj, zd in ZDANIA_DOBRE_SUM:
+        for b in skroty_sum(n, rodzaj, zd):
+            blad('test mutacyjny części N (Q9) – fałszywe trafienie: %s' % b)
+
+
+# dokumenty z aktualnym opisem portalu; skrót sumy tylko w opisie stanu sprzed decyzji (słowo o dawnym stanie albo Q9 obok)
+DOKUMENTY_SUM = DOKUMENTY + ['15-przeglad-tasteskill.md', '13-przeniesienie-formularzy/tax-protect-wniosek.md', '13-przeniesienie-formularzy/tax-protect-wniosek.json', '../../DESIGN.md',
+                             BRIEF_Q6, BRIEF_D45, BRIEF_Q7, 'do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md']
+RE_HISTORIA_Q9 = re.compile(r'Q9|\bdawn|\bwcześniej|\bzamiast\b|\bsprzed\b|\bskrótem\b|\bskrócon|\bdo 22\.12\.2026|zadane zleceniodawcy', re.I)
+RE_PROG_DOK = re.compile(r'\b(?:do|powyżej|/) (?:(?:250|500) tys\.|[13] mln)')
+
+
+def sumy_w_dokumencie(nazwa, t):
+    """Skrócone sumy w dokumencie („200 tys. zł”) poza progami przychodu i poza opisem dawnego stanu (160 znaków wokół skrótu). „mln zł”
+    w dokumentach nie sprawdzamy: to przychody, progi ankiety i sumy innych produktów, a nie sumy OC."""
+    out = []
+    for w in t.split('\n'):
+        w = _norm_n(w)
+        progi = [m.span() for m in RE_PROG_DOK.finditer(w)]
+        for m in RE_SKROT.finditer(w):
+            if m.group(0).lower().startswith('m') or not RE_ZA_SKROTEM.match(w, m.end()) or not RE_PRZED_SKROTEM.search(w[:m.start()]):
+                continue
+            if not any(a <= m.start() < b for a, b in progi) and not RE_HISTORIA_Q9.search(w[max(0, m.start() - 160):m.end() + 160]):
+                out.append('%s: „…%s…” – suma skrótem poza opisem stanu sprzed decyzji Q9 (22.12.2026: sumy pełną kwotą)' % (nazwa, w[max(0, m.start() - 60):m.end() + 20]))
+        out += ['%s: „…%s…” – wyliczenie sum skrócone (Q9)' % (nazwa, w[max(0, m.start() - 40):m.end() + 20]) for m in RE_NIEPELNE.finditer(w)]
+    return out
+
+
+def sprawdz_q9(dok):
+    """Część N w dokumentach. dok – {ścieżka względem docs/koncepcja: tekst}. Zwraca błędy."""
+    out = []
+    d00 = dok['00-koncepcja-portalu-beautypolisa.md']
+    m = re.findall(r'^\| Q9 \|.*$', d00, re.M)
+    q9 = m[0] if len(m) == 1 else ''
+    odp = q9.split(' | ')[-1]
+    if not odp.startswith('**Rozstrzygnięte 22.12.2026:** zleceniodawca (dosłownie, cała odpowiedź): „%s” **Wniosek:**' % CYTAT_Q9):
+        out.append('00: Q9 nie zaczyna odpowiedzi od „**Rozstrzygnięte 22.12.2026:**” z dosłownym cytatem „%s” i wnioskiem' % CYTAT_Q9)
+    wniosek, _, reszta = odp.partition('**Interpretacja wykonawcy (nie cytat):**')
+    interpretacja, _, bez_zmian = reszta.partition('**Bez zmian (o to zleceniodawca nie był pytany):**')
+    bez_zmian, _, dawny = bez_zmian.partition('Dawny wariant roboczy (do 22.12.2026):')
+    for czesc, tekst, slowa in (
+            ('pytanie', q9, ('zadane zleceniodawcy tylko w części o sumach gwarancyjnych: „200 000 zł” czy „200 tys. zł”',)),
+            ('wniosek', wniosek, ('sumy na portalu pełną kwotą', '„100 000–300 000 zł”', '„100 000, 200 000 albo 300 000 zł”', 'hero', 'kafelki sum', '50 000 zł', 'FAQ', 'JSON-LD',
+                                  'Strefy Klienta', 'słownik', '„50 000 lub 100 000 zł”', '`formatSuma`', '`sumy_od_do`', 'część N')),
+            ('interpretacja wykonawcy', interpretacja, ('nie tylko OC', 'progach przychodu w Tax Protect', 'nie suma')),
+            ('bez zmian', bez_zmian, ('z groszami', 'tabele taryfy bez groszy', '`formatSumaCrm`', 'cytaty z cudzych dokumentów')),
+            ('dawny wariant roboczy', dawny, ('„200 tys. zł”',))):
+        for x in slowa:
+            if x not in tekst:
+                out.append('00: Q9 (%s) bez „%s”' % (czesc, x))
+    d43 = ''.join(re.findall(r'^\| D43 \|.*$', d00, re.M))
+    for gdzie, tekst, x in (
+            ('D43', d43, 'Q9 – 22.12.2026, sumy pełną kwotą'),
+            ('wstęp do Q1–Q15', ''.join(re.findall(r'^\*\*OC po Aneksie nr 5 \(D43\) – pytania Q1–Q15\*\*.*$', d00, re.M)), 'Q9 – 22.12.2026 (sumy pełną kwotą)'),
+            ('nagłówek', ''.join(re.findall(r'^\| Data \|.*$', d00, re.M)).partition('wcześniej 21 grudnia')[0], '– Q9 rozstrzygnięte')):
+        if x not in tekst:
+            out.append('00: %s bez „%s”' % (gdzie, x))
+    for n, x in (('10-design-v3-old-money.md', 'sumy pełną kwotą („200 000 zł” – decyzja zleceniodawcy z 22.12.2026, 00, Q9'), ('../../DESIGN.md', 'Sumy pełną kwotą: „200&nbsp;000&nbsp;zł”'),
+                 ('04-seo-geo-i-schema.md', 'sumy 100 000–300 000 zł. Oblicz składkę.')):
+        if x not in dok[n]:
+            out.append('%s: bez „%s” (Q9)' % (n.rsplit('/', 1)[-1], x))
+    for n, t in dok.items():
+        out += sumy_w_dokumencie(n, t)
+    return out
+
+
+def MUTACJE_Q9(dok):
+    """[(opis, dok)] – każda mutacja musi dać nowy błąd części N w dokumentach."""
+    n00, n02, n04, n10, nd = '00-koncepcja-portalu-beautypolisa.md', '02-architektura-i-bezpieczenstwo.md', '04-seo-geo-i-schema.md', '10-design-v3-old-money.md', '../../DESIGN.md'
+
+    def zm(n, a, b, ile=1):
+        return {**dok, n: dok[n].replace(a, b, ile)} if a in dok[n] else None
+
+    def q9(a, b):
+        m = re.search(r'^\| Q9 \|.*$', dok[n00], re.M)
+        return {**dok, n00: dok[n00][:m.start()] + m.group(0).replace(a, b) + dok[n00][m.end():]} if m and a in m.group(0) else None
+    return [
+        ('Q9 znowu otwarte', q9('**Rozstrzygnięte 22.12.2026:**', '**Do odpowiedzi:**')),
+        ('Q9: cytat w innym zapisie', q9('„%s” **Wniosek' % CYTAT_Q9, '„pełną kwotą” **Wniosek')),
+        ('Q9: interpretacja jako decyzja', q9('**Interpretacja wykonawcy (nie cytat):**', '**Decyzja zleceniodawcy:**')),
+        ('Q9: format składek jako decyzja zleceniodawcy', q9('**Bez zmian (o to zleceniodawca nie był pytany):**', '**Bez zmian:**')),
+        ('Q9: bez dawnego wariantu roboczego', q9('Dawny wariant roboczy (do 22.12.2026):', 'Uwaga:')),
+        ('Q9: pytanie bez zakresu', q9('tylko w części o sumach gwarancyjnych', 'w całości')),
+        ('D43 bez Q9', zm(n00, 'Q9 – 22.12.2026, sumy pełną kwotą', 'Q9 – otwarte')),
+        ('wstęp do Q1–Q15 bez Q9', zm(n00, 'Q9 – 22.12.2026 (sumy pełną kwotą)', 'Q9 – otwarte')),
+        ('nagłówek bez Q9', zm(n00, '– Q9 rozstrzygnięte', '')),
+        ('D43: sumy skrótem', zm(n00, 'przy sumach 100 000 / 200 000 / 300 000 zł; zabiegi', 'przy sumach 100 / 200 / 300 tys. zł; zabiegi')),
+        ('D48: sumy skrótem', zm(n00, '„50 000–300 000 zł”; hero', '„50–300 tys. zł”; hero')),
+        ('02: sumy skrótem', zm(n02, 'przy sumach 100 000/200 000/300 000 zł', 'przy sumach 100/200/300 tys. zł')),
+        ('02: „100–300 000 zł”', zm(n02, 'suma 100 000–300 000 zł', 'suma 100–300 000 zł')),
+        ('04: meta description skrótem', zm(n04, 'sumy 100 000–300 000 zł. Oblicz', 'sumy 100–300 tys. zł. Oblicz')),
+        ('10: tabela taryfy skrótem', zm(n10, '| 200 000 zł |', '| 200 tys. zł |')),
+        ('10: format sum bez decyzji', zm(n10, 'sumy pełną kwotą („200 000 zł” – decyzja', 'sumy jak na stronach („200 000 zł” – decyzja')),
+        ('DESIGN.md: sumy skrótem', zm(nd, 'Sumy pełną kwotą: „200&nbsp;000&nbsp;zł”', 'Sumy skrótem: „200&nbsp;tys.&nbsp;zł”')),
+        ('brief D45: sumy skrótem', zm(BRIEF_D45, 'przy sumie 100 000 / 200 000 / 300 000 zł', 'przy sumie 100 / 200 / 300 tys. zł')),
+        ('13: suma Tax Protect skrótem', zm('13-przeniesienie-formularzy/tax-protect-wniosek.md', '50 000 / 100 000 zł; do 250', '50 / 100 tys. zł; do 250')),
+    ]
+
+
+def sumy_dokumenty():
+    """Część N w dokumentach (Q9) i test mutacyjny MUTACJE_Q9."""
+    dok = {n: czytaj(K / n) for n in dict.fromkeys(DOKUMENTY_SUM)}
+    bazowe = sprawdz_q9(dok)
+    for b in bazowe:
+        blad(b)
+    for opis, d in MUTACJE_Q9(dok):
+        if d is None:
+            blad('test mutacyjny części N (dokumenty) – mutacja bez punktu zaczepienia (tekst się zmienił?): %s' % opis)
+        elif not set(sprawdz_q9(d)) - set(bazowe):
+            blad('test mutacyjny części N (dokumenty) – mutacja niewykryta: %s' % opis)
 
 
 def main():
@@ -2906,6 +3210,7 @@ def main():
         stalosc_skladki()
         zabieg_z_innej_listy()
         limit_op()
+        sumy_publikowane()
     if not tylko_snip:
         for f in DOKUMENTY:
             sprawdz_dokument(K / f, f)
@@ -2914,6 +3219,7 @@ def main():
         bez_dzialalnosci_dokumenty()
         decyzje_dokumenty()
         limit_op_dokumenty()
+        sumy_dokumenty()
     if SZCZEGOLY:
         for w in WYJATKI:
             print('wyjątek (stan sprzed D43, oznaczony): %s:%d „%s” – …%s…' % w)

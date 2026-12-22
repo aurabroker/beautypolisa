@@ -26,7 +26,7 @@ Pola kalkulatora (krok 4 planu „OC beauty po Aneksie nr 5”, rozdz. 2) – ge
                              bez zaznaczenia domyślnego; pod nimi p#rodzaje-zasada – zasada jednej listy (D47, oc_taryfa.ZASADA_JEDNEJ_LISTY),
                              opis grupy (fieldset aria-describedby="rodzaje-zasada" – asercja)
   <!-- gen:kalk-osoby -->     legenda (pytanie APK z CRM, decyzja Q10) i 3 pola radio name="osoby" (1-5, 6-8, 9+), bez zaznaczenia domyślnego
-  <!-- gen:kalk-sumy -->      3 pola radio name="suma" (100000, 200000, 300000; etykiety „100 tys. zł” – Q9), druga linia kafelka span#kw-<suma>
+  <!-- gen:kalk-sumy -->      3 pola radio name="suma" (100000, 200000, 300000; etykiety pełną kwotą „100 000 zł” – Q9), druga linia kafelka span#kw-<suma>
                              (kwotę wpisuje skrypt), bez zaznaczenia domyślnego i bez plakietek (P9)
   <!-- gen:kalk-ankieta -->   8 pól checkbox name="ankieta" (value = id g4-xx, litery a)–h), brzmienie Aneksu nr 5 pkt 2 z JSON
                              (Q5 a; do leadu idą id – serwer zamienia je na nazwa_crm, brzmienie ZABIEGI_ANKIETA w CRM)
@@ -251,7 +251,7 @@ def sumy_block():
     out = ['<div class="opt-grid opt-grid--3">']
     for s in ot.T['sumy']:
         out.append('  <div class="opt opt--center opt--suma"><input type="radio" id="s-%d" name="suma" value="%d"><label for="s-%d">'
-                   '<span class="opt-suma">%s</span><span class="opt-kwota" id="kw-%d"></span></label></div>' % (s, s, s, eh(ot.suma_tys(s)), s))
+                   '<span class="opt-suma">%s</span><span class="opt-kwota" id="kw-%d"></span></label></div>' % (s, s, s, eh(ot.suma_pelna(s)), s))
     out.append('</div>')
     return wcinaj(out, 12)
 

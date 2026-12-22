@@ -163,7 +163,7 @@ async function krok(p, opis, akcja, oczekiwane) {
     await krok(p, '+ gabinet kosmetologiczny', () => klik(p, 'r-kosmetologiczny'),
       { rodzaje: ['kosmetyczny', 'kosmetologiczny'], wariant: 'obie_listy', zawiera: ['odznacz gabinet kosmetyczny – wystarczy gabinet kosmetologiczny', 'na liście nr 2', '„Gabinety kosmetologiczne”', 'z taryfy pełnej'] });
     await krok(p, 'liczba osób (treść bez zmian – bez ogłoszenia)', () => klik(p, 'o-1-5'), { wariant: 'obie_listy' });
-    await krok(p, 'suma 200 tys. zł', () => klik(p, 's-200000'), { cena: `980,00${NB}zł` });
+    await krok(p, 'suma 200 000 zł', () => klik(p, 's-200000'), { cena: `980,00${NB}zł` });
     // D50: sam gabinet kosmetyczny przy zabiegu z listy nr 2 – ta sama cena z powodu zabiegu (nie z rodzajów), kwota bez zmian
     await krok(p, 'odznaczenie gabinetu kosmetologicznego – cena z taryfy pełnej przez zabieg z innej listy', () => klik(p, 'r-kosmetologiczny'),
       { rodzaje: ['kosmetyczny'], wariant: 'inna_lista', cena: `980,00${NB}zł` });

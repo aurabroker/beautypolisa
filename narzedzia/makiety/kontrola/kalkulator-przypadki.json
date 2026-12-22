@@ -1,5 +1,5 @@
 {
- "$comment": "Fixture kalkulatora OC (plan „OC beauty po Aneksie nr 5”, rozdz. 8) – wyniki według reguł CRM (crmaura/src/lib/renewals/program.ts: KATEGORIE, DOPLATA_6_8_OSOB, OCHRONA_PRAWNA_SKLADKA, skladkaProgramu, wycenaNowej) i reguły kategorii portalu według decyzji zleceniodawcy D45 z 16.11.2026 (00): rodzaj z listy nr 1 (kosmetyczny, fryzjerski, masaz) razem z rodzajem z listy nr 2 (kosmetologiczny, tatuaz) – pełna taryfa; podologia zawsze pełna; same rodzaje z listy nr 2 – kosmetologiczna; same rodzaje z listy nr 1 – kosmetyczna i fryzjerska. D45 to ODSTĘPSTWO od kategoriaZRodzajow w CRM (tam z listą nr 2 pełną taryfę daje tylko fryzjerski): w 9 połączeniach rodzajów (kosmetyczny lub masaz, bez fryzjerskiego i podologicznego, razem z kosmetologicznym lub tatuażem) CRM liczy taryfę „Gabinety kosmetologiczne”. Pole odstepstwo_D45: w przypadku – kwota_portalu (= oczekiwane.kwota), kwota_crm i wynik CRM dosłownie (kategoria_crm, nazwa_crm, tekst_crm, opis_crm – formatZl i opis skladkaProgramu dla kategorii z kategoriaZRodzajow); w kombinacjach – kategoria_crm. check_zgodnosc_crm.py przyjmuje różnicę z CRM tylko w przypadkach i kombinacjach z tym polem i tylko dla połączeń D45 (wypisuje je); po zmianie reguły w CRM pola odstepstwo_D45 usuwamy. D50 (decyzja zleceniodawcy z 22.12.2026, 00): jeśli co najmniej jeden wybrany zabieg jest z innej listy niż lista zaznaczonego rodzaju działalności (żadna lista zabiegu nie należy do list zaznaczonych rodzajów), składka jest z pełnej taryfy (kolumna 3). CRM tej reguły nie zna (kategoriaZRodzajow – tylko rodzaje), więc przypadki, w których podnosi ona taryfę, mają pole odstepstwo_D50 – jak odstepstwo_D45 i dodatkowo zabiegi_z_innej_listy (id w kolejności wyboru); check_zgodnosc_crm.py przyjmuje je tylko przy zabiegu z innej listy (wypisuje je); po wdrożeniu D50 w CRM pola usuwamy. Wybrane zabiegi: zabiegi (id w kolejności wyboru; w grupie E – wyszukiwarka.wybrano), zabiegi_usuniete – wybrane i usunięte przed odczytem wyniku. Grupy: A – rodzaje → kategoria, B – sumy, osoby, ochrona prawna, grosze, C – więcej niż 8 osób, D – zabiegi wymagające ankiety, E – wyszukiwarka, F – braki danych, G – zabiegi z innej listy (D50). tylko_portal = true (F1–F5): stany interfejsu portalu, których CRM nie wycenia (wycenaNowej bez sumy zwraca null, bez rodzaju – „brak danych do wyceny”) – porównanie z CRM obejmuje 56 przypadków A–E i G (46 z wynikiem jak w CRM, 4 z odstępstwem D45: A7, A11, B17, G10, 6 z odstępstwem D50: E1, G1, G2, G3, G5, G7). zabiegi_ankieta – dosłowne nazwy z ZABIEGI_ANKIETA w CRM = pole nazwa_crm (mapa litera a–h ↔ id g4-xx ↔ nazwa ↔ nazwa_crm: snippets/zabiegi-oc-beauty.json, pozycje listy „ankieta”); na stronach pozycje mają brzmienie Aneksu nr 5 pkt 2 (pole nazwa; 00, Q5 a) – w leadzie do CRM idzie nazwa_crm, dopóki CRM nie zmieni ZABIEGI_ANKIETA. oczekiwane.tekst i opis – format portalu (kwota z groszami, spacje twarde U+00A0, sumy „200 tys. zł”); oczekiwane.tekst_crm i opis_crm – w formacie CRM (formatZl, opis skladkaProgramu) dla wyniku portalu, czyli dosłownie jak CRM poza odstępstwami D45 i D50 (tam – jak CRM po zmianie reguły; obecny CRM – w odstepstwo_D45 / odstepstwo_D50). kombinacje_rodzajow – 64 kombinacje 6 rodzajów z kategorią portalu (D45); kwoty_taryfy – 36 kwot (3 kategorie × 3 sumy × 1–5/6–8 × ochrona prawna). Kontrole: kontrola/oc/oc-skladka.test.js (oc-skladka.js), check_zgodnosc_crm.py (niezależnie, ze stałymi i kodem CRM), kontrola/oc/t_kalkulator.js (makieta przez interfejs). oczekiwane.przycisk_portalu (D4) – stan przycisku kalkulatora w portalu, gdy zaznaczono „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h: przycisk nieaktywny (aria-disabled), po kliknięciu fokus na pozycji a) – CRM taki wniosek zatrzymuje walidacją (stan.svelte.ts, sprawdzWniosek); oczekiwane.portal_bez_kwoty (D4) – portal nie pokazuje wtedy kwoty (z ankietą składka nie jest stała – 00, Q6 z 21.12.2026, poprawka po weryfikacji 22.12.2026): w polu wyniku ten tekst, przy sumach „składka do wyceny”; stan, kwota i opis zostają wynikiem OcSkladka i CRM (CRM kwotę pokazuje – brief do-crm/2026-12-21-Q6-…, p. 7 b); bez tego pola przycisk aktywny („Poproś o polisę” / „Poproś o wycenę indywidualną”).",
+ "$comment": "Fixture kalkulatora OC (plan „OC beauty po Aneksie nr 5”, rozdz. 8) – wyniki według reguł CRM (crmaura/src/lib/renewals/program.ts: KATEGORIE, DOPLATA_6_8_OSOB, OCHRONA_PRAWNA_SKLADKA, skladkaProgramu, wycenaNowej) i reguły kategorii portalu według decyzji zleceniodawcy D45 z 16.11.2026 (00): rodzaj z listy nr 1 (kosmetyczny, fryzjerski, masaz) razem z rodzajem z listy nr 2 (kosmetologiczny, tatuaz) – pełna taryfa; podologia zawsze pełna; same rodzaje z listy nr 2 – kosmetologiczna; same rodzaje z listy nr 1 – kosmetyczna i fryzjerska. D45 to ODSTĘPSTWO od kategoriaZRodzajow w CRM (tam z listą nr 2 pełną taryfę daje tylko fryzjerski): w 9 połączeniach rodzajów (kosmetyczny lub masaz, bez fryzjerskiego i podologicznego, razem z kosmetologicznym lub tatuażem) CRM liczy taryfę „Gabinety kosmetologiczne”. Pole odstepstwo_D45: w przypadku – kwota_portalu (= oczekiwane.kwota), kwota_crm i wynik CRM dosłownie (kategoria_crm, nazwa_crm, tekst_crm, opis_crm – formatZl i opis skladkaProgramu dla kategorii z kategoriaZRodzajow); w kombinacjach – kategoria_crm. check_zgodnosc_crm.py przyjmuje różnicę z CRM tylko w przypadkach i kombinacjach z tym polem i tylko dla połączeń D45 (wypisuje je); po zmianie reguły w CRM pola odstepstwo_D45 usuwamy. D50 (decyzja zleceniodawcy z 22.12.2026, 00): jeśli co najmniej jeden wybrany zabieg jest z innej listy niż lista zaznaczonego rodzaju działalności (żadna lista zabiegu nie należy do list zaznaczonych rodzajów), składka jest z pełnej taryfy (kolumna 3). CRM tej reguły nie zna (kategoriaZRodzajow – tylko rodzaje), więc przypadki, w których podnosi ona taryfę, mają pole odstepstwo_D50 – jak odstepstwo_D45 i dodatkowo zabiegi_z_innej_listy (id w kolejności wyboru); check_zgodnosc_crm.py przyjmuje je tylko przy zabiegu z innej listy (wypisuje je); po wdrożeniu D50 w CRM pola usuwamy. Wybrane zabiegi: zabiegi (id w kolejności wyboru; w grupie E – wyszukiwarka.wybrano), zabiegi_usuniete – wybrane i usunięte przed odczytem wyniku. Grupy: A – rodzaje → kategoria, B – sumy, osoby, ochrona prawna, grosze, C – więcej niż 8 osób, D – zabiegi wymagające ankiety, E – wyszukiwarka, F – braki danych, G – zabiegi z innej listy (D50). tylko_portal = true (F1–F5): stany interfejsu portalu, których CRM nie wycenia (wycenaNowej bez sumy zwraca null, bez rodzaju – „brak danych do wyceny”) – porównanie z CRM obejmuje 56 przypadków A–E i G (46 z wynikiem jak w CRM, 4 z odstępstwem D45: A7, A11, B17, G10, 6 z odstępstwem D50: E1, G1, G2, G3, G5, G7). zabiegi_ankieta – dosłowne nazwy z ZABIEGI_ANKIETA w CRM = pole nazwa_crm (mapa litera a–h ↔ id g4-xx ↔ nazwa ↔ nazwa_crm: snippets/zabiegi-oc-beauty.json, pozycje listy „ankieta”); na stronach pozycje mają brzmienie Aneksu nr 5 pkt 2 (pole nazwa; 00, Q5 a) – w leadzie do CRM idzie nazwa_crm, dopóki CRM nie zmieni ZABIEGI_ANKIETA. oczekiwane.tekst i opis – format portalu (kwota z groszami, spacje twarde U+00A0, sumy pełną kwotą „200 000 zł” – 00, Q9); oczekiwane.tekst_crm i opis_crm – w formacie CRM (formatZl, opis skladkaProgramu) dla wyniku portalu, czyli dosłownie jak CRM poza odstępstwami D45 i D50 (tam – jak CRM po zmianie reguły; obecny CRM – w odstepstwo_D45 / odstepstwo_D50). kombinacje_rodzajow – 64 kombinacje 6 rodzajów z kategorią portalu (D45); kwoty_taryfy – 36 kwot (3 kategorie × 3 sumy × 1–5/6–8 × ochrona prawna). Kontrole: kontrola/oc/oc-skladka.test.js (oc-skladka.js), check_zgodnosc_crm.py (niezależnie, ze stałymi i kodem CRM), kontrola/oc/t_kalkulator.js (makieta przez interfejs). oczekiwane.przycisk_portalu (D4) – stan przycisku kalkulatora w portalu, gdy zaznaczono „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h: przycisk nieaktywny (aria-disabled), po kliknięciu fokus na pozycji a) – CRM taki wniosek zatrzymuje walidacją (stan.svelte.ts, sprawdzWniosek); oczekiwane.portal_bez_kwoty (D4) – portal nie pokazuje wtedy kwoty (z ankietą składka nie jest stała – 00, Q6 z 21.12.2026, poprawka po weryfikacji 22.12.2026): w polu wyniku ten tekst, przy sumach „składka do wyceny”; stan, kwota i opis zostają wynikiem OcSkladka i CRM (CRM kwotę pokazuje – brief do-crm/2026-12-21-Q6-…, p. 7 b); bez tego pola przycisk aktywny („Poproś o polisę” / „Poproś o wycenę indywidualną”).",
  "przypadki": [
   {
    "id": "A1",
@@ -20,7 +20,7 @@
     "kwota": 500.0,
     "tekst": "500,00\u00a0zł",
     "tekst_crm": "500,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0000\u00a0zł: 500\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
    }
   },
@@ -43,7 +43,7 @@
     "kwota": 500.0,
     "tekst": "500,00\u00a0zł",
     "tekst_crm": "500,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0000\u00a0zł: 500\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
    }
   },
@@ -66,7 +66,7 @@
     "kwota": 790.0,
     "tekst": "790,00\u00a0zł",
     "tekst_crm": "790,00 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
    }
   },
@@ -89,7 +89,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    }
   },
@@ -112,7 +112,7 @@
     "kwota": 500.0,
     "tekst": "500,00\u00a0zł",
     "tekst_crm": "500,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0000\u00a0zł: 500\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
    }
   },
@@ -135,7 +135,7 @@
     "kwota": 790.0,
     "tekst": "790,00\u00a0zł",
     "tekst_crm": "790,00 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
    }
   },
@@ -159,7 +159,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    },
    "odstepstwo_D45": {
@@ -191,7 +191,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    }
   },
@@ -215,7 +215,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    }
   },
@@ -239,7 +239,7 @@
     "kwota": 500.0,
     "tekst": "500,00\u00a0zł",
     "tekst_crm": "500,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0000\u00a0zł: 500\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
    }
   },
@@ -264,7 +264,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    },
    "odstepstwo_D45": {
@@ -296,7 +296,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    }
   },
@@ -324,7 +324,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    }
   },
@@ -348,7 +348,7 @@
     "kwota": 790.0,
     "tekst": "790,00\u00a0zł",
     "tekst_crm": "790,00 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
    }
   },
@@ -372,7 +372,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    }
   },
@@ -395,7 +395,7 @@
     "kwota": 400.0,
     "tekst": "400,00\u00a0zł",
     "tekst_crm": "400,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 100\u00a0tys.\u00a0zł: 400\u00a0zł",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 100\u00a0000\u00a0zł: 400\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 100.000 zł: 400 zł"
    }
   },
@@ -418,7 +418,7 @@
     "kwota": 492.0,
     "tekst": "492,00\u00a0zł",
     "tekst_crm": "492,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 100\u00a0tys.\u00a0zł: 400\u00a0zł, +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 100\u00a0000\u00a0zł: 400\u00a0zł, +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 100.000 zł: 400 zł, +92 zł ochrona prawna"
    }
   },
@@ -441,7 +441,7 @@
     "kwota": 812.5,
     "tekst": "812,50\u00a0zł",
     "tekst_crm": "812,50 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 300\u00a0tys.\u00a0zł: 650\u00a0zł, +25% (6–\u20608\u00a0osób)",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 300\u00a0000\u00a0zł: 650\u00a0zł, +25% (6–\u20608\u00a0osób)",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 300.000 zł: 650 zł, +25% (6–8 osób)"
    }
   },
@@ -464,7 +464,7 @@
     "kwota": 904.5,
     "tekst": "904,50\u00a0zł",
     "tekst_crm": "904,50 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 300\u00a0tys.\u00a0zł: 650\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 300\u00a0000\u00a0zł: 650\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 300.000 zł: 650 zł, +25% (6–8 osób), +92 zł ochrona prawna"
    }
   },
@@ -487,7 +487,7 @@
     "kwota": 812.5,
     "tekst": "812,50\u00a0zł",
     "tekst_crm": "812,50 zł",
-    "opis": "Gabinety kosmetologiczne, suma 100\u00a0tys.\u00a0zł: 650\u00a0zł, +25% (6–\u20608\u00a0osób)",
+    "opis": "Gabinety kosmetologiczne, suma 100\u00a0000\u00a0zł: 650\u00a0zł, +25% (6–\u20608\u00a0osób)",
     "opis_crm": "Gabinety kosmetologiczne, suma 100.000 zł: 650 zł, +25% (6–8 osób)"
    }
   },
@@ -510,7 +510,7 @@
     "kwota": 987.5,
     "tekst": "987,50\u00a0zł",
     "tekst_crm": "987,50 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł, +25% (6–\u20608\u00a0osób)",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł, +25% (6–\u20608\u00a0osób)",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł, +25% (6–8 osób)"
    }
   },
@@ -533,7 +533,7 @@
     "kwota": 1079.5,
     "tekst": "1\u00a0079,50\u00a0zł",
     "tekst_crm": "1079,50 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł, +25% (6–8 osób), +92 zł ochrona prawna"
    }
   },
@@ -556,7 +556,7 @@
     "kwota": 1279.5,
     "tekst": "1\u00a0279,50\u00a0zł",
     "tekst_crm": "1279,50 zł",
-    "opis": "Gabinety kosmetologiczne, suma 300\u00a0tys.\u00a0zł: 950\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetologiczne, suma 300\u00a0000\u00a0zł: 950\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetologiczne, suma 300.000 zł: 950 zł, +25% (6–8 osób), +92 zł ochrona prawna"
    }
   },
@@ -579,7 +579,7 @@
     "kwota": 882.0,
     "tekst": "882,00\u00a0zł",
     "tekst_crm": "882,00 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł, +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł, +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł, +92 zł ochrona prawna"
    }
   },
@@ -603,7 +603,7 @@
     "kwota": 1250.0,
     "tekst": "1\u00a0250,00\u00a0zł",
     "tekst_crm": "1250,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300\u00a0tys.\u00a0zł: 1\u00a0250\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300\u00a0000\u00a0zł: 1\u00a0250\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300.000 zł: 1250 zł"
    }
   },
@@ -626,7 +626,7 @@
     "kwota": 1062.5,
     "tekst": "1\u00a0062,50\u00a0zł",
     "tekst_crm": "1062,50 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 100\u00a0tys.\u00a0zł: 850\u00a0zł, +25% (6–\u20608\u00a0osób)",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 100\u00a0000\u00a0zł: 850\u00a0zł, +25% (6–\u20608\u00a0osób)",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 100.000 zł: 850 zł, +25% (6–8 osób)"
    }
   },
@@ -649,7 +649,7 @@
     "kwota": 1654.5,
     "tekst": "1\u00a0654,50\u00a0zł",
     "tekst_crm": "1654,50 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300\u00a0tys.\u00a0zł: 1\u00a0250\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300\u00a0000\u00a0zł: 1\u00a0250\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300.000 zł: 1250 zł, +25% (6–8 osób), +92 zł ochrona prawna"
    }
   },
@@ -672,7 +672,7 @@
     "kwota": 1317.0,
     "tekst": "1\u00a0317,00\u00a0zł",
     "tekst_crm": "1317,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł, +25% (6–8 osób), +92 zł ochrona prawna"
    }
   },
@@ -695,7 +695,7 @@
     "kwota": 717.0,
     "tekst": "717,00\u00a0zł",
     "tekst_crm": "717,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0000\u00a0zł: 500\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł, +25% (6–8 osób), +92 zł ochrona prawna"
    }
   },
@@ -718,7 +718,7 @@
     "kwota": 650.0,
     "tekst": "650,00\u00a0zł",
     "tekst_crm": "650,00 zł",
-    "opis": "Gabinety kosmetologiczne, suma 100\u00a0tys.\u00a0zł: 650\u00a0zł",
+    "opis": "Gabinety kosmetologiczne, suma 100\u00a0000\u00a0zł: 650\u00a0zł",
     "opis_crm": "Gabinety kosmetologiczne, suma 100.000 zł: 650 zł"
    }
   },
@@ -746,7 +746,7 @@
     "kwota": 1342.0,
     "tekst": "1\u00a0342,00\u00a0zł",
     "tekst_crm": "1342,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300\u00a0tys.\u00a0zł: 1\u00a0250\u00a0zł, +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300\u00a0000\u00a0zł: 1\u00a0250\u00a0zł, +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300.000 zł: 1250 zł, +92 zł ochrona prawna"
    }
   },
@@ -770,7 +770,7 @@
     "kwota": 1654.5,
     "tekst": "1\u00a0654,50\u00a0zł",
     "tekst_crm": "1654,50 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300\u00a0tys.\u00a0zł: 1\u00a0250\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300\u00a0000\u00a0zł: 1\u00a0250\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 300.000 zł: 1250 zł, +25% (6–8 osób), +92 zł ochrona prawna"
    },
    "odstepstwo_D45": {
@@ -801,7 +801,7 @@
     "kwota": 592.0,
     "tekst": "592,00\u00a0zł",
     "tekst_crm": "592,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 100\u00a0tys.\u00a0zł: 400\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 100\u00a0000\u00a0zł: 400\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 100.000 zł: 400 zł, +25% (6–8 osób), +92 zł ochrona prawna"
    }
   },
@@ -916,7 +916,7 @@
     "kwota": 790.0,
     "tekst": "790,00\u00a0zł",
     "tekst_crm": "790,00 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł",
     "komunikat_ankiety": "Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję).",
     "portal_bez_kwoty": "Zaznacz zabiegi wymagające ankiety.",
@@ -980,7 +980,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    },
    "odstepstwo_D50": {
@@ -1022,7 +1022,7 @@
     "kwota": 790.0,
     "tekst": "790,00\u00a0zł",
     "tekst_crm": "790,00 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
    }
   },
@@ -1078,7 +1078,7 @@
     "kwota": 790.0,
     "tekst": "790,00\u00a0zł",
     "tekst_crm": "790,00 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
    }
   },
@@ -1105,7 +1105,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł",
     "kafelki": {
      "100000": "850,00\u00a0zł",
@@ -1148,7 +1148,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    },
    "odstepstwo_D50": {
@@ -1186,7 +1186,7 @@
     "kwota": 1317.0,
     "tekst": "1\u00a0317,00\u00a0zł",
     "tekst_crm": "1317,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł, +25% (6–\u20608\u00a0osób), +92\u00a0zł ochrona prawna",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł, +25% (6–8 osób), +92 zł ochrona prawna"
    },
    "odstepstwo_D50": {
@@ -1224,7 +1224,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    }
   },
@@ -1251,7 +1251,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    },
    "odstepstwo_D50": {
@@ -1289,7 +1289,7 @@
     "kwota": 500.0,
     "tekst": "500,00\u00a0zł",
     "tekst_crm": "500,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0000\u00a0zł: 500\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
    }
   },
@@ -1317,7 +1317,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    },
    "odstepstwo_D50": {
@@ -1356,7 +1356,7 @@
     "kwota": 790.0,
     "tekst": "790,00\u00a0zł",
     "tekst_crm": "790,00 zł",
-    "opis": "Gabinety kosmetologiczne, suma 200\u00a0tys.\u00a0zł: 790\u00a0zł",
+    "opis": "Gabinety kosmetologiczne, suma 200\u00a0000\u00a0zł: 790\u00a0zł",
     "opis_crm": "Gabinety kosmetologiczne, suma 200.000 zł: 790 zł"
    }
   },
@@ -1384,7 +1384,7 @@
     "kwota": 500.0,
     "tekst": "500,00\u00a0zł",
     "tekst_crm": "500,00 zł",
-    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0tys.\u00a0zł: 500\u00a0zł",
+    "opis": "Gabinety kosmetyczne i fryzjerskie, suma 200\u00a0000\u00a0zł: 500\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne i fryzjerskie, suma 200.000 zł: 500 zł"
    }
   },
@@ -1412,7 +1412,7 @@
     "kwota": 980.0,
     "tekst": "980,00\u00a0zł",
     "tekst_crm": "980,00 zł",
-    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0tys.\u00a0zł: 980\u00a0zł",
+    "opis": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200\u00a0000\u00a0zł: 980\u00a0zł",
     "opis_crm": "Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne, suma 200.000 zł: 980 zł"
    },
    "odstepstwo_D45": {

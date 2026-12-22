@@ -1017,7 +1017,7 @@ html:has(.klauzula[open]){overflow:hidden}
   .sk-cols li,.sk-cols li:first-child{padding:22px 0 0;border-left:0;border-top:1px solid var(--bp-line-gold)}
 }
 @media (max-width:639px){.ledger{grid-template-columns:minmax(0,1fr)}}
-/* poniżej 360 px: kafelki liczby osób i sum w jednej kolumnie – przy odstępach tekstu użytkownika (WCAG 1.4.12) „100 tys. zł”
+/* poniżej 360 px: kafelki liczby osób i sum w jednej kolumnie – przy odstępach tekstu użytkownika (WCAG 1.4.12) „100 000 zł”
    (spacje twarde) i „więcej niż 8 osób” nie wychodzą poza kafelek */
 @media (max-width:359px){#kalk-osoby .opt-grid--3,#kalk-sumy .opt-grid--3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:479px){
@@ -1031,6 +1031,8 @@ html:has(.klauzula[open]){overflow:hidden}
   .pro{grid-template-columns:48px minmax(0,1fr);justify-items:start;text-align:left;column-gap:18px;padding:22px 20px}
   .pro .lux-icon{width:48px;height:48px}
   .tariff-table th,.tariff-table td{padding-inline:4px}
+  /* sumy pełną kwotą w nagłówkach (Q9): węższa kolumna nazw – trzy sumy widać w całości od 390 px */
+  .tariff-table tbody th[scope="row"]{font-size:.8rem}
   /* na telefonie nagłówki kolumn się łamią; bez łamania zostają tylko kwoty */
   .tariff-table thead th{white-space:normal}
   .clue summary{grid-template-columns:3.5rem minmax(0,1fr);padding:20px}
@@ -1329,6 +1331,15 @@ html{-webkit-tap-highlight-color:rgba(42,59,104,.12)}
 .hero-panel{grid-template-columns:minmax(0,1fr)}
 h1,h2,h3,.lead{overflow-wrap:break-word}
 @media (max-width:539px){.figures dd{white-space:normal}.figures > div,.figures > div:first-child{flex-wrap:wrap}.figures dt{min-width:0}}
+/* liczby hero przy sumach pełną kwotą (00, Q9, 22.12.2026): „50 000–300 000 zł” jest dłuższe niż dawny skrót, więc układ w wierszach
+   (wartość – etykieta) sięga do 719 px, a cyfry mają niższą górną granicę – zakres stoi w jednym wierszu, rząd nie wychodzi z panelu */
+@media (min-width:540px) and (max-width:719px){
+  .figures{flex-direction:column;padding-top:4px}
+  .figures > div,.figures > div:first-child{flex-direction:row;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0;border-left:0}
+  .figures > div + div{border-top:1px solid var(--bp-line-gold-soft)}
+  .figures dt{text-align:right}
+}
+@media (min-width:720px){.figures dd{font-size:clamp(1.5rem,1.15rem + 1vw,1.75rem)}}
 .mock-note{white-space:normal}   /* adnotacje makiety łamią się przy powiększonym tekście */
 /* logo kurczy się przy dużej czcionce domyślnej (24 px), przycisk „Menu” zostaje w belce */
 .brand{flex:0 1 auto;min-width:0}
@@ -1406,7 +1417,7 @@ h1,h2,h3,.lead{overflow-wrap:break-word}
   .page-hero .hero-aside .figures{flex-direction:column;padding-top:0;border-top:0}
   .page-hero .hero-aside .figures > div,.page-hero .hero-aside .figures > div:first-child{padding:16px 0;border-left:0}
   .page-hero .hero-aside .figures > div + div{border-top:1px solid var(--bp-line-gold-soft)}
-  .page-hero .hero-aside .figures dd{font-size:clamp(1.9rem,1.2rem + 1.1vw,2.4rem);white-space:normal}
+  .page-hero .hero-aside .figures dd{font-size:clamp(1.9rem,1.2rem + 1.1vw,2rem);white-space:normal}
 }
 @media (max-width:47.99em){
   .page-hero{padding-top:94px}
@@ -1609,7 +1620,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
   <!-- PROLOG · hero: zdjęcie jako <img fetchpriority=high>; przybycie animuje tylko dekorację.
        Q14 (8) – rozstrzygnięte 21.12.2026, decyzja zleceniodawcy „zostaje 400” (00, Q14 i D48): hero mówi do salonów (eyebrow i H1
        bez zmian) i pokazuje wyłącznie OC gabinetu – lead i liczby (dl.figures) z taryfy przez data-gen oc-gabinet-od („od 400 zł”)
-       i oc-sumy-gabinet („100–300 tys. zł”). Najniższej składki OC (wariant bez działalności gospodarczej) w hero nie ma – zostaje
+       i oc-sumy-gabinet („100 000–300 000 zł”). Najniższej składki OC (wariant bez działalności gospodarczej) w hero nie ma – zostaje
        w menu, na kaflu produktu, w przełączniku kalkulatora i na stronie OC. Wcześniej (poprawki po weryfikacji Q14) wariant stał w leadzie.
        Q6 (21.12.2026): trzecia liczba bez słowa „stała” – składka jest stała tylko bez ankiety indywidualnej oceny ryzyka (warunek przy
        kalkulatorze, w „Jak to działa” i w FAQ – oc_taryfa.SKLADKA_STALA). -->
@@ -1627,7 +1638,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <p class="hero-note">Do tego ochrona dla właściciela i&nbsp;zespołu&nbsp;– od Tax Protect po opiekę medyczną.</p>
         <dl class="figures">
           <div><dt>Składka OC gabinetu rocznie</dt><dd data-gen="oc-gabinet-od">od 400&nbsp;zł</dd></div>
-          <div><dt>Sumy gwarancyjne gabinetu</dt><dd data-gen="oc-sumy-gabinet">100–300&nbsp;tys.&nbsp;zł</dd></div>
+          <div><dt>Sumy gwarancyjne gabinetu</dt><dd data-gen="oc-sumy-gabinet">100&nbsp;000–300&nbsp;000&nbsp;zł</dd></div>
           <div><dt>Składka w&nbsp;kalkulatorze</dt><dd>z&nbsp;taryfy</dd></div>
         </dl>
       </div>
@@ -1822,9 +1833,9 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                  przy więcej niż 8 osobach albo zabiegach wymagających ankiety; wcześniej pusta. Bez plakietek przy wariantach. -->
 <!-- gen:kalk-sumy -->
             <div class="opt-grid opt-grid--3">
-              <div class="opt opt--center opt--suma"><input type="radio" id="s-100000" name="suma" value="100000"><label for="s-100000"><span class="opt-suma">100&nbsp;tys.&nbsp;zł</span><span class="opt-kwota" id="kw-100000"></span></label></div>
-              <div class="opt opt--center opt--suma"><input type="radio" id="s-200000" name="suma" value="200000"><label for="s-200000"><span class="opt-suma">200&nbsp;tys.&nbsp;zł</span><span class="opt-kwota" id="kw-200000"></span></label></div>
-              <div class="opt opt--center opt--suma"><input type="radio" id="s-300000" name="suma" value="300000"><label for="s-300000"><span class="opt-suma">300&nbsp;tys.&nbsp;zł</span><span class="opt-kwota" id="kw-300000"></span></label></div>
+              <div class="opt opt--center opt--suma"><input type="radio" id="s-100000" name="suma" value="100000"><label for="s-100000"><span class="opt-suma">100&nbsp;000&nbsp;zł</span><span class="opt-kwota" id="kw-100000"></span></label></div>
+              <div class="opt opt--center opt--suma"><input type="radio" id="s-200000" name="suma" value="200000"><label for="s-200000"><span class="opt-suma">200&nbsp;000&nbsp;zł</span><span class="opt-kwota" id="kw-200000"></span></label></div>
+              <div class="opt opt--center opt--suma"><input type="radio" id="s-300000" name="suma" value="300000"><label for="s-300000"><span class="opt-suma">300&nbsp;000&nbsp;zł</span><span class="opt-kwota" id="kw-300000"></span></label></div>
             </div>
 <!-- /gen:kalk-sumy -->
             <p class="suma-nota" id="suma-nota">Składki według taryfy programu.</p>
@@ -1917,7 +1928,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <div class="table-scroll" role="region" tabindex="0" aria-label="Pełna taryfa OC">
         <table>
           <caption>Składka roczna według taryfy programu OC z&nbsp;ERGO&nbsp;Hestią&nbsp;– do 5&nbsp;osób wykonujących zabiegi</caption>
-          <thead><tr><th scope="col">Taryfa (zakres na certyfikacie)</th><th scope="col">100&nbsp;tys.&nbsp;zł</th><th scope="col">200&nbsp;tys.&nbsp;zł</th><th scope="col">300&nbsp;tys.&nbsp;zł</th></tr></thead>
+          <thead><tr><th scope="col">Taryfa (zakres na certyfikacie)</th><th scope="col">100&nbsp;000&nbsp;zł</th><th scope="col">200&nbsp;000&nbsp;zł</th><th scope="col">300&nbsp;000&nbsp;zł</th></tr></thead>
           <tbody>
             <tr><th scope="row">Gabinety kosmetyczne i&nbsp;fryzjerskie<small>tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)</small></th><td>400&nbsp;zł</td><td>500&nbsp;zł</td><td>650&nbsp;zł</td></tr>
             <tr><th scope="row">Gabinety kosmetologiczne<small>tylko gabinet kosmetologiczny lub salon tatuażu (także razem)</small></th><td>650&nbsp;zł</td><td>790&nbsp;zł</td><td>950&nbsp;zł</td></tr>
@@ -1929,7 +1940,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <table>
           <caption id="taryfa-bez-dzialalnosci">Wariant ubezpieczenia dla kosmetyczek/<wbr>kosmetologów nieprowadzących działalności gospodarczej</caption>
           <tbody>
-            <tr><th scope="row">Suma gwarancyjna</th><td>50&nbsp;tys.&nbsp;zł</td></tr>
+            <tr><th scope="row">Suma gwarancyjna</th><td>50&nbsp;000&nbsp;zł</td></tr>
             <tr><th scope="row">Składka roczna</th><td>350&nbsp;zł</td></tr>
             <tr><th scope="row">Z&nbsp;klauzulą ochrony prawnej (+92&nbsp;zł)</th><td>442&nbsp;zł</td></tr>
             <tr><th scope="row">Zabiegi</th><td>z&nbsp;list nr&nbsp;1 i&nbsp;2</td></tr>
@@ -2173,7 +2184,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <figure class="member-card rv-float">
           <p class="mc-label"><a class="bp-termin" href="slownik.html#haslo-strefa-klienta" data-termin="strefa-klienta">Strefa Klienta</a></p>
           <p class="mc-name">Salon Przykładowy</p>
-          <dl><dt>Polisa OC</dt><dd>BP/2026/000123 (przykład)</dd><dt>Suma gwarancyjna</dt><dd>200&nbsp;tys.&nbsp;zł</dd><dt>Składka roczna</dt><dd>882,00&nbsp;zł (Gabinety kosmetologiczne, z&nbsp;ochroną prawną)</dd></dl>
+          <dl><dt>Polisa OC</dt><dd>BP/2026/000123 (przykład)</dd><dt>Suma gwarancyjna</dt><dd>200&nbsp;000&nbsp;zł</dd><dt>Składka roczna</dt><dd>882,00&nbsp;zł (Gabinety kosmetologiczne, z&nbsp;ochroną prawną)</dd></dl>
                   </figure>
         <ul class="sk-cols">
           <li class="rv-rise"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-dokumenty"/></svg><h3>Polisy i&nbsp;dokumenty</h3><p>Wszystkie polisy zawarte przez BeautyPolisa w&nbsp;jednym miejscu, razem z&nbsp;OWU i&nbsp;dokumentami. Polisy wygasłe pozostają w&nbsp;archiwum.</p></li>
@@ -2242,7 +2253,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <li><strong>Zgłoś szkodę niezwłocznie</strong>&nbsp;– przez BeautyPolisa, która przekaże zgłoszenie do ERGO&nbsp;Hestii, albo bezpośrednio u&nbsp;ubezpieczyciela. Terminy określają warunki ubezpieczenia programu.</li>
             <li><strong>Przekaż komplet dokumentów</strong>&nbsp;– numer polisy, roszczenie klienta, dokumentację zabiegu i&nbsp;korespondencję z&nbsp;klientem.</li>
           </ol></details>
-        <details><summary>Od czego zależy składka OC?</summary><p>Przy działalności gospodarczej&nbsp;– od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), list, na których są Twoje zabiegi (jeśli choć jednego zabiegu nie ma na liście Twojego rodzaju działalności&nbsp;– taryfa pełna „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100, 200 albo 300&nbsp;tys.&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Bez działalności gospodarczej (wariant dla kosmetyczek/kosmetologów) składka jest jedna: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>. <span data-gen="bd-ochrona">Możesz dokupić klauzulę ochrony prawnej&nbsp;– taką samą jak w&nbsp;OC gabinetu: +92&nbsp;zł rocznie, razem 442&nbsp;zł.</span> Kwoty wynikają z&nbsp;taryfy programu&nbsp;– wszystkie stawki znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>. <span data-gen="oc-stala">Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia.</span> Więcej niż 8&nbsp;osób wykonujących zabiegi&nbsp;– wycena indywidualna.</p></details>
+        <details><summary>Od czego zależy składka OC?</summary><p>Przy działalności gospodarczej&nbsp;– od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), list, na których są Twoje zabiegi (jeśli choć jednego zabiegu nie ma na liście Twojego rodzaju działalności&nbsp;– taryfa pełna „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100&nbsp;000, 200&nbsp;000 albo 300&nbsp;000&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Bez działalności gospodarczej (wariant dla kosmetyczek/kosmetologów) składka jest jedna: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>. <span data-gen="bd-ochrona">Możesz dokupić klauzulę ochrony prawnej&nbsp;– taką samą jak w&nbsp;OC gabinetu: +92&nbsp;zł rocznie, razem 442&nbsp;zł.</span> Kwoty wynikają z&nbsp;taryfy programu&nbsp;– wszystkie stawki znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>. <span data-gen="oc-stala">Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia.</span> Więcej niż 8&nbsp;osób wykonujących zabiegi&nbsp;– wycena indywidualna.</p></details>
         <details><summary>Jak sprawdzić, czy mój zabieg jest na liście programu?</summary><p>Wpisz nazwę zabiegu w&nbsp;wyszukiwarce w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a>&nbsp;– zobaczysz, na której liście programu jest zabieg. Lista nr&nbsp;1 (gabinety kosmetyczne i&nbsp;fryzjerskie) ma <span data-gen="liczba-lista-1">49</span>&nbsp;pozycji, lista nr&nbsp;2 (gabinety kosmetyczne i&nbsp;kosmetologiczne)&nbsp;– <span data-gen="liczba-lista-2">63</span>, lista nr&nbsp;3 (podologia)&nbsp;– <span data-gen="liczba-lista-3">41</span>; część zabiegów jest na listach nr&nbsp;1 i&nbsp;2. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. <!-- gen:faq-zasada-listy -->
 Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Jeśli choć jeden zabieg jest tylko na innej liście, obowiązuje taryfa pełna.
 <!-- /gen:faq-zasada-listy --> Zabieg z&nbsp;listy nr&nbsp;3 (rodzaj działalności z&nbsp;tej listy: „Gabinet podologiczny”) oznacza taryfę pełną. Wszystkie pozycje w&nbsp;brzmieniu z&nbsp;załączników do programu znajdziesz na <a href="oc-beauty.html#zabiegi">liście zabiegów na stronie OC</a>. Zabiegi wymagające ankiety ERGO&nbsp;Hestii podlegają ocenie ubezpieczyciela. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu. Nie ma Twojego zabiegu na liście? <a href="#kontakt">Zapytaj doradcę</a>.</p></details>
@@ -2543,9 +2554,9 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     return grupuj(kwota) + NB + 'zł';
   }
 
-  // Suma gwarancyjna jak dotąd na stronach portalu: „200 tys. zł”.
+  // Suma gwarancyjna pełną kwotą: „200 000 zł” (00, Q9 – decyzja zleceniodawcy z 22.12.2026: „pełna”).
   function formatSuma(suma) {
-    return suma % 1000 === 0 ? suma / 1000 + NB + 'tys.' + NB + 'zł' : grupuj(suma) + NB + 'zł';
+    return grupuj(suma) + NB + 'zł';
   }
 
   // Formaty CRM (program.ts: formatSuma) – tylko do opisu identycznego z CRM (opisCrm).
@@ -3247,7 +3258,7 @@ function przewodnikKrokow(cfg){
       /* Q6: „Wykonuję…” bez pozycji a–h – bez kwoty w obu ścieżkach (poprawka po weryfikacji) */
       w.dataset.state='empty';el('cena').textContent='Zaznacz zabiegi wymagające ankiety.';el('cena-dop').textContent='';
     }else if(r.stan==='kwota'){
-      /* Q14: w wariancie nazwa stoi już w wierszu „Taryfa” – opis wyliczenia bez niej („Suma 50 tys. zł: 350 zł, +92 zł ochrona prawna”) */
+      /* Q14: w wariancie nazwa stoi już w wierszu „Taryfa” – opis wyliczenia bez niej („Suma 50 000 zł: 350 zł, +92 zł ochrona prawna”) */
       var op=r.wariantOc&&r.opis.indexOf(r.nazwa+', ')===0?r.opis.slice(r.nazwa.length+2):r.opis;
       w.dataset.state='price';el('cena').textContent=O.formatKwota(r.kwota);el('cena-dop').textContent='rocznie';opis=tw(op.charAt(0).toUpperCase()+op.slice(1));
       cta.removeAttribute('aria-disabled');cta.textContent='Poproś o'+NB+'polisę';

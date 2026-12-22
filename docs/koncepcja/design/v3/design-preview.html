@@ -442,7 +442,7 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 
 /* [makieta-v3.html:886–915] responsywność < 640 / 480 / 400 / 360, pointer:coarse */
 @media (max-width:639px){.ledger{grid-template-columns:minmax(0,1fr)}}
-/* poniżej 360 px: kafelki liczby osób i sum w jednej kolumnie – przy odstępach tekstu użytkownika (WCAG 1.4.12) „100 tys. zł”
+/* poniżej 360 px: kafelki liczby osób i sum w jednej kolumnie – przy odstępach tekstu użytkownika (WCAG 1.4.12) „100 000 zł”
    (spacje twarde) i „więcej niż 8 osób” nie wychodzą poza kafelek */
 @media (max-width:359px){#kalk-osoby .opt-grid--3,#kalk-sumy .opt-grid--3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:479px){
@@ -455,6 +455,8 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
   .pro{grid-template-columns:48px minmax(0,1fr);justify-items:start;text-align:left;column-gap:18px;padding:22px 20px}
   .pro .lux-icon{width:48px;height:48px}
   .tariff-table th,.tariff-table td{padding-inline:4px}
+  /* sumy pełną kwotą w nagłówkach (Q9): węższa kolumna nazw – trzy sumy widać w całości od 390 px */
+  .tariff-table tbody th[scope="row"]{font-size:.8rem}
   /* na telefonie nagłówki kolumn się łamią; bez łamania zostają tylko kwoty */
   .tariff-table thead th{white-space:normal}
   .clue summary{grid-template-columns:3.5rem minmax(0,1fr);padding:20px}
@@ -931,9 +933,9 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           <fieldset id="kalk-sumy" aria-describedby="k-suma-nota">
             <legend>Suma gwarancyjna</legend>
             <div class="opt-grid opt-grid--3">
-              <div class="opt opt--center opt--suma"><input type="radio" id="k-s-100000" name="suma" value="100000"><label for="k-s-100000"><span class="opt-suma">100&nbsp;tys.&nbsp;zł</span><span class="opt-kwota"></span></label></div>
-              <div class="opt opt--center opt--suma"><input type="radio" id="k-s-200000" name="suma" value="200000"><label for="k-s-200000"><span class="opt-suma">200&nbsp;tys.&nbsp;zł</span><span class="opt-kwota"></span></label></div>
-              <div class="opt opt--center opt--suma"><input type="radio" id="k-s-300000" name="suma" value="300000"><label for="k-s-300000"><span class="opt-suma">300&nbsp;tys.&nbsp;zł</span><span class="opt-kwota"></span></label></div>
+              <div class="opt opt--center opt--suma"><input type="radio" id="k-s-100000" name="suma" value="100000"><label for="k-s-100000"><span class="opt-suma">100&nbsp;000&nbsp;zł</span><span class="opt-kwota"></span></label></div>
+              <div class="opt opt--center opt--suma"><input type="radio" id="k-s-200000" name="suma" value="200000"><label for="k-s-200000"><span class="opt-suma">200&nbsp;000&nbsp;zł</span><span class="opt-kwota"></span></label></div>
+              <div class="opt opt--center opt--suma"><input type="radio" id="k-s-300000" name="suma" value="300000"><label for="k-s-300000"><span class="opt-suma">300&nbsp;000&nbsp;zł</span><span class="opt-kwota"></span></label></div>
             </div>
             <p class="suma-nota" id="k-suma-nota">Składki według taryfy programu.</p>
           </fieldset>
@@ -966,7 +968,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <div class="table-scroll" role="region" tabindex="0" aria-label="Pełna taryfa OC">
         <table>
           <caption>Składka roczna według taryfy programu OC z&nbsp;ERGO&nbsp;Hestią&nbsp;– do 5&nbsp;osób wykonujących zabiegi</caption>
-          <thead><tr><th scope="col">Taryfa (zakres na certyfikacie)</th><th scope="col">100&nbsp;tys.&nbsp;zł</th><th scope="col">200&nbsp;tys.&nbsp;zł</th><th scope="col">300&nbsp;tys.&nbsp;zł</th></tr></thead>
+          <thead><tr><th scope="col">Taryfa (zakres na certyfikacie)</th><th scope="col">100&nbsp;000&nbsp;zł</th><th scope="col">200&nbsp;000&nbsp;zł</th><th scope="col">300&nbsp;000&nbsp;zł</th></tr></thead>
           <tbody>
             <tr><th scope="row">Gabinety kosmetyczne i&nbsp;fryzjerskie<small>tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)</small></th><td>400&nbsp;zł</td><td>500&nbsp;zł</td><td>650&nbsp;zł</td></tr>
             <tr><th scope="row">Gabinety kosmetologiczne<small>tylko gabinet kosmetologiczny lub salon tatuażu (także razem)</small></th><td>650&nbsp;zł</td><td>790&nbsp;zł</td><td>950&nbsp;zł</td></tr>
@@ -978,7 +980,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <table>
           <caption id="taryfa-bez-dzialalnosci">Wariant ubezpieczenia dla kosmetyczek/<wbr>kosmetologów nieprowadzących działalności gospodarczej</caption>
           <tbody>
-            <tr><th scope="row">Suma gwarancyjna</th><td>50&nbsp;tys.&nbsp;zł</td></tr>
+            <tr><th scope="row">Suma gwarancyjna</th><td>50&nbsp;000&nbsp;zł</td></tr>
             <tr><th scope="row">Składka roczna</th><td>350&nbsp;zł</td></tr>
             <tr><th scope="row">Z&nbsp;klauzulą ochrony prawnej (+92&nbsp;zł)</th><td>442&nbsp;zł</td></tr>
             <tr><th scope="row">Zabiegi</th><td>z&nbsp;list nr&nbsp;1 i&nbsp;2</td></tr>
@@ -1055,9 +1057,9 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <hr class="rule">
         <p class="label">Składka roczna</p>
         <p class="price"><strong>987,50&nbsp;zł</strong><span>rocznie</span></p>
-        <p class="price-opis">Gabinety kosmetologiczne, suma 200&nbsp;tys.&nbsp;zł: 790&nbsp;zł, +25% (6–&#8288;8&nbsp;osób)</p>
+        <p class="price-opis">Gabinety kosmetologiczne, suma 200&nbsp;000&nbsp;zł: 790&nbsp;zł, +25% (6–&#8288;8&nbsp;osób)</p>
         <button type="button" class="btn btn-ivory">Poproś o&nbsp;polisę</button>
-        <p class="note">Przykład z&nbsp;dokumentu 10, rozdz. 10: gabinet kosmetologiczny, 6–&#8288;8&nbsp;osób, 200&nbsp;tys.&nbsp;zł. Kwota zawsze z&nbsp;groszami, bez słów „orientacyjnie” i&nbsp;„szacunkowo”.</p>
+        <p class="note">Przykład z&nbsp;dokumentu 10, rozdz. 10: gabinet kosmetologiczny, 6–&#8288;8&nbsp;osób, 200&nbsp;000&nbsp;zł. Kwota zawsze z&nbsp;groszami, bez słów „orientacyjnie” i&nbsp;„szacunkowo”.</p>
       </div>
     </div>
   </div>

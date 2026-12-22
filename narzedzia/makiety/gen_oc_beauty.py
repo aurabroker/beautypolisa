@@ -51,7 +51,7 @@ SCHEMA_FAQ = SNIP / 'schema-faq-oc-beauty.json'
 TEMPLATE = Path(__file__).with_name('gen_oc_beauty.szablon.html')
 URL = 'https://beautypolisa.eu/ubezpieczenia/oc-beauty'
 OPIS_STRONY = ('OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, '
-               'sumy 100–300 tys. zł. Oblicz składkę.')  # = meta description i og:description, limit 155 znaków (04, rozdz. 2; check())
+               'sumy 100 000–300 000 zł. Oblicz składkę.')  # = meta description i og:description, limit 155 znaków (04, rozdz. 2; check())
 
 NB = ' '
 e = lambda s: html.escape(str(s), quote=True)
@@ -429,7 +429,7 @@ def inject(src):
         src = re.sub(r'(<[a-z]+ data-gen="pozycje-%s"[^>]*>)[^<]*(</[a-z]+>)' % re.escape(lst),
                      lambda m, n=n: f'{m.group(1)} {plural(n, "pozycja", "pozycje", "pozycji")}{m.group(2)}', src)
     # Q14 (3/3): najniższa składka OC, zakres sum i cena wariantu bez działalności w tekstach pisanych ręcznie (hero) – z taryfy
-    # (oc_taryfa.DATA_GEN: OC ogólnie „od 350 zł”, OC gabinetu „od 400 zł”, sumy „50–300 tys. zł”, wariant „350 zł rocznie, suma …”)
+    # (oc_taryfa.DATA_GEN: OC ogólnie „od 350 zł”, OC gabinetu „od 400 zł”, sumy „50 000–300 000 zł”, wariant „350 zł rocznie, suma …”)
     try:
         src = ot.wypelnij_data_gen(src, DATA_GEN_MIN)
     except ValueError as x:
@@ -552,7 +552,7 @@ def check(src):
     assert tb, 'Q14: brak tabeli wariantu bez działalności w GEN:taryfa'
     tbt = html.unescape(re.sub(r'<[^>]+>', ' ', tb.group(1))).replace(NB, ' ')
     BD = ot.BEZ_DZIALALNOSCI
-    for o in (BD['nazwa'].replace('/', '/ '), '%d tys. zł' % (BD['suma'] // 1000), '%d zł' % BD['skladka'], '%d zł' % ot.KWOTA_BEZ_DZIALALNOSCI_OP):
+    for o in (BD['nazwa'].replace('/', '/ '), ot.suma_pelna(BD['suma']).replace(NB, ' '), '%d zł' % BD['skladka'], '%d zł' % ot.KWOTA_BEZ_DZIALALNOSCI_OP):
         assert o in re.sub(r'/\s+', '/ ', re.sub(r'\s+', ' ', tbt)), 'Q14: tabela wariantu bez „%s” (taryfa-oc-beauty.json → bez_dzialalnosci)' % o
     reg = html.unescape(re.sub(r'<[^>]+>', '', B['zabiegi-reguly'])).replace(NB, ' ')
     assert ot.regula_bez_dzialalnosci() in reg, 'Q14: brak zdania o wariancie bez działalności w zasadach pod listami'

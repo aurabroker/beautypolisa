@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OC dla branży beauty (ERGO Hestia) | BeautyPolisa</title>
-<meta name="description" content="OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę.">
+<meta name="description" content="OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100 000–300 000 zł. Oblicz składkę.">
 <link rel="canonical" href="https://beautypolisa.eu/ubezpieczenia/oc-beauty">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:site_name" content="BeautyPolisa">
 <meta property="og:url" content="https://beautypolisa.eu/ubezpieczenia/oc-beauty">
 <meta property="og:title" content="OC dla branży beauty (ERGO Hestia) | BeautyPolisa">
-<meta property="og:description" content="OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę.">
+<meta property="og:description" content="OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100 000–300 000 zł. Oblicz składkę.">
 <meta name="theme-color" content="#F7F3EC">
 <meta name="color-scheme" content="only light">
 <!-- udostępnianie i rodzaj strony (raport 15, Z24): obraz 1200×630 bez tekstu (kadr zdjęcia hero), ikona – serce z logo;
@@ -467,6 +467,8 @@ h1,h2,h3{font-variant-numeric:lining-nums}
   .footer-nav{grid-template-columns:minmax(0,1fr)}
   .hero-actions .btn,.end-actions .btn,.tariff-actions .btn{width:100%}
   .tariff-table th,.tariff-table td{padding-inline:4px}
+  /* sumy pełną kwotą w nagłówkach (Q9): węższa kolumna nazw – trzy sumy widać w całości od 390 px */
+  .tariff-table tbody th[scope="row"]{font-size:.8rem}
   .tariff-table thead th{white-space:normal}
   .zsearch-row{flex-wrap:wrap}
   .zsearch .btn{flex:1 1 auto}
@@ -584,7 +586,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
    "url": "https://beautypolisa.eu/ubezpieczenia/oc-beauty",
    "inLanguage": "pl-PL",
    "name": "OC dla branży beauty (ERGO Hestia) | BeautyPolisa",
-   "description": "OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę.",
+   "description": "OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100 000–300 000 zł. Oblicz składkę.",
    "breadcrumb": {
     "@id": "https://beautypolisa.eu/ubezpieczenia/oc-beauty#breadcrumb"
    },
@@ -863,6 +865,15 @@ html{-webkit-tap-highlight-color:rgba(42,59,104,.12)}
 .hero-panel{grid-template-columns:minmax(0,1fr)}
 h1,h2,h3,.lead{overflow-wrap:break-word}
 @media (max-width:539px){.figures dd{white-space:normal}.figures > div,.figures > div:first-child{flex-wrap:wrap}.figures dt{min-width:0}}
+/* liczby hero przy sumach pełną kwotą (00, Q9, 22.12.2026): „50 000–300 000 zł” jest dłuższe niż dawny skrót, więc układ w wierszach
+   (wartość – etykieta) sięga do 719 px, a cyfry mają niższą górną granicę – zakres stoi w jednym wierszu, rząd nie wychodzi z panelu */
+@media (min-width:540px) and (max-width:719px){
+  .figures{flex-direction:column;padding-top:4px}
+  .figures > div,.figures > div:first-child{flex-direction:row;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0;border-left:0}
+  .figures > div + div{border-top:1px solid var(--bp-line-gold-soft)}
+  .figures dt{text-align:right}
+}
+@media (min-width:720px){.figures dd{font-size:clamp(1.5rem,1.15rem + 1vw,1.75rem)}}
 .mock-note{white-space:normal}   /* adnotacje makiety łamią się przy powiększonym tekście */
 /* logo kurczy się przy dużej czcionce domyślnej (24 px), przycisk „Menu” zostaje w belce */
 .brand{flex:0 1 auto;min-width:0}
@@ -940,7 +951,7 @@ h1,h2,h3,.lead{overflow-wrap:break-word}
   .page-hero .hero-aside .figures{flex-direction:column;padding-top:0;border-top:0}
   .page-hero .hero-aside .figures > div,.page-hero .hero-aside .figures > div:first-child{padding:16px 0;border-left:0}
   .page-hero .hero-aside .figures > div + div{border-top:1px solid var(--bp-line-gold-soft)}
-  .page-hero .hero-aside .figures dd{font-size:clamp(1.9rem,1.2rem + 1.1vw,2.4rem);white-space:normal}
+  .page-hero .hero-aside .figures dd{font-size:clamp(1.9rem,1.2rem + 1.1vw,2rem);white-space:normal}
 }
 @media (max-width:47.99em){
   .page-hero{padding-top:94px}
@@ -1162,12 +1173,12 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           <a class="btn btn-navy" href="makieta-v3.html#kalkulator">Oblicz składkę OC</a>
           <a class="btn btn-ghost" href="#zabiegi">Sprawdź swój zabieg</a>
         </div>
-        <p class="hero-note">Program OC ERGO&nbsp;Hestii nr&nbsp;WA50/003353/24/A, realizowany we współpracy z&nbsp;Fundacją Beauty Razem. Gabinet: suma gwarancyjna 100, 200 albo 300&nbsp;tys.&nbsp;zł, składka według rodzaju działalności, listy zabiegów, liczby osób i&nbsp;sumy. Dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>.</p>
+        <p class="hero-note">Program OC ERGO&nbsp;Hestii nr&nbsp;WA50/003353/24/A, realizowany we współpracy z&nbsp;Fundacją Beauty Razem. Gabinet: suma gwarancyjna 100&nbsp;000, 200&nbsp;000 albo 300&nbsp;000&nbsp;zł, składka według rodzaju działalności, listy zabiegów, liczby osób i&nbsp;sumy. Dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>.</p>
         </div>
         <div class="hero-aside">
         <dl class="figures">
           <div><dt>Składka OC rocznie</dt><dd data-gen="oc-od">od 350&nbsp;zł</dd></div>
-          <div><dt>Sumy gwarancyjne</dt><dd data-gen="oc-sumy">50–300&nbsp;tys.&nbsp;zł</dd></div>
+          <div><dt>Sumy gwarancyjne</dt><dd data-gen="oc-sumy">50&nbsp;000–300&nbsp;000&nbsp;zł</dd></div>
           <div><dt>Listy zabiegów nr&nbsp;1–3</dt><dd><span data-gen="liczba-lista-1">49</span> + <span data-gen="liczba-lista-2">63</span> + <span data-gen="liczba-lista-3">41</span><span data-gen="pozycje-lista-3" class="sr-only"> pozycji</span></dd></div>
         </dl>
         </div>
@@ -1567,7 +1578,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <div class="table-scroll" role="region" tabindex="0" aria-label="Taryfa OC dla branży beauty">
         <table>
           <caption>Składka roczna według taryfy programu OC z&nbsp;ERGO&nbsp;Hestią&nbsp;– do 5&nbsp;osób wykonujących zabiegi</caption>
-          <thead><tr><th scope="col">Taryfa (zakres na certyfikacie)</th><th scope="col">100&nbsp;tys.&nbsp;zł</th><th scope="col">200&nbsp;tys.&nbsp;zł</th><th scope="col">300&nbsp;tys.&nbsp;zł</th></tr></thead>
+          <thead><tr><th scope="col">Taryfa (zakres na certyfikacie)</th><th scope="col">100&nbsp;000&nbsp;zł</th><th scope="col">200&nbsp;000&nbsp;zł</th><th scope="col">300&nbsp;000&nbsp;zł</th></tr></thead>
           <tbody>
             <tr><th scope="row">Gabinety kosmetyczne i&nbsp;fryzjerskie<small>tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)</small></th><td>400&nbsp;zł</td><td>500&nbsp;zł</td><td>650&nbsp;zł</td></tr>
             <tr><th scope="row">Gabinety kosmetologiczne<small>tylko gabinet kosmetologiczny lub salon tatuażu (także razem)</small></th><td>650&nbsp;zł</td><td>790&nbsp;zł</td><td>950&nbsp;zł</td></tr>
@@ -1579,7 +1590,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <table>
           <caption id="taryfa-bez-dzialalnosci">Wariant ubezpieczenia dla kosmetyczek/<wbr>kosmetologów nieprowadzących działalności gospodarczej</caption>
           <tbody>
-            <tr><th scope="row">Suma gwarancyjna</th><td>50&nbsp;tys.&nbsp;zł</td></tr>
+            <tr><th scope="row">Suma gwarancyjna</th><td>50&nbsp;000&nbsp;zł</td></tr>
             <tr><th scope="row">Składka roczna</th><td>350&nbsp;zł</td></tr>
             <tr><th scope="row">Z&nbsp;klauzulą ochrony prawnej (+92&nbsp;zł)</th><td>442&nbsp;zł</td></tr>
             <tr><th scope="row">Zabiegi</th><td>z&nbsp;list nr&nbsp;1 i&nbsp;2</td></tr>
@@ -2144,7 +2155,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
  },
  "suma-gwarancyjna": {
   "t": "Suma gwarancyjna",
-  "d": "Górna granica tego, ile ubezpieczyciel zapłaci poszkodowanym w ubezpieczeniu OC – np. klientce, której stała się krzywda podczas zabiegu. W programie OC dla branży beauty przy działalności gospodarczej wybierasz 100, 200 albo 300 tys. zł, a w wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej suma gwarancyjna wynosi 50 000 zł; czy suma zmniejsza się o wypłaty w okresie ubezpieczenia, określają warunki programu.",
+  "d": "Górna granica tego, ile ubezpieczyciel zapłaci poszkodowanym w ubezpieczeniu OC – np. klientce, której stała się krzywda podczas zabiegu. W programie OC dla branży beauty przy działalności gospodarczej wybierasz 100 000, 200 000 albo 300 000 zł, a w wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej suma gwarancyjna wynosi 50 000 zł; czy suma zmniejsza się o wypłaty w okresie ubezpieczenia, określają warunki programu.",
   "u": "slownik.html#haslo-suma-gwarancyjna",
   "o": 1
  },

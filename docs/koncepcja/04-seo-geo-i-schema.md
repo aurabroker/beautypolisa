@@ -88,13 +88,13 @@ Przykłady (długości sprawdzone skryptem):
 | Strona | Title (≤60) | Meta description (≤155) |
 |---|---|---|
 | `/` | Ubezpieczenia dla branży beauty \| BeautyPolisa | Ubezpieczenia dla salonów beauty: OC zawodowe ERGO Hestia, Tax Protect, utrata dochodu, NNW dzieci, grupowe, opieka medyczna. Zamów kontakt z doradcą. |
-| `/ubezpieczenia/oc-beauty` | OC dla branży beauty (ERGO Hestia) \| BeautyPolisa | OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę. |
+| `/ubezpieczenia/oc-beauty` | OC dla branży beauty (ERGO Hestia) \| BeautyPolisa | OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100 000–300 000 zł. Oblicz składkę. |
 | `/ubezpieczenia/tax-protect` | Tax Protect (Colonnade) dla salonów beauty \| BeautyPolisa | Ubezpieczenie karno-skarbowe i podatkowe dla właścicieli salonów: ochrona właściciela i zarządu oraz koszty sporu podatkowego firmy. Zapytaj o wariant. |
 | `/ubezpieczenia/utrata-dochodu` | Utrata dochodu – ubezpieczenie dla beauty \| BeautyPolisa | Ubezpieczenie utraty dochodu dla kosmetologów, fryzjerów i stylistek na B2B. Świadczenie przy niezdolności do pracy, karencja, wyłączenia – po ludzku. |
 | `/ubezpieczenia/nnw-dzieci` | NNW dla dzieci – ochrona przez cały rok \| BeautyPolisa | NNW dla dzieci (Colonnade): ochrona 24 h na całym świecie, jedna składka za rok – 40, 94 lub 175 zł za osobę. Zakup online w czterech krokach. |
 | `/ubezpieczenia/grupowe-ergo` | Ubezpieczenie na życie ERGO: salon i rodzina \| BeautyPolisa (59 znaków; tytuł w makiecie „…dla salonu i rodziny \| BeautyPolisa” ma 63 – do skrócenia przy wdrożeniu) | Grupowe ubezpieczenie na życie ERGO Hestia: dla salonu beauty od 2 osób – 58, 68 lub 76 zł miesięcznie za osobę; ERGO Razem dla Ciebie i rodziny od 57 zł. |
 | `/ubezpieczenia/opieka-medyczna` | Opieka medyczna ENEL-MED / LUX MED \| BeautyPolisa | Abonamenty medyczne ENEL-MED i LUX MED dla zespołów salonów beauty. Pakiety wg cennika programu (3–50 osób), od 51 osób wycena indywidualna. Zamów ofertę. |
-| `/kalkulator/oc` | Kalkulator składki OC dla salonu beauty \| BeautyPolisa | Zaznacz rodzaj działalności, liczbę osób wykonujących zabiegi i sumę gwarancyjną (100, 200 lub 300 tys. zł), a kalkulator pokaże składkę roczną OC wg taryfy programu. Bez zobowiązań. |
+| `/kalkulator/oc` | Kalkulator składki OC dla salonu beauty \| BeautyPolisa | Zaznacz rodzaj działalności, liczbę osób wykonujących zabiegi i sumę gwarancyjną (100 000, 200 000 albo 300 000 zł), a kalkulator pokaże składkę roczną OC wg taryfy programu. Bez zobowiązań. |
 | `/dla-kogo/kosmetolog` | Ubezpieczenie dla kosmetologa – OC i więcej \| BeautyPolisa | Jakie ubezpieczenie potrzebuje kosmetolog: OC zawodowe na zabiegi pielęgnacyjne i inwazyjne, ochrona dochodu, Tax Protect. Przewodnik i kalkulator składki. |
 | `/baza-wiedzy/czy-kosmetyczka-musi-miec-oc` | Czy kosmetyczka musi mieć OC? Przepisy, umowy \| BeautyPolisa | Czy OC jest obowiązkowe w branży beauty, kiedy wymagają go kontrahenci i co grozi bez polisy po nieudanym zabiegu. Odpowiedź doradcy z odesłaniem do OWU. |
 
@@ -387,7 +387,7 @@ Standard każdej strony produktowej i artykułu (szczegóły redakcyjne w 05):
 2. **Nagłówki-pytania** z odpowiedzią w pierwszym zdaniu akapitu.
 3. **Tabele porównawcze** (taryfa według rodzaju działalności i listy zabiegów × sumy × składka roczna wg taryfy programu; sekcja 1 vs 2 Tax Protect; polisa szkolna vs indywidualna NNW).
 4. **Definicje** „X to …” z linkiem do słownika.
-5. **Liczby ze źródłem**: „suma gwarancyjna 100/200/300 tys. zł (warunki programu WA50/003353/24/A)”, „składka roczna wg taryfy programu, cennik obowiązujący od <data>”. Bez liczb, których nie da się przypisać do OWU, ustawy lub własnego cennika.
+5. **Liczby ze źródłem**: „suma gwarancyjna 100 000, 200 000 albo 300 000 zł (warunki programu WA50/003353/24/A)”, „składka roczna wg taryfy programu, cennik obowiązujący od <data>”. Bez liczb, których nie da się przypisać do OWU, ustawy lub własnego cennika.
 6. **Autor z kwalifikacjami i data aktualizacji** w widocznym bloku i w JSON-LD; recenzent przy treściach o zakresie ochrony.
 7. **Jeden temat na stronę** – „OC dla podologa” to własna strona, nie akapit.
 
@@ -522,5 +522,5 @@ Kolumna „zgodność” jest ważniejsza niż „wzmianka”: błędna odpowied
 11. Zgoda Fundacji Beauty Razem na wzajemne linkowanie i wspólny komunikat.
 12. Budżet na Cloudflare Pro (Markdown for Agents, lepsza analityka botów) – opcjonalne.
 13. Identyfikator pomiaru GA4 (która z dwóch usług ze starych stron jest docelowa) i – jeśli jest używany – identyfikator kontenera GTM; przy kampaniach identyfikator i etykiety konwersji Google Ads (pkt 6; 02, pkt 4.12).
-14. Strona OC (00, D29, D30, D43): publikacja `#zabiegi` i `#ochrona-prawna` czeka na zgodę ERGO Hestii i Fundacji Beauty Razem (pytanie 7) oraz na porównanie treści klauzuli ochrony prawnej z oryginałem dokumentu programu ERGO Hestii. Pytania o OC po Aneksie nr 5 – 00, Q1–Q15: otwarte Q9–Q13 i Q15, a z Q8 – opis przy polu ochrony prawnej (limit 100 000 zł rozstrzygnięty 22.12.2026). 16 pytań o ułożenie listy wersji 1 – `snippets/zabiegi-oc-beauty-propozycje.json` (archiwum); nie blokują list 1:1.
+14. Strona OC (00, D29, D30, D43): publikacja `#zabiegi` i `#ochrona-prawna` czeka na zgodę ERGO Hestii i Fundacji Beauty Razem (pytanie 7) oraz na porównanie treści klauzuli ochrony prawnej z oryginałem dokumentu programu ERGO Hestii. Pytania o OC po Aneksie nr 5 – 00, Q1–Q15: otwarte Q10–Q13 i Q15, a z Q8 – opis przy polu ochrony prawnej (limit 100 000 zł rozstrzygnięty 22.12.2026). 16 pytań o ułożenie listy wersji 1 – `snippets/zabiegi-oc-beauty-propozycje.json` (archiwum); nie blokują list 1:1.
 15. Osobisty link do APK i wniosku (00, D32): czy CRM Aura Expert wysyła na `portal.beautypolisa.eu/w/*` nagłówek `X-Robots-Tag: noindex, nofollow` i nie blokuje `/w/` w `robots.txt` (02 §4.14, 12)?

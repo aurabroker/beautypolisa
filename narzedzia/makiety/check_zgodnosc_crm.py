@@ -383,7 +383,7 @@ def main(argv):
         info.append('celowa różnica portalu: brak wyróżnionej sumy (CRM: SUMA_NAJCZESCIEJ_WYBIERANA = %d; do usunięcia w CRM – 14, P1-16)'
                     % C['najczesciej'])
     info.append('celowe różnice portalu: kwota z groszami '
-                'w typografii portalu (CRM: formatZl); sumy „200 tys. zł” (CRM: formatSuma „200.000 zł”); stany braków '
+                'w typografii portalu (CRM: formatZl); sumy „200 000 zł” (CRM: formatSuma „200.000 zł”); stany braków '
                 'danych tylko w portalu (przypadków tylko_portal: %d); kategoria taryfy według decyzji D45 – %d połączeń '
                 'rodzajów, CRM do zmiany (docs/koncepcja/do-crm/2026-11-16-D45-kategoria-taryfy-oc.md); zabieg z innej listy '
                 '– pełna taryfa (D50), CRM liczy tylko z rodzajów działalności'

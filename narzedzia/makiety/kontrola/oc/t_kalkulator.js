@@ -13,7 +13,7 @@
 //   * „Dla kogo” (decyzja zleceniodawcy 14.11.2026): kafelek profilu zaznacza rodzaj działalności – linergistka i kosmetolog →
 //     Gabinet kosmetologiczny, stylistka paznokci → Gabinet kosmetyczny, fryzjer i barber → Salon fryzjerski, podolog → Gabinet
 //     podologiczny, tatuażysta → Salon tatuażu, trycholog → Gabinet kosmetyczny, masażysta → Salon masażu (dwa ostatnie – uwagi
-//     zleceniodawcy 16.11.2026, 00 D46 e); kwota przy do 5 osobach i 200 tys. zł z fixture; dwa profile – rodzaje się sumują;
+//     zleceniodawcy 16.11.2026, 00 D46 e); kwota przy do 5 osobach i sumie 200 000 zł z fixture; dwa profile – rodzaje się sumują;
 //     kosmetolog + stylistka paznokci (gabinet kosmetologiczny + gabinet kosmetyczny) → pełna taryfa, 980,00 zł (D45, 16.11.2026);
 //     trycholog i masażysta – podstawowa taryfa „Gabinety kosmetyczne i fryzjerskie”, 500,00 zł, także razem (oczekiwania wpisane wprost).
 //   * stan startowy (z JS i bez JS): żadne pole kalkulatora nie jest zaznaczone, brak kwoty, brak plakietek przy sumach.
@@ -38,6 +38,11 @@
 //     (02: LeadInput.calc opcjonalne), także przy temacie z adresu ?produkt=oc-beauty. Runda 2: powiązanie z kalkulatorem trwa po
 //     stanie „brak” (zmiana jedynego rodzaju działalności – lead z nowym wynikiem); „Wykonuję…” bez pozycji a–h (D4, oczekiwane.
 //     przycisk_portalu) – przycisk nieaktywny, fokus na pozycji a), lead bez wyniku; przycisk Tax Protect przejmuje formularz.
+//   * od 22.12.2026 (00, Q9 – decyzja zleceniodawcy „pełna”): sumy pełną kwotą. Scenariusz sumyPelnaKwota przy 320, 360, 390, 768 i 1280 px:
+//     kafelki sum, nagłówki tabeli taryfy, wariant bez działalności (50 000 zł), hero, przykładowa polisa Strefy, opis wyniku i zdanie
+//     #kontakt-wynik mają kwoty z taryfy w całości; w kalkulatorze OC, tabeli, hero i polisie nie ma skrótu „tys.”; żadna kwota
+//     z separatorem tysięcy ani zakres w hero (także strona OC) nie dzieli się między wiersze, liczby hero (główna, OC, Tax Protect)
+//     nie wychodzą poza swój rząd, sumy – poza kafelek, a strona nie przewija się w poziomie. Kwoty liczone tu z taryfa-oc-beauty.json.
 // Uruchom: node narzedzia/makiety/kontrola/oc/t_kalkulator.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
 'use strict';
 const fs = require('fs');
@@ -555,7 +560,7 @@ async function poPrzycisku(b) {
   rowne('inny temat: zdanie ukryte, pola OC wyłączone, suma zaktualizowana', [l.wynik, l.wyl.every((x) => x), l.pola.suma], [null, true, '100000']);
   await p.selectOption('#l-produkt', 'oc-beauty'); await p.waitForTimeout(50);
   l = await lead();
-  rowne('powrót tematu OC: zdanie z kwotą przy 100 tys. zł, pola włączone', [sp(l.wynik).endsWith(sp(zl(kwotaTaryfy(kat, 100000, '1-5', true))) + ' rocznie.'), l.wyl.every((x) => !x)], [true, true]);
+  rowne('powrót tematu OC: zdanie z kwotą przy sumie 100 000 zł, pola włączone', [sp(l.wynik).endsWith(sp(zl(kwotaTaryfy(kat, 100000, '1-5', true))) + ' rocznie.'), l.wyl.every((x) => !x)], [true, true]);
   // chip w wyszukiwarce: dodanie i usunięcie odświeżają pole zabiegi
   await p.fill('#zab-q', 'mezoterapia ig'); await p.waitForSelector('#zab-opt-g2-16');
   await p.click('#zab-opt-g2-16'); await p.waitForTimeout(50);
@@ -642,6 +647,60 @@ async function startowy(b) {
   }
 }
 
+// Q9: sumy pełną kwotą na stronie głównej i w hero stron OC i Tax Protect – treść i układ przy 5 szerokościach
+const pelna = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + NB + 'zł';
+async function sumyPelnaKwota(b) {
+  const sumy = T.sumy.map(pelna), zakres = (od) => pelna(od).replace(NB + 'zł', '') + '–' + pelna(Math.max(...T.sumy));
+  const KATALOG = PAGE.replace(/[^/]*$/, '');
+  // układ: kwoty podzielone między wiersze, treść liczb hero poza rzędem, sumy poza kafelkiem, przewijanie strony
+  const uklad = (p) => p.evaluate(() => {
+    const wiersze = (n, a, z) => { const g = document.createRange(); g.setStart(n, a); g.setEnd(n, z); return new Set([...g.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size; };
+    const pod = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      if (/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) continue;
+      const rx = /\d{1,3}(?:\u00a0\d{3})+(?:\u00a0zł)?/g;
+      for (let m; (m = rx.exec(n.data));) if (wiersze(n, m.index, m.index + m[0].length) > 1) pod.push(m[0]);
+    }
+    const prawy = (e) => { const g = document.createRange(); g.selectNodeContents(e); return Math.max(...[...g.getClientRects()].map((r) => r.right)); };
+    document.querySelectorAll('.figures').forEach((f) => f.querySelectorAll('dt, dd').forEach((e) => { if (prawy(e) > f.getBoundingClientRect().right + 1) pod.push('poza rzędem: ' + e.textContent); }));
+    document.querySelectorAll('.figures dd[data-gen^="oc-sumy"]').forEach((e) => { if (wiersze(e.firstChild, 0, e.firstChild.length) > 1) pod.push('zakres w dwóch wierszach: ' + e.textContent); });
+    document.querySelectorAll('#kalk-sumy .opt label').forEach((l) => { if (prawy(l.querySelector('.opt-suma')) > l.getBoundingClientRect().right) pod.push('poza kafelkiem: ' + l.textContent); });
+    return { pod, przewijanie: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  for (const w of [320, 360, 390, 768, 1280]) {
+    const p = await b.newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+    await p.goto(PAGE, { waitUntil: 'load' });
+    await p.evaluate(() => document.fonts.ready);
+    for (const id of ['r-kosmetologiczny', 'o-6-8', 's-200000']) await p.evaluate((i) => document.getElementById(i).click(), id);
+    await p.evaluate(() => { document.getElementById('taryfa-tabela').open = true; });
+    const r = await p.evaluate(() => {
+      const t = (s) => [...document.querySelectorAll(s)].map((e) => e.textContent);
+      return {
+        kafelki: t('#kalk-sumy .opt-suma'), naglowki: t('#taryfa-tabela thead th').slice(1), wariant: t('#taryfa-tabela .tariff-bd td')[0],
+        hero: t('.scene--hero .figures dd')[1], polisa: t('.member-card dd')[1], opis: document.getElementById('cena-opis').textContent,
+        skrot: ['#kalkulator-oc', '#taryfa-tabela', '.scene--hero', '.member-card'].filter((s) => /tys\./.test(document.querySelector(s).textContent)),
+      };
+    });
+    rowne(`Q9 ${w} px: kafelki sum pełną kwotą`, r.kafelki, sumy);
+    rowne(`Q9 ${w} px: nagłówki tabeli taryfy pełną kwotą`, r.naglowki, sumy);
+    rowne(`Q9 ${w} px: wariant bez działalności – suma pełną kwotą`, r.wariant, pelna(T.bez_dzialalnosci.suma));
+    rowne(`Q9 ${w} px: hero – zakres sum OC gabinetu`, r.hero, zakres(Math.min(...T.sumy)));
+    rowne(`Q9 ${w} px: przykładowa polisa Strefy – suma pełną kwotą`, r.polisa, pelna(200000));
+    rowne(`Q9 ${w} px: opis wyniku – suma pełną kwotą`, sp(r.opis).includes('suma 200 000 zł: 790 zł'), true);
+    rowne(`Q9 ${w} px: bez skrótu „tys.” przy sumach OC`, r.skrot, []);
+    rowne(`Q9 ${w} px: strona główna – kwoty w jednym wierszu, bez przewijania w poziomie`, await uklad(p), { pod: [], przewijanie: 0 });
+    await p.evaluate(() => document.getElementById('cta-oferta').click());
+    rowne(`Q9 ${w} px: zdanie przy formularzu – suma pełną kwotą`, sp((await stan(p)).wynikKontakt).includes('suma gwarancyjna 200 000 zł'), true);
+    for (const [plik, s, ma] of [['oc-beauty.html', '.figures dd[data-gen="oc-sumy"]', zakres(T.bez_dzialalnosci.suma)], ['tax-protect.html', '.figures > div:nth-child(2) dd', '50' + NB + '000 lub 100' + NB + '000' + NB + 'zł']]) {
+      await p.goto(KATALOG + plik, { waitUntil: 'load' });
+      await p.evaluate(() => document.fonts.ready);
+      rowne(`Q9 ${w} px: ${plik} – sumy w hero`, await p.evaluate((x) => document.querySelector(x).textContent, s), ma);
+      rowne(`Q9 ${w} px: ${plik} – kwoty w jednym wierszu, bez przewijania w poziomie`, await uklad(p), { pod: [], przewijanie: 0 });
+    }
+    await p.close();
+  }
+}
+
 (async () => {
   const b = await chromium.launch();
   let crm = 0, portal = 0;
@@ -661,9 +720,10 @@ async function startowy(b) {
   await zabiegZInnejListy(b);
   await poPrzycisku(b);
   await startowy(b);
+  await sumyPelnaKwota(b);
   await b.close();
   const wszystkie = F.przypadki.length, crmMax = F.przypadki.filter((c) => !c.tylko_portal).length;
-  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); D50 – zabieg z innej listy (kwota, przyczyna, link, lead); zmiany po przycisku; asercje: ${asercje}`);
+  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); D50 – zabieg z innej listy (kwota, przyczyna, link, lead); zmiany po przycisku; sumy pełną kwotą – 5 szerokości (Q9); asercje: ${asercje}`);
   if (bledy.length) {
     console.log('BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n'));
     process.exit(1);

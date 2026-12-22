@@ -64,7 +64,7 @@ export const OcCalcInput = z.object({
   variant: WariantOc.default("gabinet"),
   businessTypes: z.array(RodzajGabinetu).max(6).refine(bezPowtorzen, "Rodzaj wybrany dwa razy").default([]),
   teamSize: LiczbaOsob.optional(),
-  // gabinet: 100 / 200 / 300 tys. zł (taryfa – sumy); wariant bez działalności: tylko 50 000 zł (albo brak – serwer bierze ją z taryfy)
+  // gabinet: 100 000 / 200 000 / 300 000 zł (taryfa – sumy); wariant bez działalności: tylko 50 000 zł (albo brak – serwer bierze ją z taryfy)
   sumInsured: z.union([z.literal(100_000), z.literal(200_000), z.literal(300_000), z.literal(50_000)]).optional(),
   legalProtection: z.boolean().default(false),
   // Zabiegi wymagające ankiety ERGO Hestii (Aneks nr 5, pkt 2 lit. a–h): każda pozycja → cała składka do wyceny indywidualnej.
@@ -80,7 +80,7 @@ export const OcCalcInput = z.object({
   procedureIds: z.array(z.enum(LISTY_IDS)).max(LISTY_IDS.length)
     .refine(bezPowtorzen, "Zabieg wybrany dwa razy").default([]),
 }).superRefine((v, ctx) => {
-  // Wariant bez działalności gospodarczej (00, Q14): bez pól taryfy gabinetu – rodzaj działalności, liczba osób i suma 100–300 tys. zł
+  // Wariant bez działalności gospodarczej (00, Q14): bez pól taryfy gabinetu – rodzaj działalności, liczba osób i suma 100 000–300 000 zł
   // to błąd frontu (pola ukryte po odpowiedzi „Nie”), nie brak danych; reszta (ochrona prawna, a–h, zabiegi) – jak w gabinecie.
   if (v.variant === "bez_dzialalnosci") {
     if (v.businessTypes.length > 0) {
@@ -197,7 +197,7 @@ export const QuoteResult = z.discriminatedUnion("individual", [
 });
 
 // Lead OC do CRM (14 §4.4, dane): wariant "bez_dzialalnosci" CRM jeszcze nie zna (APK i wniosek mają tylko RODZAJE_GABINETU i SUMY
-// 100–300 tys. zł; CRM bez komunikatu pomija wartości spoza swoich list). Żeby lead nie zginął i nie trafił do APK gabinetu, serwer
+// 100 000–300 000 zł; CRM bez komunikatu pomija wartości spoza swoich list). Żeby lead nie zginął i nie trafił do APK gabinetu, serwer
 // portalu wysyła w dane: wariant = "bez_dzialalnosci", suma = 50000, ochrona_prawna, zabiegi_ankieta[] (nazwa_crm), zabiegi[],
 // skladka_taryfowa (350.00 / 442.00 albo brak), powod_wyceny_indywidualnej, opis_wyceny (opisCrm z skladkaOc) i notatka_dla_doradcy
 // (stałe zdanie z wariantem, kwotą i informacją, że CRM wariantu nie obsługuje – bez danych osobowych); BEZ kluczy rodzaje, osoby

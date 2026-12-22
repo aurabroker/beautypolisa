@@ -992,6 +992,15 @@ html{-webkit-tap-highlight-color:rgba(42,59,104,.12)}
 .hero-panel{grid-template-columns:minmax(0,1fr)}
 h1,h2,h3,.lead{overflow-wrap:break-word}
 @media (max-width:539px){.figures dd{white-space:normal}.figures > div,.figures > div:first-child{flex-wrap:wrap}.figures dt{min-width:0}}
+/* liczby hero przy sumach pełną kwotą (00, Q9, 22.12.2026): „50 000–300 000 zł” jest dłuższe niż dawny skrót, więc układ w wierszach
+   (wartość – etykieta) sięga do 719 px, a cyfry mają niższą górną granicę – zakres stoi w jednym wierszu, rząd nie wychodzi z panelu */
+@media (min-width:540px) and (max-width:719px){
+  .figures{flex-direction:column;padding-top:4px}
+  .figures > div,.figures > div:first-child{flex-direction:row;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0;border-left:0}
+  .figures > div + div{border-top:1px solid var(--bp-line-gold-soft)}
+  .figures dt{text-align:right}
+}
+@media (min-width:720px){.figures dd{font-size:clamp(1.5rem,1.15rem + 1vw,1.75rem)}}
 .mock-note{white-space:normal}   /* adnotacje makiety łamią się przy powiększonym tekście */
 /* logo kurczy się przy dużej czcionce domyślnej (24 px), przycisk „Menu” zostaje w belce */
 .brand{flex:0 1 auto;min-width:0}
@@ -1069,7 +1078,7 @@ h1,h2,h3,.lead{overflow-wrap:break-word}
   .page-hero .hero-aside .figures{flex-direction:column;padding-top:0;border-top:0}
   .page-hero .hero-aside .figures > div,.page-hero .hero-aside .figures > div:first-child{padding:16px 0;border-left:0}
   .page-hero .hero-aside .figures > div + div{border-top:1px solid var(--bp-line-gold-soft)}
-  .page-hero .hero-aside .figures dd{font-size:clamp(1.9rem,1.2rem + 1.1vw,2.4rem);white-space:normal}
+  .page-hero .hero-aside .figures dd{font-size:clamp(1.9rem,1.2rem + 1.1vw,2rem);white-space:normal}
 }
 @media (max-width:47.99em){
   .page-hero{padding-top:94px}

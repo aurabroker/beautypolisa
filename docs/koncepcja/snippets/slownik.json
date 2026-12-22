@@ -2811,7 +2811,7 @@
         "sumy gwarancyjne"
       ],
       "kategoria": "ochrona",
-      "definicja": "Górna granica tego, ile ubezpieczyciel zapłaci poszkodowanym w ubezpieczeniu OC – np. klientce, której stała się krzywda podczas zabiegu. Za szkody ponad tę kwotę odpowiadasz z własnych pieniędzy. W programie OC dla branży beauty przy działalności gospodarczej wybierasz 100, 200 albo 300 tys. zł, a w wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej suma gwarancyjna wynosi 50 000 zł; czy suma zmniejsza się o wypłaty w okresie ubezpieczenia, określają warunki programu.",
+      "definicja": "Górna granica tego, ile ubezpieczyciel zapłaci poszkodowanym w ubezpieczeniu OC – np. klientce, której stała się krzywda podczas zabiegu. Za szkody ponad tę kwotę odpowiadasz z własnych pieniędzy. W programie OC dla branży beauty przy działalności gospodarczej wybierasz 100 000, 200 000 albo 300 000 zł, a w wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej suma gwarancyjna wynosi 50 000 zł; czy suma zmniejsza się o wypłaty w okresie ubezpieczenia, określają warunki programu.",
       "przyklad": "Gdy roszczenie klientki przekroczy sumę gwarancyjną, nadwyżkę pokrywasz z własnych środków.",
       "gdzie": [
         {
@@ -2835,7 +2835,7 @@
       "zrodlo": [
         {
           "typ": "strona",
-          "opis": "oc-beauty.html#taryfa – sumy gwarancyjne 100, 200 i 300 tys. zł (gabinet) i 50 000 zł (wariant bez działalności gospodarczej – Aneks nr 5 pkt 3, decyzja zleceniodawcy z 21.12.2026); warunki ubezpieczenia programu WA50/003353/24/A"
+          "opis": "oc-beauty.html#taryfa – sumy gwarancyjne 100 000, 200 000 i 300 000 zł (gabinet) i 50 000 zł (wariant bez działalności gospodarczej – Aneks nr 5 pkt 3, decyzja zleceniodawcy z 21.12.2026); warunki ubezpieczenia programu WA50/003353/24/A"
         },
         {
           "typ": "przepis",
@@ -2868,7 +2868,7 @@
         },
         {
           "strona": "tax-protect.html#taryfa",
-          "etykieta": "Tax Protect – suma 50 lub 100 tys. zł"
+          "etykieta": "Tax Protect – suma 50 000 lub 100 000 zł"
         },
         {
           "strona": "grupowe-ergo.html#warianty",

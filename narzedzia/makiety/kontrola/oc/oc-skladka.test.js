@@ -253,7 +253,9 @@ rowne('formatKwota 1279.5', O.formatKwota(1279.5), `1${NB}279,50${NB}zł`);
 rowne('formatKwota 1250', O.formatKwota(1250), `1${NB}250,00${NB}zł`);
 rowne('formatKwota 987.5', O.formatKwota(987.5), `987,50${NB}zł`);
 rowne('formatKwotaCalkowita 1250', O.formatKwotaCalkowita(1250), `1${NB}250${NB}zł`);
-rowne('formatSuma 200000', O.formatSuma(200000), `200${NB}tys.${NB}zł`);
+// Q9 (decyzja zleceniodawcy z 22.12.2026: „pełna”): sumy pełną kwotą na portalu; format CRM („200.000 zł”) bez zmian
+for (const [s, tekst] of [[50000, '50'], [100000, '100'], [200000, '200'], [300000, '300']]) rowne(`formatSuma ${s} – pełna kwota (Q9)`, O.formatSuma(s), `${tekst}${NB}000${NB}zł`);
+rowne('formatSuma zakresu T.sumy – bez skrótu „tys.” i bez zwykłych spacji (Q9)', T.sumy.map(O.formatSuma).filter((x) => /tys| /.test(x)), []);
 rowne('suma jako tekst z formularza', O.skladkaOc({ rodzaje: ['kosmetyczny'], osoby: '1-5', suma: '300000', ochronaPrawna: false, zabiegiAnkieta: [] }, T).kwota, 650);
 for (const [opis, odp] of [
   ['nieznany rodzaj', { rodzaje: ['barber'], osoby: '1-5', suma: 100000 }],
@@ -452,8 +454,8 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
     ['gabinet kosmetyczny bez zabiegów', ['kosmetyczny'], [], {}, 500, 'kosmetyczny_fryzjerski', []],
     ['gabinet kosmetyczny + zabieg tylko z listy nr 2 (było 500 zł)', ['kosmetyczny'], [MI], {}, 980, 'pelny', [MI]],
     ['gabinet kosmetologiczny + zabieg tylko z listy nr 1 (było 790 zł)', ['kosmetologiczny'], [DG], {}, 980, 'pelny', [DG]],
-    ['100 tys. zł', ['kosmetyczny'], [MI], { suma: 100000 }, 850, 'pelny', [MI]],
-    ['300 tys. zł', ['kosmetyczny'], [MI], { suma: 300000 }, 1250, 'pelny', [MI]],
+    ['suma 100 000 zł', ['kosmetyczny'], [MI], { suma: 100000 }, 850, 'pelny', [MI]],
+    ['suma 300 000 zł', ['kosmetyczny'], [MI], { suma: 300000 }, 1250, 'pelny', [MI]],
     ['6–8 osób – dopłata 25% od stawki z kolumny 3', ['kosmetyczny'], [MI], { osoby: '6-8' }, 1225, 'pelny', [MI]],
     ['ochrona prawna', ['kosmetyczny'], [MI], { ochronaPrawna: true }, 1072, 'pelny', [MI]],
     ['6–8 osób i ochrona prawna', ['kosmetyczny'], [MI], { osoby: '6-8', ochronaPrawna: true }, 1317, 'pelny', [MI]],
@@ -472,7 +474,7 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
     rowne(`D50: ${opis}`, [w.stan, w.kwota, w.kategoria, w.nazwa, w.zabiegiZInnejListy.map((z) => z.id)], ['kwota', kwota, kat, NAZWA_KAT[kat], powod.map((z) => z.id)]);
   }
   rowne('D50: opis i opis do CRM – format bez zmian, stawka z kolumny 3', [S(['kosmetyczny'], [MI]).opis.replace(/\u00a0/g, ' '), S(['kosmetyczny'], [MI], { osoby: '6-8', ochronaPrawna: true }).opisCrm],
-    [`${NAZWA_KAT.pelny}, suma 200 tys. zł: 980 zł`, `${NAZWA_KAT.pelny}, suma 200.000 zł: 980 zł, +25% (6–8 osób), +92 zł ochrona prawna`]);
+    [`${NAZWA_KAT.pelny}, suma 200 000 zł: 980 zł`, `${NAZWA_KAT.pelny}, suma 200.000 zł: 980 zł, +25% (6–8 osób), +92 zł ochrona prawna`]);
   // pierwszeństwo wyceny indywidualnej; braki danych – kategoria i powód jak przy kwocie; bez rodzaju – brak wyniku
   const i9 = S(['kosmetyczny'], [MI], { osoby: '9+' }), an = S(['kosmetyczny'], [MI], { zabiegiAnkieta: ['g4-02'] });
   rowne('D50: więcej niż 8 osób – wycena indywidualna z taryfą pełną', [i9.stan, i9.powodKlucz, i9.kategoria, i9.zabiegiZInnejListy.length], ['indywidualna', 'osoby', 'pelny', 1]);
@@ -547,7 +549,7 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
         const katCena = s.stan === 'kwota' ? s.kategoria : s.stan === 'brak' && s.pole !== 'rodzaje' ? s.kategoria : null;
         if (p.kategoria !== (ind ? null : katCena)) e.push(`kategoria ${p.kategoria} ≠ skladkaOc ${katCena}`);
         if (p.indywidualna !== ind || p.ankieta !== (ind === 'ankieta')) e.push(`powód wyceny indywidualnej ${p.indywidualna} ≠ ${ind}`);
-        // D50: kategoria i powód ze skladkaOc = reguła zapisana wprost; kwota 200 tys. zł, do 5 osób – z tej kategorii
+        // D50: kategoria i powód ze skladkaOc = reguła zapisana wprost; kwota przy sumie 200 000 zł, do 5 osób – z tej kategorii
         const ids = zz.map((z) => z.id), katReg = ank.length ? null : kategoriaD50(rr, ids);
         if (katCena !== katReg) e.push(`skladkaOc ${katCena} ≠ reguła D50 ${katReg}`);
         if (s.stan === 'kwota' && s.kwota !== { kosmetyczny_fryzjerski: 500, kosmetologiczny: 790, pelny: 980 }[katReg]) e.push(`kwota ${s.kwota} ≠ taryfa ${katReg}`);
@@ -688,8 +690,8 @@ let q14 = 0;
   q('kwota bez ochrony prawnej', [w0.stan, w0.wariantOc, w0.kategoria, w0.suma, w0.baza, w0.kwota, w0.ochronaPrawna, O.formatKwota(w0.kwota)],
     ['kwota', 'bez_dzialalnosci', null, 50000, 350, 350, 0, `350,00${NB}zł`]);
   q('kwota z ochroną prawną (+92 zł)', [w1.stan, w1.kwota, w1.ochronaPrawna, O.formatKwota(w1.kwota)], ['kwota', 442, 92, `442,00${NB}zł`]);
-  q('suma wariantu w formacie portalu', O.formatSuma(w0.suma), `50${NB}tys.${NB}zł`);
-  q('opis (portal)', [w0.opis, w1.opis], [`${B.nazwa}, suma 50${NB}tys.${NB}zł: 350${NB}zł`, `${B.nazwa}, suma 50${NB}tys.${NB}zł: 350${NB}zł, +92${NB}zł ochrona prawna`]);
+  q('suma wariantu w formacie portalu', O.formatSuma(w0.suma), `50${NB}000${NB}zł`);
+  q('opis (portal)', [w0.opis, w1.opis], [`${B.nazwa}, suma 50${NB}000${NB}zł: 350${NB}zł`, `${B.nazwa}, suma 50${NB}000${NB}zł: 350${NB}zł, +92${NB}zł ochrona prawna`]);
   q('opisCrm (format CRM – notatka w leadzie)', [w0.opisCrm, w1.opisCrm],
     [`${B.nazwa}, suma 50.000 zł: 350 zł`, `${B.nazwa}, suma 50.000 zł: 350 zł, +92 zł ochrona prawna`]);
   q('lista objętych list w wyniku', [w0.listy, w1.listy], [['lista-1', 'lista-2'], ['lista-1', 'lista-2']]);

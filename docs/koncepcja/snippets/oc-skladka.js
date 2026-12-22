@@ -110,9 +110,9 @@
     return grupuj(kwota) + NB + 'zł';
   }
 
-  // Suma gwarancyjna jak dotąd na stronach portalu: „200 tys. zł”.
+  // Suma gwarancyjna pełną kwotą: „200 000 zł” (00, Q9 – decyzja zleceniodawcy z 22.12.2026: „pełna”).
   function formatSuma(suma) {
-    return suma % 1000 === 0 ? suma / 1000 + NB + 'tys.' + NB + 'zł' : grupuj(suma) + NB + 'zł';
+    return grupuj(suma) + NB + 'zł';
   }
 
   // Formaty CRM (program.ts: formatSuma) – tylko do opisu identycznego z CRM (opisCrm).

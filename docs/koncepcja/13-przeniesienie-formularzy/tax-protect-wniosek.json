@@ -1431,7 +1431,7 @@
       {
         "id": "P2",
         "temat": "sumy i przedziały",
-        "portal": "50/100 tys.; 250 tys./500 tys./1 mln/3 mln; wiersz 'powyżej 3 000 000 zł' – 'wycena indywidualna' (#taryfa, l. 913-917)",
+        "portal": "50 000/100 000 zł; 250 tys./500 tys./1 mln/3 mln; wiersz 'powyżej 3 000 000 zł' – 'wycena indywidualna' (#taryfa, l. 913-917)",
         "taxbp": "identyczne (WniosekForm.tsx:44-52)",
         "ocena": "zgodne"
       },
