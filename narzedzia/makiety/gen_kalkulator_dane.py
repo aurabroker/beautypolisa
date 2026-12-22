@@ -315,9 +315,9 @@ def klauzula_block():
 # i ochrona prawna wariantu w FAQ „Od czego zależy składka OC?” (bd-cena, bd-ochrona).
 # Q14 – poprawki po weryfikacji: liczby w hero (dla salonu) – OC gabinetu; Q14 (8), decyzja zleceniodawcy z 21.12.2026 („zostaje 400”):
 # hero strony głównej pokazuje wyłącznie OC gabinetu – lead bez najniższej składki OC (oc-od: 2 → 1; asercja hero w main())
-# Q6 (21.12.2026): składka OC stała tylko bez ankiety indywidualnej oceny ryzyka – pełne zdanie w nocie kalkulatora i w FAQ (oc-stala),
-# krótkie w atucie „Taryfa programu OC” (oc-stala-krotko)
-DATA_GEN_MIN = {'oc-od': 1, 'oc-od-kwota': 1, 'oc-gabinet-od': 2, 'oc-sumy-gabinet': 1, 'bd-cena': 1, 'bd-ochrona': 1, 'oc-stala': 2, 'oc-stala-krotko': 1}
+# Q6 (21.12.2026): kiedy składka OC jest stała – pełne zdanie w nocie kalkulatora i w FAQ (oc-stala), krótkie w atucie „Taryfa programu OC”
+# (oc-stala-krotko), zdanie o wariancie bez działalności w nocie przy odpowiedzi „Nie” (oc-stala-bez-dz)
+DATA_GEN_MIN = {'oc-od': 1, 'oc-od-kwota': 1, 'oc-gabinet-od': 2, 'oc-sumy-gabinet': 1, 'bd-cena': 1, 'bd-ochrona': 1, 'oc-stala': 2, 'oc-stala-krotko': 1, 'oc-stala-bez-dz': 1}
 
 
 def put(page, name, block):

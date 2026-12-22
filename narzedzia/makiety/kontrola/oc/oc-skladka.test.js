@@ -110,6 +110,9 @@ for (const p of F.przypadki) {
     T
   );
   const o = p.oczekiwane;
+  // kwota z OcSkladka (jak w CRM), której portal nie pokazuje: „Wykonuję…” bez pozycji a–h (00, Q6 – strona: t_kalkulator.js)
+  rowne(`${p.id} portal_bez_kwoty tylko przy kwocie i „Wykonuję…” bez pozycji a–h`, o.portal_bez_kwoty || null,
+    bezPozycji && o.stan === 'kwota' ? 'Zaznacz zabiegi wymagające ankiety.' : null);
   rowne(`${p.id} stan`, w.stan, o.stan);
   // odstępstwo od CRM (D45): tylko przy wyniku z kwotą i połączeniu rodzajów, w którym reguły się różnią
   const odst = p.odstepstwo_D45;

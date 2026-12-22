@@ -97,14 +97,18 @@ J. Stałość składki OC (00, Q6 – decyzja zleceniodawcy z 21.12.2026: „sk�
    „z góry znana”, „tyle samo dla każdego”, „gwarantowana” przy taryfie, składce, stawce, cenie albo kwocie w tym samym zdaniu) na
    wszystkich stronach makiet design/v3/**/*.html (widoczny tekst w akapitach – para dt/dd i th/td razem; opisy w atrybutach
    content, alt, title, aria-label, placeholder; napisy JSON i JSON-LD; napisy w skryptach), w llms.txt, faq-oc-beauty.json,
-   schema-*.json, taryfa-oc-beauty.json (bez $comment) i slownik.json ma warunek oc_taryfa.WARUNEK_STALOSCI („gdy zabiegi nie wymagają
-   ankiety indywidualnej oceny ryzyka”) w tym samym albo sąsiednim zdaniu tego samego akapitu. Wyjątki wypisane jawnie: inne produkty
-   (INNE_PRODUKTY, STRONY_INNYCH_PRODUKTOW – zdanie bez RE_OC) i ogólne definicje słownika (DEFINICJE_OGOLNE; przykład OC warunek ma).
-   Pełne zdanie oc_taryfa.SKLADKA_STALA stoi w MIEJSCACH_WARUNKU: nota kalkulatora (w #calc-note-taryfa – skrypt ukrywa ją, gdy wynik
-   nie ma kwoty z taryfy), FAQ „Od czego zależy składka OC?”, lead taryfy i FAQ strony OC, FAQPage, schema produktu, 4 wiersze llms.txt,
-   hasło „Składka”; krótkie – w atucie „Taryfa programu OC”; w przykładzie hasła „Stała taryfa” – warunek i kto ustala składkę przy
-   ankiecie. Przy zdaniach nie stoi kwota jako stała przy pozycjach a–h – to sprawdzają kontrole kalkulatora (oc/t_kalkulator.js,
-   oc/t_bez_dzialalnosci.js). Test mutacyjny MUTACJE_STALOSCI (21 mutacji, w tym wyjątki: inne produkty nie dają trafień).
+   schema-*.json, taryfa-oc-beauty.json (bez $comment) i slownik.json ma warunek z WARUNKI_STALOSCI (oc_taryfa.WARUNEK_STALOSCI: „gdy
+   zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka”; zdanie o wariancie bez działalności; przykład
+   słownika do 5 osób) w tym samym albo sąsiednim zdaniu tego samego akapitu. Wyjątki wypisane jawnie: inne produkty (INNE_PRODUKTY,
+   STRONY_INNYCH_PRODUKTOW – zdanie bez RE_OC) i ogólne definicje słownika – dosłowne zdania z DEFINICJE_OGOLNE, nie całe hasła.
+   Pełne zdanie oc_taryfa.SKLADKA_STALA stoi w miejscach z listy w sprawdz_stalosc: nota kalkulatora (w #calc-note-taryfa – skrypt
+   ukrywa ją, gdy wynik nie ma kwoty z taryfy; przy odpowiedzi „Nie” zamienia ją na zdanie o wariancie), FAQ „Od czego zależy składka
+   OC?”, lead taryfy i FAQ „Ile kosztuje OC…” strony OC, FAQPage, schema produktu, 4 wiersze llms.txt, hasło „Składka”; krótkie –
+   w atucie „Taryfa programu OC”. Poprawki po weryfikacji (22.12.2026): warunek nie powtarza się obok tego zdania (liczniki: nota pod
+   tabelą i FAQ 2 strony OC, wiersz OC w llms.txt, przykład „Stała taryfa”); dymek „Stała taryfa” – na stronach innych produktów sama
+   definicja ogólna, na stronie OC ze zdaniem o wycenie indywidualnej; skrypt kalkulatora nie pokazuje kwoty przy „Wykonuję…” bez
+   pozycji a–h. Kwoty przy pozycjach a–h, przy więcej niż 8 osobach i przy ankiecie bez pozycji sprawdzają kontrole przeglądarkowe
+   (oc/t_kalkulator.js, oc/t_bez_dzialalnosci.js). Test mutacyjny MUTACJE_STALOSCI (także zdania poprawne: inne produkty bez trafień).
 E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC, opisy schema, odpowiedzi FAQPage, hasła OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
    zdanie CRM albo wpis z DOZWOLONE_CYTATY (nazwa pozycji – także brzmienie z PDF przy wyjątku Q4, pozycje[].nazwa_pdf); od Q14 także
@@ -115,7 +119,10 @@ K. Decyzje zleceniodawcy z 21.12.2026 w dokumentach (tryb --dokumenty): 00 – Q
    D49 w tabeli decyzji (cytat, doprecyzowanie zapisu z 11.11.2026 i D43, lista dokumentów); D43 i wstęp do Q1–Q15 z odesłaniem; brief
    do-crm/2026-12-21-Q6-slowa-przy-skladce.md (cytat, commit CRM, D45 najpierw, przykład 980 / 790 zł z fixture) i 14 P1-15 z zależnością
    od P1-11. Zapisy o „sztywnych” albo „stałych” składkach i taryfie OC w dokumentach (DOKUMENTY_STALOSCI) tylko z odesłaniem do D49 albo
-   z warunkiem o ankiecie w tym samym wierszu (wyjątki: inne produkty). Test mutacyjny MUTACJE_DECYZJI.
+   z warunkiem o ankiecie w tym samym wierszu (wyjątki: inne produkty). Poprawki po weryfikacji (22.12.2026): Q6 i D49 z całą regułą
+   „z ankietą” (nie jest stała, ustala ERGO Hestia, portal nie pokazuje kwoty – REGULA_Z_ANKIETA_*); brzmienie sprzed poprawki, bez progu
+   8 osób (DAWNY_WARUNEK), tylko w wierszu, który podaje próg; 02 i 10 – „Wykonuję…” bez pozycji a–h bez kwoty; brief – więcej niż 8 osób
+   przy odnowieniu z obecną składką (p. 3, 7 d). Test mutacyjny MUTACJE_DECYZJI.
 
 Uruchomienie: python3 -I narzedzia/makiety/kontrola/check_oc_spojnosc.py [--snippets | --dokumenty] [-v]
 """
@@ -976,7 +983,7 @@ def dane():
              'lista nr 3 „%s”: %s' % (l3['nazwa'], pozycji(LICZBA['lista-3'])),
              'zabieg z listy nr 3 wymaga rodzaju działalności „Gabinet podologiczny”',
              '+%d zł' % T['ochrona_prawna']['skladka'], '%d%%' % round(T['doplata_6_8_osob'] * 100),
-             'więcej niż 8 osób i zabiegi wymagające ankiety ERGO Hestii – wycena indywidualna']
+             norm(ot.SKLADKA_OC_STALA)]   # więcej niż 8 osób i zabiegi z ankiety – składkę ustala indywidualnie ERGO Hestia (Q6)
     for k in T['kategorie']:
         st = ' / '.join(norm(ot.grupuj(k['skladka'][str(s)])) for s in T['sumy'])
         oczek.append('%s – „%s”: %s zł' % (ot.OPIS_KATEGORII[k['klucz']], k['nazwa'], st))
@@ -1583,9 +1590,25 @@ STRONY_INNYCH_PRODUKTOW = {
     'schema-produkt-tax-protect.json': 'Tax Protect', 'schema-produkt-nnw-dzieci.json': 'NNW dla dzieci',
     'schema-produkt-grupowe-ergo.json': 'ERGO Życie w Biznesie',
 }
-# WYJĄTKI – ogólne definicje słownika (pojęcie, nie twierdzenie o programie OC; przykłady OC warunek mają): (id hasła, pole)
-DEFINICJE_OGOLNE = (('stala-taryfa', 'termin'), ('stala-taryfa', 'definicja'), ('skladka', 'definicja'), ('wycena-indywidualna', 'definicja'),
-                    ('doradca', 'definicja'))
+# WYJĄTKI – zdania ogólnych definicji słownika (pojęcie, nie twierdzenie o programie OC; przykłady OC warunek mają), zapisane tu dosłownie:
+# zwolnione jest tylko identyczne zdanie, więc twierdzenie o OC dopisane do definicji daje błąd (poprawka po weryfikacji 22.12.2026 –
+# wcześniej lista zwolnień powstawała z bieżącej treści słownika). (id hasła, pole, zdanie)
+DEFINICJE_OGOLNE = (
+    ('stala-taryfa', 'termin', 'Stała taryfa'),
+    ('stala-taryfa', 'definicja', 'Wybierasz parametry (np. rodzaj działalności i sumę), a kwota jest z góry znana i taka sama dla każdego, kto wybierze te same parametry.'),
+    ('skladka', 'definicja', 'Jej wysokość zależy od ryzyka i wybranego zakresu; wynika ze stałej taryfy albo z wyliczenia ubezpieczyciela po ocenie ryzyka.'),
+    ('wycena-indywidualna', 'definicja', 'Składka ustalana osobno dla Twojej sytuacji, bo stała taryfa jej nie przewiduje.'),
+    ('doradca', 'definicja', 'O ochronie i składce – także w stałej taryfie – decyduje ubezpieczyciel.'),
+)
+ZDANIA_DEFINICJI = frozenset(zd for _, _, zd in DEFINICJE_OGOLNE)
+# definicja „Stała taryfa”: zdania 1–2 ogólne (dymek na stronach innych produktów – Tax Protect: „Składki są stałe – … nie z indywidualnej
+# wyceny”), zdanie 3 tylko o OC (dymek na stronie OC: zdanie 1 i 3 – slownik/gen_terminy.definicja_krotka)
+TARYFA_OGOLNIE = 'Tabela, z której wprost wynika składka – bez indywidualnego wyliczania. ' + DEFINICJE_OGOLNE[1][2]
+TARYFA_OC = ('W OC dla branży beauty indywidualnie wyceniane są zabiegi wymagające ankiety indywidualnej oceny ryzyka i gabinety, w których '
+             'zabiegi wykonuje więcej niż 8 osób.')
+# warunek stałości składki OC: gabinet (do 8 osób i bez ankiety), wariant bez działalności (zdanie o wariancie) i przykład dla jednego progu
+# taryfy (do 5 osób); samo „gdy nie ma ankiety” przy OC gabinetu to za mało – więcej niż 8 osób też wycenia indywidualnie ERGO Hestia
+WARUNKI_STALOSCI = (ot.WARUNEK_STALOSCI, ot.STALA_BEZ_DZIALALNOSCI, 'zabiegi wykonuje do 5 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka')
 ATRYBUTY_TEKSTU = re.compile(r'\b(?:content|alt|title|aria-label|placeholder)="([^"]*)"')
 
 
@@ -1623,27 +1646,18 @@ def akapity_j(nazwa, t):
     return [('tekst', _norm_j(x)) for x in t.split('\n') if x.strip()]
 
 
-def definicje_ogolne(slownik_txt):
-    """Zdania i napisy haseł z DEFINICJE_OGOLNE (znormalizowane)."""
-    sl = {h['id']: h for h in json.loads(slownik_txt)['hasla']}
-    zd = set()
-    for i, pole in DEFINICJE_OGOLNE:
-        zd |= {_norm_j(x) for x in zdania_j(_norm_j(sl.get(i, {}).get(pole, '')))}
-    return zd
+_PAMIEC_J = {}   # (plik, treść) → błędy; test mutacyjny zmienia jeden plik, pozostałe bez ponownego czytania
 
 
-_PAMIEC_J = {}   # (plik, treść, definicje) → błędy; test mutacyjny zmienia jeden plik, pozostałe bez ponownego czytania
-
-
-def twierdzenia_stalosci(nazwa, t, definicje):
-    """Błędy: zdania o stałości składki OC bez warunku o ankiecie w tym samym albo sąsiednim zdaniu akapitu (wyjątki – wyżej)."""
-    klucz = (nazwa, t, frozenset(definicje))
+def twierdzenia_stalosci(nazwa, t):
+    """Błędy: zdania o stałości składki OC bez warunku (WARUNKI_STALOSCI) w tym samym albo sąsiednim zdaniu akapitu (wyjątki – wyżej)."""
+    klucz = (nazwa, t)
     if klucz not in _PAMIEC_J:
-        _PAMIEC_J[klucz] = _twierdzenia_stalosci(nazwa, t, definicje)
+        _PAMIEC_J[klucz] = _twierdzenia_stalosci(nazwa, t)
     return _PAMIEC_J[klucz]
 
 
-def _twierdzenia_stalosci(nazwa, t, definicje):
+def _twierdzenia_stalosci(nazwa, t):
     out, plik = [], nazwa.rsplit('/', 1)[-1]
     slownikowe = plik in ('slownik.html', 'slownik.json')
     for rodzaj, ak in akapity_j(nazwa, t):
@@ -1653,9 +1667,9 @@ def _twierdzenia_stalosci(nazwa, t, definicje):
         for i, z in enumerate(zd):
             if not RE_STALOSC.search(z):
                 continue
-            if _norm_j(z) in definicje and (slownikowe or rodzaj == 'json'):       # definicja ogólna: słownik albo dymek pojęcia
+            if _norm_j(z) in ZDANIA_DEFINICJI and (slownikowe or rodzaj == 'json'):       # definicja ogólna: słownik albo dymek pojęcia
                 continue
-            if ot.WARUNEK_STALOSCI in ' '.join(zd[max(0, i - 1):i + 2]):
+            if any(w in ' '.join(zd[max(0, i - 1):i + 2]) for w in WARUNKI_STALOSCI):
                 continue
             if not RE_OC.search(z):
                 if any(wz.search(z) for _, wz, _ in INNE_PRODUKTY):
@@ -1667,6 +1681,12 @@ def _twierdzenia_stalosci(nazwa, t, definicje):
     return out
 
 
+def dymek(t, haslo):
+    """Tekst dymku pojęcia na stronie (script#slownik-dymki, pole d) albo ''."""
+    m = re.search(r'<script type="application/json" id="slownik-dymki">(.*?)</script>', t, re.S)
+    return _norm_j(json.loads(m.group(1).replace('<\\/', '</')).get(haslo, {}).get('d', '')) if m else ''
+
+
 def _wytnij(wz, t):
     m = re.search(wz, t, re.S)
     return ' '.join(segmenty_tekstu(m.group(0), srednik=False)) if m else ''
@@ -1675,41 +1695,66 @@ def _wytnij(wz, t):
 def sprawdz_stalosc(strony, snip):
     """Część J (Q6). strony – {ścieżka względem design/v3: HTML}, snip – {plik snippets: tekst}. Zwraca błędy."""
     out = []
-    pelne, krotkie, war = ot.SKLADKA_STALA, ot.SKLADKA_STALA_KROTKO, ot.WARUNEK_STALOSCI
-    definicje = definicje_ogolne(snip['slownik.json'])
+    pelne, krotkie, wariant = ot.SKLADKA_STALA, ot.SKLADKA_STALA_KROTKO, ot.SKLADKA_STALA_BEZ_DZIALALNOSCI
     for n, t in strony.items():
-        out += twierdzenia_stalosci('design/v3/' + n, t, definicje)
+        out += twierdzenia_stalosci('design/v3/' + n, t)
     for n, t in snip.items():
-        out += twierdzenia_stalosci(n, t, definicje)
+        out += twierdzenia_stalosci(n, t)
     mk, oc, dp = strony.get('makieta-v3.html', ''), strony.get('oc-beauty.html', ''), strony.get('design-preview.html', '')
     pyt = {q['name']: q['acceptedAnswer']['text'] for q in json.loads(snip['schema-faq-oc-beauty.json']).get('mainEntity', [])}
     sl = {h['id']: h for h in json.loads(snip['slownik.json'])['hasla']}
     kalk = r'<summary>%s</summary>.*?</details>'
+    nota_kalk = _wytnij(r'<span id="calc-note-taryfa">.*?</p>', mk)
     miejsca = [   # MIEJSCA_WARUNKU: (gdzie, tekst, brzmienie)
-        ('makieta-v3.html #calc-note-taryfa (nota kalkulatora)', _wytnij(r'<span id="calc-note-taryfa">.*?</p>', mk), pelne),
+        ('makieta-v3.html #calc-note-gabinet (nota kalkulatora)', _wytnij(r'<span id="calc-note-gabinet">.*?</span>[^<]*</span>', mk), pelne),
+        ('makieta-v3.html #calc-note-bez (nota kalkulatora przy odpowiedzi „Nie”)', _wytnij(r'<span data-gen="oc-stala-bez-dz" id="calc-note-bez" hidden>.*?</span>', mk), wariant),
         ('makieta-v3.html FAQ „Od czego zależy składka OC?”', _wytnij(kalk % r'Od czego zależy składka OC\?', mk), pelne),
         ('makieta-v3.html atut „Taryfa programu OC”', _wytnij(r'<strong>Taryfa programu OC</strong><p\b.*?</p>', mk), krotkie),
         ('design-preview.html nota kalkulatora', _wytnij(r'<p class="note">Taryfa programu OC.*?</p>', dp), pelne),
         ('design-preview.html atut „Taryfa programu OC”', _wytnij(r'<strong>Taryfa programu OC</strong><p\b.*?</p>', dp), krotkie),
         ('oc-beauty.html lead sekcji #taryfa', _wytnij(r'<h2 id="tar-title".*?</p>', oc), pelne),
-        ('oc-beauty.html FAQ „Od czego zależy składka…”', _wytnij(r'<details id="pytanie-2">.*?</details>', oc), pelne),
         ('oc-beauty.html FAQ „Ile kosztuje OC…”', _wytnij(r'<details id="pytanie-3">.*?</details>', oc), pelne),
         ('schema-faq-oc-beauty.json „Ile kosztuje OC…”', next((v for k, v in pyt.items() if k.startswith('Ile kosztuje')), ''), pelne),
         ('schema-produkt-oc-beauty.json description', json.loads(snip['schema-produkt-oc-beauty.json']).get('description', ''), pelne),
         ('slownik.json „Składka” (przykład)', sl.get('skladka', {}).get('przyklad', ''), pelne),
-        ('slownik.json „Stała taryfa” (przykład OC)', sl.get('stala-taryfa', {}).get('przyklad', ''), war),
-        ('slownik.json „Stała taryfa” (przykład OC – kto ustala składkę przy ankiecie)', sl.get('stala-taryfa', {}).get('przyklad', ''),
-         'Przy zabiegach z ankiety (pozycje a–h) składkę ustala indywidualnie ERGO Hestia.'),
+        ('slownik.json „Stała taryfa” (przykład OC)', sl.get('stala-taryfa', {}).get('przyklad', ''), WARUNKI_STALOSCI[2]),
+        ('slownik.json „Stała taryfa” (definicja – zdanie o OC)', sl.get('stala-taryfa', {}).get('definicja', ''), TARYFA_OC),
+        ('oc-beauty.html dymek „Stała taryfa”', dymek(oc, 'stala-taryfa'), TARYFA_OC),
     ]
+    for i, pole, zd in DEFINICJE_OGOLNE:      # zwolnione zdanie, którego nie ma w słowniku – lista zwolnień do poprawy
+        miejsca.append(('slownik.json hasło „%s”, pole %s (zdanie z DEFINICJE_OGOLNE)' % (i, pole), sl.get(i, {}).get(pole, ''), zd))
     for pocz, brzm in (('Serwis jest po polsku', ot.SKLADKA_OC_STALA), ('- [OC dla branży beauty (ERGO Hestia)]', ot.SKLADKA_OC_STALA),
                        ('- [Kalkulator składki OC]', pelne), ('- Składki Tax Protect, NNW', ot.SKLADKA_OC_STALA)):
         miejsca.append(('llms.txt „%s…”' % pocz, next((w for w in snip['llms.txt'].split('\n') if w.startswith(pocz)), ''), brzm))
     for gdzie, tekst, brzm in miejsca:
         if brzm not in _norm_j(tekst):
             out.append('%s: brak zdania „%s” (00, Q6 – oc_taryfa)' % (gdzie, brzm))
-    # nota kalkulatora: zdania o taryfie skrypt ukrywa, gdy wynik nie ma kwoty z taryfy (a–h, więcej niż 8 osób, zabieg poza wariantem)
-    if "el('calc-note-taryfa')" not in mk or not re.search(r"nt\.hidden=r\.stan!=='kwota'&&r\.stan!=='brak'", mk):
-        out.append('makieta-v3.html: skrypt kalkulatora nie ukrywa #calc-note-taryfa przy wyniku bez kwoty z taryfy (nota przeczy #calc-ankieta – 00, Q6)')
+    # dymek „Stała taryfa” na stronach innych produktów: definicja ogólna bez warunku programu OC (na tax-protect.html stoi obok „Składki są
+    # stałe – wynikają z taryfy, a nie z indywidualnej wyceny”)
+    for n in ('tax-protect.html', 'utrata-dochodu.html', 'makieta-v3.html'):
+        d = dymek(strony.get(n, ''), 'stala-taryfa')
+        if d != TARYFA_OGOLNIE:
+            out.append('%s: dymek „Stała taryfa” ≠ definicja ogólna (warunek o ankiecie dotyczy tylko OC – 00, D49 lit. c): „%s”' % (n, d[:260]))
+    # warunek raz w jednym miejscu – bez powtórzeń obok zdania z oc_taryfa: (gdzie, tekst, wzorzec, ile razy)
+    llms_oc = next((w for w in snip['llms.txt'].split('\n') if w.startswith('- [OC dla branży beauty (ERGO Hestia)]')), '')
+    for gdzie, tekst, wz, ile in (
+            ('makieta-v3.html nota kalkulatora – więcej niż 8 osób', nota_kalk, r'więcej niż 8 osób', 0),
+            ('oc-beauty.html sekcja #taryfa – ankieta (lead i noty)', _wytnij(r'<h2 id="tar-title".*?</p>', oc) + ' ' + _wytnij(r'<p class="tariff-note">.*?</p>', oc), r'ankiet', pelne.count('ankiet')),
+            ('oc-beauty.html FAQ 2 i 3 – zdanie o stałej składce', _wytnij(r'<details id="pytanie-2">.*?</details>', oc) + ' ' + _wytnij(r'<details id="pytanie-3">.*?</details>', oc), re.escape(pelne), 1),
+            ('oc-beauty.html FAQ 3 – więcej niż 8 osób', _wytnij(r'<details id="pytanie-3">.*?</details>', oc), r'więcej niż 8 osób', 0),
+            ('schema-produkt-oc-beauty.json description – więcej niż 8 osób', json.loads(snip['schema-produkt-oc-beauty.json']).get('description', ''), r'więcej niż 8 osób', 0),
+            ('llms.txt „OC dla branży beauty” – ankieta', llms_oc, r'ankiet|wycena indywidualna', ot.SKLADKA_OC_STALA.count('ankiet')),
+            ('slownik.json „Stała taryfa” – ankieta w przykładzie', sl.get('stala-taryfa', {}).get('przyklad', ''), r'ankiet', 1)):
+        n = len(re.findall(wz, _norm_j(tekst), re.I))
+        if n != ile:
+            out.append('%s: %d razy, ma być %d – warunek powtórzony albo go nie ma (00, Q6)' % (gdzie, n, ile))
+    # skrypt kalkulatora (zachowanie – kontrola/oc/t_kalkulator.js, t_bez_dzialalnosci.js)
+    for wz, opis in ((r"nt\.hidden=bezPozycji\|\|r\.stan!=='kwota'&&r\.stan!=='brak'", 'nie ukrywa #calc-note-taryfa przy wyniku bez kwoty z taryfy (nota przeczy #calc-ankieta)'),
+                     (r"if\(r\.stan==='kwota'&&bezPozycji\)\{", 'pokazuje kwotę przy „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h'),
+                     (r"x\.textContent=zAnkieta\|\|", 'pokazuje kwoty przy sumach, gdy zaznaczone jest „Wykonuję zabiegi wymagające ankiety…”'),
+                     (r"ng\.hidden=nie;nb\.hidden=!nie", 'nie zamienia noty o stałej składce na zdanie o wariancie przy odpowiedzi „Nie”')):
+        if not re.search(wz, mk):
+            out.append('makieta-v3.html: skrypt kalkulatora %s (00, Q6)' % opis)
     return out
 
 
@@ -1723,6 +1768,16 @@ def MUTACJE_STALOSCI(strony, snip):
     mk, oc, dp = 'makieta-v3.html', 'oc-beauty.html', 'design-preview.html'
     war_html = ', ' + ot.ty.esc(ot.WARUNEK_STALOSCI)
     st_html = ot.ty.esc(ot.SKLADKA_STALA)
+    bez_osob = 'gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka'        # brzmienie sprzed poprawki – bez progu 8 osób
+
+    def sl_dop(i, zd, pole='definicja', usun=None):
+        """slownik.json ze zdaniem dopisanym do hasła i (albo bez fragmentu usun)."""
+        d = json.loads(snip['slownik.json'])
+        h = next(x for x in d['hasla'] if x['id'] == i)
+        if usun is not None and usun not in h[pole]:
+            return None
+        h[pole] = (h[pole].replace(usun, '') if usun else h[pole]).strip() + (' ' + zd if zd else '')
+        return {**snip, 'slownik.json': json.dumps(d, ensure_ascii=False)}
     lead_oc = '<p class="lead"><span data-gen="oc-stala">%s</span>' % st_html
     faq_g = '<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>. <span data-gen="oc-stala">'
     meta = 'sumy 100–300 tys. zł. Oblicz składkę z taryfy.'
@@ -1736,7 +1791,27 @@ def MUTACJE_STALOSCI(strony, snip):
         ('kafel produktu: „Stała taryfa dla gabinetów”', zm(strony, mk, 'Taryfa programu dla gabinetów', 'Stała taryfa dla gabinetów'), snip),
         ('nota kalkulatora bez warunku', zm(strony, mk, st_html, st_html.replace(war_html, '')), snip),
         ('nota kalkulatora: warunek usunięty razem ze zdaniem', zm(strony, mk, '<span data-gen="oc-stala">%s</span> Przy działalności' % st_html, 'Przy działalności'), snip),
-        ('nota kalkulatora: skrypt nie ukrywa zdań o taryfie przy a–h', zm(strony, mk, "nt.hidden=r.stan!=='kwota'&&r.stan!=='brak'", 'nt.hidden=false'), snip),
+        ('nota kalkulatora: skrypt nie ukrywa zdań o taryfie przy a–h', zm(strony, mk, "nt.hidden=bezPozycji||r.stan!=='kwota'&&r.stan!=='brak'", 'nt.hidden=false'), snip),
+        ('nota kalkulatora: warunek bez progu 8 osób', zm(strony, mk, st_html, st_html.replace(ot.ty.esc(ot.WARUNEK_STALOSCI), bez_osob)), snip),
+        ('strona OC: warunek bez progu 8 osób', zm(strony, oc, lead_oc, lead_oc.replace(ot.ty.esc(ot.WARUNEK_STALOSCI), bez_osob)), snip),
+        ('llms.txt: warunek bez progu 8 osób', strony, zm(snip, 'llms.txt', ot.WARUNEK_STALOSCI, bez_osob)),
+        ('nota kalkulatora: „więcej niż 8 osób – wycena indywidualna” obok zdania z progiem', zm(strony, mk, 'i%ssumy gwarancyjnej.</span>' % nb, 'i%ssumy gwarancyjnej; więcej niż 8%sosób%s– wycena indywidualna.</span>' % (nb, nb, nb)), snip),
+        ('nota kalkulatora przy „Nie”: zdanie o wariancie usunięte', zm(strony, mk, ot.ty.esc(ot.SKLADKA_STALA_BEZ_DZIALALNOSCI), ''), snip),
+        ('nota kalkulatora przy „Nie”: „stała” bez warunku', zm(strony, mk, ot.ty.esc(ot.SKLADKA_STALA_BEZ_DZIALALNOSCI), ot.ty.esc('Składka w wariancie bez działalności gospodarczej jest stała.')), snip),
+        ('kalkulator: skrypt nie zamienia noty przy „Nie”', zm(strony, mk, 'ng.hidden=nie;nb.hidden=!nie', 'ng.hidden=false;nb.hidden=true'), snip),
+        ('kalkulator: kwota przy „Wykonuję…” bez pozycji a–h', zm(strony, mk, "if(r.stan==='kwota'&&bezPozycji){", 'if(false){'), snip),
+        ('kalkulator: kwoty w kafelkach sum przy „Wykonuję…”', zm(strony, mk, "x.textContent=zAnkieta||", 'x.textContent='), snip),
+        ('strona OC: nota pod tabelą powtarza zdanie o ankiecie', zm(strony, oc, '(podologia) nie są objęte.</p>', '(podologia) nie są objęte, a%szabiegi wymagające ankiety wycenia ubezpieczyciel.</p>' % nb), snip),
+        ('strona OC: zdanie o stałej składce także w FAQ 2', zm(strony, oc, '<details id="pytanie-2">', '<details id="pytanie-2"><p>%s</p>' % st_html), snip),
+        ('dymek na stronie Tax Protect z warunkiem programu OC', zm(strony, 'tax-protect.html', 'kto wybierze te same parametry.', 'kto wybierze te same parametry – chyba że potrzebna jest indywidualna ocena ryzyka.', 9), snip),
+        ('dymek na stronie OC bez zdania o wycenie indywidualnej', zm(strony, oc, TARYFA_OC.replace(' i ', ' i' + NB).replace('8 osób', '8' + NB + 'osób').replace('W OC', 'W' + NB + 'OC').replace('w których', 'w' + NB + 'których'), '', 9), snip),
+        ('słownik: definicja „Stała taryfa” + twierdzenie o OC', strony, sl_dop('stala-taryfa', 'W programie OC gabinetu składka jest zawsze stała.')),
+        ('słownik: definicja „Składka” + twierdzenie o OC', strony, sl_dop('skladka', 'W OC dla branży beauty składka jest stała.')),
+        ('słownik: definicja „Doradca” + twierdzenie o OC', strony, sl_dop('doradca', 'Składka OC gabinetu jest stała.')),
+        ('słownik: definicja „Wycena indywidualna” + twierdzenie o OC', strony, sl_dop('wycena-indywidualna', 'W OC gabinetu obowiązuje stała taryfa.')),
+        ('słownik: definicja „Stała taryfa” bez zdania o OC', strony, sl_dop('stala-taryfa', '', usun=TARYFA_OC)),
+        ('słownik: przykład „Stała taryfa” z drugim zdaniem o ankiecie', strony, sl_dop('stala-taryfa', 'Przy zabiegach z ankiety składkę ustala indywidualnie ERGO Hestia.', pole='przyklad')),
+        ('llms.txt: wiersz OC powtarza wycenę indywidualną', strony, zm(snip, 'llms.txt', '(podologia) nie są objęte. ', '(podologia) nie są objęte, a przy zabiegach wymagających ankiety ERGO Hestii – wycena indywidualna. ')),
         ('FAQ strony głównej bez warunku', zm(strony, mk, faq_g + st_html, faq_g + st_html.replace(war_html, '')), snip),
         ('FAQ strony głównej: „ze stałej taryfy”, zdanie z warunkiem usunięte', zm(strony, mk, faq_g + st_html, 'Kwoty wynikają ze stałej taryfy programu. <span>'), snip),
         ('atut: „Stała taryfa programu” bez warunku w nagłówku', zm(strony, mk, '<strong>Taryfa programu OC</strong>', '<strong>Stała taryfa programu</strong>'), snip),
@@ -1746,8 +1821,8 @@ def MUTACJE_STALOSCI(strony, snip):
         ('napis skryptu kalkulatora: „Stałe składki według taryfy”', zm(strony, mk, "'Składki według taryfy programu'", "'Stałe składki według taryfy programu'"), snip),
         ('llms.txt bez warunku', strony, zm(snip, 'llms.txt', ', ' + ot.WARUNEK_STALOSCI, '', 9)),
         ('llms.txt: składki OC „ze stałych stawek”', strony, zm(snip, 'llms.txt', 'stawek programów, a składki OC – z taryfy programu (nie są szacunkiem). ' + ot.SKLADKA_OC_STALA, 'stawek programów, tak jak składki OC (nie są szacunkiem).')),
-        ('schema-faq: „stałą składkę” bez warunku', strony, zm(snip, 'schema-faq-oc-beauty.json', 'ma jedną składkę: 350 zł rocznie, suma gwarancyjna 50 000 zł. ' + ot.SKLADKA_STALA, 'ma stałą składkę: 350 zł rocznie, suma gwarancyjna 50 000 zł.')),
-        ('słownik: przykład „Stała taryfa” bez warunku', strony, zm(snip, 'slownik.json', 'z tymi odpowiedziami, %s.' % ot.WARUNEK_STALOSCI, 'z tymi odpowiedziami.')),
+        ('schema-faq: „stałą składkę” bez warunku', strony, zm(snip, 'schema-faq-oc-beauty.json', 'ma jedną składkę: 350 zł rocznie', 'ma stałą składkę: 350 zł rocznie')),
+        ('słownik: przykład „Stała taryfa” bez warunku', strony, zm(snip, 'slownik.json', WARUNKI_STALOSCI[2] + ': taryfa', 'zabiegi wykonuje do 5 osób: taryfa')),
         ('podgląd systemu: „Kwoty wynikają ze stałych taryf”', zm(strony, dp, 'Kwoty wynikają z%staryf programów.' % nb, 'Kwoty wynikają ze stałych taryf programów.'), snip),
     ]
     dobre = [   # zdania poprawne: reguła Q6 dotyczy tylko OC – inne produkty i „stałe” w innym znaczeniu bez trafień
@@ -1755,6 +1830,7 @@ def MUTACJE_STALOSCI(strony, snip):
         ('strona Tax Protect: „Składki są stałe”', {'tax-protect.html': '<p>Składki są stałe – wynikają z taryfy, a nie z indywidualnej wyceny.</p>'}, snip),
         ('„na stałe”, „stała się”', {'x.html': '<p>Prostowanie włosów na stałe – cena w salonie.</p><p>Klientce stała się krzywda, a składka za OC jest opłacona.</p>'}, snip),
         ('OC z warunkiem w następnym zdaniu', {'x.html': '<p>OC: stała taryfa programu. %s</p>' % ot.SKLADKA_STALA}, snip),
+        ('wariant bez działalności – warunek bez liczby osób', {'x.html': '<p>%s</p>' % ot.SKLADKA_STALA_BEZ_DZIALALNOSCI}, snip),
     ]
     return m, dobre
 
@@ -1775,10 +1851,9 @@ def stalosc_skladki():
             blad('test mutacyjny części J (Q6) – mutacja bez punktu zaczepienia (tekst się zmienił?): %s' % opis)
         elif not set(sprawdz_stalosc(st, sn)) - set(bazowe):
             blad('test mutacyjny części J (Q6) – mutacja niewykryta: %s' % opis)
-    definicje = definicje_ogolne(snip['slownik.json'])
     for opis, st, _ in dobre:
         for n, t in st.items():
-            for b in twierdzenia_stalosci(n, t, definicje):
+            for b in twierdzenia_stalosci(n, t):
                 blad('test mutacyjny części J (Q6) – fałszywe trafienie (%s): %s' % (opis, b))
 
 
@@ -1786,6 +1861,15 @@ def stalosc_skladki():
 CYTAT_Q6 = 'składki są sztywne dla programu tylko jeśli salon nie musi wypełniać ankiety indywidualnej oceny ryzyka.'
 CYTAT_HERO = 'zostaje 400'
 BRIEF_Q6 = 'do-crm/2026-12-21-Q6-slowa-przy-skladce.md'
+# reguła „z ankietą” w 00 – całe zdanie: zamiana „nie pokazuje” na „pokazuje” albo „nie jest stała” na „jest stała” odwraca decyzję
+REGULA_Z_ANKIETA_Q6 = ('(2) z ankietą (pozycje a–h z Aneksu nr 5) składka nie jest stała – ustala ją indywidualnie ERGO Hestia na podstawie ankiety, '
+                       'a portal nie pokazuje kwoty;')
+REGULA_Z_ANKIETA_D49 = ('(b) **z ankietą** składka nie jest stała – ustala ją indywidualnie ERGO Hestia na podstawie ankiety; portal nie pokazuje '
+                        'kwoty;')
+REGULA_BEZ_ANKIETY_Q6 = '(1) bez ankiety indywidualnej oceny ryzyka (żadnej pozycji a–h) składka OC z taryfy programu jest stała – bez zastrzeżeń;'
+REGULA_BEZ_ANKIETY_D49 = '(a) **bez ankiety** (żadnej pozycji a–h z Aneksu nr 5) składka OC z taryfy programu jest stała – bez zastrzeżeń;'
+# brzmienie warunku sprzed poprawki po weryfikacji – obiecywało stałą składkę także przy więcej niż 8 osobach
+DAWNY_WARUNEK = 'gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka'
 # dokumenty z zapisami o taryfie OC, także historyczne: przy słowach o stałości – odesłanie do D49 albo warunek o ankiecie w tym samym wierszu
 DOKUMENTY_STALOSCI = ['00-koncepcja-portalu-beautypolisa.md', '01-audyt-stanu-obecnego.md', '02-architektura-i-bezpieczenstwo.md',
                       '03-code-review-obecnego-kodu.md', '04-seo-geo-i-schema.md', '05-strategia-tresci.md', '06-lead-magnety-lejki-i-kampania.md',
@@ -1810,6 +1894,8 @@ def stalosc_w_dokumencie(nazwa, t):
     out = []
     for nr, w in enumerate(t.split('\n'), 1):
         w = _norm_j(w)
+        if DAWNY_WARUNEK in w and 'do 8 osób' not in w:
+            out.append('%s:%d: „%s” bez progu „do 8 osób” (przy więcej niż 8 osobach składka OC też nie jest stała)' % (nazwa, nr, DAWNY_WARUNEK))
         if 'D49' in w or 'ankiety indywidualnej oceny ryzyka' in w:
             continue
         for s in zdania_j(w):
@@ -1849,12 +1935,13 @@ def sprawdz_decyzje(dok):
     odp = q6.split(' | ')[-1] if q6 else ''
     if not odp.startswith('**Rozstrzygnięte 21.12.2026 (D49)'):
         out.append('00: Q6 nie zaczyna odpowiedzi od „**Rozstrzygnięte 21.12.2026 (D49)”')
-    wymagaj('Q6', odp, ('„%s”' % CYTAT_Q6, '**Reguła z tej odpowiedzi:**', '**Istniejąca reguła, nie treść tej odpowiedzi:** więcej niż 8 osób',
+    wymagaj('Q6', odp, ('„%s”' % CYTAT_Q6, '**Reguła z tej odpowiedzi:**', REGULA_BEZ_ANKIETY_Q6, REGULA_Z_ANKIETA_Q6, '**Istniejąca reguła, nie treść tej odpowiedzi:** więcej niż 8 osób',
                         '**Wniosek wykonawcy, nie cytat:** CRM', BRIEF_Q6, 'P1-15', 'D45'))
     if not d49:
         out.append('00: brak decyzji D49 (składka OC stała tylko bez ankiety indywidualnej oceny ryzyka) w tabeli decyzji')
     else:
-        wymagaj('D49', d49, ('„%s”' % CYTAT_Q6, 'Q6', 'z 11.11.2026', 'D43', ot.SKLADKA_STALA, BRIEF_Q6, 'P1-15', 'P1-11',
+        wymagaj('D49', d49, ('„%s”' % CYTAT_Q6, 'Q6', 'z 11.11.2026', 'D43', REGULA_BEZ_ANKIETY_D49, REGULA_Z_ANKIETA_D49, ot.SKLADKA_STALA,
+                             ot.SKLADKA_STALA_BEZ_DZIALALNOSCI, BRIEF_Q6, 'P1-15', 'P1-11',
                              '**Bez zmian (istniejąca reguła, nie treść tej odpowiedzi):** więcej niż 8 osób', '**Wniosek wykonawcy dla CRM (nie cytat):**'))
         if not re.search(r'\| (?:\d\d|DESIGN\.md)(?:, (?:\d\d|DESIGN\.md|do-crm))+ \|$', d49):
             out.append('00: D49 bez listy dokumentów, których dotyczy (ostatnia kolumna, jak D43–D48)')
@@ -1870,6 +1957,15 @@ def sprawdz_decyzje(dok):
     for x in ('„%s”' % CYTAT_Q6, 'e11c8d2', '2026-11-16-D45-kategoria-taryfy-oc.md', 'ADNOTACJA_OCENY_RYZYKA', 'nie cytat zleceniodawcy') + przyklad:
         if x not in br:
             out.append('%s: brak „%s”' % (BRIEF_Q6, x))
+    # więcej niż 8 osób przy odnowieniu z obecną składką: CRM kwotę pokazuje (program.ts – wycenaWniosku, gałąź ochrony prawnej)
+    for x in ('**Więcej niż 8 osób nie zawsze oznacza brak kwoty.**', '| d | Odnowienie certyfikatu, w którym APK podaje więcej niż 8 osób (`9+`)',
+              'src/routes/api/odnowienie/[klucz]/+server.ts:370-374', 'odpowiedzi na p. 7 a–d'):
+        if x not in br:
+            out.append('%s: brak „%s”' % (BRIEF_Q6, x))
+    # „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h: portal bez kwoty (z ankietą składka nie jest stała)
+    for n, x in (('02-architektura-i-bezpieczenstwo.md', 'bez pozycji a–h: front nie pokazuje kwoty'), ('10-design-v3-old-money.md', 'kalkulator nie pokazuje wtedy kwoty')):
+        if x not in dok[n]:
+            out.append('%s: brak „%s” (ankieta zaznaczona bez pozycji – 00, D49 lit. f)' % (n, x))
     m = re.search(r'^\| P1-15 \|.*$', dok['14-integracja-wnioskow-z-crm.md'], re.M)
     if not m or not all(x in m.group(0) for x in ('„%s”' % CYTAT_Q6, 'P1-11', 'D45', BRIEF_Q6)):
         out.append('14: brak wymagania P1-15 (słowa przy składce: cytat, zależność od P1-11 / D45, brief)')
@@ -1909,7 +2005,18 @@ def MUTACJE_DECYZJI(dok):
         ('14: P1-15 bez zależności od P1-11', zw(n14, 'P1-15', lambda w: w.replace('P1-11', 'P1-12'))),
         ('10: „Składki są stałe (taryfa programu)” bez warunku', zm('10-design-v3-old-money.md', '## 9. Kalkulator OC\n', '## 9. Kalkulator OC\n\nSkładki są stałe (taryfa programu), więc kalkulator OC podaje kwotę.\n')),
         ('DESIGN.md: „składki OC ze stałej taryfy programu”', {**dok, '../../DESIGN.md': dok['../../DESIGN.md'] + '\n- Podawaj składki OC ze stałej taryfy programu.\n'}),
-        ('06: odesłanie do D49 usunięte', zm('06-lead-magnety-lejki-i-kampania.md', '; składka OC jest stała, gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka, a przy zabiegach z ankiety ustala ją indywidualnie ERGO Hestia i kwoty nie podajemy – 00, D49)', '; dotyczy OC)')),
+        ('06: odesłanie do D49 usunięte', zm('06-lead-magnety-lejki-i-kampania.md', '; składka OC jest stała, %s; w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia i kwoty nie podajemy – 00, D49)' % ot.WARUNEK_STALOSCI, '; dotyczy OC)')),
+        ('Q6: portal pokazuje kwotę z ankietą', zw(n00, 'Q6', lambda w: w.replace('a portal nie pokazuje kwoty', 'a portal pokazuje kwotę'))),
+        ('Q6: z ankietą składka „jest stała”', zw(n00, 'Q6', lambda w: w.replace('składka nie jest stała – ustala ją', 'składka jest stała – ustala ją'))),
+        ('Q6: bez ankiety składka z zastrzeżeniem', zw(n00, 'Q6', lambda w: w.replace('jest stała – bez zastrzeżeń', 'jest orientacyjna'))),
+        ('D49: portal pokazuje kwotę z ankietą', zw(n00, 'D49', lambda w: w.replace('na podstawie ankiety; portal nie pokazuje kwoty', 'na podstawie ankiety; portal pokazuje kwotę'))),
+        ('D49: bez reguły „bez ankiety”', zw(n00, 'D49', lambda w: w.replace(REGULA_BEZ_ANKIETY_D49, ''))),
+        ('D49: zdanie o wariancie inne niż oc_taryfa', zw(n00, 'D49', lambda w: w.replace(ot.SKLADKA_STALA_BEZ_DZIALALNOSCI, 'Składka w wariancie jest stała.'))),
+        ('10: warunek bez progu 8 osób', zm('10-design-v3-old-money.md', ot.WARUNEK_STALOSCI, DAWNY_WARUNEK)),
+        ('02: kwota przy ankiecie bez pozycji', zm('02-architektura-i-bezpieczenstwo.md', 'front nie pokazuje kwoty', 'kwota bez zmian')),
+        ('10: kwota przy ankiecie bez pozycji', zm('10-design-v3-old-money.md', 'kalkulator nie pokazuje wtedy kwoty', 'składka liczy się wtedy normalnie')),
+        ('brief: więcej niż 8 osób zawsze bez kwoty', zm(BRIEF_Q6, '**Więcej niż 8 osób nie zawsze oznacza brak kwoty.**', 'Więcej niż 8 osób – brak kwoty.')),
+        ('brief bez przypadku 7 d', zm(BRIEF_Q6, '| d | Odnowienie certyfikatu, w którym APK podaje więcej niż 8 osób (`9+`)', '| d | Inny przypadek')),
     ]
 
 

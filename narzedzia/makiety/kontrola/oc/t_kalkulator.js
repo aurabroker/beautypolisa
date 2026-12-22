@@ -23,7 +23,9 @@
 //     gabinetu zaczętą (np. F4) i z odpowiedzią „Tak” – komunikat z OcSkladka jak dotąd; stan startowy (z JS i bez JS) – oc_taryfa: brak.
 //   * od 21.12.2026 (00, Q6 – składka OC stała tylko bez ankiety indywidualnej oceny ryzyka): w każdym przypadku z wyceną indywidualną
 //     (pozycje a–h, więcej niż 8 osób) widoczny panel wyniku (#wynik – z notami) bez żadnej kwoty w zł i bez słowa „stała”; przy kwocie
-//     i bez odpowiedzi nota #calc-note ze zdaniem oc_taryfa.SKLADKA_STALA (warunek o ankiecie).
+//     i bez odpowiedzi nota #calc-note ze zdaniem oc_taryfa.SKLADKA_STALA (do 8 osób i bez ankiety), bez zdania o wariancie. Poprawka po
+//     weryfikacji (22.12.2026): „Wykonuję…” bez pozycji a–h (D4, oczekiwane.portal_bez_kwoty) – także bez kwoty w polu wyniku, przy
+//     sumach, na pasku ceny i w #calc-status.
 //   * zmiany po kliknięciu przycisku (weryfikacja, runda 1): pola #lead i zdanie #kontakt-wynik idą za kalkulatorem (ankieta, suma,
 //     ochrona prawna, chip w wyszukiwarce), stan „brak” je czyści i wyłącza; bez przycisku kalkulatora pola OC nie idą z formularzem
 //     (02: LeadInput.calc opcjonalne), także przy temacie z adresu ?produkt=oc-beauty. Runda 2: powiązanie z kalkulatorem trwa po
@@ -47,7 +49,7 @@ const NB = ' ';
 // Q14 – teksty pierwszego pytania z oc_taryfa.py (U+00A0), niezależnie od strony
 const TX = JSON.parse(execFileSync('python3', ['-I', '-c',
   'import sys, json; sys.path.insert(0, sys.argv[1]); import oc_taryfa as o; '
-  + 'print(json.dumps({k: o.tekst_bez_dzialalnosci(k, False) for k in ("brak", "brak_cta")} | {"stala": o.tekst_data_gen("oc-stala")}, ensure_ascii=False))',
+  + 'print(json.dumps({k: o.tekst_bez_dzialalnosci(k, False) for k in ("brak", "brak_cta")} | {"stala": o.tekst_data_gen("oc-stala"), "stala_bez_dz": o.tekst_data_gen("oc-stala-bez-dz")}, ensure_ascii=False))',
   path.join(REPO, 'narzedzia/makiety')], { encoding: 'utf8' }));
 
 // --- dane pomocnicze z plików (nie z kodu strony) ---
@@ -73,7 +75,7 @@ function zl(k) {
 const sp = (s) => String(s == null ? '' : s).replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 function kafelkiOczekiwane(c) {
   const out = {};
-  const ankieta = c.ankieta_zaznaczona && c.zabiegi_ankieta.length > 0;
+  const ankieta = c.ankieta_zaznaczona;   // także bez pozycji a–h (Q6)
   const kat = KAT_RODZAJOW.get([...c.rodzaje].sort().join(','));
   for (const s of T.sumy) {
     if (ankieta) out[s] = 'składka do wyceny';
@@ -110,7 +112,7 @@ async function stan(p) {
       ankietaInfo: !$('ankieta-info').hidden,
       calcAnkieta: !$('calc-ankieta').hidden,
       // Q6: widoczny tekst panelu wyniku (innerText pomija elementy ukryte) i noty pod wynikiem
-      wynikWidoczny: $('wynik').innerText, notaKalk: $('calc-note').innerText,
+      wynikWidoczny: $('wynik').innerText, notaKalk: $('calc-note').innerText, stanW: $('wynik').dataset.state, peek: $('calc-peek-cena').textContent,
       rodzaje: [...document.querySelectorAll('input[name="rodzaj"]:checked')].map((i) => i.value),
       ankieta: [...document.querySelectorAll('input[name="ankieta"]:checked')].map((i) => i.value),
       ankietaTak: $('ankieta').checked,
@@ -184,12 +186,12 @@ async function przypadek(b, c, tak = false) {
   const kat = KAT_RODZAJOW.get([...c.rodzaje].sort().join(','));
   // bieżący krok 1 (pytanie o działalność): bez odpowiedzi i bez pól gabinetu – brak dotyczy pytania (Q14, poprawka po weryfikacji)
   const pytanie = !tak && o.stan === 'brak' && !c.rodzaje.length && !c.osoby && !c.suma;
-  // „Wykonuję…” bez pozycji a–h (D4): kwota bez zmian, przycisk nieaktywny – jak walidacja wniosku w CRM
+  // „Wykonuję…” bez pozycji a–h (D4): bez kwoty (Q6), przycisk nieaktywny – jak walidacja wniosku w CRM
   const przycisk = o.przycisk_portalu ? [o.przycisk_portalu.tekst, o.przycisk_portalu.nieaktywny] : null;
   rowne(`${id}: kafelki sum`, s.kafelki, Object.fromEntries(Object.entries(kafelkiOczekiwane(c)).map(([k, v]) => [String(k), v])));
   // zdanie pod kafelkami: przy więcej niż 8 osobach (z rodzajem działalności) – powód z CRM jak w #cena-opis, bez wzmianki o ankiecie (Q11)
   const powodOsoby = T.powody_wyceny_indywidualnej.osoby;
-  rowne(`${id}: zdanie pod kafelkami`, sp(s.nota), c.ankieta_zaznaczona && c.zabiegi_ankieta.length
+  rowne(`${id}: zdanie pod kafelkami`, sp(s.nota), c.ankieta_zaznaczona
     ? 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.'
     : kat && c.osoby === '9+'
       ? powodOsoby.charAt(0).toUpperCase() + powodOsoby.slice(1) + '. Doradca przygotuje wycenę i skontaktuje się z Tobą.'
@@ -203,7 +205,12 @@ async function przypadek(b, c, tak = false) {
     rowne(`${id}: odstępstwo D45 – kwota portalu, nie CRM`, [s.cena === zl(od.kwota_portalu), s.cena === zl(od.kwota_crm), s.taryfa === od.nazwa_crm],
       [true, false, false]);
   }
-  if (o.stan === 'kwota') {
+  if (o.portal_bez_kwoty) {
+    rowne(`${id}: Q6 – „Wykonuję…” bez pozycji a–h: pole wyniku bez kwoty`, [s.cena, s.dop, s.opis, s.taryfa, s.stanW], [o.portal_bez_kwoty, '', null, null, 'empty']);
+    rowne(`${id}: przycisk`, [sp(s.cta), s.ctaDis], przycisk);
+    rowne(`${id}: Q6 – panel wyniku i pasek ceny bez kwoty i bez „stałej”`, [s.wynikWidoczny, s.peek].map((x) => [/\d[\s\u00a0]*(?:tys\.[\s\u00a0]*)?zł/i.test(x), /stał/i.test(x)]), [[false, false], [false, false]]);
+    rowne(`${id}: Q6 – nota bez zdań o taryfie`, sp(s.notaKalk), 'Zakres i wyłączenia określają warunki ubezpieczenia programu.');
+  } else if (o.stan === 'kwota') {
     rowne(`${id}: taryfa`, s.taryfa, o.nazwa);
     rowne(`${id}: kwota (tekst z twardymi spacjami)`, s.cena, o.tekst);
     rowne(`${id}: kwota = taryfa z fixture`, s.cena, zl(kwotaTaryfy(o.kategoria, c.suma, c.osoby, c.ochrona_prawna)));
@@ -227,7 +234,10 @@ async function przypadek(b, c, tak = false) {
     rowne(`${id}: przycisk nieaktywny`, s.ctaDis, true);
     rowne(`${id}: taryfa`, s.taryfa, kat ? NAZWA_KAT[kat] : null);
   }
-  if (o.stan !== 'indywidualna') rowne(`${id}: Q6 – nota: składka stała tylko z warunkiem o ankiecie`, sp(s.notaKalk).includes(sp(TX.stala)), true);
+  if (o.stan !== 'indywidualna' && !o.portal_bez_kwoty) {
+    rowne(`${id}: Q6 – nota: składka stała tylko z warunkiem (do 8 osób, bez ankiety), bez zdania o wariancie`,
+      [sp(s.notaKalk).includes(sp(TX.stala)), sp(s.notaKalk).includes(sp(TX.stala_bez_dz))], [true, false]);
+  }
   // przycisk → formularz kontaktu (albo fokus na brakującym polu)
   await p.click('#cta-oferta', { force: true });  // aria-disabled: Playwright bez force czeka na „enabled”
   await p.waitForTimeout(50);
@@ -389,6 +399,11 @@ async function poPrzycisku(b) {
   const ctaAnk = await p.evaluate(() => { const c = document.getElementById('cta-oferta'); return [c.textContent, c.getAttribute('aria-disabled')]; });
   rowne('„Wykonuję…” bez pozycji po przycisku: przycisk nieaktywny, lead bez wyniku', [ctaAnk, l.pola, l.wynik, l.produkt],
     [['Najpierw zaznacz zabiegi wymagające ankiety', 'true'], { rodzaje: '', osoby: '', suma: '', prawna: '', ankieta: '', zabiegi: '' }, null, null]);
+  // Q6: bez kwoty w polu wyniku, przy sumach, na pasku ceny i w komunikacie dla czytnika (poprawka po weryfikacji)
+  await p.waitForTimeout(600);
+  const bezK = await p.evaluate(() => ['cena', 'calc-peek-cena', 'calc-status', 'kw-100000', 'suma-nota'].map((i) => document.getElementById(i).textContent));
+  rowne('„Wykonuję…” bez pozycji: bez kwoty (wynik, pasek ceny, komunikat, sumy)', bezK, ['Zaznacz zabiegi wymagające ankiety.', 'Zaznacz zabiegi wymagające ankiety.',
+    'Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję).', 'składka do wyceny', 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.']);
   await p.click('#cta-oferta', { force: true }); await p.waitForTimeout(50);
   rowne('„Wykonuję…” bez pozycji: fokus na pozycji a)', await p.evaluate(() => document.activeElement.id), KOLEJNOSC_A_H[0]);
   await p.check('#' + KOLEJNOSC_A_H[0]); await p.waitForTimeout(50);

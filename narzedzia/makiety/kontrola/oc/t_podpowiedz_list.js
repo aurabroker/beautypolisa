@@ -77,6 +77,8 @@ const oczek = (s) => O.podpowiedzList({ zabiegi: s.chipy.map((id) => Z.zabiegi.f
   zabiegiAnkieta: s.ankTak ? s.ankieta : [] }, T);
 const cenaOcz = (s) => {
   const r = O.skladkaOc({ rodzaje: s.rodzaje, osoby: s.osoby[0] || null, suma: s.suma[0] || null, ochronaPrawna: false, zabiegiAnkieta: s.ankTak ? s.ankieta : [] }, T);
+  // Q6 (poprawka po weryfikacji 22.12.2026): „Wykonuję…” bez pozycji a–h – portal nie pokazuje kwoty, którą liczy OcSkladka (fixture D4)
+  if (r.stan === 'kwota' && s.ankTak && !s.ankieta.length) return 'Zaznacz zabiegi wymagające ankiety.';
   return r.stan === 'kwota' ? O.formatKwota(r.kwota) : r.stan === 'indywidualna' ? 'Składka do indywidualnej wyceny' : r.komunikat;
 };
 // jedna akcja: najwyżej jeden wpis w podpowiedzi (dokładnie jeden, gdy treść się zmieniła), #calc-status bez treści podpowiedzi

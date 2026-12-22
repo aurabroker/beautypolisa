@@ -369,8 +369,8 @@ create table client_policies (
   valid_to            date not null,
   premium_amount      numeric(10,2) check (premium_amount >= 0),
   premium_period      text check (premium_period in ('year','month','month_per_person')),
-  -- OC beauty (00, D43): parametry taryfy programu (składka stała, gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka,
-  -- z ankietą ustala ją indywidualnie ERGO Hestia – 00, Q6 z 21.12.2026), klucze jak w CRM (snippets/taryfa-oc-beauty.json).
+  -- OC beauty (00, D43): parametry taryfy programu (składka stała, gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety
+  -- indywidualnej oceny ryzyka; inaczej ustala ją indywidualnie ERGO Hestia – 00, Q6 z 21.12.2026), klucze jak w CRM (snippets/taryfa-oc-beauty.json).
   -- Doradca wybiera rodzaje działalności, liczbę osób, sumę, ochronę prawną i zabiegi wymagające ankiety; serwer liczy
   -- kategorię i składkę z aktywnej wersji cennika tą samą czystą funkcją co kalkulator (snippets/oc-skladka.js) i odrzuca
   -- zapis, jeśli oc_kategoria albo premium_amount się nie zgadza. Zabiegi z list nr 1–3 nie wpływają na składkę.

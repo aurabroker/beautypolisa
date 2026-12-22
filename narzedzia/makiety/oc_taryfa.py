@@ -104,8 +104,8 @@ ZDANIE_ZAKRESU_BEZ_DZIALALNOSCI = ' '.join((ZDANIE_LISTY_BEZ_DZIALALNOSCI, ZDANI
 # generator (gen_kalkulator_dane.py) zamienia na odnośnik do formularza kontaktu (#kontakt, temat OC).
 ZDANIE_DORADCA_BEZ_DZIALALNOSCI = 'Masz pytania o zakres wariantu? Zapytaj doradcę.'
 # Q14 (3/3, strona OC i treści): nota pod tabelami taryfy, pytanie FAQ strony OC i zdanie, jak policzyć składkę wariantu w kalkulatorze
-NOTA_BEZ_DZIALALNOSCI = ('W wariancie bez działalności gospodarczej zabiegi z listy nr 3 (podologia) nie są objęte, a zabiegi wymagające '
-                         'ankiety ERGO Hestii – tak jak w OC gabinetu – wycenia indywidualnie ubezpieczyciel.')
+# (a–h bez powtórzenia w nocie: warunek o ankiecie stoi w leadzie sekcji i w nocie kalkulatora – SKLADKA_STALA; poprawka po weryfikacji Q6)
+NOTA_BEZ_DZIALALNOSCI = 'W wariancie bez działalności gospodarczej zabiegi z listy nr 3 (podologia) nie są objęte.'
 PYTANIE_FAQ_BEZ_DZIALALNOSCI = 'Nie prowadzę działalności gospodarczej – czy mogę się ubezpieczyć?'
 ZDANIE_KALKULATOR_BEZ_DZIALALNOSCI = ('W kalkulatorze OC odpowiedz „Nie” na pierwsze pytanie „%s” – składkę wariantu zobaczysz od razu.'
                                       % PYTANIE_DZIALALNOSC)
@@ -138,19 +138,26 @@ TEKSTY_BEZ_DZIALALNOSCI = {
 # Q6 – decyzja zleceniodawcy z 21.12.2026 (dosłownie): „składki są sztywne dla programu tylko jeśli salon nie musi wypełniać ankiety
 # indywidualnej oceny ryzyka.” – doprecyzowanie zapisu z 11.11.2026 („składki są sztywne”, bez warunku). Reguła: (1) bez ankiety (żadnej
 # pozycji a–h) składka OC z taryfy programu jest stała – bez zastrzeżeń; (2) z ankietą składkę ustala indywidualnie ERGO Hestia, portal
-# nie pokazuje kwoty; (3) więcej niż 8 osób wykonujących zabiegi – wycena indywidualna, jak dotąd; (4) dotyczy programu OC (gabinet
+# nie pokazuje kwoty; (3) więcej niż 8 osób wykonujących zabiegi – wycena indywidualna, jak dotąd (istniejąca reguła, nie treść
+# odpowiedzi; CRM: „Składkę ustala indywidualnie … (więcej niż 8 osób wykonujących zabiegi)”); (4) dotyczy programu OC (gabinet
 # i wariant bez działalności gospodarczej) – Tax Protect, NNW, ERGO Życie w Biznesie bez zmian. Zasada tekstowa: słowa o stałości składki
 # albo taryfy OC tylko razem z WARUNEK_STALOSCI w tym samym albo sąsiednim zdaniu; gdzie na warunek nie ma miejsca (menu, opis strony,
 # liczba w hero, kafel) – „taryfa programu” bez przymiotnika (kontrola/check_oc_spojnosc.py, część J). Jedno brzmienie: wersja pełna
 # (data-gen oc-stala, pole {oc.stala} w faq-oc-beauty.json) i krótka (data-gen oc-stala-krotko). Zwykłe spacje – typografię dodaje
 # typografia.py; nazwa ankiety = hasło słownika „Ankieta indywidualnej oceny ryzyka”.
-WARUNEK_STALOSCI = 'gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka'
-_STALA = 'jest stała, %s' % WARUNEK_STALOSCI
-_Z_ANKIETA = 'przy zabiegach z ankiety (pozycje a–h) ustala ją indywidualnie ERGO Hestia'
-SKLADKA_STALA_KROTKO = 'Składka %s.' % _STALA
-SKLADKA_STALA = 'Składka %s; %s.' % (_STALA, _Z_ANKIETA)
-SKLADKA_OC_STALA = 'Składka OC %s; %s.' % (_STALA, _Z_ANKIETA)   # w tekstach o kilku produktach (llms.txt)
-TEKSTY_STALEJ_SKLADKI = {'oc-stala': SKLADKA_STALA, 'oc-stala-krotko': SKLADKA_STALA_KROTKO}
+# Poprawka po weryfikacji (22.12.2026): warunek wymienia oba powody wyceny indywidualnej (ankieta i więcej niż 8 osób) – samo „gdy nie ma
+# ankiety” przeczyło wycenie indywidualnej przy więcej niż 8 osobach; bez dopisku „(pozycje a–h)” – litery stoją przy samej ankiecie
+# (kalkulator, sekcja #ankieta), a w zdaniu łamały się po półpauzie („a–” / „h”). Przy odpowiedzi „Nie” w kalkulatorze osobne zdanie o wariancie
+# (data-gen oc-stala-bez-dz): wariant dotyczy jednej osoby, więc bez liczby osób; pozostały powód wyceny indywidualnej to ankieta.
+WARUNEK_STALOSCI = 'gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka'
+_INDYWIDUALNIE = 'w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia'
+SKLADKA_STALA_KROTKO = 'Składka jest stała, %s.' % WARUNEK_STALOSCI
+SKLADKA_STALA = 'Składka jest stała, %s; %s.' % (WARUNEK_STALOSCI, _INDYWIDUALNIE)
+SKLADKA_OC_STALA = SKLADKA_STALA.replace('Składka', 'Składka OC', 1)   # w tekstach o kilku produktach (llms.txt)
+WARUNEK_STALOSCI_BEZ_DZIALALNOSCI = 'gdy żaden zabieg nie wymaga ankiety indywidualnej oceny ryzyka'
+STALA_BEZ_DZIALALNOSCI = 'Składka w wariancie bez działalności gospodarczej jest stała, %s' % WARUNEK_STALOSCI_BEZ_DZIALALNOSCI
+SKLADKA_STALA_BEZ_DZIALALNOSCI = '%s; przy zabiegach z ankiety ustala ją indywidualnie ERGO Hestia.' % STALA_BEZ_DZIALALNOSCI
+TEKSTY_STALEJ_SKLADKI = {'oc-stala': SKLADKA_STALA, 'oc-stala-krotko': SKLADKA_STALA_KROTKO, 'oc-stala-bez-dz': SKLADKA_STALA_BEZ_DZIALALNOSCI}
 
 
 # Q14 (3/3): najniższa składka i zakres sum OC w treściach stron (decyzja z 21.12.2026: wariant za 350 zł). Gdzie mowa o OC dla branży
@@ -182,8 +189,9 @@ DATA_GEN = {
     'oc-sumy-gabinet': None,                                                # „100–300 tys. zł” – sumy OC gabinetu (hero strony głównej)
     'bd-cena': None,                                                        # „350 zł rocznie, suma gwarancyjna 50 000 zł”
     'bd-ochrona': None,                                                     # ZDANIE_OCHRONY_BEZ_DZIALALNOSCI (+92 zł, razem 442 zł)
-    'oc-stala': None,                                                       # SKLADKA_STALA – składka stała bez ankiety, z ankietą – ERGO Hestia (Q6)
-    'oc-stala-krotko': None,                                                # SKLADKA_STALA_KROTKO – samo pierwsze zdanie (atut na stronie głównej)
+    'oc-stala': None,                                                       # SKLADKA_STALA – kiedy składka jest stała, a kiedy ustala ją ERGO Hestia (Q6)
+    'oc-stala-krotko': None,                                                # SKLADKA_STALA_KROTKO – sam warunek stałości (atut na stronie głównej)
+    'oc-stala-bez-dz': None,                                                # SKLADKA_STALA_BEZ_DZIALALNOSCI – nota kalkulatora przy odpowiedzi „Nie”
 }
 
 
@@ -304,9 +312,10 @@ def reguly_kategorii():
 
 
 def nota_taryfy():
-    """Nota pod tabelą taryfy (tekst z encjami HTML)."""
+    """Nota pod tabelą taryfy (tekst z encjami HTML) – legenda liczby osób; warunek o ankiecie raz, w leadzie sekcji #taryfa i w nocie
+    kalkulatora (SKLADKA_STALA; poprawka po weryfikacji Q6 – wcześniej trzy razy w jednej sekcji)."""
     return ty.html('6–8&nbsp;osób wykonujących zabiegi – składka z&nbsp;taryfy wyższa o&nbsp;%s (klauzula ochrony prawnej +%d&nbsp;zł bez tej dopłaty). '
-                   'Więcej niż 8&nbsp;osób albo zabiegi wymagające ankiety ERGO Hestii – wycena indywidualna.'
+                   'Więcej niż 8&nbsp;osób – wycena indywidualna.'
                    % (doplata_proc(), T['ochrona_prawna']['skladka']))
 
 
@@ -333,7 +342,7 @@ def zdanie_z_innej_listy():
 
 
 def nota_bez_dzialalnosci():
-    """Q14: zdanie pod tabelami taryfy – lista nr 3 poza wariantem bez działalności, a–h jak w OC gabinetu (HTML)."""
+    """Q14: zdanie pod tabelami taryfy – lista nr 3 poza wariantem bez działalności (HTML)."""
     return tekst_bez_dzialalnosci('nota')
 
 
@@ -359,7 +368,7 @@ def tabela_bez_dzialalnosci(aria_label):
 
 def tabela_taryfy(aria_label):
     """Linie HTML: przewijana tabela taryfy gabinetu (bez groszy) i obok (od 75em; węższe okna – pod nią) tabela wariantu bez działalności
-    gospodarczej (Q14, 3/3) w div.tariff-grid + nota (gabinet, potem lista nr 3 i a–h w wariancie). Sumy jak dotąd („100 tys. zł”).
+    gospodarczej (Q14, 3/3) w div.tariff-grid + nota (gabinet, potem lista nr 3 w wariancie). Sumy jak dotąd („100 tys. zł”).
     Jedna implementacja dla obu stron (makieta-v3.html gen:taryfa w „Pełna taryfa OC”, oc-beauty.html GEN:taryfa)."""
     e = lambda s: html.escape(s, quote=True)
     nb = lambda s: e(s).replace(NB, '&nbsp;')
@@ -430,31 +439,34 @@ def kontrola():
 
 
 def kontrola_stalej_skladki():
-    """Q6 – brzmienie warunku stałości składki OC (decyzja zleceniodawcy z 21.12.2026): warunek o ankiecie w obu wersjach, nazwa ankiety jak
-    hasło słownika, pozycje a–h = dane, wycena indywidualna przy ankiecie także w wariancie bez działalności; bez kwot, słów o niepewności
-    i zakazanych fraz; typografia – tylko odstępy."""
+    """Q6 – brzmienie warunku stałości składki OC (decyzja zleceniodawcy z 21.12.2026 i istniejąca reguła o więcej niż 8 osobach): warunek
+    o ankiecie w każdej wersji, próg osób = taryfa, nazwa ankiety jak hasło słownika, wycena indywidualna przy ankiecie także w wariancie
+    bez działalności; bez kwot, słów o niepewności i zakazanych fraz; typografia – tylko odstępy."""
     from oc_frazy import sprawdz   # noqa: E402
     e = []
     slownik = {h['id']: h for h in json.loads((SN / 'slownik.json').read_text(encoding='utf-8'))['hasla']}
     ank = slownik.get('ankieta-indywidualnej-oceny-ryzyka', {})
     if ank.get('termin') != 'Ankieta indywidualnej oceny ryzyka' or 'ankiety indywidualnej oceny ryzyka' not in ank.get('alias', []) \
-            or 'nie wymagają ankiety indywidualnej oceny ryzyka' not in WARUNEK_STALOSCI:
+            or any('nie wymaga ankiety indywidualnej oceny ryzyka' not in w for w in (WARUNEK_STALOSCI, WARUNEK_STALOSCI_BEZ_DZIALALNOSCI)):
         e.append('WARUNEK_STALOSCI: nazwa ankiety ≠ hasło słownika „Ankieta indywidualnej oceny ryzyka”')
-    zab = json.loads((SN / 'zabiegi-oc-beauty.json').read_text(encoding='utf-8'))
-    litery = sorted(str(p['nr']) for z in zab['zabiegi'] for p in z['pozycje'] if p['lista'] == 'ankieta')
-    if 'pozycje %s–%s' % (litery[0], litery[-1]) not in SKLADKA_STALA or litery != [chr(97 + i) for i in range(len(litery))]:
-        e.append('SKLADKA_STALA: „pozycje a–h” ≠ litery pozycji ankiety w zabiegi-oc-beauty.json (%s)' % ', '.join(litery))
+    prog = re.search(r'więcej niż (\d+) osób', T['powody_wyceny_indywidualnej']['osoby'])   # powód CRM – próg liczby osób z taryfy
+    if not prog or 'do %s osób' % prog.group(1) not in WARUNEK_STALOSCI:
+        e.append('WARUNEK_STALOSCI: bez progu osób z taryfy (powody_wyceny_indywidualnej.osoby) – przy większej liczbie osób składka nie jest stała')
+    if BEZ_DZIALALNOSCI['osoby'] != 1 or 'osób' in SKLADKA_STALA_BEZ_DZIALALNOSCI or 'wariancie bez działalności' not in SKLADKA_STALA_BEZ_DZIALALNOSCI:
+        e.append('SKLADKA_STALA_BEZ_DZIALALNOSCI: wariant dotyczy jednej osoby – zdanie o wariancie, bez liczby osób')
+    for n, s in (('SKLADKA_STALA', SKLADKA_STALA), ('SKLADKA_STALA_BEZ_DZIALALNOSCI', SKLADKA_STALA_BEZ_DZIALALNOSCI)):
+        if 'ustala ją indywidualnie ERGO Hestia' not in s:
+            e.append('%s: bez informacji, kto ustala składkę przy ankiecie' % n)
     if BEZ_DZIALALNOSCI['ankieta'] != 'indywidualna':
         e.append('SKLADKA_STALA: wariant bez działalności z kwotą przy ankiecie (taryfa → bez_dzialalnosci.ankieta)')
     if not SKLADKA_STALA.startswith(SKLADKA_STALA_KROTKO[:-1]) or SKLADKA_OC_STALA != SKLADKA_STALA.replace('Składka', 'Składka OC', 1):
         e.append('SKLADKA_STALA / SKLADKA_OC_STALA: inne brzmienie niż wersja krótka')
-    if 'ustala ją indywidualnie ERGO Hestia' not in SKLADKA_STALA:
-        e.append('SKLADKA_STALA: bez informacji, kto ustala składkę przy ankiecie')
     for k, s in list(TEKSTY_STALEJ_SKLADKI.items()) + [('SKLADKA_OC_STALA', SKLADKA_OC_STALA)]:
         t = ty.tekst(s)
-        if WARUNEK_STALOSCI not in s or NB in s or '  ' in s or ty.porownaj(t) != s or ty.tekst(t) != t:
+        if (WARUNEK_STALOSCI_BEZ_DZIALALNOSCI if k == 'oc-stala-bez-dz' else WARUNEK_STALOSCI) not in s or NB in s or '  ' in s \
+                or ty.porownaj(t) != s or ty.tekst(t) != t:
             e.append('%s: bez warunku o ankiecie albo typografia.py zmienia coś poza odstępami' % k)
-        if re.search(r'\d', s) or sprawdz(s) or re.search(r'około|zwykle|może się zmienić|ostateczn', s, re.I):
+        if re.search(r'\d[\d ,]*zł', s) or sprawdz(s) or re.search(r'około|zwykle|może się zmienić|ostateczn', s, re.I):
             e.append('%s: kwota, zakazana fraza OC albo słowo o niepewności kwoty' % k)
     return e
 

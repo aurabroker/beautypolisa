@@ -571,7 +571,7 @@ Budżet jest szacunkiem [hipoteza]; limity i koszty zależą od planu Canva i za
 
 ### 3.5 Copy
 
-Wszystkie ceny wyłącznie z cennika programu, opisane jako „składka wg taryfy programu” (składki są sztywne – bez dopisków „orientacyjna” czy „do potwierdzenia”; składka OC jest stała, gdy zabiegi nie wymagają ankiety indywidualnej oceny ryzyka, a przy zabiegach z ankiety ustala ją indywidualnie ERGO Hestia i kwoty nie podajemy – 00, D49); zastrzeżenie art. 66 KC i odwołanie do OWU – w nocie dystrybutora. Treści o dokumentach (zgoda, checklista) publikowane dopiero po zatwierdzeniu prawnym.
+Wszystkie ceny wyłącznie z cennika programu, opisane jako „składka wg taryfy programu” (składki są sztywne – bez dopisków „orientacyjna” czy „do potwierdzenia”; składka OC jest stała, gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka; w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia i kwoty nie podajemy – 00, D49); zastrzeżenie art. 66 KC i odwołanie do OWU – w nocie dystrybutora. Treści o dokumentach (zgoda, checklista) publikowane dopiero po zatwierdzeniu prawnym.
 
 **Sześć podpisów Instagram / Facebook** (hook → korzyść → CTA → hashtagi)
 
