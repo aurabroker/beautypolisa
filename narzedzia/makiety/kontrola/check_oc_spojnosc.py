@@ -44,16 +44,18 @@ C. Dane i liczby (źródło: zabiegi-oc-beauty.json, taryfa-oc-beauty.json):
    masaż × kosmetologiczny, tatuaż; „z”, „razem z”, „i”, „oraz”, „+”, w dowolnej kolejności) zawsze z taryfą z oc_taryfa.kategoria() –
    w tekstach publikowanych i w dokumentach 00–14, 13/*, do-crm/* (bez zdań o CRM, odstępstwie i stanie sprzed D45; sprawdz_d45()).
 D. Cytaty z CRM: zdanie o zabiegach z innej listy (K12) – tylko pierwsze zdanie CRM (oc_taryfa.zdanie_z_innej_listy()), bez
-   końcówki o ekranie CRM; tekst publikowany (llms.txt – wiersze OC, FAQ OC, hasła OC słownika), który mówi, że zabieg nie zmienia
-   składki, zawiera też to zdanie (weryfikacja, runda 2); wymagania dokumentów przy zabiegach z ankiety (K16) – bez skrótu „dyplom kosmetologa oraz
+   końcówki o ekranie CRM. D50 (22.12.2026): na stronach makiet, w tekstach publikowanych i w dokumentach żadnego zdania, że wybór zabiegu
+   nie wpływa na składkę, bez warunku w tym samym zdaniu (zabieg z listy zaznaczonego rodzaju, zabiegi na jednej liście); w dokumentach
+   także opis stanu sprzed D50 albo CRM; na stronach składka i taryfa „od rodzaju działalności” zawsze z listą zabiegów
+   (twierdzenia_bez_wplywu, test mutacyjny MUTACJE_WPLYWU). Wymagania dokumentów przy zabiegach z ankiety (K16) – bez skrótu „dyplom kosmetologa oraz
    certyfikaty szkoleń” i bez pola {termin}; opis ochrony prawnej (Q8) – „Koszty obrony prawnej, np. w sporze z klientem,
    do 100 000 zł.”.
 F. Zasada jednej listy (D47, decyzja zleceniodawcy 18.11.2026): zdanie oc_taryfa.ZASADA_JEDNEJ_LISTY dosłownie (bez twardych spacji
    i encji) w opisie pola rodzajów kalkulatora (p#rodzaje-zasada, fieldset aria-describedby) i w FAQ „Jak sprawdzić, czy mój zabieg
    jest na liście programu?” (makieta-v3), w zasadach pod listami i w FAQ strony OC (oc-beauty), w schema-faq-oc-beauty.json,
    w haśle słownika „Rodzaj działalności” (slownik.json i slownik.html, z przykładem trychologa) i w llms.txt; każdy fragment zasady
-   w tekstach publikowanych i w dokumentach jest częścią pełnego zdania (bez parafraz – test mutacyjny MUTACJE_ZASADY), bez dawnego
-   brzmienia dla dwóch list (DAWNE_ZASADY – od Q1 trzy listy: „Rodzaje z kilku list…”); lead „Dla kogo”
+   w tekstach publikowanych i w dokumentach jest częścią pełnego zdania (bez parafraz – test mutacyjny MUTACJE_ZASADY), bez dawnych
+   brzmień (DAWNE_ZASADY – dla dwóch list, sprzed Q1, i „Rodzaje z kilku list…”, sprzed D50); lead „Dla kogo”
    bez „kolejne rodzaje możesz dodać samodzielnie”; 00 – D47 i Q2 rozstrzygnięte.
 H. Pusty wzór ankiety ERGO Hestii tylko po zalogowaniu (00, Q5 c – decyzja zleceniodawcy 21.12.2026: każde konto Strefy Klienta –
    poprawka po weryfikacji 21.12.2026): plik ankiety linkują wyłącznie karty „Wzory dokumentów” w widokach Strefy (KARTY_WZORU):
@@ -113,7 +115,7 @@ E. Przykłady zabiegów (K14): w tekstach OC z punktu A (llms.txt – wiersze OC
    słownika) każdy cytat „…” to dosłowna nazwa pozycji z listy, nazwa listy, taryfy albo rodzaju działalności, pytanie APK,
    zdanie CRM albo wpis z DOZWOLONE_CYTATY (nazwa pozycji – także brzmienie z PDF przy wyjątku Q4, pozycje[].nazwa_pdf); od Q14 także
    pierwsze pytanie kalkulatora „Prowadzisz działalność gospodarczą?” i odpowiedzi „Tak” / „Nie”.
-K. Decyzje zleceniodawcy z 21.12.2026 w dokumentach (tryb --dokumenty): 00 – Q14 (8) rozstrzygnięte z cytatem „zostaje 400”, z interpretacją
+K. Decyzje zleceniodawcy z 21 i 22.12.2026 w dokumentach (tryb --dokumenty): 00 – Q14 (8) rozstrzygnięte z cytatem „zostaje 400”, z interpretacją
    wykonawcy oznaczoną jako nie cytat, i nieobecne w częściach otwartych Q14 i D48; Q6 rozstrzygnięte 21.12.2026 z dosłownym cytatem (CYTAT_Q6),
    z regułą, z zasadą „więcej niż 8 osób” jako istniejącą (nie treść odpowiedzi), ze zmianą w CRM jako wnioskiem wykonawcy i briefem;
    D49 w tabeli decyzji (cytat, doprecyzowanie zapisu z 11.11.2026 i D43, lista dokumentów); D43 i wstęp do Q1–Q15 z odesłaniem; brief
@@ -122,9 +124,14 @@ K. Decyzje zleceniodawcy z 21.12.2026 w dokumentach (tryb --dokumenty): 00 – Q
    z warunkiem o ankiecie w tym samym wierszu (wyjątki: inne produkty). Poprawki po weryfikacji (22.12.2026): Q6 i D49 z całą regułą
    „z ankietą” (nie jest stała, ustala ERGO Hestia, portal nie pokazuje kwoty – REGULA_Z_ANKIETA_*); brzmienie sprzed poprawki, bez progu
    8 osób (DAWNY_WARUNEK), tylko w wierszu, który podaje próg; 02 i 10 – „Wykonuję…” bez pozycji a–h bez kwoty; brief – więcej niż 8 osób
-   przy odnowieniu z obecną składką (p. 3, 7 d). Test mutacyjny MUTACJE_DECYZJI.
-L. Zabieg z innej listy (D50, decyzja zleceniodawcy 21.12.2026: „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”):
-   makieta-v3 – #zab-opis ze zdaniem o taryfie pełnej (OPIS_D50) i zdaniem CRM, #taryfa-powod przy wyniku, bez „wybór nie zmienia składki”,
+   przy odnowieniu z obecną składką (p. 3, 7 d). Od 22.12.2026 (sprawdz_decyzje_q7_d50): Q7 rozstrzygnięte z całą odpowiedzią (CYTAT_Q7,
+   oryginalna pisownia) i wnioskiem „plakietka znika z CRM”; D50 – cytaty, definicja zabiegu „z innej listy”, kwoty przykładów i stawki
+   kolumny 3 z taryfa-oc-beauty.json, interpretacja wykonawcy oznaczona jako nie cytat; dopiski w D45 i D47; briefy D45 (część 2, wzór
+   kodu = regula_kategorii) i Q7 (miejsca plakietki, niezależny od D45); 14 P1-11 i P1-16. Test mutacyjny MUTACJE_DECYZJI.
+L. Zabieg z innej listy (D50, decyzja zleceniodawcy 22.12.2026: „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”):
+   reguła w każdym miejscu, które mówi, kiedy obowiązuje taryfa pełna (miejsca_reguly_d50: tabele taryfy na 3 stronach, FAQ, FAQPage, zasady
+   pod listami, llms.txt, słownik) – dopisek oc_taryfa.PELNA_Z_ZABIEGU albo zdanie ZASADA_JEDNEJ_LISTY; makieta-v3 – #zab-opis ze zdaniem
+   CRM, #taryfa-powod przy wyniku, bez „wybór nie zmienia składki”,
    każde wywołanie skladkaOc w skrypcie kalkulatora z polem zabiegi; lead-schema.ts – otherListProcedureIds i zdanie dla doradcy;
    strefa-klienta.sql – oc_zabiegi_inna_lista (CHECK z taryfą pełną, 3 granty kolumnowe). Test mutacyjny MUTACJE_D50.
 
@@ -439,9 +446,11 @@ def teksty_reguly_d45():
 ZASADA = ot.ZASADA_JEDNEJ_LISTY
 # fragmenty, po których rozpoznajemy (także zmienione) brzmienie zasady – każdy musi stać w pełnym zdaniu ZASADA
 FRAGMENTY_ZASADY = ('Jeśli wszystkie Twoje zabiegi są na jednej liście', 'zaznacz tylko rodzaj działalności z tej listy',
-                    'Rodzaje z kilku list zaznacz tylko wtedy')
-# dawne brzmienie (dwie listy, sprzed Q1 – lista nr 3 z 18.11.2026): niedopuszczalne w żadnym tekście
-DAWNE_ZASADY = ('Rodzaje z obu list zaznacz', 'gdy część zabiegów jest wyłącznie na liście nr 1, a część wyłącznie na liście nr 2')
+                    'Jeśli choć jeden zabieg jest tylko na innej liście')
+# dawne brzmienia: dwie listy (sprzed Q1 – lista nr 3 z 18.11.2026) i „zaznacz rodzaje z kilku list” (sprzed D50, 22.12.2026):
+# niedopuszczalne w żadnym tekście, także w dokumentach (tam parafraza dawnej zasady, nie jej cytat)
+DAWNE_ZASADY = ('Rodzaje z obu list zaznacz', 'gdy część zabiegów jest wyłącznie na liście nr 1, a część wyłącznie na liście nr 2',
+                'Rodzaje z kilku list zaznacz tylko wtedy')
 
 
 def tekst_zasady(t):
@@ -460,7 +469,7 @@ def sprawdz_zasade(teksty, wymagane=True):
             out.append('%s: brak zasady jednej listy w brzmieniu oc_taryfa.ZASADA_JEDNEJ_LISTY (D47)' % nazwa)
         for fr in DAWNE_ZASADY:
             if fr in t:
-                out.append('%s: dawne brzmienie zasady jednej listy (dwie listy: „%s”) – od Q1 trzy listy, tylko oc_taryfa.ZASADA_JEDNEJ_LISTY'
+                out.append('%s: dawne brzmienie zasady jednej listy („%s”) – od D50 tylko oc_taryfa.ZASADA_JEDNEJ_LISTY'
                            % (nazwa, fr))
         for fr in FRAGMENTY_ZASADY:
             off = ZASADA.index(fr)
@@ -477,11 +486,14 @@ MUTACJE_ZASADY = (
     ('Wstęp. ' + ZASADA + ' Dalej.', False),
     (ZASADA.replace('taryfa pełna', 'taryfa wyższa'), True),
     (ZASADA.replace('zaznacz tylko rodzaj', 'zaznacz rodzaj'), True),
-    (ZASADA.replace(' a część wyłącznie', ' a część także'), True),
+    (ZASADA.replace('choć jeden zabieg', 'kilka zabiegów'), True),
+    (ZASADA.replace('jest tylko na innej liście', 'jest na innej liście'), True),   # zabieg na obu listach składki nie podnosi
     ('Rodzaje z obu list zaznacz tylko wtedy, gdy masz zabiegi z obu list.', True),
     ('Rodzaje z kilku list zaznacz tylko wtedy, gdy masz zabiegi z kilku list.', True),
     (ZASADA + ' Rodzaje z obu list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na liście nr 1, a część wyłącznie na liście '
      'nr 2 – wtedy obowiązuje taryfa pełna.', True),   # dawne brzmienie (dwie listy) obok nowego
+    (ZASADA + ' Rodzaje z kilku list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na jednej liście, a część wyłącznie na innej '
+     '(np. nr 1 i nr 2) – wtedy obowiązuje taryfa pełna.', True),   # brzmienie sprzed D50 obok nowego
     ('Gabinet kosmetyczny i gabinet kosmetologiczny: taryfa pełna.', True),   # brak zasady (wymagane)
 )
 
@@ -685,16 +697,92 @@ def sprawdz_cytaty_crm(t, gdzie, hist):
             blad('%s: opis ochrony prawnej inny niż w CRM z limitem („Koszty obrony prawnej, np. w sporze z klientem, do 100 000 zł.”) – Q8' % gdzie)
 
 
-# zdanie „zabieg nie zmienia składki” bez zdania CRM o zabiegach z innej listy to pół informacji (weryfikacja, runda 2, K12)
-NIE_ZMIENIA = re.compile(r'nie zmienia\w*\s+składk|składk\w*\s+nie zmienia|nie zależy od pojedynczego zabiegu', re.I)
+# D50 (22.12.2026): wybór zabiegu może zmienić składkę, więc zdania „zabieg nie zmienia składki”, „taryfę wyznacza rodzaj działalności”,
+# „zabiegi tylko informacyjnie” są prawdziwe wyłącznie z warunkiem w tym samym zdaniu (zabieg z listy zaznaczonego rodzaju działalności,
+# wszystkie zabiegi na jednej liście, zabieg na obu listach). Do 22.12.2026 (K12) wystarczyło zdanie CRM obok.
+_RZECZ_D50 = r'(?:\bskładk|\btaryf|\bkwot|\bcen(?:a|y|ę|ie)\b)\w*'
+RE_BEZ_WPLYWU = re.compile('|'.join((
+    r'\bnie (?:zmieni|podn(?:os|ies)|podwyższ|wpływ)\w*[^.;|–]{0,30}?' + _RZECZ_D50,
+    _RZECZ_D50 + r'[^.;|–]{0,25}?\bnie (?:zmieni|podn(?:os|ies)|podwyższ)\w*',
+    r'\bnie zależ\w* od (?:\w+ ){0,2}zabieg',
+    r'\bnie wyznacza\w* (?:\w+ ){0,2}zabieg',
+    _RZECZ_D50 + r'(?: \w+){0,2} wyznacza(?:ją)? (?:(?:tylko|wyłącznie|sam) )?rodzaj\w* działalności(?! i list)',
+    r'\brodzaj\w* działalności wyznacza(?:ją)? ' + _RZECZ_D50,
+    r'\bzabieg[^.;|]{0,80}?\b(?:tylko|wyłącznie) (?:informacyjn|informacj|jako informacj)\w*',
+)), re.I)
+# zdanie mówi o zabiegach albo o tym, co wyznacza taryfę – „ochrona prawna nie zmienia…” i „odliczenie nie zmienia…” to inne sprawy
+RE_O_ZABIEGU = re.compile(r'\bzabieg|\bwybór\b|\bwyszukiwar|rodzaj\w* działalności', re.I)
+RE_WARUNEK_D50 = re.compile(r'\bz(?:abieg\w*)? (?:tylko |wyłącznie )?z? ?list(?:y|) (?:zaznaczon|wybran|tego|twoj|swoj|jego|jej|tych)\w*|\b(?:na|z) (?:obu|jednej|tej samej|tej) list'
+                            r'|\bwszystkie\b[^.;|]{0,40}?\blist', re.I)
+# strony: składka albo taryfa „zależy od / według / wynika z rodzaju działalności” – zawsze z listą zabiegów w tym samym zdaniu
+RE_OD_RODZAJU = re.compile(r'\b(?:zależ\w* (?:\w+ )?od|według|wynika\w* z|wyznacza\w*) rodzaj\w* działalności', re.I)
+RE_LISTA_W_ZDANIU = re.compile(r'\blist\w* (?:Twoich )?zabieg|\blist, na których są Twoje zabiegi|\bzabieg z listy nr 3 wymaga', re.I)
+# dokumenty: zdanie z odesłaniem do D50, o stanie sprzed 22.12.2026 albo o CRM
+RE_HISTORIA_D50 = re.compile(r'D50|\bdawn|\bwcześniej|\bdo 2[12]\.12\.2026|\bsprzed\b|\bw CRM\b|\bCRM\b|\bzakaz|„(?:zabieg|wybór)[^”]*nie zmieni', re.I)
 
 
-def sprawdz_pelne_k12(nazwa, s):
-    """D (K12): tekst publikowany, który mówi, że zabieg nie zmienia składki, musi zawierać też dosłowne zdanie CRM
-    o zabiegach z innej listy (zmieniają rodzaj działalności i składkę)."""
-    t = norm(s)
-    if NIE_ZMIENIA.search(t) and Z_INNEJ not in t:
-        blad('%s: „zabieg nie zmienia składki” bez zdania CRM „%s” – K12 (weryfikacja, runda 2)' % (nazwa, Z_INNEJ))
+def twierdzenia_bez_wplywu(nazwa, t, dokument=False):
+    """D (D50): zdania, że wybór zabiegu nie zmienia składki, bez warunku w tym samym zdaniu. dokument – także wyjątek na opis historii i CRM."""
+    out = []
+    for _, ak in (akapity_j(nazwa, t) if not dokument else [('tekst', _norm_j(x)) for x in t.split('\n') if x.strip()]):
+        if not RE_BEZ_WPLYWU.search(ak) and (dokument or not RE_OD_RODZAJU.search(ak)):
+            continue
+        for zd in zdania_j(ak):
+            for z in re.split(r'(?<=;) ', zd) if dokument else [zd]:
+                if not dokument and RE_OD_RODZAJU.search(z) and re.search(_RZECZ_D50, z, re.I) and not RE_LISTA_W_ZDANIU.search(z):
+                    out.append('%s: składka albo taryfa OC z samego rodzaju działalności, bez listy zabiegów (D50): „%s”' % (nazwa, z[:200]))
+                m = RE_BEZ_WPLYWU.search(z)
+                if not m or not RE_O_ZABIEGU.search(z) or RE_WARUNEK_D50.search(z) or dokument and RE_HISTORIA_D50.search(zd):
+                    continue
+                out.append('%s: „%s” – bez warunku sprzeczne z D50 (co najmniej jeden zabieg z innej listy: taryfa pełna): „%s”'
+                           % (nazwa, m.group(0), z[:200]))
+    return out
+
+
+MUTACJE_WPLYWU = (
+    # (tekst, czy błąd na stronie, czy błąd w dokumencie)
+    ('Sam wybór w wyszukiwarce nie zmienia składki.', True, True),
+    ('Zabiegi z list nr 1 i nr 2 składki nie zmieniają.', True, True),
+    ('Składki nie wyznacza zabieg, tylko rodzaj działalności.', True, True),
+    ('Składkę wyznacza rodzaj działalności.', True, True),
+    ('Taryfę OC wyznacza tylko rodzaj działalności.', True, True),
+    ('Składka nie zależy od pojedynczego zabiegu.', True, True),
+    ('Wybrane zabiegi trafią do doradcy tylko informacyjnie.', True, True),
+    ('Zabieg z innej listy nie podnosi składki.', True, True),
+    ('Zabieg z listy zaznaczonego rodzaju działalności nie zmienia składki.', False, False),
+    ('Zabieg, który jest na obu listach, nie podnosi składki.', False, False),
+    ('Taryfę wyznaczają rodzaj działalności i lista zabiegów.', False, False),
+    ('Dopisanie zabiegów z innej listy zmienia rodzaj działalności i składkę według taryfy programu.', False, False),
+    ('Płatność w ratach nie zmienia składki.', False, False),
+    ('Składka zależy od rodzaju działalności, liczby osób i sumy.', True, False),
+    ('Składka według rodzaju działalności, listy zabiegów, liczby osób i sumy.', False, False),
+    ('Do 21.12.2026 wybór zabiegu nie zmieniał składki.', True, False),
+    ('Wybór zabiegu nie zmienia składki w CRM (odstępstwo).', True, False),
+)
+
+
+def bez_wplywu_dokumenty():
+    """D (D50) w dokumentach 00–14, 13/*, do-crm/*, DESIGN.md i README makiet."""
+    pliki = [(n, K / n) for n in DOKUMENTY_D45] + [('DESIGN.md', REPO / 'DESIGN.md'), ('narzedzia/makiety/README.md', MAKIETY / 'README.md')]
+    for n, p in pliki:
+        if p.is_file():
+            for b in twierdzenia_bez_wplywu(n, czytaj(p), dokument=True):
+                blad(b)
+
+
+def bez_wplywu_publikowane():
+    """D (D50) na wszystkich stronach design/v3 i w tekstach publikowanych ze snippets; test mutacyjny MUTACJE_WPLYWU."""
+    for i, (t, strona, dok) in enumerate(MUTACJE_WPLYWU, 1):
+        for co, ma_byc in ((False, strona), (True, dok)):
+            if bool(twierdzenia_bez_wplywu('mutacja.txt', t, dokument=co)) != ma_byc:
+                blad('test mutacyjny części D (D50) nr %d (%s): %s – „%s”' % (i, 'dokument' if co else 'strona', 'nie wykryto' if ma_byc else 'fałszywe trafienie', t))
+    v3 = K / 'design/v3'
+    teksty = [('design/v3/' + p.relative_to(v3).as_posix(), czytaj(p)) for p in sorted(v3.rglob('*.html'))]
+    teksty += [(n, czytaj(SN / n)) for n in ('llms.txt', 'slownik.json', 'faq-oc-beauty.json', 'schema-faq-oc-beauty.json', 'schema-produkt-oc-beauty.json',
+                                             'taryfa-oc-beauty.json')]
+    for n, t in teksty:
+        for b in twierdzenia_bez_wplywu(n, t):
+            blad(b)
 
 
 # ------------------------------------------------------------------ A + E: snippety OC
@@ -725,11 +813,6 @@ def snippety_oc():
     for i, l in enumerate(czytaj(SN / 'llms.txt').split('\n'), 1):
         if re.search(r'oc-beauty|/kalkulator/oc|/dla-kogo/', l):
             sprawdz_cytaty_przyklady('llms.txt:%d' % i, l)
-            sprawdz_pelne_k12('llms.txt:%d' % i, l)
-    for q in json_plik(SN / 'faq-oc-beauty.json')['pytania']:
-        sprawdz_pelne_k12('faq-oc-beauty.json: „%s”' % q['pytanie'], ' '.join(b for b in q['odpowiedz'] if isinstance(b, str)))
-    for q in json_plik(SN / 'schema-faq-oc-beauty.json')['mainEntity']:
-        sprawdz_pelne_k12('schema-faq-oc-beauty.json: „%s”' % q['name'], q['acceptedAnswer']['text'])
     # słownik: hasła OC – wszystkie frazy; pozostałe hasła – frazy OC
     sl = json_plik(SN / 'slownik.json')
     for h in sl['hasla']:
@@ -741,7 +824,6 @@ def snippety_oc():
             for k in ('definicja', 'przyklad'):
                 if h.get(k):
                     sprawdz_cytaty_przyklady('slownik.json[%s].%s' % (h['id'], k), h[k])
-                    sprawdz_pelne_k12('slownik.json[%s].%s' % (h['id'], k), h[k])
 
 
 # ------------------------------------------------------------------ C: dane i liczby
@@ -1784,7 +1866,7 @@ def MUTACJE_STALOSCI(strony, snip):
         return {**snip, 'slownik.json': json.dumps(d, ensure_ascii=False)}
     lead_oc = '<p class="lead"><span data-gen="oc-stala">%s</span>' % st_html
     faq_g = '<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>. <span data-gen="oc-stala">'
-    meta = 'sumy 100–300 tys. zł. Oblicz składkę z taryfy.'
+    meta = 'sumy 100–300 tys. zł. Oblicz składkę.'
     m = [
         ('strona OC: „Składki są stałe” bez warunku', zm(strony, oc, lead_oc, '<p class="lead">Składki są stałe%s– wynikają z%staryfy programu.' % (nb, nb)), snip),
         ('strona OC: „Składki są stałe” obok, warunek dwa zdania dalej', zm(strony, oc, lead_oc, lead_oc.replace(
@@ -1861,10 +1943,16 @@ def stalosc_skladki():
                 blad('test mutacyjny części J (Q6) – fałszywe trafienie (%s): %s' % (opis, b))
 
 
-# ------------------------------------------------------------------ K. decyzje zleceniodawcy z 21.12.2026 w dokumentach: Q14 (8), Q6, D49
+# ------------------------------------------------------------------ K. decyzje zleceniodawcy z 21 i 22.12.2026 w dokumentach: Q14 (8), Q6, D49, Q7, D50
 CYTAT_Q6 = 'składki są sztywne dla programu tylko jeśli salon nie musi wypełniać ankiety indywidualnej oceny ryzyka.'
 CYTAT_HERO = 'zostaje 400'
 BRIEF_Q6 = 'do-crm/2026-12-21-Q6-slowa-przy-skladce.md'
+# odpowiedź na Q7 (22.12.2026) w całości, z oryginalną pisownią: pierwsze słowo – plakietka (Q7), drugie zdanie – reguła taryfy (D50)
+CYTAT_Q7 = 'tak. jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!'
+CYTAT_TRYCHOLOG = ('jeśli trycholog robi oba zabiegi czyli zabieg/diagnostykę trychologiczną + mezo to robi to z JEDNEJ listy! czyli składka '
+                   'z tej listy')
+BRIEF_D45 = 'do-crm/2026-11-16-D45-kategoria-taryfy-oc.md'
+BRIEF_Q7 = 'do-crm/2026-12-22-Q7-plakietka-najczesciej-wybierany.md'
 # reguła „z ankietą” w 00 – całe zdanie: zamiana „nie pokazuje” na „pokazuje” albo „nie jest stała” na „jest stała” odwraca decyzję
 REGULA_Z_ANKIETA_Q6 = ('(2) z ankietą (pozycje a–h z Aneksu nr 5) składka nie jest stała – ustala ją indywidualnie ERGO Hestia na podstawie ankiety, '
                        'a portal nie pokazuje kwoty;')
@@ -1975,6 +2063,75 @@ def sprawdz_decyzje(dok):
         out.append('14: brak wymagania P1-15 (słowa przy składce: cytat, zależność od P1-11 / D45, brief)')
     for n in DOKUMENTY_STALOSCI:
         out += stalosc_w_dokumencie(n, dok[n])
+    return out + sprawdz_decyzje_q7_d50(dok)
+
+
+def przyklady_d50():
+    """[(rodzaj, kwota z rodzaju, kwota z taryfy pełnej)] do 5 osób, 200 000 zł, bez ochrony prawnej – z taryfy, nie z tekstu."""
+    kw = {k['klucz']: k['skladka']['200000'] for k in T['kategorie']}
+    return [('kosmetyczny', kw[ot.kategoria(['kosmetyczny'])], kw['pelny']), ('kosmetologiczny', kw[ot.kategoria(['kosmetologiczny'])], kw['pelny'])]
+
+
+def sprawdz_decyzje_q7_d50(dok):
+    """Część K – odpowiedź zleceniodawcy z 22.12.2026: Q7 (plakietka znika z CRM), D50 (zabieg z innej listy – taryfa pełna), dopiski w D45 i D47,
+    briefy do CRM i wymagania 14 (P1-11, P1-16). Kwoty przykładów – z taryfa-oc-beauty.json."""
+    out = []
+    d00, d14 = dok['00-koncepcja-portalu-beautypolisa.md'], dok['14-integracja-wnioskow-z-crm.md']
+
+    def wiersz(t, id_):
+        m = re.findall(r'^\| %s \|.*$' % re.escape(id_), t, re.M)
+        return m[0] if len(m) == 1 else ''
+
+    def wymagaj(nazwa, tekst, slowa):
+        for x in slowa:
+            if x not in tekst:
+                out.append('%s: brak „%s” (decyzja z 22.12.2026)' % (nazwa, x))
+    (_, k1, pelna), (_, k2, _) = przyklady_d50()
+    stawki = ' / '.join(ot.grupuj(next(k for k in T['kategorie'] if k['klucz'] == 'pelny')['skladka'][str(x)]).replace(NB, ' ') for x in T['sumy'])
+    q7 = wiersz(d00, 'Q7')
+    odp = q7.split(' | ')[-1]
+    if not odp.startswith('**Rozstrzygnięte 22.12.2026:**'):
+        out.append('00: Q7 nie zaczyna odpowiedzi od „**Rozstrzygnięte 22.12.2026:**”')
+    wymagaj('00: Q7', odp, ('„%s”' % CYTAT_Q7, 'cała odpowiedź', '**Wniosek:** plakietka znika z CRM', 'portal bez zmian', 'D50', BRIEF_Q7, 'P1-16', 'nie zależy od D45'))
+    d50 = norm(wiersz(d00, 'D50'))
+    wymagaj('00: D50', d50, (
+        '„%s”' % CYTAT_Q7, '„%s”' % CYTAT_TRYCHOLOG, 'Doprecyzowuje D45', 'D47',
+        'zabieg „z innej listy” to zabieg z list nr 1–3, którego żadna lista nie należy do list zaznaczonych rodzajów działalności',
+        'co najmniej jeden taki zabieg przy co najmniej jednym zaznaczonym rodzaju daje taryfę pełną', '%s zł przy sumie 100 / 200 / 300 tys. zł' % stawki,
+        'gabinet kosmetyczny i zabieg tylko z listy nr 2 – %d → %d zł' % (k1, pelna), 'gabinet kosmetologiczny i zabieg tylko z listy nr 1 – %d → %d zł' % (k2, pelna),
+        'zabieg na obu listach', '(a–h) i więcej niż 8 osób – wycena indywidualna', 'wariant bez działalności gospodarczej (D48)',
+        '**Interpretacja wykonawcy (nie cytat; zapowiedziana zleceniodawcy 22.12.2026):**', 'deklarację listy', '%d zł' % k2,
+        '**Odstępstwo od CRM:**', BRIEF_D45, 'P1-11'))
+    if not re.search(r'\| (?:\d\d|DESIGN\.md)(?:, (?:\d\d|DESIGN\.md|do-crm))+ \|$', d50):
+        out.append('00: D50 bez listy dokumentów, których dotyczy (ostatnia kolumna, jak D43–D49)')
+    for x in ('D45', 'D47'):
+        if 'doprecyzowane w D50' not in wiersz(d00, x):
+            out.append('00: %s bez dopisku „doprecyzowane w D50”' % x)
+    if not re.search(r'^\*\*OC po Aneksie nr 5 \(D43\) – pytania Q1–Q15\*\*.*Q7 – 22\.12\.2026', d00, re.M):
+        out.append('00: wstęp do Q1–Q15 nie wymienia Q7 wśród rozstrzygniętych (22.12.2026)')
+    if not re.search(r'ostatnia aktualizacja: 22 grudnia 2026[^|]*D50', d00):
+        out.append('00: nagłówek bez aktualizacji z 22 grudnia 2026 (D50)')
+    # brief D45 + D50: reguła, dane, miejsca w kodzie, przykład leada
+    br = norm(dok.get(BRIEF_D45, ''))
+    wymagaj(BRIEF_D45, br, (
+        '„%s”' % CYTAT_Q7, 'Sprawdzenie 22.12.2026', 'e11c8d2', 'src/lib/renewals/program.ts:53-65', 'klient nie podał zabiegów → kategoria z samych rodzajów',
+        '%d zł zamiast %d zł' % (k1, pelna), '"kategoria": "pelny"', 'skladkiSum', 'wariantySum', 'policyImport/wniosek.ts', 'wycenaNowej', 'wycenaWniosku',
+        '**Certyfikat.**', 'ZABIEGI_LISTA_3', 'podpowiedź nie jest już tylko informacją obok ceny', 'odstepstwo_D50', '## 7. Część 2'))
+    # wzorzec kodu w briefie: funkcja kategorii z zabiegami; lista rodzajów w briefie = taryfa
+    m = re.search(r'const LISTA_RODZAJU[^=]*= \{ (.*?) \};', br)
+    rk = T['regula_kategorii']
+    lista = {r: l['numer'] for l in rk['listy'] for r in rk[l['grupa']]}
+    if not m or {a: int(b) for a, b in re.findall(r'(\w+): (\d)', m.group(1))} != lista:
+        out.append('%s: LISTA_RODZAJU w kodzie ≠ regula_kategorii.listy z taryfy' % BRIEF_D45)
+    # brief Q7: wszystkie miejsca plakietki, niezależnie od D45
+    wymagaj(BRIEF_Q7, dok.get(BRIEF_Q7, ''), (
+        '„%s”' % CYTAT_Q7, 'e11c8d2', 'SUMA_NAJCZESCIEJ_WYBIERANA', 'KrokWniosekNowy.svelte:176-178', 'KrokWniosek.svelte:138-140', 'renewalDocs.ts:264',
+        'program.ts:18-19', '**E-mail i PDF.**', '**Style.**', '## 3. Testy', '## 4. Kryteria odbioru', 'P1-16', '| Zależność | żadna;'))
+    if '(otwarte)' in dok.get(BRIEF_Q6, '').split('## 11.')[-1] or BRIEF_Q7.split('/')[-1] not in dok.get(BRIEF_Q6, ''):
+        out.append('%s: p. 11 – plakietka ma być rozstrzygnięta 22.12.2026, z odesłaniem do osobnego briefu' % BRIEF_Q6)
+    p11, p16 = wiersz(d14, 'P1-11'), wiersz(d14, 'P1-16')
+    wymagaj('14: P1-11', p11, ('D45', 'D50', '„%s”' % CYTAT_Q7, '%d,00 zł zamiast %d,00 zł' % (k1, pelna), BRIEF_D45))
+    wymagaj('14: P1-16', p16, ('Q7', '22.12.2026', BRIEF_Q7, 'SUMA_NAJCZESCIEJ_WYBIERANA', '**Status:', 'nie zależy od P1-11'))
     return out
 
 
@@ -1999,7 +2156,7 @@ def MUTACJE_DECYZJI(dok):
         ('Q6: cytat bez „tylko”', zw(n00, 'Q6', lambda w: w.replace('dla programu tylko jeśli', 'dla programu, jeśli'))),
         ('Q6: więcej niż 8 osób jako treść decyzji', zw(n00, 'Q6', lambda w: w.replace('**Istniejąca reguła, nie treść tej odpowiedzi:** więcej', '(4) więcej'))),
         ('Q6: zmiana słów w CRM jako decyzja zleceniodawcy', zw(n00, 'Q6', lambda w: w.replace('**Wniosek wykonawcy, nie cytat:** CRM', 'Decyzja zleceniodawcy: CRM'))),
-        ('bez D49', zw(n00, 'D49', lambda w: w.replace('| D49 |', '| D50 |'))),
+        ('bez D49', zw(n00, 'D49', lambda w: w.replace('| D49 |', '| D99 |'))),
         ('D49: cytat zmieniony', zw(n00, 'D49', lambda w: w.replace('składki są sztywne dla programu', 'składki są sztywne'))),
         ('D49: brzmienie na stronach inne niż oc_taryfa', zw(n00, 'D49', lambda w: w.replace(ot.SKLADKA_STALA, 'Składka jest stała.'))),
         ('D43 bez odesłania do D49', zw(n00, 'D43', lambda w: w.replace('D49', 'Q6'))),
@@ -2021,6 +2178,31 @@ def MUTACJE_DECYZJI(dok):
         ('10: kwota przy ankiecie bez pozycji', zm('10-design-v3-old-money.md', 'kalkulator nie pokazuje wtedy kwoty', 'składka liczy się wtedy normalnie')),
         ('brief: więcej niż 8 osób zawsze bez kwoty', zm(BRIEF_Q6, '**Więcej niż 8 osób nie zawsze oznacza brak kwoty.**', 'Więcej niż 8 osób – brak kwoty.')),
         ('brief bez przypadku 7 d', zm(BRIEF_Q6, '| d | Odnowienie certyfikatu, w którym APK podaje więcej niż 8 osób (`9+`)', '| d | Inny przypadek')),
+        # Q7 i D50 (22.12.2026)
+        ('Q7 znowu otwarte', zw(n00, 'Q7', lambda w: w.replace('**Rozstrzygnięte 22.12.2026:**', '**Do odpowiedzi:**'))),
+        ('Q7: cytat z poprawioną pisownią', zw(n00, 'Q7', lambda w: w.replace('conajmniej', 'co najmniej'))),
+        ('Q7: cytat bez drugiego zdania', zw(n00, 'Q7', lambda w: w.replace(' jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!', ''))),
+        ('Q7: plakietka zostaje', zw(n00, 'Q7', lambda w: w.replace('plakietka znika z CRM', 'plakietka zostaje w CRM'))),
+        ('bez D50', zw(n00, 'D50', lambda w: w.replace('| D50 |', '| D99 |'))),
+        ('D50: cytat zmieniony', zw(n00, 'D50', lambda w: w.replace('conajmniej jeden zabieg', 'wszystkie zabiegi'))),
+        ('D50: reguła – co najmniej dwa zabiegi', zw(n00, 'D50', lambda w: w.replace('co najmniej jeden taki zabieg przy', 'co najmniej dwa takie zabiegi przy'))),
+        ('D50: przykład z inną kwotą', zw(n00, 'D50', lambda w: w.replace('500 → 980 zł', '500 → 790 zł'))),
+        ('D50: drugi przykład z inną kwotą', zw(n00, 'D50', lambda w: w.replace('790 → 980 zł', '790 → 850 zł'))),
+        ('D50: interpretacja jako decyzja', zw(n00, 'D50', lambda w: w.replace('**Interpretacja wykonawcy (nie cytat; zapowiedziana zleceniodawcy 22.12.2026):**', '**Decyzja zleceniodawcy:**'))),
+        ('D50: bez briefu', zw(n00, 'D50', lambda w: w.replace(BRIEF_D45, 'inny plik'))),
+        ('D45 bez dopisku o D50', zw(n00, 'D45', lambda w: w.replace('doprecyzowane w D50', 'bez zmian'))),
+        ('D47 bez dopisku o D50', zw(n00, 'D47', lambda w: w.replace('doprecyzowane w D50', 'bez zmian'))),
+        ('wstęp do Q1–Q15 bez Q7', zm(n00, 'Q7 – 22.12.2026', 'Q7 otwarte')),
+        ('brief D45 bez przykładu leada', zm(BRIEF_D45, '500 zł zamiast 980 zł', 'niższą kwotę')),
+        ('brief D45: „bez zabiegów – taryfa pełna”', zm(BRIEF_D45, 'klient nie podał zabiegów → kategoria z samych rodzajów', 'klient nie podał zabiegów → `pelny`')),
+        ('brief D45: salon tatuażu na liście nr 1', zm(BRIEF_D45, 'tatuaz: 2', 'tatuaz: 1')),
+        ('brief D45: podpowiedź tylko informacyjna', zm(BRIEF_D45, 'podpowiedź nie jest już tylko informacją obok ceny', 'podpowiedź jest informacją obok ceny')),
+        ('brief Q7 bez stałej', zm(BRIEF_Q7, 'SUMA_NAJCZESCIEJ_WYBIERANA', 'STALA')),
+        ('brief Q7 zależny od D45', zm(BRIEF_Q7, '| Zależność | żadna;', '| Zależność | D45;')),
+        ('brief Q6: plakietka otwarta', zm(BRIEF_Q6, BRIEF_Q7.split('/')[-1], 'innym briefie')),
+        ('14: P1-11 bez D50', zw(n14, 'P1-11', lambda w: w.replace('D50', 'D47'))),
+        ('14 bez P1-16', zw(n14, 'P1-16', lambda w: w.replace('| P1-16 |', '| P1-99 |'))),
+        ('14: P1-16 zależne od D45', zw(n14, 'P1-16', lambda w: w.replace('nie zależy od P1-11', 'zależy od P1-11'))),
     ]
 
 
@@ -2028,8 +2210,8 @@ FIXTURE = json_plik(MAKIETY / 'kontrola/kalkulator-przypadki.json')
 
 
 def decyzje_dokumenty():
-    """Część K – dokumenty (Q14 (8), Q6, D49) i test mutacyjny MUTACJE_DECYZJI."""
-    dok = {n: czytaj(K / n) for n in DOKUMENTY_STALOSCI + [BRIEF_Q6]}
+    """Część K – dokumenty (Q14 (8), Q6, D49, Q7, D50) i test mutacyjny MUTACJE_DECYZJI."""
+    dok = {n: czytaj(K / n) for n in DOKUMENTY_STALOSCI + [BRIEF_Q6, BRIEF_D45, BRIEF_Q7]}
     bazowe = sprawdz_decyzje(dok)
     for b in bazowe:
         blad(b)
@@ -2046,20 +2228,54 @@ def decyzje_dokumenty():
 
 
 # ------------------------------------------------------------------ L. zabieg z innej listy – taryfa pełna (D50)
-OPIS_D50 = 'Już jeden zabieg z innej listy niż zaznaczony rodzaj działalności oznacza taryfę pełną.'
+DRUGIE_ZDANIE_ZASADY = ZASADA[ZASADA.index('Jeśli choć'):]
+
+
+def html_ty(t):
+    """Tekst jak na stronie z generatora (twarde spacje jako &nbsp;)."""
+    import typografia as ty
+    return ty.html(t)
+
+
+def miejsca_reguly_d50(p):
+    """[(nazwa, tekst, dopuszczalne zdania)] – miejsca, które mówią, kiedy obowiązuje taryfa pełna: dopisek oc_taryfa.PELNA_Z_ZABIEGU albo – gdy obok
+    stoi zasada jednej listy – samo jej zdanie (ta sama reguła raz w widoku)."""
+    def wyc(plik, wz):
+        m = re.search(wz, p[plik], re.S)
+        return tekst_zasady(m.group(0)) if m else ''
+    slownik = {h['id']: h for h in json.loads(p['slownik.json'])['hasla']}
+    faq = {q['name']: q['acceptedAnswer']['text'] for q in json.loads(p['schema-faq-oc-beauty.json'])['mainEntity']}
+    dop, krotko = (ot.PELNA_Z_ZABIEGU,), (ot.PELNA_Z_ZABIEGU.replace('albo ', ''),)
+    tab = r'<th scope="row">(?:(?!</tr>).)*?Gabinety kosmetyczne, kosmetologiczne, fryzjerskie(?:(?!</tr>).)*</tr>'
+    return [
+        ('makieta-v3.html: tabela „Pełna taryfa OC”', wyc('makieta-v3.html', tab), dop),
+        ('oc-beauty.html: tabela taryfy', wyc('oc-beauty.html', tab), dop),
+        ('design-preview.html: tabela taryfy', wyc('design-preview.html', tab), dop),
+        ('makieta-v3.html: pod pytaniem o rodzaj działalności (p#rodzaje-zasada)', wyc('makieta-v3.html', r'<p class="rodzaje-zasada" id="rodzaje-zasada">.*?</p>'), (ZASADA,)),
+        ('makieta-v3.html: FAQ „Od czego zależy składka OC?”', wyc('makieta-v3.html', r'<summary>Od czego zależy składka OC\?</summary>.*?</details>'), krotko),
+        ('oc-beauty.html: reguły pod listami', wyc('oc-beauty.html', r'<!-- GEN:zabiegi-reguly.*?<!-- /GEN:zabiegi-reguly -->'), (ZASADA,)),
+        ('oc-beauty.html: FAQ „Od czego zależy składka…”', wyc('oc-beauty.html', r'<!-- GEN:faq.*?<!-- /GEN:faq -->'), (ZASADA,)),
+        ('schema-faq-oc-beauty.json: „Od czego zależy składka…”', next((v for k, v in faq.items() if k.startswith('Od czego zależy składka')), ''), (ZASADA,)),
+        ('llms.txt', tekst_zasady(p['llms.txt']), dop),
+        ('slownik.json[rodzaj-dzialalnosci]', slownik['rodzaj-dzialalnosci']['definicja'], (ZASADA,)),
+        ('slownik.json[lista-zabiegow-programu]', slownik['lista-zabiegow-programu']['definicja'].replace('Co najmniej', 'co najmniej'), krotko),
+        ('slownik.json[skladka]', slownik['skladka']['przyklad'], ('zależy od rodzaju działalności, listy zabiegów',)),
+    ]
 
 
 def sprawdz_d50(p):
-    """L (D50, 21.12.2026: „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”) – p: teksty plików
+    """L (D50, 22.12.2026: „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”) – p: teksty plików
     (makieta-v3.html, oc-skladka.js, lead-schema.ts, strefa-klienta.sql) → lista błędów. Kwoty sprawdzają oc-skladka.test.js i t_kalkulator.js."""
     out = []
     mak, ts, js = p['makieta-v3.html'], p['lead-schema.ts'], p['oc-skladka.js']
     sql = '\n'.join(l for l in p['strefa-klienta.sql'].split('\n') if not l.lstrip().startswith('--'))
     m = re.search(r'<p class="zab-opis" id="zab-opis">(.*?)</p>', mak, re.S)
     opis = norm(m.group(1)) if m else ''
-    for z in (OPIS_D50, Z_INNEJ):
-        if z not in opis:
-            out.append('makieta-v3.html: opis wyszukiwarki zabiegów (#zab-opis) bez zdania „%s” (D50)' % z)
+    if Z_INNEJ not in opis:
+        out.append('makieta-v3.html: opis wyszukiwarki zabiegów (#zab-opis) bez zdania „%s” (K12, D50)' % Z_INNEJ)
+    for nazwa, t, zdania in miejsca_reguly_d50(p):
+        if not any(z in t.replace(NB, ' ') for z in zdania):
+            out.append('%s: brak reguły „%s” (D50)' % (nazwa, zdania[0]))
     if not re.search(r'<p[^>]* id="taryfa-powod"[^>]*>', mak):
         out.append('makieta-v3.html: brak przyczyny taryfy pełnej przy wyniku (#taryfa-powod, D50)')
     for nazwa, t in (('makieta-v3.html', mak), ('oc-skladka.js', js)):
@@ -2090,10 +2306,20 @@ def MUTACJE_D50(p):
     def zm(k, a, b, ile=1):
         return dict(p, **{k: p[k].replace(a, b, ile)}) if a in p[k] else None
     mk, sk = 'makieta-v3.html', 'strefa-klienta.sql'
+    pz_html, zas_html = (html_ty(x) for x in (', ' + ot.PELNA_Z_ZABIEGU, DRUGIE_ZDANIE_ZASADY))
     return [
-        ('opis wyszukiwarki z dawną regułą', zm(mk, 'Już jeden zabieg z&nbsp;innej listy niż zaznaczony rodzaj działalności oznacza taryfę pełną.',
-                                               'Sam wybór w&nbsp;wyszukiwarce nie zmienia składki.')),
-        ('opis wyszukiwarki bez zdania CRM', zm(mk, 'oznacza taryfę pełną. Dopisanie zabiegów z&nbsp;innej listy zmienia', 'oznacza taryfę pełną. Zabieg zmienia')),
+        ('opis wyszukiwarki z dawną regułą', zm(mk, 'jest zabieg. Dopisanie zabiegów z&nbsp;innej listy zmienia', 'jest zabieg. Sam wybór w&nbsp;wyszukiwarce nie zmienia składki. Zabieg zmienia')),
+        ('strona główna: tabela taryfy bez zabiegu', zm(mk, pz_html, '')),
+        ('strona OC: tabela taryfy bez zabiegu', zm('oc-beauty.html', pz_html, '')),
+        ('podgląd: tabela taryfy bez zabiegu', zm('design-preview.html', pz_html, '')),
+        ('strona główna: FAQ bez zabiegu', zm(mk, ' (co&nbsp;najmniej jeden zabieg' if ' (co&nbsp;najmniej jeden zabieg' in p[mk] else ' (co najmniej jeden zabieg', ' (zabieg')),
+        ('strona główna: zasada pod rodzajami bez drugiego zdania', zm(mk, zas_html, '')),
+        ('strona OC: reguły i FAQ bez drugiego zdania zasady', zm('oc-beauty.html', zas_html, '', -1)),
+        ('FAQPage bez drugiego zdania zasady', zm('schema-faq-oc-beauty.json', DRUGIE_ZDANIE_ZASADY, '', -1)),
+        ('llms.txt bez zabiegu w taryfie pełnej', zm('llms.txt', ', ' + ot.PELNA_Z_ZABIEGU, '', -1)),
+        ('słownik „Rodzaj działalności” bez drugiego zdania', zm('slownik.json', DRUGIE_ZDANIE_ZASADY, '', -1)),
+        ('słownik „Lista zabiegów” bez reguły', zm('slownik.json', 'Co najmniej jeden zabieg z innej listy niż rodzaj działalności', 'Zabieg')),
+        ('słownik „Składka” bez listy zabiegów', zm('slownik.json', 'składka gabinetu zależy od rodzaju działalności, listy zabiegów', 'składka gabinetu zależy od rodzaju działalności')),
         ('wynik bez przyczyny', zm(mk, 'id="taryfa-powod"', 'id="inne"')),
         ('komunikat „Wybór nie zmienia składki.”', zm(mk, "' Składka bez zmian.'", "' Wybór nie zmienia składki.'")),
         ('kafelki sum bez zabiegów', zm(mk, 'suma:s,ochronaPrawna:odp.ochronaPrawna,zabiegiAnkieta:odp.zabiegiAnkieta,zabiegi:odp.zabiegi}',
@@ -2108,7 +2334,8 @@ def MUTACJE_D50(p):
 def zabieg_z_innej_listy():
     """Część L – kalkulator, lead i polisa (D50); test mutacyjny MUTACJE_D50."""
     p = {n: czytaj(SN / n) for n in ('oc-skladka.js', 'lead-schema.ts', 'strefa-klienta.sql')}
-    p['makieta-v3.html'] = czytaj(K / 'design/v3/makieta-v3.html')
+    p.update({n: czytaj(K / 'design/v3' / n) for n in ('makieta-v3.html', 'oc-beauty.html', 'design-preview.html')})
+    p.update({n: czytaj(SN / n) for n in ('llms.txt', 'slownik.json', 'schema-faq-oc-beauty.json')})
     for b in sprawdz_d50(p):
         blad(b)
     for opis, m in MUTACJE_D50(p):
@@ -2132,6 +2359,7 @@ def main():
             if not (SN / f).is_file():
                 blad('brak archiwum snippets/%s' % f)
         dane()
+        bez_wplywu_publikowane()
         zasada_jednej_listy()
         brzmienia_aneksu()
         wzor_ankiety()
@@ -2142,6 +2370,7 @@ def main():
         for f in DOKUMENTY:
             sprawdz_dokument(K / f, f)
         wzor_ankiety_dokumenty()
+        bez_wplywu_dokumenty()
         bez_dzialalnosci_dokumenty()
         decyzje_dokumenty()
     if SZCZEGOLY:

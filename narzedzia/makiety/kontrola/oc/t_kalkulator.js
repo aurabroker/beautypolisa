@@ -27,7 +27,7 @@
 //     i bez odpowiedzi nota #calc-note ze zdaniem oc_taryfa.SKLADKA_STALA (do 8 osób i bez ankiety), bez zdania o wariancie. Poprawka po
 //     weryfikacji (22.12.2026): „Wykonuję…” bez pozycji a–h (D4, oczekiwane.portal_bez_kwoty) – także bez kwoty w polu wyniku, przy
 //     sumach, na pasku ceny i w #calc-status.
-//   * D50 (decyzja zleceniodawcy z 21.12.2026, „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”): scenariusz
+//   * D50 (decyzja zleceniodawcy z 22.12.2026, „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”): scenariusz
 //     zabiegZInnejListy – wybór zmienia kwotę od razu, bez zmiany rodzajów (500 → 980), usunięcie przywraca 500, wskazówka z podpowiedzi
 //     (rodzaj z listy nr 2 zamiast nr 1) daje 790, przyczyna przy kwocie przy 1, 2 i 3 zabiegach, komunikat #calc-status z kwotą, bez
 //     powtórzenia; link do wyceny: adres niesie zabiegi (?zabieg=…), otwarty na nowej stronie i po odświeżeniu daje tę samą kwotę, chipy

@@ -24,7 +24,7 @@ Kod CRM czyta jako TEKST (bez uruchamiania). Sprawdza:
      programu (= CRM: OCHRONA_PRAWNA_SKLADKA, OCHRONA_PRAWNA_LIMIT), suma wariantu nie jest sumą taryfy gabinetu, a w program.ts nie ma
      śladu wariantu (BEZ_DZIALALNOSCI, „nieprowadząc…”, „bez działalności”) – gdy CRM wariant wdroży, kontrola stanie się czerwona
      i trzeba porównać stałe (brief docs/koncepcja/do-crm/2026-12-21-Q14-wariant-bez-dzialalnosci.md).
-  6. ODSTĘPSTWO D50 (decyzja zleceniodawcy z 21.12.2026, 00): jeśli co najmniej jeden wybrany zabieg jest z innej listy niż lista
+  6. ODSTĘPSTWO D50 (decyzja zleceniodawcy z 22.12.2026, 00): jeśli co najmniej jeden wybrany zabieg jest z innej listy niż lista
      zaznaczonego rodzaju działalności, portal liczy składkę z pełnej taryfy. kategoriaZRodzajow w CRM zna tylko rodzaje, więc przypadki
      fixture z zabiegami (grupa G i E1) mogą się różnić od CRM – WYŁĄCZNIE wtedy, gdy zabieg naprawdę jest z innej listy (listy
      z zabiegi-oc-beauty.json; zabiegi_z_innej_listy niżej – niezależna implementacja), a same rodzaje dają tańszą taryfę, i tylko z polem
@@ -158,7 +158,7 @@ def ODSTEPSTWO_D45(rodzaje):
             and bool(r & {'kosmetologiczny', 'tatuaz'}))
 
 
-# --- D50 (decyzja zleceniodawcy z 21.12.2026) – zabieg z innej listy; niezależnie od oc-skladka.js ---
+# --- D50 (decyzja zleceniodawcy z 22.12.2026) – zabieg z innej listy; niezależnie od oc-skladka.js ---
 LISTA_RODZAJU = {'kosmetyczny': 'lista-1', 'fryzjerski': 'lista-1', 'masaz': 'lista-1',
                  'kosmetologiczny': 'lista-2', 'tatuaz': 'lista-2', 'podologiczny': 'lista-3'}
 

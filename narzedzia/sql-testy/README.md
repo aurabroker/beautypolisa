@@ -58,7 +58,7 @@ prywatnym nadaj prawo przejścia (np. `chmod 711`) każdemu katalogowi nadrzędn
 | `platnosci-redteam` | przegląd red team płatności (pkt 21) | ok 86 |
 | `zakladki` | zakładki w Strefie salonu (00, D44; snippet 10.7a; TEST-21 pkt 22) | ok 86 |
 | `wzory` | wzory dokumentów w Strefie (00, Q5 c, 21.12.2026; snippet, sekcja 9; dok. 11 §10.1a): prywatny kubełek `client-forms` z pustym wzorem ankiety ERGO Hestii – odczyt dla każdego aktywnego konta Strefy | ok 28 (nowy 21.12.2026: ok 22; po weryfikacji tego samego dnia – ok 28) |
-| `oc-wariant` | wariant OC bez działalności gospodarczej (00, Q14 – Aneks nr 5 pkt 3, decyzje zleceniodawcy z 21.12.2026): cena w cenniku (`schema.sql`, `pricing_oc_params`) i polisa wariantu w Strefie (`strefa-klienta.sql`, `client_policies.oc_wariant`); od 21.12.2026 także zabieg z innej listy (00, D50, `client_policies.oc_zabiegi_inna_lista`) | ok 46, FAIL 1 (znany – ścieżka gabinetu, niżej) – nowy 21.12.2026 (najpierw ok 35, D50 – ok 46) |
+| `oc-wariant` | wariant OC bez działalności gospodarczej (00, Q14 – Aneks nr 5 pkt 3, decyzje zleceniodawcy z 21.12.2026): cena w cenniku (`schema.sql`, `pricing_oc_params`) i polisa wariantu w Strefie (`strefa-klienta.sql`, `client_policies.oc_wariant`); od 22.12.2026 także zabieg z innej listy (00, D50, `client_policies.oc_zabiegi_inna_lista`) | ok 46, FAIL 1 (znany – ścieżka gabinetu, niżej) – nowy 21.12.2026 (najpierw ok 35, D50 – ok 46) |
 | `wyscigi` | równoległe sesje: 5 osób o 1 miejsce, ten sam klucz idempotencji, webhook 3 × naraz, dwie zakładki naraz (R4), zawieszenie salonu (R5) i odebranie roli właściciela (R6) w trakcie zmiany zakładki, `app_revoke_member()` (R7) i `app_accept_terms()` (R8) w trakcie zmiany zakładki – bez zakleszczenia | ok 23 |
 
 `zakladki` sprawdza: domyślne `{}`; właściciel ukrywa i pokazuje „Pracę” i „Szkolenia” (powtórzenie – ten sam stan,
@@ -115,7 +115,7 @@ z wynikiem NULL przepuszcza wiersz – aktywna polisa wariantu bez sumy przechod
 **bez zmian** (pełny przebieg 21.12.2026: wszystkie zestawy „zgodny ze wzorcem”) – nowe kolumny i CHECK-i nie zmieniają wyników innych
 zestawów (ich fikstury mają polisy Tax Protect, a `strefa-t2` jak dotąd kończy się na pierwszym `insert`).
 
-Zmiana wzorca `oc-wariant` 21.12.2026 (00, D50 – „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”; jedyny
+Zmiana wzorca `oc-wariant` 22.12.2026 (00, D50 – „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”; jedyny
 zmieniony wzorzec): sekcja 2a – kolumna `client_policies.oc_zabiegi_inna_lista` (zabiegi z list nr 1–3, które podniosły taryfę): polisa
 gabinetu kosmetycznego z taryfą pełną i zabiegiem z listy nr 2 – zapis przechodzi; odrzucane (`23514`): taki zabieg przy taryfie
 innej niż pełna, bez kategorii, w wariancie bez działalności i w innym produkcie, pozycja a–h, nieznany identyfikator; granty kolumnowe jak przy innych kolumnach

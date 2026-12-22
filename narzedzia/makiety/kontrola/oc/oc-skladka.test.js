@@ -5,7 +5,7 @@
 //     kategoria, nazwa, kwota, tekst i opis w formacie portalu, opis w formacie CRM (opisCrm), powód wyceny indywidualnej,
 //     komunikat braku, kafelki sum; pole odstepstwo_D45 – kwota portalu = wynik funkcji, kwota CRM inna, tylko przy połączeniu D45;
 //     pole odstepstwo_D50 – to samo, tylko gdy zabieg z innej listy podnosi taryfę (zabiegi_z_innej_listy = zabiegiZInnejListy);
-//   * D50 (decyzja zleceniodawcy z 21.12.2026: „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”) – reguła
+//   * D50 (decyzja zleceniodawcy z 22.12.2026: „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie z kolumny 3!”) – reguła
 //     zapisana niżej wprost (kategoriaD50, inneListy): wyniki zapowiedziane zleceniodawcy, 6–8 osób, ochrona prawna, więcej niż 8 osób,
 //     ankieta, podologia, zabieg na obu listach, usunięcie zabiegu; w przeglądzie (niżej) kategoria i powód ze skladkaOc = reguła,
 //     a podpowiedź z tańszą taryfą zawsze mówi, co zaznaczyć – po wykonaniu wskazówki skladkaOc daje dokładnie tę taryfę;
@@ -95,7 +95,7 @@ rowne('regula_kategorii: każdy rodzaj w dokładnie jednej grupie', [...R.lista_
   catch (e) { if (!(e instanceof TypeError)) bledy.push(`kategoria bez T.regula_kategorii: ${e}`); }
 }
 
-// --- reguła D50 (decyzja zleceniodawcy z 21.12.2026) – zapisana tu wprost, bez T.regula_kategorii i bez oc-skladka.js ---
+// --- reguła D50 (decyzja zleceniodawcy z 22.12.2026) – zapisana tu wprost, bez T.regula_kategorii i bez oc-skladka.js ---
 const RODZ_LISTY = { kosmetyczny: 'lista-1', fryzjerski: 'lista-1', masaz: 'lista-1', kosmetologiczny: 'lista-2', tatuaz: 'lista-2', podologiczny: 'lista-3' };
 const LISTY_PROGRAMU = ['lista-1', 'lista-2', 'lista-3'];
 // id zabiegów (z list nr 1–3), których żadna lista nie jest listą zaznaczonego rodzaju działalności

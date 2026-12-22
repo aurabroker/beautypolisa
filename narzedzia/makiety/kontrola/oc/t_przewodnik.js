@@ -162,7 +162,7 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await ctx.close();
   }
 
-  // ---------- 2a. wybór zabiegu w wyszukiwarce (D50, 21.12.2026: zabieg z innej listy – składka z kolumny 3): kroki przewodnika bez zmian,
+  // ---------- 2a. wybór zabiegu w wyszukiwarce (D50, 22.12.2026: zabieg z innej listy – składka z kolumny 3): kroki przewodnika bez zmian,
   //     jedno ogłoszenie #calc-status na wybór i na usunięcie, bez numeru kroku; przed kompletem odpowiedzi – bez kwoty, krok zostaje
   {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });

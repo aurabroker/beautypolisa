@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Dla | zespołu CRM Aura Expert (repozytorium `crmaura`) |
-| Data | 21.12.2026, poprawki po weryfikacji 22.12.2026 (p. 1, 3, 4, 6–8, 10) |
+| Data | 21.12.2026, poprawki 22.12.2026: po weryfikacji (p. 1, 3, 4, 6–8, 10) i po decyzjach D50 i Q7 (p. 2, 10, 11) |
 | Źródło decyzji | zleceniodawca, 21.12.2026; rejestr decyzji portalu: `docs/koncepcja/00-koncepcja-portalu-beautypolisa.md`, Q6 i D49 |
 | Stan kodu CRM, do którego odnosi się ten opis | `crmaura` @ `e11c8d2` (v1.104.0, 2.12.2026) – numery linii z tego commita; przeszukane całe `src/`, a poza nim `supabase/`, `docs/`, `scripts/`, `static/` i pliki README |
 | Stan portalu | strony od 21.12.2026: składka OC jest „stała” tylko z warunkiem: do 8 osób i bez ankiety; kwoty nie ma przy pozycjach a–h, przy więcej niż 8 osobach i (od 22.12.2026) przy zaznaczonej ankiecie bez wskazanej pozycji (`narzedzia/makiety/oc_taryfa.py`, `SKLADKA_STALA`) |
@@ -33,6 +33,8 @@ CRM na `e11c8d2` nadal liczy kategorię taryfy według dawnej reguły (`kategori
 Przykład (`narzedzia/makiety/check_zgodnosc_crm.py`, przypadek A7): gabinet kosmetyczny + gabinet kosmetologiczny, 1–5 osób, suma 200 000 zł – portal liczy taryfę pełną, 980,00 zł, a CRM daje 790,00 zł.
 
 Dlatego: D45 wdrożyć przed tą zmianą albo razem z nią. Samej zmiany słów nie wdrażać.
+
+**Zabieg z innej listy (00, D50, 22.12.2026).** Co najmniej jeden zabieg z innej listy niż lista rodzaju działalności daje taryfę pełną, a CRM zabiegów z list nr 1–3 nie zbiera (brief D45, p. 7). Gabinet kosmetyczny z „Mezoterapią igłową” zobaczyłby więc 500,00 zł jako pewną kwotę zamiast 980,00 zł. Propozycja wykonawcy: jeśli słowa zmieniają się przed częścią 2 briefu D45, przy kwocie z taryfy innej niż pełna stoi zdanie „Składka dotyczy zabiegów z listy programu dla wskazanego rodzaju działalności.” – to samo, co klient potwierdza dziś w oświadczeniu (`program.ts:378`). Po wdrożeniu części 2 zdanie jest zbędne.
 
 ## 3. Skąd jest kwota – trzy przypadki, nie jeden
 
@@ -200,7 +202,7 @@ Reguła z p. 1 ich nie rozstrzyga. Do odpowiedzi proponuję wariant z ostatniej 
 
 ## 10. Kolejność wdrożenia
 
-1. CRM: D45 (`kategoriaZRodzajow`) razem z ustaleniem, od kiedy obowiązuje (brief D45, p. 4; 14 C16).
+1. CRM: D45 (`kategoriaZRodzajow`) razem z ustaleniem, od kiedy obowiązuje (brief D45, p. 4; 14 C16). Część 2 briefu D45 (zabiegi, D50) może iść później – ze zdaniem z p. 2.
 2. Zleceniodawca: akceptacja treści oświadczenia (p. 4.4) i odpowiedzi na p. 7 a–d.
 3. CRM: słowa przy składce (p. 3–5) – w tym samym wdrożeniu co D45 albo po nim. Oświadczenie z p. 4.4 dopiero po akceptacji, a słowa przy „obecnej składce” z APK „9+” – po odpowiedzi na p. 7 d; reszta może iść wcześniej.
 4. CRM daje znać portalowi (commit lub wersja).
@@ -208,6 +210,6 @@ Reguła z p. 1 ich nie rozstrzyga. Do odpowiedzi proponuję wariant z ostatniej 
 
 Wnioski złożone przed wdrożeniem: zapisane PDF-y i wysłane e-maile zostają. Wyjątek: gdy brakuje PDF APK i ktoś utworzy go później z panelu (`renewalFlow.ts:100`), dostanie nowe brzmienie i kwoty według bieżącej reguły.
 
-## 11. Uwaga poboczna (poza zakresem tej zmiany)
+## 11. Plakietka „najczęściej wybierany” – osobny brief
 
-CRM nadal oznacza sumę 200 000 zł jako „najczęściej wybierany” (`KrokWniosek.svelte:139`, `KrokWniosekNowy.svelte:177`, PDF APK `renewalDocs.ts:264`); portal tej plakietki nie używa. Pytanie jest w rejestrze portalu: 00, Q7 (otwarte); w 14 i w pozostałych briefach dla CRM go nie ma. Ten brief niczego tu nie zmienia.
+Rozstrzygnięte 22.12.2026 (00, Q7): plakietka przy sumie 200 000 zł znika z CRM. Zmiana jest w `2026-12-22-Q7-plakietka-najczesciej-wybierany.md` (14 P1-16) i nie zależy od tego briefu ani od D45 – można ją wdrożyć wcześniej. Obie zmiany dotykają `wariantySum()` w `renewalDocs.ts`, więc przy wdrażaniu ich osobno sprawdź, czy druga nie przywraca dopisku.

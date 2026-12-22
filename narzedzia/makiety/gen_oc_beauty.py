@@ -51,10 +51,15 @@ SCHEMA_FAQ = SNIP / 'schema-faq-oc-beauty.json'
 TEMPLATE = Path(__file__).with_name('gen_oc_beauty.szablon.html')
 URL = 'https://beautypolisa.eu/ubezpieczenia/oc-beauty'
 OPIS_STRONY = ('OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, '
-               'sumy 100–300 tys. zł. Oblicz składkę z taryfy.')  # = meta description i og:description (plan, rozdz. 3; check())
+               'sumy 100–300 tys. zł. Oblicz składkę.')  # = meta description i og:description, limit 155 znaków (04, rozdz. 2; check())
 
 NB = ' '
 e = lambda s: html.escape(str(s), quote=True)
+
+
+def lamanie(s):
+    """<wbr> po ukośniku w słowach od 25 znaków („klamrze/rekonstrukcji/opatrunku”) – przy 320 px słowo nie rozpycha strony; tekst bez zmian."""
+    return ' '.join(w.replace('/', '/<wbr>') if '/' in w and len(html.unescape(w)) >= 25 else w for w in s.split(' '))
 
 
 def eh(s):
@@ -112,8 +117,8 @@ def pole(k):
         return ot.doplata_proc()
     if k == 'op.skladka':
         return ot.zl(T['ochrona_prawna']['skladka'])
-    if k == 'reguly_kategorii':
-        return ot.reguly_kategorii()
+    if k == 'reguly_kategorii':   # bez warunku o zabiegu – w tej samej odpowiedzi mówi go {zasada_jednej_listy} (D50)
+        return ot.reguly_kategorii(zabiegi=False)
     if k == 'zasada_jednej_listy':
         return ot.ZASADA_JEDNEJ_LISTY
     if k == 'oc.stala':          # Q6 (21.12.2026): kiedy składka OC jest stała (warunek o ankiecie indywidualnej oceny ryzyka)
@@ -298,7 +303,7 @@ def block_listy():
                 dawne = '|'.join(zm.aliasy_wyszukiwania(z)) if litery else ''   # Q5 a: dawne brzmienia a–h – tylko dla filtra
                 atr_dawne = f' data-aliasy="{e(dawne)}"' if dawne else ''
                 out.append(f'      <li id="{e(kotw)}" value="{idx if litery else nr}"{atr_dawne}>{aliasy}<span class="z-nr">{znak}</span> '
-                           f'<span class="z-name">{ty.esc(nazwa)}</span>{przypis_pdf(poz_k)}{inne}</li>')
+                           f'<span class="z-name">{lamanie(ty.esc(nazwa))}</span>{przypis_pdf(poz_k)}{inne}</li>')
             out.append('    </ol>')
             out.append('    <p class="zback"><a class="link-quiet" href="#zabiegi">Wróć na początek listy</a></p>')
             out.append('  </details>')
@@ -308,8 +313,8 @@ def block_listy():
 
 def block_rules():
     zdania = [
-        eh(ot.reguly_kategorii()),
-        eh(ot.ZASADA_JEDNEJ_LISTY),   # D47 (18.11.2026) – jedno brzmienie zasady jednej listy (oc_taryfa)
+        eh(ot.reguly_kategorii(zabiegi=False)),   # warunek o zabiegu z innej listy (D50) mówi następny punkt – reguła w widoku raz
+        eh(ot.ZASADA_JEDNEJ_LISTY),   # D47 (18.11.2026), D50 (22.12.2026) – jedno brzmienie zasady jednej listy (oc_taryfa)
         '6–8&nbsp;osób wykonujących zabiegi – składka z&nbsp;taryfy wyższa o&nbsp;%s (ochrona prawna +%d&nbsp;zł bez tej dopłaty).'
         % (ot.doplata_proc(), T['ochrona_prawna']['skladka']),
         'Więcej niż 8&nbsp;osób wykonujących zabiegi – wycena indywidualna.',
@@ -472,8 +477,8 @@ def check(src):
         sek = re.search(r'<section class="zlista[^"]*"[^>]* id="%s"[^>]*>(.*?)</section>' % re.escape(l['kotwica']), B['zabiegi'], re.S)
         assert sek, l['kotwica']
         li = re.findall(r'<li id="[^"]+" value="(\d+)"(?: data-aliasy="[^"]*")?>(?:<span class="z-alias"[^>]*></span>)*<span class="z-nr">([^<]+)</span> '
-                        r'<span class="z-name">([^<]*)</span>', sek.group(1))
-        ocz = [(str(i if isinstance(nr, str) else nr), (f'{nr})' if isinstance(nr, str) else f'{nr}.'), ty.esc(n))
+                        r'<span class="z-name">((?:[^<]|<wbr>)*)</span>', sek.group(1))
+        ocz = [(str(i if isinstance(nr, str) else nr), (f'{nr})' if isinstance(nr, str) else f'{nr}.'), lamanie(ty.esc(n)))
                for i, (nr, n, _) in enumerate(zm.pozycje_listy(Z, l['klucz']), 1)]
         assert li == ocz, f'lista {l["klucz"]}: pozycje na stronie ≠ JSON'
         # Q4: przypis z brzmieniem PDF przy pozycjach z nazwa_pdf (i tylko przy nich)
@@ -517,6 +522,7 @@ def check(src):
     for wz in (r'<meta name="description" content="([^"]*)">', r'<meta property="og:description" content="([^"]*)">'):
         mm = re.search(wz, src)
         assert mm and html.unescape(mm.group(1)) == OPIS_STRONY, 'opis strony (%s) ≠ OPIS_STRONY w generatorze' % wz[:30]
+    assert len(OPIS_STRONY) <= 155, 'opis strony: %d znaków, limit 155 (04, rozdz. 2)' % len(OPIS_STRONY)
     # K12 (rozstrzygnięcie): pierwsze zdanie komunikatu CRM o zabiegach z innej listy – dosłownie w sekcji list zabiegów
     tekst = html.unescape(re.sub(r'<[^>]+>', '', src)).replace('\u00a0', ' ')
     assert ot.zdanie_z_innej_listy() in tekst, 'K12: brak zdania CRM o zabiegach z innej listy'

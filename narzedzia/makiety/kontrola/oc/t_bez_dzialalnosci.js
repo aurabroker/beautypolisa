@@ -375,7 +375,7 @@ const nowa = async (b, opt = {}) => {
     await ctx.close();
   }
 
-  // ---------- 3b. D50 (21.12.2026): zabieg z innej listy a przełączenie „Tak” ↔ „Nie” – 980 zł → 350 zł → 980 zł, zabieg i rodzaj zostają
+  // ---------- 3b. D50 (22.12.2026): zabieg z innej listy a przełączenie „Tak” ↔ „Nie” – 980 zł → 350 zł → 980 zł, zabieg i rodzaj zostają
   {
     const { ctx, p } = await nowa(b, { q: `?dzialalnosc=tak&rodzaj=kosmetyczny&osoby=1-5&suma=200000&zabieg=${L2.id}` });
     const kwoty = [];

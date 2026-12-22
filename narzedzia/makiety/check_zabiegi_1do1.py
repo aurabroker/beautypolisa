@@ -84,8 +84,8 @@ for l in J['listy']:
             blad('%s: kotwica %r ≠ %r' % (gdzie, lid, kot[(z['id'], l['klucz'])]))
         if val != str(i if isinstance(nr, str) else nr):
             blad('%s: value %s' % (gdzie, val))
-        nm = re.search(r'<span class="z-nr">([^<]*)</span> <span class="z-name">([^<]*)</span>', body)
-        if not nm or nm.group(1) != (nr + ')' if isinstance(nr, str) else '%d.' % nr) or porownaj(html.unescape(nm.group(2))) != nazwa:
+        nm = re.search(r'<span class="z-nr">([^<]*)</span> <span class="z-name">((?:[^<]|<wbr>)*)</span>', body)   # <wbr> – łamanie po ukośniku
+        if not nm or nm.group(1) != (nr + ')' if isinstance(nr, str) else '%d.' % nr) or porownaj(html.unescape(nm.group(2).replace('<wbr>', ''))) != nazwa:
             blad('%s: numer/brzmienie ≠ JSON (%r)' % (gdzie, nazwa))
         p_k = next(p for p in poz[z['id']] if p['lista'] == l['klucz'])
         przypis = re.findall(r'<span class="z-pdf" data-nazwa-pdf="([^"]*)">\(w(?: |&nbsp;)PDF programu: »([^«]*)«\)</span>', body)

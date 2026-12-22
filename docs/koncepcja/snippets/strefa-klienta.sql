@@ -373,7 +373,7 @@ create table client_policies (
   -- indywidualnej oceny ryzyka; inaczej ustala ją indywidualnie ERGO Hestia – 00, Q6 z 21.12.2026), klucze jak w CRM (snippets/taryfa-oc-beauty.json).
   -- Doradca wybiera rodzaje działalności, liczbę osób, sumę, ochronę prawną i zabiegi wymagające ankiety; serwer liczy
   -- kategorię i składkę z aktywnej wersji cennika tą samą czystą funkcją co kalkulator (snippets/oc-skladka.js) i odrzuca
-  -- zapis, jeśli oc_kategoria albo premium_amount się nie zgadza. Zabiegi z list nr 1–3 (00, D50, 21.12.2026): zabieg z innej listy niż
+  -- zapis, jeśli oc_kategoria albo premium_amount się nie zgadza. Zabiegi z list nr 1–3 (00, D50, 22.12.2026): zabieg z innej listy niż
   -- lista rodzaju działalności daje taryfę pełną, więc doradca podaje w /panel także te zabiegi; serwer liczy kategorię z oc_rodzaje
   -- i zabiegów, a zabiegi, które podniosły taryfę (zabiegiZInnejListy z skladkaOc), zapisuje w oc_zabiegi_inna_lista. Reguła zapisu:
   -- oc_zabiegi_inna_lista puste → oc_kategoria = taryfa z samych rodzajów (D45), niepuste → oc_kategoria = 'pelny' (CHECK
@@ -443,7 +443,7 @@ create table client_policies (
 -- domyślnej); update client_policies set oc_wariant = 'gabinet' where product = 'oc-beauty' (każda dotychczasowa polisa OC jest polisą
 -- gabinetu – wariantu bez działalności portal wcześniej nie znał); zamiana CHECK oc_sum_insured (dochodzi 50000), client_policies_oc_taryfa
 -- i nowy client_policies_oc_wariant; granty kolumnowe (sekcja 8.3) z oc_wariant.
--- Migracja …_oc_zabiegi_inna_lista.sql (00, D50, 21.12.2026; addytywnie, bez utraty danych): add column oc_zabiegi_inna_lista (domyślnie
+-- Migracja …_oc_zabiegi_inna_lista.sql (00, D50, 22.12.2026; addytywnie, bez utraty danych): add column oc_zabiegi_inna_lista (domyślnie
 -- '{}' – dotychczasowe polisy mają taryfę z samych rodzajów), CHECK client_policies_oc_inna_lista i client_policies_oc_inna_lista_z_listy;
 -- granty kolumnowe (sekcja 8.3) z oc_zabiegi_inna_lista.
 --   (Sprawdzone 15.11.2026 na PostgreSQL 16 na kopii dawnej definicji tabeli: kroki 1–5 i CHECK-i z tej wersji pliku.)
@@ -532,7 +532,7 @@ alter table outbox_emails
 -- gen:zabiegi-ids
 -- Wygenerowane skryptem narzedzia/makiety/gen_zabiegi_sql.py z snippets/zabiegi-oc-beauty.json – NIE EDYTOWAĆ RĘCZNIE.
 -- Wersja listy 2 (Aneks nr 5 z 06.11.2026 r.; lista nr 3 – Załącznik nr 3 bez zmian w aneksie): lista nr 1 – 49, lista nr 2 – 63 (wspólne 20),
--- lista nr 3 – 41, ankieta – 8; aktywne identyfikatory: 141 (w tym przywrócone z archiwum: 20), sha256 pliku 1977cdf62e707bbc95b5360d1094f512ddfc580bd4cf52467fec7d9fef67af18.
+-- lista nr 3 – 41, ankieta – 8; aktywne identyfikatory: 141 (w tym przywrócone z archiwum: 20), sha256 pliku dc06aba08cfc881d8ca9951fc228e6ed4414bbf51704368d5117561d0be35ba4.
 -- Wycofane (usunięte z pliku – dozwolone tylko w ogłoszeniach, które już je mają; nazwy: zabiegi-oc-beauty-wycofane.json): 11 – g3-04, g3-07, g3-08, g3-09, g3-14, g3-18, g3-20, g3-24, g3-25, g3-27, g3-31.
 create or replace function public.zabiegi_ids(p_tylko_aktywne boolean default false)
 returns text[]

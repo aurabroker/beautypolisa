@@ -2,7 +2,7 @@
  * Wycena OC beauty (program WA50/003353/24/A) – czysta funkcja wspólna dla makiety, aplikacji i testów.
  * Przepisanie reguł CRM (crmaura/src/lib/renewals/program.ts): skladkaProgramu – ta sama kolejność działań i zaokrąglenie;
  * wycenaNowej – ten sam wynik dla kompletu odpowiedzi. Kategoria taryfy – reguła portalu według decyzji zleceniodawcy D45
- * (16.11.2026; 00) i D50 (21.12.2026: zabieg z innej listy – taryfa pełna), ODSTĘPSTWO od kategoriaZRodzajow w CRM (opis przy funkcji
+ * (16.11.2026; 00) i D50 (22.12.2026: zabieg z innej listy – taryfa pełna), ODSTĘPSTWO od kategoriaZRodzajow w CRM (opis przy funkcji
  * kategoria). Stałe nie są tu wpisane: przychodzą jako T = snippets/taryfa-oc-beauty.json (grupy rodzajów i listy – T.regula_kategorii).
  *
  * Dla kompletu odpowiedzi (rodzaje, osoby, suma) wynik jest taki sam jak w CRM – kwota do grosza, powód wyceny
@@ -19,7 +19,7 @@
  * (identyfikatory g4-xx albo nazwy z CRM; funkcja liczy tylko, czy są), zabiegi – wybrane zabiegi z list nr 1–3 (rekordy z polem listy
  * albo pozycje[].lista; bez nich taryfa wynika z samych rodzajów). Nieznana wartość = błąd programisty (TypeError).
  *
- * Zabieg z innej listy (D50, 21.12.2026; 00): rodzaj działalności to deklaracja listy, więc jeśli co najmniej jeden wybrany zabieg jest
+ * Zabieg z innej listy (D50, 22.12.2026; 00): rodzaj działalności to deklaracja listy, więc jeśli co najmniej jeden wybrany zabieg jest
  * z innej listy niż listy zaznaczonych rodzajów, składka jest z taryfy pełnej (kolumna 3) – zabiegiZInnejListy i kategoria.
  * Zasada jednej listy (D47, 18.11.2026; 00): listyWymagane i podpowiedzList – z wybranych zabiegów (listy nr 1, 2 i 3) i zaznaczonych
  * rodzajów działalności opisują, skąd jest taryfa i z której listy wystarczy rodzaj działalności; nie zmieniają zaznaczeń, a taryfę biorą
@@ -47,7 +47,7 @@
   // Grupy rodzajów: T.regula_kategorii. ODSTĘPSTWO od CRM (kategoriaZRodzajow w program.ts): tam pełną taryfę z listą nr 2
   // daje tylko salon fryzjerski, więc gabinet kosmetyczny lub salon masażu razem z gabinetem kosmetologicznym lub salonem
   // tatuażu (9 połączeń) ma w CRM taryfę kosmetologiczną – do zmiany w CRM (docs/koncepcja/do-crm/, 14 §4.7).
-  // zabiegi (opcjonalnie) – decyzja zleceniodawcy D50 (21.12.2026): „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie
+  // zabiegi (opcjonalnie) – decyzja zleceniodawcy D50 (22.12.2026): „jeśli conajmniej jeden zabieg jest z innej listy, składka idzie
   // z kolumny 3!” – co najmniej jeden zabieg z innej listy (zabiegiZInnejListy) – pełna, także przy jednym rodzaju działalności.
   // Wywołanie bez zabiegów – taryfa z samych rodzajów, jak dotąd. CRM tej reguły jeszcze nie zna (brief w docs/koncepcja/do-crm/).
   function kategoria(rodzaje, T, zabiegi) {

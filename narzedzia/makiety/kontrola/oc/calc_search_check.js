@@ -35,7 +35,7 @@ const plik = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__di
   ma('„mezo”: wybór nie zmienia #cena', (await p.textContent('#cena')) === cenaPrzed);
   ma('„mezo”: chip z numerem listy', chips.length === 1 && / lista nr [12]$| listy nr 1 i 2$/.test(chips[0]));
   ma('„mezo”: komunikat z nazwą i listą, bez zdania o składce (nie ma jeszcze kwoty)', /^Mezoterapia[^.]* – lista nr\u00a02\.$/.test(status1));
-  // D50 (21.12.2026): zabieg z innej listy niż zaznaczony rodzaj – składka z kolumny 3 od razu, bez zmiany rodzajów
+  // D50 (22.12.2026): zabieg z innej listy niż zaznaczony rodzaj – składka z kolumny 3 od razu, bez zmiany rodzajów
   await p.check('#r-kosmetyczny'); await p.check('#o-1-5'); await p.check('#s-200000'); await p.waitForTimeout(600);
   const d50 = [await p.textContent('#cena')];
   await p.click('.zab-chip-x'); await p.waitForTimeout(600);

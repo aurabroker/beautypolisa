@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OC dla branży beauty (ERGO Hestia) | BeautyPolisa</title>
-<meta name="description" content="OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę z taryfy.">
+<meta name="description" content="OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę.">
 <link rel="canonical" href="https://beautypolisa.eu/ubezpieczenia/oc-beauty">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:site_name" content="BeautyPolisa">
 <meta property="og:url" content="https://beautypolisa.eu/ubezpieczenia/oc-beauty">
 <meta property="og:title" content="OC dla branży beauty (ERGO Hestia) | BeautyPolisa">
-<meta property="og:description" content="OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę z taryfy.">
+<meta property="og:description" content="OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę.">
 <meta name="theme-color" content="#F7F3EC">
 <meta name="color-scheme" content="only light">
 <!-- udostępnianie i rodzaj strony (raport 15, Z24): obraz 1200×630 bez tekstu (kadr zdjęcia hero), ikona – serce z logo;
@@ -292,7 +292,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 /* pozycja listy: numer z PDF (listy nr 1, 2 i 3) albo litera a–h (ankieta), brzmienie 1:1; przy zabiegu z listy nr 1 i 2 – odnośnik do drugiego wystąpienia */
 .zlist > li{break-inside:avoid;position:relative;display:grid;grid-template-columns:2.4em minmax(0,1fr);column-gap:6px;padding:9px 8px 9px 4px;border-bottom:1px solid var(--bp-line-gold-soft);font-size:var(--text-body);line-height:1.45;color:var(--color-ink);scroll-margin-top:120px}
 .z-nr{grid-column:1;color:var(--color-taupe);font-variant-numeric:lining-nums tabular-nums}
-.z-name{grid-column:2}
+.z-name{grid-column:2;overflow-wrap:anywhere}   /* najdłuższe słowa list („klamrze/rekonstrukcji/opatrunku”) łamią się po ukośniku (<wbr> z generatora), a w ostateczności w słowie – bez przewijania w poziomie przy 320 px */
 /* Q4: przypis z brzmieniem pozycji w PDF programu (wyjątek od 1:1 – oczywista literówka w PDF, nazwa na stronie poprawiona) */
 .z-pdf{grid-column:2;font-size:var(--text-xs);line-height:1.4;color:var(--color-taupe)}
 .z-inna{grid-column:2;justify-self:start;display:inline-flex;align-items:center;min-height:24px;font-size:var(--text-xs);line-height:1.4;color:var(--color-navy);text-decoration-color:var(--bp-link-podkreslenie,var(--color-gold));text-decoration-thickness:1px;text-underline-offset:3px}
@@ -584,7 +584,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
    "url": "https://beautypolisa.eu/ubezpieczenia/oc-beauty",
    "inLanguage": "pl-PL",
    "name": "OC dla branży beauty (ERGO Hestia) | BeautyPolisa",
-   "description": "OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę z taryfy.",
+   "description": "OC zawodowe dla gabinetów kosmetycznych, fryzjerskich, kosmetologicznych i podologicznych. Program ERGO Hestia, sumy 100–300 tys. zł. Oblicz składkę.",
    "breadcrumb": {
     "@id": "https://beautypolisa.eu/ubezpieczenia/oc-beauty#breadcrumb"
    },
@@ -626,7 +626,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
    "alternateName": "Ubezpieczenie OC zawodowe dla gabinetów kosmetycznych, kosmetologicznych, fryzjerskich i podologicznych",
    "serviceType": "Ubezpieczenie odpowiedzialności cywilnej zawodowej",
    "category": "Ubezpieczenia dla firm – OC zawodowe",
-   "description": "Program ubezpieczenia OC dla branży beauty realizowany z Sopockim Towarzystwem Ubezpieczeń ERGO Hestia S.A. we współpracy z Fundacją Beauty Razem. Składka wynika z taryfy programu; w OC gabinetu zależy od rodzaju działalności (taryfy: gabinety kosmetyczne i fryzjerskie; gabinety kosmetologiczne; gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne), sumy gwarancyjnej (100 000, 200 000 lub 300 000 zł) i liczby osób wykonujących zabiegi. Zabiegi objęte programem wymieniają listy zabiegów nr 1 i nr 2 w brzmieniu Aneksu nr 5 oraz lista nr 3 – podologia (Aneks nr 5 jej nie zmienił). Składka jest stała, gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka; w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia. Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej (Aneks nr 5, pkt 3): 350 zł rocznie, suma gwarancyjna 50 000 zł, klauzula ochrony prawnej dodatkowo 92 zł rocznie; obejmuje zabiegi z list nr 1 i 2.",
+   "description": "Program ubezpieczenia OC dla branży beauty realizowany z Sopockim Towarzystwem Ubezpieczeń ERGO Hestia S.A. we współpracy z Fundacją Beauty Razem. Składka wynika z taryfy programu; w OC gabinetu zależy od rodzaju działalności i listy zabiegów (taryfy: gabinety kosmetyczne i fryzjerskie; gabinety kosmetologiczne; gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne), sumy gwarancyjnej (100 000, 200 000 lub 300 000 zł) i liczby osób wykonujących zabiegi. Zabiegi objęte programem wymieniają listy zabiegów nr 1 i nr 2 w brzmieniu Aneksu nr 5 oraz lista nr 3 – podologia (Aneks nr 5 jej nie zmienił). Składka jest stała, gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka; w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia. Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej (Aneks nr 5, pkt 3): 350 zł rocznie, suma gwarancyjna 50 000 zł, klauzula ochrony prawnej dodatkowo 92 zł rocznie; obejmuje zabiegi z list nr 1 i 2.",
    "url": "https://beautypolisa.eu/ubezpieczenia/oc-beauty",
    "provider": {
     "@type": "Organization",
@@ -656,7 +656,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
     "offerCount": 10,
     "url": "https://beautypolisa.eu/kalkulator/oc",
     "eligibleRegion": "PL",
-    "description": "Składka roczna według taryfy programu: OC gabinetu – trzy taryfy według rodzaju działalności, sumy gwarancyjne 100 000–300 000 zł, do 5 osób wykonujących zabiegi; 6–8 osób – składka z taryfy wyższa o 25%; wariant dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej – 350 zł, suma gwarancyjna 50 000 zł; klauzula ochrony prawnej dodatkowo 92 zł rocznie. Zabiegi wymagające ankiety ERGO Hestii i więcej niż 8 osób wykonujących zabiegi – wycena indywidualna.",
+    "description": "Składka roczna według taryfy programu: OC gabinetu – trzy taryfy według rodzaju działalności i listy zabiegów, sumy gwarancyjne 100 000–300 000 zł, do 5 osób wykonujących zabiegi; 6–8 osób – składka z taryfy wyższa o 25%; wariant dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej – 350 zł, suma gwarancyjna 50 000 zł; klauzula ochrony prawnej dodatkowo 92 zł rocznie. Zabiegi wymagające ankiety ERGO Hestii i więcej niż 8 osób wykonujących zabiegi – wycena indywidualna.",
     "offeredBy": {
      "@id": "https://beautypolisa.eu/#agency"
     }
@@ -739,7 +739,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
      "name": "Od czego zależy składka i co jest na listach zabiegów?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "W OC gabinetu składka zależy od rodzaju działalności, liczby osób wykonujących zabiegi i sumy gwarancyjnej. Taryfę wyznacza rodzaj działalności: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem) – „Gabinety kosmetyczne i fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem) – „Gabinety kosmetologiczne”; gabinet podologiczny (z innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z gabinetem kosmetologicznym lub salonem tatuażu – „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Na przykład gabinet kosmetyczny razem z gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z tej listy – składka jest wtedy z tej listy. Rodzaje z kilku list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na jednej liście, a część wyłącznie na innej (np. nr 1 i nr 2) – wtedy obowiązuje taryfa pełna. Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej ma jedną składkę: 350 zł rocznie, suma gwarancyjna 50 000 zł. Listy zabiegów programu: „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji), „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje) i „Lista zabiegów – podologia” (41 pozycji); część zabiegów (20) jest na listach nr 1 i 2. Zabieg z listy nr 3 wymaga rodzaju działalności „Gabinet podologiczny” – taryfa pełna. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) – wycena indywidualna. Wszystkie pozycje w brzmieniu z załączników do programu znajdziesz w sekcji Listy zabiegów w programie."
+      "text": "W OC gabinetu składka zależy od rodzaju działalności, listy zabiegów, liczby osób wykonujących zabiegi i sumy gwarancyjnej. Taryfę wyznaczają rodzaj działalności i lista zabiegów: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem) – „Gabinety kosmetyczne i fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem) – „Gabinety kosmetologiczne”; gabinet podologiczny (z innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z gabinetem kosmetologicznym lub salonem tatuażu – „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Na przykład gabinet kosmetyczny razem z gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne”. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z tej listy – składka jest wtedy z tej listy. Jeśli choć jeden zabieg jest tylko na innej liście, obowiązuje taryfa pełna. Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej ma jedną składkę: 350 zł rocznie, suma gwarancyjna 50 000 zł. Listy zabiegów programu: „Lista zabiegów – gabinety kosmetyczne i fryzjerskie” (49 pozycji), „Lista zabiegów – gabinety kosmetyczne i kosmetologiczne” (63 pozycje) i „Lista zabiegów – podologia” (41 pozycji); część zabiegów (20) jest na listach nr 1 i 2. Zabieg z listy nr 3 wymaga rodzaju działalności „Gabinet podologiczny” – taryfa pełna. Zabiegi wymagające ankiety ERGO Hestii (8 pozycji) – wycena indywidualna. Wszystkie pozycje w brzmieniu z załączników do programu znajdziesz w sekcji Listy zabiegów w programie."
      }
     },
     {
@@ -1162,7 +1162,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           <a class="btn btn-navy" href="makieta-v3.html#kalkulator">Oblicz składkę OC</a>
           <a class="btn btn-ghost" href="#zabiegi">Sprawdź swój zabieg</a>
         </div>
-        <p class="hero-note">Program OC ERGO&nbsp;Hestii nr&nbsp;WA50/003353/24/A, realizowany we współpracy z&nbsp;Fundacją Beauty Razem. Gabinet: suma gwarancyjna 100, 200 albo 300&nbsp;tys.&nbsp;zł, składka według rodzaju działalności, liczby osób wykonujących zabiegi i&nbsp;sumy. Dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>.</p>
+        <p class="hero-note">Program OC ERGO&nbsp;Hestii nr&nbsp;WA50/003353/24/A, realizowany we współpracy z&nbsp;Fundacją Beauty Razem. Gabinet: suma gwarancyjna 100, 200 albo 300&nbsp;tys.&nbsp;zł, składka według rodzaju działalności, listy zabiegów, liczby osób i&nbsp;sumy. Dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>.</p>
         </div>
         <div class="hero-aside">
         <dl class="figures">
@@ -1189,7 +1189,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <p class="eyebrow">Listy zabiegów</p>
         <h2 id="zab-title" class="rv-curtain">Listy zabiegów w&nbsp;programie</h2>
         <p class="lead">Sprawdź, na której liście programu jest Twój zabieg. Brzmienie i&nbsp;kolejność pozycji pochodzą z&nbsp;załączników do programu: listy nr&nbsp;1 i&nbsp;2 w&nbsp;brzmieniu Aneksu nr&nbsp;5, lista nr&nbsp;3 (podologia) bez zmian w&nbsp;tym aneksie.</p>
-        <p>Ten sam zabieg może być na listach nr&nbsp;1 i&nbsp;2. Składkę wyznacza <a class="bp-termin" href="slownik.html#haslo-rodzaj-dzialalnosci" data-termin="rodzaj-dzialalnosci">rodzaj działalności</a> gabinetu, nie pojedynczy zabieg. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według <a class="bp-termin" href="slownik.html#haslo-stala-taryfa" data-termin="stala-taryfa">taryfy programu</a>. Zakres ochrony i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
+        <p>Ten sam zabieg może być na listach nr&nbsp;1 i&nbsp;2. Dopisanie zabiegów z&nbsp;innej listy zmienia <a class="bp-termin" href="slownik.html#haslo-rodzaj-dzialalnosci" data-termin="rodzaj-dzialalnosci">rodzaj działalności</a> i&nbsp;składkę według taryfy programu. Zakres ochrony i&nbsp;wyłączenia określają <a class="bp-termin" href="slownik.html#haslo-owu" data-termin="owu">warunki ubezpieczenia programu</a>.</p>
       </div>
 
       <div class="ztools glass glass--tint">
@@ -1392,7 +1392,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
               <li id="diagnostyka-roznicowa-brodawka-vs-odcisk" value="4"><span class="z-nr">4.</span> <span class="z-name">Diagnostyka różnicowa brodawka vs odcisk</span></li>
               <li id="terapia-wspomagajaca-leczenie-dermatologiczne-schematy-domowe" value="5"><span class="z-nr">5.</span> <span class="z-name">Terapia wspomagająca leczenie dermatologiczne (schematy domowe)</span></li>
               <li id="analiza-chodu-ocena-dynamiczna-wideoanaliza" value="6"><span class="z-nr">6.</span> <span class="z-name">Analiza chodu (ocena dynamiczna, wideoanaliza)</span></li>
-              <li id="badanie-grzybicze-paznokcia-mikroskopia-trichoskopia" value="7"><span class="z-alias" id="badanie-grzybicze-paznokcia"></span><span class="z-nr">7.</span> <span class="z-name">Badanie grzybicze paznokcia (mikroskopia/trichoskopia)</span></li>
+              <li id="badanie-grzybicze-paznokcia-mikroskopia-trichoskopia" value="7"><span class="z-alias" id="badanie-grzybicze-paznokcia"></span><span class="z-nr">7.</span> <span class="z-name">Badanie grzybicze paznokcia (mikroskopia/<wbr>trichoskopia)</span></li>
               <li id="badanie-podoskopowe-podoskanerem-statyczne" value="8"><span class="z-alias" id="badanie-podoskopowe-podoskanerem"></span><span class="z-nr">8.</span> <span class="z-name">Badanie podoskopowe/podoskanerem (statyczne)</span></li>
               <li id="pobieranie-probek-do-badan-laboratoryjnych" value="9"><span class="z-nr">9.</span> <span class="z-name">Pobieranie próbek do badań laboratoryjnych</span></li>
               <li id="pobranie-materialu-do-badania-mikologicznego" value="10"><span class="z-nr">10.</span> <span class="z-name">Pobranie materiału do badania mikologicznego</span></li>
@@ -1401,12 +1401,12 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
               <li id="wykonywanie-zabiegow-z-uzyciem-skalpela-dluta-i-frezow" value="13"><span class="z-nr">13.</span> <span class="z-name">Wykonywanie zabiegów z&nbsp;użyciem skalpela, dłuta i&nbsp;frezów</span></li>
               <li id="delikatna-koloryzacja-rekonstrukcyjna-paznokci-uszkodzonych" value="14"><span class="z-nr">14.</span> <span class="z-name">Delikatna koloryzacja rekonstrukcyjna paznokci uszkodzonych</span></li>
               <li id="konsultacja-podologiczna-wywiad-ocena-skory-i-paznokci-plan-terapii" value="15"><span class="z-alias" id="konsultacja-podologiczna"></span><span class="z-nr">15.</span> <span class="z-name">Konsultacja podologiczna (wywiad, ocena skóry i&nbsp;paznokci, plan terapii)</span></li>
-              <li id="kontrola-po-klamrze-rekonstrukcji-opatrunku" value="16"><span class="z-nr">16.</span> <span class="z-name">Kontrola po klamrze/rekonstrukcji/opatrunku</span></li>
+              <li id="kontrola-po-klamrze-rekonstrukcji-opatrunku" value="16"><span class="z-nr">16.</span> <span class="z-name">Kontrola po klamrze/<wbr>rekonstrukcji/<wbr>opatrunku</span></li>
               <li id="krioterapia-zmian-skornych-co2-punktowa" value="17"><span class="z-nr">17.</span> <span class="z-name">Krioterapia zmian skórnych (CO2, punktowa)</span></li>
               <li id="intensywne-kuracje-nawilzajaco-regenerujace-maski-parafina-medyczna" value="18"><span class="z-alias" id="intensywne-kuracje-nawilzajaco-regenerujace"></span><span class="z-nr">18.</span> <span class="z-name">Intensywne kuracje nawilżająco–regenerujące (maski, parafina medyczna)</span></li>
               <li id="opracowanie-modzeli-odciskow-twarde-miekkie-okolopaznokciowe-podpaznokciowe" value="19"><span class="z-alias" id="opracowanie-modzeli-odciskow-nagniotkow"></span><span class="z-nr">19.</span> <span class="z-name">Opracowanie modzeli, odcisków (twarde, miękkie, okołopaznokciowe, podpaznokciowe), nagniotków</span></li>
               <li id="terapia-nadpotliwosci-stop-jonoforeza" value="20"><span class="z-nr">20.</span> <span class="z-name">Terapia nadpotliwości stóp (jonoforeza)</span></li>
-              <li id="protokoly-pielegnacyjne-antyperspiranty-antyseptyki-zmiana-skarpet-obuwia" value="21"><span class="z-nr">21.</span> <span class="z-name">Protokoły pielęgnacyjne, antyperspiranty/antyseptyki, zmiana skarpet/obuwia</span></li>
+              <li id="protokoly-pielegnacyjne-antyperspiranty-antyseptyki-zmiana-skarpet-obuwia" value="21"><span class="z-nr">21.</span> <span class="z-name">Protokoły pielęgnacyjne, antyperspiranty/<wbr>antyseptyki, zmiana skarpet/obuwia</span></li>
               <li id="dzialania-przeciwobrzekowe-na-stopach-i-podudziach" value="22"><span class="z-nr">22.</span> <span class="z-name">Działania przeciwobrzękowe na stopach i&nbsp;podudziach</span></li>
               <li id="indywidualne-odciazenia-z-materialow-specjalistycznych-felt-pianki" value="23"><span class="z-nr">23.</span> <span class="z-name">Indywidualne odciążenia z&nbsp;materiałów specjalistycznych (felt, pianki)</span></li>
               <li id="opracowanie-lozyska-przy-onycholizie-zabezpieczenie-krawedzi-plytki" value="24"><span class="z-nr">24.</span> <span class="z-name">Opracowanie łożyska przy onycholizie, zabezpieczenie krawędzi płytki</span></li>
@@ -1463,8 +1463,8 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <h3>Rodzaj działalności, liczba osób i&nbsp;ankieta</h3>
         <!-- GEN:zabiegi-reguly (wygenerowane – narzedzia/makiety/gen_oc_beauty.py; nie edytować ręcznie) -->
         <ul>
-          <li>Taryfę wyznacza rodzaj działalności: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)&nbsp;– „Gabinety kosmetyczne i&nbsp;fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem)&nbsp;– „Gabinety kosmetologiczne”; gabinet podologiczny (z&nbsp;innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z&nbsp;gabinetem kosmetologicznym lub salonem tatuażu&nbsp;– „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”.</li>
-          <li>Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Rodzaje z&nbsp;kilku list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na jednej liście, a&nbsp;część wyłącznie na innej (np. nr&nbsp;1 i&nbsp;nr&nbsp;2)&nbsp;– wtedy obowiązuje taryfa pełna.</li>
+          <li>Taryfę wyznaczają rodzaj działalności i&nbsp;lista zabiegów: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)&nbsp;– „Gabinety kosmetyczne i&nbsp;fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem)&nbsp;– „Gabinety kosmetologiczne”; gabinet podologiczny (z&nbsp;innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z&nbsp;gabinetem kosmetologicznym lub salonem tatuażu&nbsp;– „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”.</li>
+          <li>Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Jeśli choć jeden zabieg jest tylko na innej liście, obowiązuje taryfa pełna.</li>
           <li>6–8&nbsp;osób wykonujących zabiegi&nbsp;– składka z&nbsp;taryfy wyższa o&nbsp;25% (ochrona prawna +92&nbsp;zł bez tej dopłaty).</li>
           <li>Więcej niż 8&nbsp;osób wykonujących zabiegi&nbsp;– wycena indywidualna.</li>
           <li>Zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– cała składka do indywidualnej wyceny.</li>
@@ -1559,7 +1559,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <span class="chapter-no" aria-hidden="true">III</span>
         <p class="eyebrow">Taryfa programu</p>
         <h2 id="tar-title" class="rv-curtain">Ile kosztuje OC <em>w&nbsp;programie</em></h2>
-        <p class="lead"><span data-gen="oc-stala">Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia.</span> W&nbsp;OC gabinetu taryfę wyznacza rodzaj działalności, a&nbsp;przy kilku rodzajach&nbsp;– opis pod nazwą taryfy, np. gabinet kosmetyczny razem z&nbsp;gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”.</p>
+        <p class="lead"><span data-gen="oc-stala">Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia.</span> W&nbsp;OC gabinetu taryfę wyznaczają rodzaj działalności i&nbsp;lista zabiegów&nbsp;– opis pod nazwą <a class="bp-termin" href="slownik.html#haslo-stala-taryfa" data-termin="stala-taryfa">taryfy</a>, np. gabinet kosmetyczny razem z&nbsp;gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”.</p>
       </div>
       <div class="tariff-table glass glass--tint">
         <!-- GEN:taryfa (wygenerowane – narzedzia/makiety/gen_oc_beauty.py; nie edytować ręcznie) -->
@@ -1571,7 +1571,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           <tbody>
             <tr><th scope="row">Gabinety kosmetyczne i&nbsp;fryzjerskie<small>tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)</small></th><td>400&nbsp;zł</td><td>500&nbsp;zł</td><td>650&nbsp;zł</td></tr>
             <tr><th scope="row">Gabinety kosmetologiczne<small>tylko gabinet kosmetologiczny lub salon tatuażu (także razem)</small></th><td>650&nbsp;zł</td><td>790&nbsp;zł</td><td>950&nbsp;zł</td></tr>
-            <tr><th scope="row">Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne<small>gabinet podologiczny (z&nbsp;innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z&nbsp;gabinetem kosmetologicznym lub salonem tatuażu</small></th><td>850&nbsp;zł</td><td>980&nbsp;zł</td><td>1&nbsp;250&nbsp;zł</td></tr>
+            <tr><th scope="row">Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne<small>gabinet podologiczny (z&nbsp;innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z&nbsp;gabinetem kosmetologicznym lub salonem tatuażu, albo co najmniej jeden zabieg z&nbsp;innej listy niż rodzaj działalności</small></th><td>850&nbsp;zł</td><td>980&nbsp;zł</td><td>1&nbsp;250&nbsp;zł</td></tr>
           </tbody>
         </table>
         </div>
@@ -1656,7 +1656,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
       <div class="faq glass">
         <!-- GEN:faq (wygenerowane – narzedzia/makiety/gen_oc_beauty.py; nie edytować ręcznie) -->
         <details id="pytanie-1"><summary>Co obejmuje OC dla branży beauty w&nbsp;programie ERGO&nbsp;Hestia?</summary><p>Program obejmuje odpowiedzialność cywilną za szkody wyrządzone osobom trzecim, w&nbsp;tym klientom, w&nbsp;związku z&nbsp;wykonywaniem zabiegów kosmetycznych, fryzjerskich, podologicznych i&nbsp;pokrewnych&nbsp;– w&nbsp;zakresie i&nbsp;z&nbsp;wyłączeniami określonymi w&nbsp;ogólnych warunkach ubezpieczenia oraz w&nbsp;warunkach programu nr&nbsp;WA50/003353/24/A realizowanego we współpracy z&nbsp;Fundacją Beauty Razem. Zabiegi objęte programem wymieniają listy zabiegów nr&nbsp;1 i&nbsp;nr&nbsp;2 w&nbsp;brzmieniu Aneksu nr&nbsp;5 oraz lista nr&nbsp;3&nbsp;– podologia (Aneks nr&nbsp;5 jej nie zmienił); zabiegi wymagające ankiety ERGO&nbsp;Hestii (8&nbsp;pozycji) podlegają ocenie ubezpieczyciela. Pełny zakres znajdziesz w&nbsp;dokumentach OWU na stronie <a href="/dokumenty">beautypolisa.eu/dokumenty</a>.</p></details>
-        <details id="pytanie-2"><summary>Od czego zależy składka i&nbsp;co jest na listach zabiegów?</summary><p>W&nbsp;OC gabinetu składka zależy od rodzaju działalności, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej. Taryfę wyznacza rodzaj działalności: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)&nbsp;– „Gabinety kosmetyczne i&nbsp;fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem)&nbsp;– „Gabinety kosmetologiczne”; gabinet podologiczny (z&nbsp;innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z&nbsp;gabinetem kosmetologicznym lub salonem tatuażu&nbsp;– „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”. Na przykład gabinet kosmetyczny razem z&nbsp;gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Rodzaje z&nbsp;kilku list zaznacz tylko wtedy, gdy część zabiegów jest wyłącznie na jednej liście, a&nbsp;część wyłącznie na innej (np. nr&nbsp;1 i&nbsp;nr&nbsp;2)&nbsp;– wtedy obowiązuje taryfa pełna. Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej ma jedną składkę: 350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł.</p> <p>Listy zabiegów programu: „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;fryzjerskie” (49&nbsp;pozycji), „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;kosmetologiczne” (63&nbsp;pozycje) i&nbsp;„Lista zabiegów&nbsp;– podologia” (41&nbsp;pozycji); część zabiegów (20) jest na listach nr&nbsp;1 i&nbsp;2. Zabieg z&nbsp;listy nr&nbsp;3 wymaga rodzaju działalności „Gabinet podologiczny”&nbsp;– taryfa pełna. Zabiegi wymagające ankiety ERGO&nbsp;Hestii (8&nbsp;pozycji)&nbsp;– wycena indywidualna. Wszystkie pozycje w&nbsp;brzmieniu z&nbsp;załączników do programu znajdziesz w&nbsp;sekcji <a href="#zabiegi">Listy zabiegów w&nbsp;programie</a>.</p></details>
+        <details id="pytanie-2"><summary>Od czego zależy składka i&nbsp;co jest na listach zabiegów?</summary><p>W&nbsp;OC gabinetu składka zależy od rodzaju działalności, listy zabiegów, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej. Taryfę wyznaczają rodzaj działalności i&nbsp;lista zabiegów: tylko gabinet kosmetyczny, salon fryzjerski lub salon masażu (także razem)&nbsp;– „Gabinety kosmetyczne i&nbsp;fryzjerskie”; tylko gabinet kosmetologiczny lub salon tatuażu (także razem)&nbsp;– „Gabinety kosmetologiczne”; gabinet podologiczny (z&nbsp;innymi rodzajami lub bez) albo gabinet kosmetyczny, salon fryzjerski lub salon masażu razem z&nbsp;gabinetem kosmetologicznym lub salonem tatuażu&nbsp;– „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”. Na przykład gabinet kosmetyczny razem z&nbsp;gabinetem kosmetologicznym to taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”. Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Jeśli choć jeden zabieg jest tylko na innej liście, obowiązuje taryfa pełna. Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej ma jedną składkę: 350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł.</p> <p>Listy zabiegów programu: „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;fryzjerskie” (49&nbsp;pozycji), „Lista zabiegów&nbsp;– gabinety kosmetyczne i&nbsp;kosmetologiczne” (63&nbsp;pozycje) i&nbsp;„Lista zabiegów&nbsp;– podologia” (41&nbsp;pozycji); część zabiegów (20) jest na listach nr&nbsp;1 i&nbsp;2. Zabieg z&nbsp;listy nr&nbsp;3 wymaga rodzaju działalności „Gabinet podologiczny”&nbsp;– taryfa pełna. Zabiegi wymagające ankiety ERGO&nbsp;Hestii (8&nbsp;pozycji)&nbsp;– wycena indywidualna. Wszystkie pozycje w&nbsp;brzmieniu z&nbsp;załączników do programu znajdziesz w&nbsp;sekcji <a href="#zabiegi">Listy zabiegów w&nbsp;programie</a>.</p></details>
         <details id="pytanie-3"><summary>Ile kosztuje OC w&nbsp;programie dla branży beauty?</summary><p>W&nbsp;OC gabinetu, gdy zabiegi wykonuje do 5&nbsp;osób, składka roczna według taryfy programu wynosi od 400&nbsp;zł (taryfa „Gabinety kosmetyczne i&nbsp;fryzjerskie”, suma gwarancyjna 100&nbsp;000&nbsp;zł) do 1&nbsp;250&nbsp;zł (taryfa „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”, suma gwarancyjna 300&nbsp;000&nbsp;zł). Gdy zabiegi wykonuje 6–8&nbsp;osób, składka z&nbsp;taryfy jest wyższa o&nbsp;25%&nbsp;– np. 987,50&nbsp;zł zamiast 790&nbsp;zł w&nbsp;taryfie „Gabinety kosmetologiczne” przy sumie gwarancyjnej 200&nbsp;000&nbsp;zł. Klauzula ochrony prawnej kosztuje dodatkowo 92&nbsp;zł rocznie, bez tej dopłaty. Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia. Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej: 350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł; z&nbsp;klauzulą ochrony prawnej&nbsp;– 442&nbsp;zł.</p></details>
         <details id="pytanie-4"><summary>Czym jest klauzula ochrony prawnej i&nbsp;ile kosztuje?</summary><p>To rozszerzenie OC w&nbsp;programie o&nbsp;koszty ochrony prawnej w&nbsp;postępowaniach przed sądami polskimi, w&nbsp;których ubezpieczony występuje jako pozwany, podejrzany lub oskarżony, także w&nbsp;postępowaniu dyscyplinarnym. Postępowanie musi być wszczęte na terenie RP w&nbsp;okresie ubezpieczenia i&nbsp;dotyczyć czynności zawodowych objętych umową. Klauzula kosztuje dodatkowo 92&nbsp;zł rocznie. Pełną treść, w&nbsp;tym wyłączenia, znajdziesz w&nbsp;sekcji <a href="#ochrona-prawna">Klauzula ochrony prawnej</a>.</p></details>
         <details id="pytanie-5"><summary>Czy zabiegi wymagające ankiety ERGO&nbsp;Hestii można ubezpieczyć?</summary><p>Tak, po ocenie ubezpieczyciela. Na liście zabiegów wymagających ankiety ERGO&nbsp;Hestii (Aneks nr&nbsp;5) są m.in. „Toksyna botulinowa”, „Wypełniacze na bazie kwasu hialuronowego” i&nbsp;„HIFU”&nbsp;– wszystkie 8&nbsp;pozycji znajdziesz w&nbsp;sekcji <a href="#ankieta">Zabiegi wymagające ankiety ERGO&nbsp;Hestii</a>. Przy tych zabiegach całą składkę wycenia indywidualnie ubezpieczyciel, a&nbsp;kalkulator nie podaje kwoty. Ankieta pyta m.in. o&nbsp;wykonywane zabiegi, kwalifikacje i&nbsp;doświadczenie osób, które je wykonują, stosowane formularze zgody na zabieg i&nbsp;szkodowość z&nbsp;ostatnich 3&nbsp;lat. Jakie dokumenty są potrzebne:</p> <ul><li>Dyplom kosmetologa dla każdej osoby&nbsp;– tylko dyplom ukończenia studiów licencjackich lub magisterskich (kierunek kosmetologia). Świadectwa kursów i&nbsp;szkół policealnych nie są dyplomem.</li> <li>Certyfikat ze szkolenia z&nbsp;każdego zabiegu, który wykonuje dana osoba&nbsp;– szkolenie ukończone co najmniej 12&nbsp;miesięcy przed początkiem ochrony.</li></ul> <p>Zostaw kontakt przez <a href="makieta-v3.html?produkt=oc-beauty#kontakt">formularz</a>&nbsp;– doradca wyśle Ci e-mail z&nbsp;osobistym linkiem w&nbsp;serwisie portal.beautypolisa.eu, gdzie wypełnisz ankietę razem z&nbsp;analizą potrzeb (APK) i&nbsp;wnioskiem. O&nbsp;objęciu ochroną i&nbsp;wysokości składki decyduje ubezpieczyciel po ocenie ryzyka.</p></details>
@@ -1683,7 +1683,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         </article>
         <article class="rel-card rv-rise" aria-labelledby="rel-ud">
           <div class="rel-top"><svg class="lux-icon" aria-hidden="true"><use href="#lux-utrata-dochodu"/></svg><h3 id="rel-ud">Utrata dochodu</h3></div>
-          <p>Ubezpieczenie na wypadek, gdy choroba lub wypadek uniemożliwią pracę. Składkę wylicza <a class="bp-termin" href="slownik.html#haslo-ubezpieczyciel" data-termin="ubezpieczyciel">ubezpieczyciel</a> po ocenie ryzyka&nbsp;– wniosek złożysz na utratadochodu.pl albo z&nbsp;doradcą Aura&nbsp;Expert.</p>
+          <p>Ubezpieczenie na wypadek, gdy choroba lub wypadek uniemożliwią pracę. Składkę wylicza ubezpieczyciel po ocenie ryzyka&nbsp;– wniosek złożysz na utratadochodu.pl albo z&nbsp;doradcą Aura&nbsp;Expert.</p>
           <div class="rel-links"><a class="link-lux" href="utrata-dochodu.html">Poznaj ubezpieczenie<span class="sr-only">: utrata dochodu</span></a></div>
         </article>
         <article class="rel-card rv-rise" aria-labelledby="rel-nnw">
@@ -2092,14 +2092,14 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
 {
  "rodzaj-dzialalnosci": {
   "t": "Rodzaj działalności (OC dla branży beauty)",
-  "d": "Odpowiedź na pytanie „Jaką działalność prowadzisz?” w kalkulatorze OC i w analizie potrzeb: gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu – można zaznaczyć kilka. Z rodzajów działalności wynika taryfa programu, czyli zakres na certyfikacie; sam zabieg z list programu składki nie zmienia.",
+  "d": "Odpowiedź na pytanie „Jaką działalność prowadzisz?” w kalkulatorze OC i w analizie potrzeb: gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu – można zaznaczyć kilka. Z rodzajów działalności i listy zabiegów wynika taryfa programu, czyli zakres na certyfikacie.",
   "u": "slownik.html#haslo-rodzaj-dzialalnosci",
   "o": 1
  },
- "stala-taryfa": {
-  "t": "Stała taryfa",
-  "d": "Tabela, z której wprost wynika składka – bez indywidualnego wyliczania. W OC dla branży beauty indywidualnie wyceniane są zabiegi wymagające ankiety indywidualnej oceny ryzyka i gabinety, w których zabiegi wykonuje więcej niż 8 osób.",
-  "u": "slownik.html#haslo-stala-taryfa",
+ "owu": {
+  "t": "OWU (ogólne warunki ubezpieczenia)",
+  "d": "Wzorzec umowy przygotowany przez ubezpieczyciela: opisuje, co jest chronione, czego ubezpieczenie nie obejmuje, jakie są limity, terminy i obowiązki stron. Ubezpieczyciel ma obowiązek doręczyć je przed zawarciem umowy.",
+  "u": "slownik.html#haslo-owu",
   "o": 1
  },
  "zakres-i-wylaczenia": {
@@ -2124,6 +2124,12 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
   "t": "Klauzula (rozszerzenie zakresu)",
   "d": "Dodatkowe postanowienie dołączone do umowy, które zmienia jej zakres – najczęściej rozszerza ochronę o coś, czego podstawowe warunki nie obejmują, zwykle za dodatkową składką. Klauzula działa razem z OWU: postanowienia, których nie zmienia, obowiązują bez zmian.",
   "u": "slownik.html#haslo-klauzula",
+  "o": 1
+ },
+ "stala-taryfa": {
+  "t": "Stała taryfa",
+  "d": "Tabela, z której wprost wynika składka – bez indywidualnego wyliczania. W OC dla branży beauty indywidualnie wyceniane są zabiegi wymagające ankiety indywidualnej oceny ryzyka i gabinety, w których zabiegi wykonuje więcej niż 8 osób.",
+  "u": "slownik.html#haslo-stala-taryfa",
   "o": 1
  },
  "apk": {
@@ -2153,11 +2159,6 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
   "d": "Sekcja 1 Tax Protect: pokrycie kosztów obrony właściciela lub członka zarządu w sprawach o przestępstwa i wykroczenia skarbowe, np. związane z podatkami – m.in. adwokata w dochodzeniu lub śledztwie i porady prawnej przed oficjalnym roszczeniem. Odpowiedzialność karnoskarbowa jest osobista: nie przejmie jej zewnętrzne biuro rachunkowe.",
   "u": "slownik.html#haslo-ochrona-karnoskarbowa",
   "o": 1
- },
- "ubezpieczyciel": {
-  "t": "Ubezpieczyciel (zakład ubezpieczeń)",
-  "d": "Firma, która udziela ochrony: przyjmuje składkę, rozpatruje zgłoszenia i decyduje o wypłacie. W BeautyPolisa ubezpieczycielami są m.in. dwie spółki ERGO Hestii – Sopockie Towarzystwo Ubezpieczeń ERGO Hestia S.A. (OC) i Sopockie Towarzystwo Ubezpieczeń na Życie ERGO Hestia S.A. (grupowe ERGO) – oraz Colonnade i Lloyd’s Insurance Company; Aura Expert nim nie jest.",
-  "u": "slownik.html#haslo-ubezpieczyciel"
  }
 }
 </script>

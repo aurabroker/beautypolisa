@@ -1,6 +1,6 @@
 // oc-beauty.html: odnośnik #slug przy aktywnym filtrze – przewinięcie i czyszczenie filtra (raport); dawny slug pozycji g) w brzmieniu
 // z CRM (alias, Q5 a – 21.12.2026) → „Nici PDO, PLLA i PLA/CL” (werdykt). makieta-v3.html: link do wyceny OC z wybranym zabiegiem
-// z innej listy (D50, 21.12.2026: ?zabieg=…) → 980 zł, a po przejściu na stronę OC i powrocie („Wstecz”) – ten sam wynik, zabieg,
+// z innej listy (D50, 22.12.2026: ?zabieg=…) → 980 zł, a po przejściu na stronę OC i powrocie („Wstecz”) – ten sam wynik, zabieg,
 // podpowiedź i przyczyna; po usunięciu zabiegu i powrocie – 500 zł, bez zabiegu (werdykt). Uruchom: node narzedzia/makiety/kontrola/oc/t_deeplink.js
 const { chromium } = require('playwright');
 const REPO = require('path').resolve(__dirname, '../../../..');  // katalog główny repozytorium

@@ -137,7 +137,9 @@ async function krok(p, opis, akcja, oczekiwane) {
     ok(a.kol.indexOf('zab-podpowiedz') === a.kol.indexOf('zab-wybrane') + 1, 'podpowiedź tuż pod chipami „Wybrane zabiegi”: ' + a.kol);
     ok(a.opis.split(' ').includes('rodzaje-zasada') && a.zasadaW, 'fieldset rodzajów: aria-describedby z p#rodzaje-zasada: ' + a.opis);
     ok(sp(a.zasada) === ZASADA, 'p#rodzaje-zasada = oc_taryfa.ZASADA_JEDNEJ_LISTY: ' + sp(a.zasada));
-    ok(a.zasada.includes(`z${NB}tej listy`) && a.zasada.includes(`nr${NB}1`), 'zasada w polskiej typografii (twarde spacje)');
+    // brzmienie z 22.12.2026 (D50) nie ma już numerów list: „z tej listy” dwa razy, półpauza, żadnej zwykłej spacji po jednoliterowym słowie
+    ok(a.zasada.split(`z${NB}tej listy`).length === 3 && a.zasada.includes(`listy${NB}– `) && !/(^|[\s„(])[aiouwz] /i.test(a.zasada),
+      'zasada w polskiej typografii (twarde spacje): ' + a.zasada);
     let s = await stan(p);
     ok(s.tekst === '' && s.h <= 1 && s.pos === 'absolute', 'start: podpowiedź pusta i ukryta wizualnie: ' + JSON.stringify(s));
     const wysWyszukiwarki = () => p.evaluate(() => document.getElementById('zab-search').getBoundingClientRect().height);

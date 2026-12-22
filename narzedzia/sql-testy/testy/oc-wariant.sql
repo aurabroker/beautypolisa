@@ -8,7 +8,7 @@
 --      wariant bez działalności bez rodzajów działalności, kategorii taryfy gabinetu i liczby osób, suma tylko 50 000 zł (aktywna polisa
 --      z kwotą – suma i ochrona prawna wymagane; szkic i wycena indywidualna a–h – bez sumy); polisa gabinetu bez sumy 50 000 zł;
 --      ścieżka gabinetu jak dotąd; granty kolumnowe z oc_wariant; właścicielka widzi wariant swojej polisy;
---   3. zabieg z innej listy niż rodzaj działalności (00, D50 – decyzja zleceniodawcy z 21.12.2026): client_policies.oc_zabiegi_inna_lista –
+--   3. zabieg z innej listy niż rodzaj działalności (00, D50 – decyzja zleceniodawcy z 22.12.2026): client_policies.oc_zabiegi_inna_lista –
 --      polisa z rodzajem z listy nr 1 i taryfą 'pelny' przechodzi z zapisanym powodem (zabieg z listy nr 2); powód bez taryfy pełnej,
 --      poza OC gabinetu, spoza listy zabiegów albo z pozycji a–h – odrzucony.
 -- Dane wyłącznie przykładowe (example.com).

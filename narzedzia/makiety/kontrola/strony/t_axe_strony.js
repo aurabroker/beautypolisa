@@ -5,6 +5,8 @@
 //   Z3 – treść panelu hero w jego obrysie przy 320 px; Z37 – jedna skala nagłówków (H2 jeden rozmiar, H3 najwyżej dwa, H1 podstron
 //   jeden rozmiar); rundy 2 i 3 weryfikacji: Z8–Z10 – sekcje 1 albo 2 ekrany przy 1440×900, 1280×900, 1366×768 i 1536×864 (poza hero
 //   i K6), przy 1280×720 i 1024×768 1 / 2 ekrany albo "n" z przyciętym paddingiem; H2 sekcji 2-ekranowej u góry, cyfra rozdziału w sekcji.
+//   Od 22.12.2026: 320 px także przy prefers-reduced-motion i z otwartymi wszystkimi <details>, po przejściu do każdej sekcji – żaden tekst
+//   nie wystaje poza okno (także tekst obcięty przez overflow:clip, którego nie widać w scrollWidth), z próbą kontrolną na stronie OC.
 // Uruchom: node narzedzia/makiety/kontrola/strony/t_axe_strony.js (kod 1 przy błędzie). Bez zrzutów.
 const { chromium } = require('playwright');
 const path = require('path');
@@ -38,6 +40,46 @@ const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
       ok(p._errs.length === 0, `${s}@${w}: błędy JS: ${p._errs.join('; ')}`);
       await p.close();
     }
+  }
+  // 320 px, ograniczony ruch, wszystkie <details> otwarte (22.12.2026): bez animacji treść <details> nie jest przycinana (overflow:clip tylko
+  // przy no-preference) i za długie słowo rozpychało stronę OC o 6 px (lista nr 3, „klamrze/rekonstrukcji/opatrunku”) – pomiar z animacjami tego
+  // nie widział. Tekst poza oknem liczy się także wtedy, gdy przycina go przodek; wyjątki: przewijane kontenery (np. .table-scroll) i .sr-only.
+  const waska = async (s, psuj) => {
+    const c = await b.newContext({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 1, reducedMotion: 'reduce' }), p = await c.newPage();
+    await p.goto('file://' + V3 + s + '.html', { waitUntil: 'load' });
+    if (psuj) await p.addStyleTag({ content: psuj });
+    const r = await p.evaluate(async () => {
+      const de = document.documentElement, zle = [], klatka = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+      document.querySelectorAll('main details').forEach((d) => { d.removeAttribute('name'); d.open = true; });
+      await klatka();
+      const cele = [...document.querySelectorAll('main section[id],main h2[id]')].filter((e) => e.getClientRects().length);
+      for (const e of [document.body, ...cele]) {
+        e.scrollIntoView({ block: 'start', behavior: 'instant' }); await klatka();
+        const y = scrollY; window.scrollTo({ left: 999, top: y, behavior: 'instant' });
+        if (scrollX > 0 || de.scrollWidth > innerWidth) zle.push('#' + (e.id || 'góra') + ' ' + Math.max(scrollX, de.scrollWidth - innerWidth) + ' px');
+        window.scrollTo({ left: 0, top: y, behavior: 'instant' });
+      }
+      const tw = document.createTreeWalker(document.querySelector('main'), 4), z = document.createRange(), poza = [];
+      for (let n; (n = tw.nextNode());) {
+        if (!n.data.trim()) continue;
+        z.selectNodeContents(n);
+        if (![...z.getClientRects()].some((q) => q.width > 1 && q.right > innerWidth + 0.5)) continue;
+        let a = n.parentElement;
+        while (a && !/auto|scroll/.test(getComputedStyle(a).overflowX) && getComputedStyle(a).clip === 'auto') a = a.parentElement;
+        if (!a) poza.push(n.data.trim().slice(0, 60));
+      }
+      return { zle, poza, ile: cele.length };
+    });
+    await c.close(); return r;
+  };
+  for (const s of STRONY) {
+    const r = await waska(s);
+    ok(r.ile > 0 && !r.zle.length, `${s}@320, ograniczony ruch: przewijanie w poziomie: ${r.zle.slice(0, 4).join(', ')} (sekcji ${r.ile})`);
+    ok(!r.poza.length, `${s}@320: tekst poza oknem: ${r.poza.slice(0, 4).join(' | ')}`);
+  }
+  {
+    const r = await waska('oc-beauty', '.z-name{overflow-wrap:normal!important}.z-name wbr{display:none}');
+    ok(r.zle.length > 0 && r.poza.some((x) => /opatrunku/.test(x)), 'próba kontrolna: długie słowo na liście nr 3 bez łamania musi zostać wykryte: ' + JSON.stringify(r).slice(0, 200));
   }
   // Z1: hero podstron = 1 ekran, panel ≥ 24 px nad dolną krawędzią okna
   for (const s of PODSTRONY) for (const [w, h] of [[1440, 900], [1024, 768], [820, 1180]]) {

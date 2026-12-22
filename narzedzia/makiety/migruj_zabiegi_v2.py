@@ -64,7 +64,7 @@ KOMENTARZ = (
     'częścią danych – jest w dokumentach programu; 31 dawnych pozycji podologicznych (g3-01…g3-31): zabiegi-oc-beauty-wycofane.json. '
     'Zabieg jest jednym rekordem, gdy ma na obu listach to samo brzmienie bez rozróżniania wielkości liter (jak '
     'ZABIEGI_LISTY w CRM); pozycje[].nazwa tylko przy innej wielkości liter na danej liście. Kolejność i numery pozycji '
-    '– z PDF; ankieta – litery a–h (jedyna mapa litera ↔ id ↔ nazwa). Składka nie zależy od zabiegów – taryfa: '
+    '– z PDF; ankieta – litery a–h (jedyna mapa litera ↔ id ↔ nazwa). Składka zależy od listy, na której jest zabieg (00, D50) – taryfa: '
     'taryfa-oc-beauty.json. Pola id, slug i dawne_slugi są techniczne: id stałe i nieużywane ponownie (prefiks g1–g4 '
     'jest historyczny, nie oznacza listy), dawne_slugi – kotwice sprzed wersji 2. Zbudowane przez '
     'narzedzia/makiety/migruj_zabiegi_v2.py z wersji 1, PDF i CRM; walidacja: zabiegi_model.py, zgodność z PDF i CRM: '

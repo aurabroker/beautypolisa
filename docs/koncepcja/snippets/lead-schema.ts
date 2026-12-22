@@ -38,7 +38,7 @@ export const LegalVersions = z.object({
 // OC beauty (00, D43): klucze i wartości = CRM (crmaura program.ts: RODZAJE_GABINETU, LICZBA_OSOB, SUMY), żeby doradca
 // przeniósł odpowiedzi do APK i wniosku w CRM bez tłumaczenia (CRM bez komunikatu pomija wartości spoza swoich list).
 // Stałe: snippets/taryfa-oc-beauty.json. Taryfę (kategorię) wyznaczają rodzaje działalności i wybrane zabiegi z list nr 1–3
-// (00, D50, 21.12.2026): co najmniej jeden zabieg z innej listy niż lista zaznaczonego rodzaju → taryfa pełna ("pelny", kolumna 3).
+// (00, D50, 22.12.2026): co najmniej jeden zabieg z innej listy niż lista zaznaczonego rodzaju → taryfa pełna ("pelny", kolumna 3).
 // Serwer liczy ją i kwotę sam z businessTypes + procedureIds, funkcją quoteOc = snippets/oc-skladka.js (skladkaOc; procedureIds
 // zamienia przed wyceną na rekordy z zabiegi-oc-beauty.json z polem listy – samego identyfikatora funkcja nie przyjmie), więc taryfa
 // i kwota w leadzie i w CRM są takie jak na ekranie; kategorii ani kwoty z przeglądarki serwer nie bierze.
