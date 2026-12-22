@@ -151,8 +151,9 @@ TEKSTY_BEZ_DZIALALNOSCI = {
 # Q6 – decyzja zleceniodawcy z 21.12.2026 (dosłownie): „składki są sztywne dla programu tylko jeśli salon nie musi wypełniać ankiety
 # indywidualnej oceny ryzyka.” – doprecyzowanie zapisu z 11.11.2026 („składki są sztywne”, bez warunku). Reguła: (1) bez ankiety (żadnej
 # pozycji a–h) składka OC z taryfy programu jest stała – bez zastrzeżeń; (2) z ankietą składkę ustala indywidualnie ERGO Hestia, portal
-# nie pokazuje kwoty; (3) więcej niż 8 osób wykonujących zabiegi – wycena indywidualna, jak dotąd (istniejąca reguła, nie treść
-# odpowiedzi; CRM: „Składkę ustala indywidualnie … (więcej niż 8 osób wykonujących zabiegi)”); (4) dotyczy programu OC (gabinet
+# nie pokazuje kwoty; (3) więcej niż 8 osób wykonujących zabiegi – wycena indywidualna (reguła starsza niż ta odpowiedź;
+# CRM: „Składkę ustala indywidualnie … (więcej niż 8 osób wykonujących zabiegi)”), od decyzji Q11 z 22.12.2026 także na podstawie ankiety
+# ERGO Hestii; (4) dotyczy programu OC (gabinet
 # i wariant bez działalności gospodarczej) – Tax Protect, NNW, ERGO Życie w Biznesie bez zmian. Zasada tekstowa: słowa o stałości składki
 # albo taryfy OC tylko razem z WARUNEK_STALOSCI w tym samym albo sąsiednim zdaniu; gdzie na warunek nie ma miejsca (menu, opis strony,
 # liczba w hero, kafel) – „taryfa programu” bez przymiotnika (kontrola/check_oc_spojnosc.py, część J). Jedno brzmienie: wersja pełna
@@ -162,8 +163,10 @@ TEKSTY_BEZ_DZIALALNOSCI = {
 # ankiety” przeczyło wycenie indywidualnej przy więcej niż 8 osobach; bez dopisku „(pozycje a–h)” – litery stoją przy samej ankiecie
 # (kalkulator, sekcja #ankieta), a w zdaniu łamały się po półpauzie („a–” / „h”). Przy odpowiedzi „Nie” w kalkulatorze osobne zdanie o wariancie
 # (data-gen oc-stala-bez-dz): wariant dotyczy jednej osoby, więc bez liczby osób; pozostały powód wyceny indywidualnej to ankieta.
+# Q11 – decyzja zleceniodawcy z 22.12.2026 (dosłownie): „tak, wycena indywidualna w naszym programie to zawsze ankieta” – koniec zdania
+# mówi, na jakiej podstawie ERGO Hestia ustala składkę: „… na podstawie ankiety” w obu przypadkach (pozycje a–h i więcej niż 8 osób).
 WARUNEK_STALOSCI = 'gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka'
-_INDYWIDUALNIE = 'w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia'
+_INDYWIDUALNIE = 'w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia na podstawie ankiety'
 SKLADKA_STALA_KROTKO = 'Składka jest stała, %s.' % WARUNEK_STALOSCI
 SKLADKA_STALA = 'Składka jest stała, %s; %s.' % (WARUNEK_STALOSCI, _INDYWIDUALNIE)
 SKLADKA_OC_STALA = SKLADKA_STALA.replace('Składka', 'Składka OC', 1)   # w tekstach o kilku produktach (llms.txt)
@@ -171,6 +174,26 @@ WARUNEK_STALOSCI_BEZ_DZIALALNOSCI = 'gdy żaden zabieg nie wymaga ankiety indywi
 STALA_BEZ_DZIALALNOSCI = 'Składka w wariancie bez działalności gospodarczej jest stała, %s' % WARUNEK_STALOSCI_BEZ_DZIALALNOSCI
 SKLADKA_STALA_BEZ_DZIALALNOSCI = '%s; przy zabiegach z ankiety ustala ją indywidualnie ERGO Hestia.' % STALA_BEZ_DZIALALNOSCI
 TEKSTY_STALEJ_SKLADKI = {'oc-stala': SKLADKA_STALA, 'oc-stala-krotko': SKLADKA_STALA_KROTKO, 'oc-stala-bez-dz': SKLADKA_STALA_BEZ_DZIALALNOSCI}
+
+
+# Q10 – decyzja zleceniodawcy z 22.12.2026 (dosłownie): „liczymy tylko osoby zabiegowe a nie recepcję czy sprzątające”. Pytanie kalkulatora
+# zostaje 1:1 jak w APK CRM (pytania.osoby), a pod nim stoi dopisek portalu, kogo nie liczyć – jedno źródło: taryfa-oc-beauty.json →
+# pytania.osoby_podpowiedz (gen_kalkulator_dane.py; na stronach pisanych ręcznie data-gen osoby-podpowiedz). Powód wyceny indywidualnej mówi
+# o osobach wykonujących zabiegi, nie o zatrudnionych (powody_wyceny_indywidualnej.osoby – odstępstwo od brzmienia CRM do czasu zmiany w CRM).
+OSOBY_PODPOWIEDZ = T['pytania']['osoby_podpowiedz']
+
+
+# Q11 – decyzja zleceniodawcy z 22.12.2026 (dosłownie): „tak, wycena indywidualna w naszym programie to zawsze ankieta”: nota wyniku
+# kalkulatora (#calc-ankieta, blok gen:kalk-ankieta-nota) stoi przy KAŻDEJ wycenie indywidualnej gabinetu – zdanie zależy od powodu
+# (klucze jak powodKlucz w OcSkladka), a zdanie o e-mailu z linkiem jest wspólne. W wariancie bez działalności noty nie ma (00, Q14 (7)).
+# Zdanie „osoby” jest też w podpowiedzi list (oc-skladka.js → podpowiedzList) i przy kafelkach sum – zgodność: kontrola/oc/oc-skladka.test.js,
+# kontrola/check_oc_spojnosc.py (część O).
+NOTY_ANKIETY = {
+    'ankieta': 'Zabiegi wymagające ankiety wycenia ERGO Hestia na podstawie ankiety.',
+    'osoby': 'Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety.',
+}
+NOTA_ANKIETY_LINK = ('Doradca Aura Expert wyśle Ci e-mail z osobistym linkiem w serwisie portal.beautypolisa.eu – wypełnisz w nim ankietę '
+                     'razem z analizą potrzeb (APK) i wnioskiem.')
 
 
 # Q8 – decyzja zleceniodawcy z 22.12.2026 (cała odpowiedź, dosłownie): „q8: 100.000 zł” – portal podaje limit ochrony prawnej także na stronie OC
@@ -216,6 +239,7 @@ DATA_GEN = {
     'oc-stala-krotko': None,                                                # SKLADKA_STALA_KROTKO – sam warunek stałości (atut na stronie głównej)
     'oc-stala-bez-dz': None,                                                # SKLADKA_STALA_BEZ_DZIALALNOSCI – nota kalkulatora przy odpowiedzi „Nie”
     'op-limit': None,                                                       # LIMIT_OP – limit klauzuli ochrony prawnej (Q8): „100 000 zł”
+    'osoby-podpowiedz': None,                                               # OSOBY_PODPOWIEDZ – kogo nie liczyć w pytaniu o osoby (Q10)
 }
 
 
@@ -232,6 +256,8 @@ def tekst_data_gen(klucz):
         return ty.tekst(TEKSTY_STALEJ_SKLADKI[klucz])
     if klucz == 'op-limit':
         return ty.tekst(LIMIT_OP)
+    if klucz == 'osoby-podpowiedz':
+        return ty.tekst(OSOBY_PODPOWIEDZ)
     return DATA_GEN[klucz]
 
 
@@ -334,10 +360,11 @@ def reguly_kategorii(zabiegi=True):
 
 
 def nota_taryfy():
-    """Nota pod tabelą taryfy (tekst z encjami HTML) – legenda liczby osób; warunek o ankiecie raz, w leadzie sekcji #taryfa i w nocie
-    kalkulatora (SKLADKA_STALA; poprawka po weryfikacji Q6 – wcześniej trzy razy w jednej sekcji)."""
+    """Nota pod tabelą taryfy (tekst z encjami HTML) – legenda liczby osób; warunek stałości raz, w leadzie sekcji #taryfa i w nocie
+    kalkulatora (SKLADKA_STALA; poprawka po weryfikacji Q6 – wcześniej trzy razy w jednej sekcji). Przy więcej niż 8 osobach – podstawa
+    wyceny: ankieta ERGO Hestii (Q11, 22.12.2026)."""
     return ty.html('6–8&nbsp;osób wykonujących zabiegi – składka z&nbsp;taryfy wyższa o&nbsp;%s (klauzula ochrony prawnej +%d&nbsp;zł bez tej dopłaty). '
-                   'Więcej niż 8&nbsp;osób – wycena indywidualna.'
+                   'Więcej niż 8&nbsp;osób – wycena indywidualna na podstawie ankiety ERGO&nbsp;Hestii.'
                    % (doplata_proc(), T['ochrona_prawna']['skladka']))
 
 
@@ -464,6 +491,32 @@ def kontrola():
     e += kontrola_bez_dzialalnosci()
     e += kontrola_stalej_skladki()
     e += kontrola_limitu_op()
+    e += kontrola_osob_i_ankiety()
+    return e
+
+
+def kontrola_osob_i_ankiety():
+    """Q10 i Q11 (22.12.2026) – pytanie o osoby 1:1 z CRM, dopisek i powód mówią o osobach wykonujących zabiegi; każda wycena indywidualna
+    na podstawie ankiety: próg osób w powodzie = próg w nocie, noty z podstawą „na podstawie ankiety”; typografia – tylko odstępy."""
+    from oc_frazy import sprawdz   # noqa: E402
+    e = []
+    if T['pytania']['osoby'] != 'Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?' or OSOBY_PODPOWIEDZ != 'Nie licz recepcji ani osób sprzątających.':
+        e.append('pytania.osoby ≠ APK z CRM albo osoby_podpowiedz ≠ decyzja Q10 (bez recepcji i osób sprzątających)')
+    powody = T['powody_wyceny_indywidualnej']
+    if powody['osoby'] != 'zabiegi wykonuje więcej niż 8 osób' or 'zatrudnia' in json.dumps(powody, ensure_ascii=False):
+        e.append('powody_wyceny_indywidualnej.osoby: liczą się osoby wykonujące zabiegi, nie zatrudnione (Q10)')
+    if set(NOTY_ANKIETY) != set(powody) or powody['osoby'] not in NOTY_ANKIETY['osoby']:
+        e.append('NOTY_ANKIETY: inne powody niż powody_wyceny_indywidualnej albo inny próg osób')
+    for n, s in [('OSOBY_PODPOWIEDZ', OSOBY_PODPOWIEDZ), ('NOTA_ANKIETY_LINK', NOTA_ANKIETY_LINK)] + [('NOTY_ANKIETY.' + k, v) for k, v in NOTY_ANKIETY.items()]:
+        t = ty.tekst(s)
+        if NB in s or '  ' in s or ty.porownaj(t) != s or ty.tekst(t) != t or sprawdz(s):
+            e.append('%s: podwójna albo twarda spacja, zakazana fraza albo typografia.py zmienia coś poza odstępami' % n)
+        if n.startswith('NOTY_ANKIETY.') and 'ERGO Hestia na podstawie ankiety.' not in s:
+            e.append('%s: bez podstawy wyceny – ankiety ERGO Hestii (Q11)' % n)
+    if not SKLADKA_STALA.endswith('ustala ją indywidualnie ERGO Hestia na podstawie ankiety.') or 'na podstawie ankiety' in SKLADKA_STALA_BEZ_DZIALALNOSCI:
+        e.append('SKLADKA_STALA: koniec zdania bez „na podstawie ankiety” (Q11) albo dopisek także w zdaniu wariantu, które mówi już o zabiegach z ankiety')
+    if 'na podstawie ankiety ERGO&nbsp;Hestii' not in nota_taryfy():
+        e.append('nota_taryfy: więcej niż 8 osób bez podstawy wyceny (Q11)')
     return e
 
 
@@ -495,7 +548,7 @@ def kontrola_stalej_skladki():
     if ank.get('termin') != 'Ankieta indywidualnej oceny ryzyka' or 'ankiety indywidualnej oceny ryzyka' not in ank.get('alias', []) \
             or any('nie wymaga ankiety indywidualnej oceny ryzyka' not in w for w in (WARUNEK_STALOSCI, WARUNEK_STALOSCI_BEZ_DZIALALNOSCI)):
         e.append('WARUNEK_STALOSCI: nazwa ankiety ≠ hasło słownika „Ankieta indywidualnej oceny ryzyka”')
-    prog = re.search(r'więcej niż (\d+) osób', T['powody_wyceny_indywidualnej']['osoby'])   # powód CRM – próg liczby osób z taryfy
+    prog = re.search(r'więcej niż (\d+) osób', T['powody_wyceny_indywidualnej']['osoby'])   # próg liczby osób z taryfy
     if not prog or 'do %s osób' % prog.group(1) not in WARUNEK_STALOSCI:
         e.append('WARUNEK_STALOSCI: bez progu osób z taryfy (powody_wyceny_indywidualnej.osoby) – przy większej liczbie osób składka nie jest stała')
     if BEZ_DZIALALNOSCI['osoby'] != 1 or 'osób' in SKLADKA_STALA_BEZ_DZIALALNOSCI or 'wariancie bez działalności' not in SKLADKA_STALA_BEZ_DZIALALNOSCI:

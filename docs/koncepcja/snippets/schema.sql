@@ -41,7 +41,7 @@ create table pricing_oc_params (
   legal_protection_addon numeric(10,2) not null default 92.00,   -- klauzula ochrony prawnej, bez dopłaty za 6–8 osób
   legal_protection_limit integer       not null default 100000,  -- limit klauzuli: 00, Q8 (decyzja 22.12.2026) = program w CRM (informacja na stronach)
   team_6_8_surcharge     numeric(4,2)  not null default 0.25,    -- 6–8 osób wykonujących zabiegi: stawka × (1 + 0,25)
-  max_team_size          smallint      not null default 8,       -- więcej osób → wycena indywidualna
+  max_team_size          smallint      not null default 8,       -- osoby wykonujące zabiegi (00, Q10); więcej → wycena indywidualna
   -- Wariant dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej (Aneks nr 5 pkt 3; decyzje zleceniodawcy
   -- z 21.12.2026 – 00, Q14; taryfa-oc-beauty.json → bez_dzialalnosci): jedna składka i jedna suma gwarancyjna, bez kategorii,
   -- bez liczby osób i bez dopłaty za 6–8 osób; ochrona prawna – legal_protection_addon (ta sama klauzula co w OC gabinetu).
@@ -55,8 +55,8 @@ create table pricing_oc_params (
 -- Taryfa = kategoria wyznaczona z rodzajów działalności i wybranych zabiegów (reguła D45 i D50 z 00 – kod w packages/pricing, grupy
 -- rodzajów i listy z taryfy; w CRM kategoriaZRodzajow, do zmiany): co najmniej jeden zabieg z innej listy niż lista zaznaczonego
 -- rodzaju → 'pelny' (D50, 22.12.2026). Zabiegi z list nr 1–3 nie mają własnych wierszy – zmieniają tylko kategorię, nie stawki.
--- Zabiegi wymagające ankiety (a–h) i więcej niż 8 osób
--- – wycena indywidualna (bez wiersza). Kwota: round(annual_premium * (case when 6–8 osób then 1 + team_6_8_surcharge
+-- Zabiegi wymagające ankiety (a–h) i więcej niż 8 osób wykonujących zabiegi
+-- – wycena indywidualna na podstawie ankiety ERGO Hestii (00, Q11, 22.12.2026; bez wiersza). Kwota: round(annual_premium * (case when 6–8 osób then 1 + team_6_8_surcharge
 -- else 1 end) + case when ochrona prawna then legal_protection_addon else 0 end, 2) – do grosza, jak w CRM.
 create table pricing_oc_tiers (
   id             bigint generated always as identity primary key,

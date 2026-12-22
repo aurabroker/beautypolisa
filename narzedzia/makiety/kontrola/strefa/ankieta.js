@@ -117,6 +117,9 @@ async function kartaWzoru(p, id, label) {
   ok(/^Pusty wzór · PDF · 2 strony/.test(nb(d.meta)), `${label}: „Pusty wzór · PDF”: ${nb(d.meta)}`);
   ok(d.opisWidoczny && /potrzebna, gdy/.test(nb(d.opis)) && /pod osobistym linkiem od doradcy Aura Expert/.test(nb(d.opis)) && /nie w Strefie Klienta/.test(nb(d.opis)),
     `${label}: opis – kiedy potrzebna, wypełnienie i podpis pod osobistym linkiem, nie w Strefie: ${nb(d.opis)}`);
+  // Q11 (22.12.2026): wycena indywidualna to zawsze ankieta – także przy więcej niż 8 osobach bez pozycji a–h
+  ok(/któryś z tych zabiegów albo gdy zabiegi wykonuje więcej niż 8 osób – wtedy całą składkę OC wycenia indywidualnie ERGO Hestia\./.test(nb(d.opis)),
+    `${label}: opis – ankieta także przy więcej niż 8 osobach (Q11): ${nb(d.opis)}`);
   ok(!/wypełnij|formularz ankiety w Strefie|odpowiedzi/i.test(nb(d.opis)), `${label}: opis nie zapowiada wypełniania ani odpowiedzi w Strefie`);
   ok(d.zak === null, `${label}: karta bez data-zakladka (D44 – nie znika przy ukrytych zakładkach)`);
   ok(!d.live, `${label}: karta bez regionu aria-live`);
@@ -228,7 +231,7 @@ async function kartaWzoru(p, id, label) {
     ok(/Załóż konto/.test(t), 'strefa/logowanie.html istnieje i ma „Załóż konto”');
     const p = await open(b, LOGOWANIE + '#s-rej');
     const r = await p.evaluate(() => { const e = document.getElementById('rejestracja-wzory'); return e && { t: e.textContent, a: e.querySelectorAll('a').length }; });
-    ok(r && /Każde konto w Strefie Klienta/.test(nb(r.t)) && /konto pracodawcy i konto „Szukam pracy”/.test(nb(r.t)) && /pustych wzorów dokumentów/.test(nb(r.t)) && r.a === 0,
+    ok(r && /Każde konto w Strefie Klienta/.test(nb(r.t)) && /konto pracodawcy i konto „Szukam pracy”/.test(nb(r.t)) && /pustych wzorów dokumentów/.test(nb(r.t)) && /ankiety ERGO Hestii do indywidualnej wyceny OC\./.test(nb(r.t)) && r.a === 0,
       `logowanie: zdanie o pustych wzorach dla każdego konta w „Załóż konto”, bez odnośnika do pliku: ${r && nb(r.t)}`);
     await p.context().close();
   }

@@ -99,13 +99,13 @@ Uwaga do nazwy: tytuł z zadania („…są objęte OC”) obiecuje potwierdzeni
 | Krok | Pole | Typ | Źródło wartości |
 |---|---|---|---|
 | 1 | Jaką działalność prowadzisz? (możesz zaznaczyć kilka) | wielokrotny wybór, bez wartości domyślnej | 6 rodzajów działalności z `snippets/taryfa-oc-beauty.json` (= CRM: gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu); przy wejściu z `/dla-kogo/<zawod>` zaznaczony rodzaj dla profilu (00, D43 g) |
-| 2 | Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)? | do 5 osób / 6–8 osób / więcej niż 8 osób | `liczba_osob` z taryfy (= pytanie APK w CRM); więcej niż 8 → wycena indywidualna |
+| 2 | Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)? | do 5 osób / 6–8 osób / więcej niż 8 osób | `liczba_osob` z taryfy (= pytanie APK w CRM) z dopiskiem „Nie licz recepcji ani osób sprzątających.” pod pytaniem (00, Q10); więcej niż 8 → wycena indywidualna na podstawie ankiety ERGO Hestii (00, D51) |
 | 3 | Czy wykonujesz zabiegi wymagające ankiety ERGO Hestii? | wielokrotny wybór pozycji a–h w brzmieniu Aneksu nr 5 albo „żadnego z nich” | lista „ankieta” z `snippets/zabiegi-oc-beauty.json` (00, D43) – jedyne źródło także dla quizu, bez osobnej kopii (w aplikacji `packages/content/oc/zabiegi.json`) |
 | 4 | Twój zawód (opcjonalnie) | lista: kosmetolog, fryzjer, podolog, linergistka, stylistka paznokci, tatuażysta, trycholog, masażysta, inny (00, D46 e) | enum `Profession` z 02; prewypełnione, gdy wejście z `/dla-kogo/<zawod>` |
 | wynik | – | – | – |
 | po wyniku | E-mail, imię (oba opcjonalne) + checkbox zgody marketingowej | formularz | `POST /api/magnets` (pkt 1.5) |
 
-**Wynik (reguła):** ta sama czysta funkcja co kalkulator (`skladkaOc` z `snippets/oc-skladka.js`, taryfa `snippets/taryfa-oc-beauty.json`; 00, D43). Zabieg wymagający ankiety → „Składka do indywidualnej wyceny – zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela” i CTA „Poproś o wycenę indywidualną”; więcej niż 8 osób → „Składka do indywidualnej wyceny – gabinet zatrudnia więcej niż 8 osób”. W pozostałych przypadkach: taryfa (np. „Gabinety kosmetologiczne”) i składka roczna wg taryfy programu dla każdej z trzech sum gwarancyjnych (100 000 / 200 000 / 300 000 zł; przy 6–8 osobach z dopłatą 25 %, kwoty do grosza, np. 987,50 zł) – bez wyróżnionej sumy i bez rekomendacji; klauzula ochrony prawnej +92 zł rocznie jako informacja. Przy taryfie innej niż pełna pod składką stoi zdanie: „Składka dotyczy zabiegów z listy tego rodzaju działalności. Jeden zabieg tylko z innej listy oznacza taryfę pełną – sprawdź swoje zabiegi w kalkulatorze.” (00, D50; quiz podaje kwoty bez pytania o zabiegi). Zawsze adnotacja: „Quiz nie potwierdza ochrony – zakres wynika z OWU i oceny wniosku”. Trzy przyciski: **Policz w kalkulatorze** (→ `/kalkulator/oc` z rodzajami działalności, liczbą osób i zaznaczonymi pozycjami ankiety), **Listy zabiegów programu** (→ `/ubezpieczenia/oc-beauty#zabiegi` i artykuł A2.1 z 05), **Wyślij mi wynik na e-mail** (rozwija formularz).
+**Wynik (reguła):** ta sama czysta funkcja co kalkulator (`skladkaOc` z `snippets/oc-skladka.js`, taryfa `snippets/taryfa-oc-beauty.json`; 00, D43). Zabieg wymagający ankiety → „Składka do indywidualnej wyceny – zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela” i CTA „Poproś o wycenę indywidualną”; więcej niż 8 osób → „Składka do indywidualnej wyceny – zabiegi wykonuje więcej niż 8 osób”; w obu przypadkach nota jak w kalkulatorze: składkę ustala ERGO Hestia na podstawie ankiety, a doradca wysyła osobisty link (00, D51). W pozostałych przypadkach: taryfa (np. „Gabinety kosmetologiczne”) i składka roczna wg taryfy programu dla każdej z trzech sum gwarancyjnych (100 000 / 200 000 / 300 000 zł; przy 6–8 osobach z dopłatą 25 %, kwoty do grosza, np. 987,50 zł) – bez wyróżnionej sumy i bez rekomendacji; klauzula ochrony prawnej +92 zł rocznie jako informacja. Przy taryfie innej niż pełna pod składką stoi zdanie: „Składka dotyczy zabiegów z listy tego rodzaju działalności. Jeden zabieg tylko z innej listy oznacza taryfę pełną – sprawdź swoje zabiegi w kalkulatorze.” (00, D50; quiz podaje kwoty bez pytania o zabiegi). Zawsze adnotacja: „Quiz nie potwierdza ochrony – zakres wynika z OWU i oceny wniosku”. Trzy przyciski: **Policz w kalkulatorze** (→ `/kalkulator/oc` z rodzajami działalności, liczbą osób i zaznaczonymi pozycjami ankiety), **Listy zabiegów programu** (→ `/ubezpieczenia/oc-beauty#zabiegi` i artykuł A2.1 z 05), **Wyślij mi wynik na e-mail** (rozwija formularz).
 
 **Mechanika (Next.js / Supabase, opis):** strona jest komponentem serwerowym, który – jak `/kalkulator/oc` w 02, pkt 2.3 – pobiera aktywną wersję cennika przez cache z rewalidacją 5 min oraz listę zabiegów z JSON w repozytorium i przekazuje je jako props do wyspy klienckiej. Quiz liczy w przeglądarce czystą funkcją z `packages/pricing` (ta sama, która zasila kalkulator), bez żądań sieciowych między krokami. Wynik jest zakodowany w adresie strony wyniku (`/baza-wiedzy/quiz-skladka-oc/wynik?r=kosmetyczny,kosmetologiczny&o=1-5&a=&z=kosmetolog` – klucze CRM) – bez danych osobowych, więc link z e-maila działa bezterminowo i nadaje się do udostępnienia. Podanie e-maila wywołuje `POST /api/magnets` (pkt 1.5); do bazy trafia subskrybent, zapis dostarczenia z ładunkiem `{rodzaje, osoby, ankieta, profession}` i wiersz outbox dla e-maila E0. Zdarzenia do kolektora przez Service Binding (02, pkt 7.1): `magnet_view`, `quiz_started`, `quiz_completed {kategoria, individual}`, `quiz_to_calculator`, `magnet_email_submitted`.
 
@@ -245,7 +245,7 @@ Treść:
 >
 > dziękuję za wypełnienie quizu. Oto wynik dla odpowiedzi, które zaznaczyłaś/eś:
 >
-> **Taryfa „{taryfa}” programu OC dla branży beauty (ERGO Hestia)** – wynika z rodzaju działalności, który zaznaczyłaś/eś{, gdy taryfa nie jest pełna: , i dotyczy zabiegów z jego listy; jeden zabieg tylko z innej listy oznacza taryfę pełną}. Składka roczna wg taryfy programu{, gdy zabiegi wykonuje 6–8 osób – z dopłatą 25 %}: **{kwota przy 100 000 zł} / {kwota przy 200 000 zł} / {kwota przy 300 000 zł}** przy sumie gwarancyjnej 100 000 / 200 000 / 300 000 zł; klauzula ochrony prawnej +92 zł rocznie. {Jeśli zabiegi wymagające ankiety ERGO Hestii albo więcej niż 8 osób: Składka do indywidualnej wyceny – {powód}; doradca przygotuje wycenę po krótkiej rozmowie.}
+> **Taryfa „{taryfa}” programu OC dla branży beauty (ERGO Hestia)** – wynika z rodzaju działalności, który zaznaczyłaś/eś{, gdy taryfa nie jest pełna: , i dotyczy zabiegów z jego listy; jeden zabieg tylko z innej listy oznacza taryfę pełną}. Składka roczna wg taryfy programu{, gdy zabiegi wykonuje 6–8 osób – z dopłatą 25 %}: **{kwota przy 100 000 zł} / {kwota przy 200 000 zł} / {kwota przy 300 000 zł}** przy sumie gwarancyjnej 100 000 / 200 000 / 300 000 zł; klauzula ochrony prawnej +92 zł rocznie. {Jeśli zabiegi wymagające ankiety ERGO Hestii albo więcej niż 8 osób: Składka do indywidualnej wyceny – {powód}; składkę ustala ERGO Hestia na podstawie ankiety, którą wypełnisz pod osobistym linkiem od doradcy.}
 >
 > Wynik nie jest potwierdzeniem ochrony – zakres wynika z OWU i oceny wniosku. Listy zabiegów programu i wynik masz pod tym linkiem: {link do strony wyniku}.
 >
@@ -285,7 +285,7 @@ Harmonogram liczony od potwierdzenia zgody: E1 +2 dni, E2 +5, E3 +9, E4 +14. Jed
 >
 > **Zakres ochrony to OWU, nie taryfa.** OC zawodowe odpowiada za szkody wyrządzone klientce w związku z zabiegiem – granice, wyłączenia i obowiązki są w ogólnych warunkach, które znajdziesz na beautypolisa.eu/dokumenty.
 >
-> **Trzy parametry do wyboru:** suma gwarancyjna (100 000 / 200 000 / 300 000 zł), klauzula ochrony prawnej (+92 zł/rok) i liczba osób wykonujących zabiegi (więcej niż 8 – wycena indywidualna).
+> **Trzy parametry do wyboru:** suma gwarancyjna (100 000 / 200 000 / 300 000 zł), klauzula ochrony prawnej (+92 zł/rok) i liczba osób wykonujących zabiegi, bez recepcji i osób sprzątających (więcej niż 8 – wycena indywidualna na podstawie ankiety ERGO Hestii).
 >
 > Jeśli nie wiesz, na której liście programu jest Twój zabieg – odpisz, sprawdzę.
 >
@@ -328,7 +328,7 @@ Harmonogram liczony od potwierdzenia zgody: E1 +2 dni, E2 +5, E3 +9, E4 +14. Jed
 >
 > masz wynik quizu, więc kalkulator na beautypolisa.eu/kalkulator/oc zaznaczy za Ciebie rodzaj działalności i liczbę osób. Wybierasz sumę gwarancyjną, decydujesz o klauzuli ochrony prawnej – i widzisz składkę roczną wg taryfy programu, do grosza.
 >
-> Co dalej, jeśli kwota ma sens? Wniosek do ERGO Hestii wymaga kilku danych: NIP, REGON, data rozpoczęcia działalności, liczba osób wykonujących zabiegi, szkodowość z ostatnich 3 lat, zabiegi wymagające ankiety ERGO Hestii (jeśli je wykonujesz), formularze zgody na zabieg i kwalifikacje personelu. Większość masz pod ręką, resztę pomogę skompletować.
+> Co dalej, jeśli kwota ma sens? Wniosek do ERGO Hestii wymaga kilku danych: NIP, REGON, data rozpoczęcia działalności, liczba osób wykonujących zabiegi, szkodowość z ostatnich 3 lat, zabiegi wymagające ankiety ERGO Hestii (jeśli je wykonujesz; ankieta jest potrzebna także przy więcej niż 8 osobach wykonujących zabiegi), formularze zgody na zabieg i kwalifikacje personelu. Większość masz pod ręką, resztę pomogę skompletować.
 >
 > Nie ma tu zakupu online – wynik kalkulatora możesz po prostu zapisać. Jeśli zostawisz kontakt, odezwę się w ciągu jednego dnia roboczego, nie wcześniej niż chcesz.
 >
@@ -514,7 +514,7 @@ Dzień 1 = dzień uruchomienia portalu (data nieznana – 05 zakłada styczeń).
 | 18 | Instagram Stories | Canva (social) | Kto odpowiada na Wasze pytania | 3 klatki | doradca imiennie (E-E-A-T, 05) | **K:** wymaga zdjęcia zespołu – luka |
 | 19 | LinkedIn | Tylko tekst | Czego nauczyliśmy się po 2 tygodniach portalu | post tekstowy | tylko realne dane z lejka; bez liczb – bez posta | zależny od dnia 15 |
 | 20 | Instagram feed | Canva (social) | Kontrola w salonie: sanepid, ZUS, US | karuzela 5 slajdów | magnes 3; Tax Protect jako „co, jeśli spór” | caption 5; **K:** po weryfikacji prawnej listy; **S:** I–II, III–V |
-| 22 | Instagram Reels | Tylko tekst (scenariusz) | Hook 3: liczba osób wykonujących zabiegi | Reels 15 s | 6–8 osób +25%, więcej niż 8 – wycena indywidualna | – |
+| 22 | Instagram Reels | Tylko tekst (scenariusz) | Hook 3: liczba osób wykonujących zabiegi | Reels 15 s | 6–8 osób +25%, więcej niż 8 – wycena indywidualna na podstawie ankiety ERGO Hestii | – |
 | 23 | Facebook | Canva (social) | Zespół do 8 osób – jedna polisa OC | post 1080×1080 | właścicielki zatrudniające | – |
 | 24 | E-mail | Tylko tekst | C3 „Kontrola w salonie…” | e-mail | magnes 3 | **K:** jak dzień 20 |
 | 25 | Instagram feed | Canva (social) | Grupowe ERGO dla beauty – od 58 zł/os./mies. | post 1080×1080 | benefity w małym salonie, moduły MediOpieki | caption 6; cena „wg cennika programu”; **S:** priorytet XI–XII; przy starcie we IX zamienić na edukację NNW dzieci |
@@ -571,7 +571,7 @@ Budżet jest szacunkiem [hipoteza]; limity i koszty zależą od planu Canva i za
 
 ### 3.5 Copy
 
-Wszystkie ceny wyłącznie z cennika programu, opisane jako „składka wg taryfy programu” (składki są sztywne – bez dopisków „orientacyjna” czy „do potwierdzenia”; składka OC jest stała, gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka; w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia i kwoty nie podajemy – 00, D49); zastrzeżenie art. 66 KC i odwołanie do OWU – w nocie dystrybutora. Treści o dokumentach (zgoda, checklista) publikowane dopiero po zatwierdzeniu prawnym.
+Wszystkie ceny wyłącznie z cennika programu, opisane jako „składka wg taryfy programu” (składki są sztywne – bez dopisków „orientacyjna” czy „do potwierdzenia”; składka OC jest stała, gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka; w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia na podstawie ankiety i kwoty nie podajemy – 00, D49 i D51); zastrzeżenie art. 66 KC i odwołanie do OWU – w nocie dystrybutora. Treści o dokumentach (zgoda, checklista) publikowane dopiero po zatwierdzeniu prawnym.
 
 **Sześć podpisów Instagram / Facebook** (hook → korzyść → CTA → hashtagi)
 
@@ -612,7 +612,7 @@ Post 2 (dzień 9, sezon podatkowy):
 
 1. „Prowadzisz gabinet kosmetologiczny i myślisz, że za OC płacisz tyle co salon fryzjerski obok? Składka zależy od rodzaju działalności i listy zabiegów – to dwie różne taryfy programu. Sprawdź swoją w quizie, link w bio.” (tekst na ekranie: „rodzaj działalności + lista zabiegów = taryfa”)
 2. „Trzy rzeczy, o które zapyta Cię ubezpieczyciel, zanim wyceni OC salonu: szkodowość z trzech lat, zabiegi wymagające ankiety ERGO Hestii, formularze zgody na zabieg. Masz wszystkie? Lista na portalu.” (tekst: „1 · 2 · 3”)
-3. „Do pięciu osób wykonujących zabiegi – składka z taryfy. Sześć do ośmiu – o 25% wyższa. Więcej niż osiem – wycena indywidualna. Pokazuję to w kalkulatorze.” (nagranie ekranu kalkulatora)
+3. „Do pięciu osób wykonujących zabiegi – składka z taryfy. Sześć do ośmiu – o 25% wyższa. Więcej niż osiem – wycena indywidualna na podstawie ankiety. Pokazuję to w kalkulatorze.” (nagranie ekranu kalkulatora)
 
 **Trzy e-maile kampanii** (do subskrybentów z potwierdzoną zgodą)
 
@@ -628,7 +628,7 @@ C1 (dzień 3)
 >
 > **Quiz składki OC.** Zaznaczasz rodzaj działalności i liczbę osób wykonujących zabiegi, a w 60 sekund widzisz taryfę programu OC (ERGO Hestia), składkę roczną dla każdej sumy gwarancyjnej i to, czy potrzebna jest wycena indywidualna. Bez podawania e-maila.
 >
-> **Kalkulator składki.** Rodzaj działalności, liczba osób wykonujących zabiegi, suma gwarancyjna 100 000 / 200 000 / 300 000 zł i klauzula ochrony prawnej – i składka roczna wg taryfy programu, do grosza (zabiegi wymagające ankiety ERGO Hestii i więcej niż 8 osób – wycena indywidualna).
+> **Kalkulator składki.** Rodzaj działalności, liczba osób wykonujących zabiegi, suma gwarancyjna 100 000 / 200 000 / 300 000 zł i klauzula ochrony prawnej – i składka roczna wg taryfy programu, do grosza (zabiegi wymagające ankiety ERGO Hestii i więcej niż 8 osób – wycena indywidualna na podstawie ankiety).
 >
 > **Zgłoszenie szkody krok po kroku** oraz – w kolejnych tygodniach – wzór zgody na zabieg i checklista kontroli, po weryfikacji prawnej.
 >

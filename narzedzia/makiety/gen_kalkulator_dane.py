@@ -25,7 +25,10 @@ Pola kalkulatora (krok 4 planu „OC beauty po Aneksie nr 5”, rozdz. 2) – ge
   <!-- gen:kalk-rodzaje -->   legenda (pytanie APK z CRM) i 6 pól checkbox name="rodzaj" (klucze i etykiety z taryfy = CRM, id r-<klucz>),
                              bez zaznaczenia domyślnego; pod nimi p#rodzaje-zasada – zasada jednej listy (D47, oc_taryfa.ZASADA_JEDNEJ_LISTY),
                              opis grupy (fieldset aria-describedby="rodzaje-zasada" – asercja)
-  <!-- gen:kalk-osoby -->     legenda (pytanie APK z CRM, decyzja Q10) i 3 pola radio name="osoby" (1-5, 6-8, 9+), bez zaznaczenia domyślnego
+  <!-- gen:kalk-osoby -->     legenda (pytanie APK z CRM – 1:1), pod nią p#osoby-podpowiedz – kogo nie liczyć (Q10 z 22.12.2026: „liczymy tylko
+                             osoby zabiegowe a nie recepcję czy sprzątające”; taryfa-oc-beauty.json → pytania.osoby_podpowiedz, CRM dopisku nie
+                             ma), opis grupy (fieldset aria-describedby="osoby-podpowiedz" – asercja), i 3 pola radio name="osoby"
+                             (1-5, 6-8, 9+), bez zaznaczenia domyślnego
   <!-- gen:kalk-sumy -->      3 pola radio name="suma" (100000, 200000, 300000; etykiety pełną kwotą „100 000 zł” – Q9), druga linia kafelka span#kw-<suma>
                              (kwotę wpisuje skrypt), bez zaznaczenia domyślnego i bez plakietek (P9)
   <!-- gen:kalk-ankieta -->   8 pól checkbox name="ankieta" (value = id g4-xx, litery a)–h), brzmienie Aneksu nr 5 pkt 2 z JSON
@@ -35,6 +38,11 @@ Pola kalkulatora (krok 4 planu „OC beauty po Aneksie nr 5”, rozdz. 2) – ge
                              że pusty wzór ankiety ERGO Hestii pobierzesz po zalogowaniu w Strefie Klienta, z odnośnikiem do logowania
                              (00, Q5 c – decyzja zleceniodawcy 21.12.2026: plik tylko po zalogowaniu; strona publiczna nie linkuje PDF,
                              asercja; bez aria-live – #calc-status i podpowiedź list zdania nie powtarzają)
+  <!-- gen:kalk-ankieta-nota --> nota wyniku p#calc-ankieta (ukryta – skrypt pokazuje ją przy każdej wycenie indywidualnej gabinetu, Q11
+                             z 22.12.2026: „tak, wycena indywidualna w naszym programie to zawsze ankieta”): zdanie zależne od powodu – spany
+                             #calc-ankieta-ankieta (pozycje a–h) i #calc-ankieta-osoby (więcej niż 8 osób), klucz = powodKlucz z OcSkladka –
+                             i wspólne zdanie o e-mailu z osobistym linkiem; teksty – oc_taryfa.NOTY_ANKIETY i NOTA_ANKIETY_LINK. Skrypt bierze
+                             ze spana „osoby” także zdanie przy kafelkach sum
   <!-- gen:faq-ankieta-dokumenty --> te same dokumenty w FAQ strony głównej
   <!-- gen:faq-zasada-listy --> zasada jednej listy (D47) w FAQ „Jak sprawdzić, czy mój zabieg jest na liście programu?”
 Podpowiedź list pod chipami „Wybrane zabiegi” (p#zab-podpowiedz, aria-live) wypełnia skrypt kalkulatora z OcSkladka.podpowiedzList –
@@ -67,7 +75,7 @@ NB = ' '
 IKONY = {'kosmetyczny': 'lux-gabinet-kosmetyczny', 'fryzjerski': 'lux-fryzjer', 'kosmetologiczny': 'lux-kosmetolog',
          'podologiczny': 'lux-podolog', 'masaz': 'lux-salon-masazu', 'tatuaz': 'lux-tatuazysta'}
 BLOKI_POL = ('kalk-rodzaje', 'kalk-osoby', 'kalk-sumy', 'kalk-ankieta', 'kalk-ankieta-info', 'kalk-ankieta-wzor', 'faq-ankieta-dokumenty',
-             'faq-zasada-listy', 'kalk-dzialalnosc', 'kalk-bez-dzialalnosci')
+             'faq-zasada-listy', 'kalk-dzialalnosc', 'kalk-bez-dzialalnosci', 'kalk-ankieta-nota')
 # Q5 c (21.12.2026): pusty wzór ankiety ERGO Hestii tylko po zalogowaniu w Strefie Klienta – strona publiczna linkuje logowanie, nie plik
 LOGOWANIE = ot.LOGOWANIE_STREFY
 # „Dla kogo” (decyzja zleceniodawcy 14.11.2026; trycholog i masażysta – uwagi zleceniodawcy 16.11.2026, 00 D46 e):
@@ -164,7 +172,7 @@ def taryfa_data_block():
 def oc_skladka_block():
     src = open(SKLADKA_JS, encoding='utf-8').read().rstrip('\n')
     assert '</script' not in src.lower()
-    return ('<!-- = snippets/oc-skladka.js (wycena jak w CRM: skladkaProgramu, wycenaNowej; kategoria taryfy – reguły D45 i D50, odstępstwo od kategoriaZRodzajow) – globalny OcSkladka -->\n'
+    return ('<!-- = snippets/oc-skladka.js (wycena jak w CRM: skladkaProgramu, wycenaNowej; kategoria taryfy – reguły D45 i D50, odstępstwo od kategoriaZRodzajow; powód przy więcej niż 8 osobach – Q10) – globalny OcSkladka -->\n'
             '<script>\n' + src + '\n</script>')
 
 
@@ -238,7 +246,8 @@ def bez_dzialalnosci_block():
 
 def osoby_block():
     ids = {'1-5': 'o-1-5', '6-8': 'o-6-8', '9+': 'o-9-plus'}
-    out = ['<legend>%s</legend>' % sierotki(eh(ot.T['pytania']['osoby'])), '<div class="opt-grid opt-grid--3">']
+    out = ['<legend>%s</legend>' % sierotki(eh(ot.T['pytania']['osoby'])),
+           '<p class="osoby-podpowiedz" id="osoby-podpowiedz">%s</p>' % sierotki(eh(ot.OSOBY_PODPOWIEDZ)), '<div class="opt-grid opt-grid--3">']
     for o in ot.T['liczba_osob']:
         etyk = re.sub(r' (osób)$', NB + r'\1', o['nazwa'])
         out.append('  <div class="opt opt--center"><input type="radio" id="%s" name="osoby" value="%s"><label for="%s">%s</label></div>'
@@ -283,6 +292,14 @@ def ankieta_info_block():
 def ankieta_wzor_block():
     """Q5 c: zdanie pod pozycjami a–h – pusty wzór ankiety tylko po zalogowaniu (odnośnik do logowania, nie do PDF)."""
     return wcinaj(['<p class="ankieta-wzor" id="ankieta-wzor">%s</p>' % ty.html(ot.ZDANIE_WZOR_ANKIETY)], 16)
+
+
+def ankieta_nota_block():
+    """Q11: nota wyniku przy wycenie indywidualnej gabinetu – zdanie według powodu (powodKlucz) i wspólne zdanie o e-mailu z linkiem;
+    start: ukryta, widoczny byłby powód „ankieta” (skrypt przełącza spany)."""
+    spany = ''.join('<span id="calc-ankieta-%s"%s>%s</span>' % (k, '' if i == 0 else ' hidden', ty.esc(s)) for i, (k, s) in enumerate(ot.NOTY_ANKIETY.items()))
+    link = ty.esc(ot.NOTA_ANKIETY_LINK).replace('e-mail', 'e-&#8288;mail')   # bez łamania po łączniku
+    return wcinaj(['<p class="note" id="calc-ankieta" hidden>%s %s</p>' % (spany, link)], 10)
 
 
 def faq_dokumenty_block():
@@ -363,7 +380,8 @@ def main():
                             ('kalk-ankieta', ankieta_block(J)), ('kalk-ankieta-info', ankieta_info_block()),
                             ('kalk-ankieta-wzor', ankieta_wzor_block()),
                             ('faq-ankieta-dokumenty', faq_dokumenty_block()), ('faq-zasada-listy', faq_zasada_block()),
-                            ('kalk-dzialalnosc', dzialalnosc_block()), ('kalk-bez-dzialalnosci', bez_dzialalnosci_block())):
+                            ('kalk-dzialalnosc', dzialalnosc_block()), ('kalk-bez-dzialalnosci', bez_dzialalnosci_block()),
+                            ('kalk-ankieta-nota', ankieta_nota_block())):
             new = put(new, name, block)
         new = liczby(new, J)
         # Q14 (3/3): najniższa składka OC („od 350 zł” – OC ogólnie, „od 400 zł” – OC gabinetu), sumy i cena wariantu bez działalności
@@ -417,6 +435,12 @@ def main():
         assert re.findall(r'href="([^"]+)"', blok(new, 'kalk-ankieta-wzor')) == [LOGOWANIE], 'Q5 c: zdanie o wzorze ankiety – odnośnik tylko do logowania'
         pdf_ank = [u for u in re.findall(r'(?:href|src|action|data-[\w-]+)\s*=\s*["\']([^"\']*)["\']', new) if re.search(r'ankiet[^/]*\.pdf', u, re.I)]
         assert not pdf_ank and 'ankieta-oceny-ryzyka' not in new, 'Q5 c: strona publiczna linkuje plik ankiety: %s' % pdf_ank
+        # Q10 (22.12.2026): dopisek, kogo nie liczyć, jest opisem pola liczby osób (czytnik ekranu odczytuje go z grupą) i stoi pod pytaniem
+        assert '<fieldset id="kalk-osoby" aria-describedby="osoby-podpowiedz">' in new, 'Q10: fieldset liczby osób bez aria-describedby="osoby-podpowiedz"'
+        assert re.search(r'</legend>\n\s*<p class="osoby-podpowiedz" id="osoby-podpowiedz">', blok(new, 'kalk-osoby')), 'Q10: dopisek nie stoi tuż pod pytaniem o osoby'
+        # Q11 (22.12.2026): każda wycena indywidualna gabinetu – nota o ankiecie z powodem; skrypt nie obiecuje, że wycenę zrobi doradca
+        assert new.index('id="calc-note"') < new.index('<!-- gen:kalk-ankieta-nota -->') < new.index('id="calc-status"') and new.count('id="calc-ankieta"') == 1, \
+            'Q11: nota o ankiecie (gen:kalk-ankieta-nota) nie stoi w polu wyniku'
         # D47 (zasada jednej listy, 18.11.2026): opis pola rodzajów, podpowiedź list pod chipami „Wybrane zabiegi”, FAQ, lead „Dla kogo”
         assert '<fieldset id="kalk-rodzaje" aria-describedby="rodzaje-zasada">' in new, 'D47: fieldset rodzajów bez aria-describedby="rodzaje-zasada"'
         assert re.search(r'<p class="zab-podpowiedz" id="zab-podpowiedz" aria-live="polite" aria-atomic="true"></p>', strefa_kalkulatora(new)), \

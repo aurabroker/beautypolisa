@@ -143,7 +143,7 @@
         "ankietę ERGO Hestii"
       ],
       "kategoria": "oc",
-      "definicja": "Formularz ERGO Hestii dla gabinetów, które wykonują zabiegi wymagające ankiety (Aneks nr 5, 8 pozycji). Pyta m.in. o wykonywane zabiegi, kwalifikacje i doświadczenie osób, które je wykonują, stosowane formularze zgody na zabieg i szkodowość z ostatnich 3 lat; na tej podstawie ubezpieczyciel decyduje o ochronie i składce. Wypełniasz ją pod osobistym linkiem, razem z APK i wnioskiem – wymagane dokumenty wskazuje doradca Aura Expert.",
+      "definicja": "Formularz ERGO Hestii dla gabinetów, które wykonują zabiegi wymagające ankiety (Aneks nr 5, 8 pozycji) albo w których zabiegi wykonuje więcej niż 8 osób. Pyta m.in. o wykonywane zabiegi, kwalifikacje i doświadczenie osób, które je wykonują, stosowane formularze zgody na zabieg i szkodowość z ostatnich 3 lat; na tej podstawie ubezpieczyciel decyduje o ochronie i składce. Wypełniasz ją pod osobistym linkiem, razem z APK i wnioskiem – wymagane dokumenty wskazuje doradca Aura Expert.",
       "gdzie": [
         {
           "strona": "oc-beauty.html#ankieta",
@@ -173,7 +173,7 @@
         },
         {
           "typ": "koncepcja",
-          "opis": "snippets/zabiegi-oc-beauty.json – zabiegi wymagające ankiety a–h w brzmieniu Aneksu nr 5, pkt 2 (00, D43, Q5)"
+          "opis": "snippets/zabiegi-oc-beauty.json – zabiegi wymagające ankiety a–h w brzmieniu Aneksu nr 5, pkt 2 (00, D43, Q5); więcej niż 8 osób wykonujących zabiegi – także ankieta (00, Q11 z 22.12.2026)"
         }
       ]
     },
@@ -2639,7 +2639,7 @@
       ],
       "kategoria": "podstawy",
       "definicja": "Cena ubezpieczenia – kwota, którą ubezpieczający płaci ubezpieczycielowi za ochronę, jednorazowo albo w ratach (np. co miesiąc). Jej wysokość zależy od ryzyka i wybranego zakresu; wynika ze stałej taryfy albo z wyliczenia ubezpieczyciela po ocenie ryzyka. Przy części produktów rata obejmuje oprócz składki także opłatę dystrybucyjną – wtedy nie cała rata trafia do ubezpieczyciela.",
-      "przyklad": "W OC dla branży beauty składka gabinetu zależy od rodzaju działalności, listy zabiegów, liczby osób wykonujących zabiegi i sumy gwarancyjnej; w wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej składka jest jedna – 350 zł rocznie. Składka jest stała, gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka; w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia.",
+      "przyklad": "W OC dla branży beauty składka gabinetu zależy od rodzaju działalności, listy zabiegów, liczby osób wykonujących zabiegi i sumy gwarancyjnej; w wariancie dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej składka jest jedna – 350 zł rocznie. Składka jest stała, gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka; w pozostałych przypadkach ustala ją indywidualnie ERGO Hestia na podstawie ankiety.",
       "gdzie": [
         {
           "strona": "oc-beauty.html#taryfa",
@@ -2726,7 +2726,7 @@
         "stałe stawki"
       ],
       "kategoria": "podstawy",
-      "definicja": "Tabela, z której wprost wynika składka – bez indywidualnego wyliczania. Wybierasz parametry (np. rodzaj działalności i sumę), a kwota jest z góry znana i taka sama dla każdego, kto wybierze te same parametry. W OC dla branży beauty indywidualnie wyceniane są zabiegi wymagające ankiety indywidualnej oceny ryzyka i gabinety, w których zabiegi wykonuje więcej niż 8 osób.",
+      "definicja": "Tabela, z której wprost wynika składka – bez indywidualnego wyliczania. Wybierasz parametry (np. rodzaj działalności i sumę), a kwota jest z góry znana i taka sama dla każdego, kto wybierze te same parametry. W OC dla branży beauty indywidualnie, na podstawie ankiety indywidualnej oceny ryzyka, wyceniane są zabiegi, które jej wymagają, i gabinety, w których zabiegi wykonuje więcej niż 8 osób.",
       "przyklad": "Gabinet kosmetyczny z zabiegami z listy nr 1, suma gwarancyjna 100 000 zł, zabiegi wykonuje do 5 osób i żaden nie wymaga ankiety indywidualnej oceny ryzyka: taryfa „Gabinety kosmetyczne i fryzjerskie” – 400 zł rocznie, tyle samo dla każdego gabinetu z tymi odpowiedziami.",
       "gdzie": [
         {
@@ -3603,7 +3603,7 @@
       ],
       "kategoria": "podstawy",
       "definicja": "Składka ustalana osobno dla Twojej sytuacji, bo stała taryfa jej nie przewiduje. Liczy się ją po zebraniu dodatkowych informacji, np. z ankiety, a o warunkach decyduje ubezpieczyciel.",
-      "przyklad": "Zabiegi wymagające ankiety ERGO Hestii (np. „Toksyna botulinowa”) oraz gabinety, w których zabiegi wykonuje więcej niż 8 osób, mają w OC dla branży beauty wycenę indywidualną.",
+      "przyklad": "Zabiegi wymagające ankiety ERGO Hestii (np. „Toksyna botulinowa”) oraz gabinety, w których zabiegi wykonuje więcej niż 8 osób, mają w OC dla branży beauty wycenę indywidualną – w obu przypadkach na podstawie ankiety.",
       "gdzie": [
         {
           "strona": "oc-beauty.html#ankieta",

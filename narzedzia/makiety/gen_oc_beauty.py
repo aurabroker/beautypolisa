@@ -320,7 +320,7 @@ def block_rules():
         eh(ot.ZASADA_JEDNEJ_LISTY),   # D47 (18.11.2026), D50 (22.12.2026) – jedno brzmienie zasady jednej listy (oc_taryfa)
         '6–8&nbsp;osób wykonujących zabiegi – składka z&nbsp;taryfy wyższa o&nbsp;%s (ochrona prawna +%d&nbsp;zł bez tej dopłaty).'
         % (ot.doplata_proc(), T['ochrona_prawna']['skladka']),
-        'Więcej niż 8&nbsp;osób wykonujących zabiegi – wycena indywidualna.',
+        'Więcej niż 8&nbsp;osób wykonujących zabiegi – wycena indywidualna na podstawie ankiety ERGO Hestii.',   # Q11 (22.12.2026)
         'Zabiegi wymagające ankiety ERGO Hestii – cała składka do indywidualnej wyceny.',
         eh(ot.regula_bez_dzialalnosci()),   # Q14 (3/3): wariant bez działalności gospodarczej – cena, suma, zakres list, a–h (oc_taryfa)
     ]

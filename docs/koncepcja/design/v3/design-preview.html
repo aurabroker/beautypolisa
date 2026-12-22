@@ -334,6 +334,8 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .opt-kwota{display:block;min-height:1.35em;font:400 var(--text-xs)/1.35 var(--font-sans);color:var(--color-taupe)}
 .opt--suma input:checked + label .opt-kwota{color:var(--color-navy)}
 .suma-nota{font-size:var(--text-xs);line-height:1.55;color:var(--color-taupe)}
+/* Q10 (22.12.2026): kogo nie liczyć w pytaniu o osoby – pod pytaniem, opis grupy (aria-describedby), jak w makiecie */
+.osoby-podpowiedz{margin-top:-6px;font-size:var(--text-xs);line-height:1.55;color:var(--color-taupe)}
 /* zakres dodatkowy: pole z opisem (jak we wniosku w CRM); ochrona prawna + „Treść klauzuli” (bez JS odnośnik do strony OC, ze skryptem
    przycisk otwierający <dialog>); zabiegi wymagające ankiety + pozycje a–h */
 .zakres-opcja{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--bp-line-navy);border-radius:var(--radius-btn);background:rgba(255,255,255,.45)}
@@ -922,8 +924,9 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             </div>
             <p class="zab-full"><a class="link-quiet" href="oc-beauty.html#zabiegi">Listy zabiegów programu<span aria-hidden="true">&nbsp;→</span></a></p>
           </fieldset>
-          <fieldset id="kalk-osoby">
+          <fieldset id="kalk-osoby" aria-describedby="k-osoby-podpowiedz">
             <legend>Ile osób wykonuje zabiegi w&nbsp;gabinecie (łącznie z&nbsp;Tobą)?</legend>
+            <p class="osoby-podpowiedz" id="k-osoby-podpowiedz">Nie licz recepcji ani osób sprzątających.</p>
             <div class="opt-grid opt-grid--3">
               <div class="opt opt--center"><input type="radio" id="k-o-1-5" name="osoby" value="1-5"><label for="k-o-1-5">do 5&nbsp;osób</label></div>
               <div class="opt opt--center"><input type="radio" id="k-o-6-8" name="osoby" value="6-8"><label for="k-o-6-8">6–&#8288;8&nbsp;osób</label></div>
@@ -956,7 +959,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <p class="label">Co dalej?</p>
             <p>Stan pusty: bez kwoty wybranej za klienta, przycisk nieaktywny (<code>aria-disabled=„true”</code>, obrys gold light .5). Nieaktywny przycisk zawsze podaje brakujące pole&nbsp;– teksty <code>CTA_BRAK</code> z&nbsp;makiety („Najpierw zaznacz rodzaj działalności”, „Najpierw podaj liczbę osób”, „Najpierw wybierz sumę gwarancyjną”); po wyborze wraca „Poproś o&nbsp;polisę”. Próbka nie przelicza wyboru&nbsp;– kwota z&nbsp;taryfy jest w&nbsp;sekcji VII.</p>
           </div>
-          <p class="note">Taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia. Przy działalności gospodarczej składka zależy od rodzaju działalności, listy zabiegów, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej.</p>
+          <p class="note">Taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia na podstawie ankiety. Przy działalności gospodarczej składka zależy od rodzaju działalności, listy zabiegów, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej.</p>
         </div>
       </div>
     </div>
@@ -988,7 +991,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         </table>
         </div>
         </div>
-        <p class="tariff-note">6–&#8288;8&nbsp;osób wykonujących zabiegi&nbsp;– składka z&nbsp;taryfy wyższa o&nbsp;25% (klauzula ochrony prawnej +92&nbsp;zł bez tej dopłaty). Więcej niż 8&nbsp;osób albo zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– wycena indywidualna. W&nbsp;wariancie bez działalności gospodarczej zabiegi z&nbsp;listy nr&nbsp;3 (podologia) nie są objęte, a&nbsp;zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– tak jak w&nbsp;OC gabinetu&nbsp;– wycenia indywidualnie ubezpieczyciel.</p>
+        <p class="tariff-note">6–&#8288;8&nbsp;osób wykonujących zabiegi&nbsp;– składka z&nbsp;taryfy wyższa o&nbsp;25% (klauzula ochrony prawnej +92&nbsp;zł bez tej dopłaty). Więcej niż 8&nbsp;osób albo zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– wycena indywidualna na podstawie ankiety. W&nbsp;wariancie bez działalności gospodarczej zabiegi z&nbsp;listy nr&nbsp;3 (podologia) nie są objęte, a&nbsp;zabiegi wymagające ankiety ERGO&nbsp;Hestii&nbsp;– tak jak w&nbsp;OC gabinetu&nbsp;– wycenia indywidualnie ubezpieczyciel.</p>
       </details>
     </div>
     <div>

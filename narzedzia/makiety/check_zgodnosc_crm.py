@@ -30,6 +30,15 @@ Kod CRM czyta jako TEKST (bez uruchamiania). Sprawdza:
      z zabiegi-oc-beauty.json; zabiegi_z_innej_listy niżej – niezależna implementacja), a same rodzaje dają tańszą taryfę, i tylko z polem
      odstepstwo_D50 o treści = wynik CRM. Każdą różnicę wypisujemy (ODSTĘPSTWO D50: …). Po wdrożeniu D50 w CRM (brief w docs/koncepcja/
      do-crm/) usuń oznaczenia odstepstwo_D50 z fixture i ten wyjątek, a WZORZEC uzupełnij o regułę z zabiegami.
+  7. ODSTĘPSTWO Q10 (decyzja zleceniodawcy z 22.12.2026, 00): liczą się tylko osoby wykonujące zabiegi, więc powód wyceny indywidualnej
+     przy więcej niż 8 osobach brzmi na portalu POWOD_OSOBY_PORTAL, a w CRM (skladkaProgramu) – do czasu zmiany – POWOD_OSOBY_CRM.
+     Różnicę przyjmujemy WYŁĄCZNIE w tym jednym tekście i tylko w przypadkach fixture z polem odstepstwo_Q10 (powod_crm = CRM dosłownie);
+     stan, brak kwoty i kategoria muszą być te same. Każdą różnicę wypisujemy (ODSTĘPSTWO Q10: …). Inne brzmienie na portalu albo w CRM,
+     brak oznaczenia przy różnicy albo oznaczenie bez różnicy = błąd. Gdy CRM wdroży brzmienie portalu (docs/koncepcja/do-crm/
+     2026-12-22-Q10-Q11-osoby-i-ankieta.md), kontrola stanie się czerwona: usuń oznaczenia odstepstwo_Q10 z fixture, POWOD_OSOBY_CRM
+     i ten wyjątek stąd oraz zaktualizuj WZORZEC. Dopisek pod pytaniem o osoby (pytania.osoby_podpowiedz) – BRAK W CRM: wypisujemy go,
+     a gdy pojawi się w KrokApk.svelte, kontrola wymaga porównania. Q11 (ankieta przy każdej wycenie indywidualnej) nie zmienia taryfy
+     ani powodów, więc tu jej nie sprawdzamy – ekrany CRM opisuje ten sam brief.
 Listy zabiegów (PDF ↔ JSON ↔ CRM) sprawdza osobno check_zabiegi_pdf.py.
 
 Uruchom: python3 -I narzedzia/makiety/check_zgodnosc_crm.py [--crm KATALOG]
@@ -82,6 +91,11 @@ WZORZEC = {
 export const formatZl = (n: number) =>
 	`${n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} zł`;""",
 }
+
+# Q10 (22.12.2026): powód przy więcej niż 8 osobach – portal i CRM (stan przed zmianą; punkt 7 opisu)
+POWOD_OSOBY_PORTAL = 'zabiegi wykonuje więcej niż 8 osób'
+POWOD_OSOBY_CRM = 'gabinet zatrudnia więcej niż 8 osób'
+BRIEF_Q10 = 'docs/koncepcja/do-crm/2026-12-22-Q10-Q11-osoby-i-ankieta.md'
 
 bledy, info = [], []
 
@@ -191,7 +205,7 @@ def wycena_crm(C, rodzaje, osoby, suma, op, ankieta, regula=kategoria):
     if not k or not osoby:
         return {'stan': 'indywidualna', 'powod': 'brak danych do wyceny'}
     if osoby == '9+':
-        return {'stan': 'indywidualna', 'powod': 'gabinet zatrudnia więcej niż 8 osób'}
+        return {'stan': 'indywidualna', 'powod': POWOD_OSOBY_CRM}
     kat = next(x for x in C['kategorie'] if x['klucz'] == k)
     baza = Decimal(kat['skladka'][str(suma)])
     z = baza * (1 + Decimal(str(C['doplata_6_8_osob']))) if osoby == '6-8' else baza
@@ -234,6 +248,16 @@ def main(argv):
     if '(%s)' % T['pytania']['rodzaje_podpowiedz'] not in apk:
         bledy.append('pytania.rodzaje_podpowiedz: brak „(%s)” w KrokApk.svelte' % T['pytania']['rodzaje_podpowiedz'])
 
+    # 7. Q10: dopisek pod pytaniem o osoby – tylko na portalu
+    podp = T['pytania'].get('osoby_podpowiedz', '')
+    if not podp:
+        bledy.append('pytania.osoby_podpowiedz: brak dopisku o osobach (00, Q10)')
+    elif any(podp in tekst_komponentu(crm, x) or podp in src for x in ('KrokApk.svelte', 'KrokWniosek.svelte', 'KrokWniosekNowy.svelte')):
+        bledy.append('pytania.osoby_podpowiedz: CRM ma już dopisek „%s” – porównaj brzmienie na wszystkich ekranach z pytaniem o osoby '
+                     'i usuń BRAK W CRM z punktu 7 tej kontroli' % podp)
+    else:
+        info.append('BRAK W CRM: dopisek „%s” pod pytaniem o osoby (00, Q10; brief %s)' % (podp, BRIEF_Q10))
+
     # 5. Wariant bez działalności gospodarczej (Q14) – BRAK W CRM (opis w nagłówku)
     bd = T.get('bez_dzialalnosci')
     if bd:
@@ -262,9 +286,13 @@ def main(argv):
             bledy.append('%s: kod CRM ≠ wzorzec – przejrzyj oc-skladka.js i zaktualizuj WZORZEC%s' % (nazwa, (
                 ' (jeśli CRM wdrożył regułę D45 – usuń oznaczenia odstepstwo_D45 z fixture i wyjątek D45 z tego skryptu)'
                 if nazwa == 'kategoriaZRodzajow' else '')))
-    for klucz, fn in (('ankieta', 'wycenaNowej'), ('osoby', 'skladkaProgramu')):
-        if "powod: '%s'" % T['powody_wyceny_indywidualnej'][klucz] not in crm_tekst.ts_funkcja(src, fn):
-            bledy.append('powody_wyceny_indywidualnej.%s: nie ma go w %s' % (klucz, fn))
+    if "powod: '%s'" % T['powody_wyceny_indywidualnej']['ankieta'] not in crm_tekst.ts_funkcja(src, 'wycenaNowej'):
+        bledy.append('powody_wyceny_indywidualnej.ankieta: nie ma go w wycenaNowej')
+    # 7. ODSTĘPSTWO Q10: portal – POWOD_OSOBY_PORTAL, CRM – jeszcze POWOD_OSOBY_CRM (oba dosłownie; inna treść po którejś stronie = błąd)
+    rowne('powody_wyceny_indywidualnej.osoby (00, Q10)', T['powody_wyceny_indywidualnej']['osoby'], POWOD_OSOBY_PORTAL)
+    if "powod: '%s'" % POWOD_OSOBY_CRM not in crm_tekst.ts_funkcja(src, 'skladkaProgramu'):
+        bledy.append('ODSTĘPSTWO Q10 nieaktualne: skladkaProgramu w CRM nie ma już powodu „%s” – usuń POWOD_OSOBY_CRM i wyjątek z tego skryptu, '
+                     'pola odstepstwo_Q10 z fixture, zaktualizuj WZORZEC i porównaj brzmienie z portalem („%s”)' % (POWOD_OSOBY_CRM, POWOD_OSOBY_PORTAL))
     kb = T['komunikaty_brakow']
     for klucz in ('rodzaje', 'osoby'):
         if "bledy.push('%s')" % kb[klucz] not in crm_tekst.ts_funkcja(src, 'waliduj_apk'):
@@ -288,7 +316,7 @@ def main(argv):
     rozne = [r for r in wszystkie if kategoria(r) != kategoria_d45(r)]
     if sorted(map(sorted, rozne)) != sorted(sorted(r) for r in wszystkie if ODSTEPSTWO_D45(r)) or len(rozne) != 9:
         bledy.append('D45: połączenia z różną kategorią CRM/portal (%d) ≠ ODSTEPSTWO_D45 (9)' % len(rozne))
-    odstepstwa, odst_d50 = [], []
+    odstepstwa, odst_d50, odst_q10 = [], [], []
     porownane = portal = 0
     LISTY = {z['id']: {x['lista'] for x in z['pozycje']} & set(LISTA_RODZAJU.values())
              for z in json.loads(ZABIEGI.read_text(encoding='utf-8'))['zabiegi']}
@@ -309,8 +337,8 @@ def main(argv):
             portal += 1
             if w is not None and w.get('powod') != 'brak danych do wyceny':
                 bledy.append('%s: oznaczony tylko_portal, a CRM go wycenia (%s) – porównaj z CRM' % (p['id'], w))
-            if od or od50:
-                bledy.append('%s: odstepstwo_D45 / odstepstwo_D50 przy przypadku tylko_portal' % p['id'])
+            if od or od50 or p.get('odstepstwo_Q10'):
+                bledy.append('%s: odstepstwo_D45 / odstepstwo_D50 / odstepstwo_Q10 przy przypadku tylko_portal' % p['id'])
             continue
         porownane += 1
         # wynik portalu: ta sama wycena z kategorią portalu – D45 (same rodzaje), a przy zabiegu z innej listy pełna taryfa (D50)
@@ -328,10 +356,18 @@ def main(argv):
         if wp is None or wp['stan'] != o['stan']:
             bledy.append('%s: stan %s ≠ CRM %s' % (p['id'], o['stan'], wp and wp['stan']))
             continue
+        q10 = p.get('odstepstwo_Q10')
+        rozniq = wp.get('powod') == POWOD_OSOBY_CRM
+        if bool(q10) != rozniq:
+            bledy.append('%s: %s' % (p['id'], 'odstepstwo_Q10 bez różnicy z CRM' if q10 else 'inny powód niż w CRM (więcej niż 8 osób) bez oznaczenia odstepstwo_Q10'))
         if o['stan'] == 'kwota':
             for pole in ('kategoria', 'nazwa', 'tekst_crm', 'opis_crm'):
                 rowne('%s %s' % (p['id'], pole), o[pole], wp[pole])
             rowne('%s kwota' % p['id'], Decimal(str(o['kwota'])), wp['kwota'])
+        elif rozniq:
+            rowne('%s powód (portal, Q10)' % p['id'], o['powod'], POWOD_OSOBY_PORTAL)
+            rowne('%s odstepstwo_Q10' % p['id'], q10, {'powod_crm': wp['powod']})
+            odst_q10.append('%s %s, %s: portal „%s”, CRM „%s”' % (p['id'], ' + '.join(p['rodzaje']), p['osoby'], o['powod'], wp['powod']))
         else:
             rowne('%s powód' % p['id'], o['powod'], wp['powod'])
         for x, rozni, nr, lista in ((od, rozni45, 'D45', odstepstwa), (od50, rozni50, 'D50', odst_d50)):
@@ -351,6 +387,8 @@ def main(argv):
                 wp['tekst_crm'], wp['nazwa'], w['tekst_crm'], w['nazwa']))
     if not odst_d50:
         bledy.append('D50: fixture bez przypadku z zabiegiem z innej listy (odstepstwo_D50)')
+    if not odst_q10:
+        bledy.append('Q10: fixture bez przypadku z więcej niż 8 osobami (odstepstwo_Q10)')
     maski = set()
     komb_d45 = []
     for k in F['kombinacje_rodzajow']:
@@ -386,15 +424,16 @@ def main(argv):
                 'w typografii portalu (CRM: formatZl); sumy „200 000 zł” (CRM: formatSuma „200.000 zł”); stany braków '
                 'danych tylko w portalu (przypadków tylko_portal: %d); kategoria taryfy według decyzji D45 – %d połączeń '
                 'rodzajów, CRM do zmiany (docs/koncepcja/do-crm/2026-11-16-D45-kategoria-taryfy-oc.md); zabieg z innej listy '
-                '– pełna taryfa (D50), CRM liczy tylko z rodzajów działalności'
-                % (portal, len(komb_d45)))
+                '– pełna taryfa (D50), CRM liczy tylko z rodzajów działalności; powód przy więcej niż 8 osobach – brzmienie Q10 (%s)'
+                % (portal, len(komb_d45), BRIEF_Q10))
     print('\n'.join('BŁĄD: ' + b for b in bledy) or 'OK')
-    print('przypadki porównane z CRM: %d (w tym z odstępstwem D45: %d, D50: %d; tylko portal: %d); kombinacje: %d (odstępstwo D45: %d); '
-          'kwoty: %d; ankieta w CRM: %d pozycji' % (porownane, len(odstepstwa), len(odst_d50), portal, len(F['kombinacje_rodzajow']),
+    print('przypadki porównane z CRM: %d (w tym z odstępstwem D45: %d, D50: %d, Q10: %d; tylko portal: %d); kombinacje: %d (odstępstwo D45: %d); '
+          'kwoty: %d; ankieta w CRM: %d pozycji' % (porownane, len(odstepstwa), len(odst_d50), len(odst_q10), portal, len(F['kombinacje_rodzajow']),
                                                      len(komb_d45), len(F['kwoty_taryfy']), len(C['ankieta'])))
     print('\n'.join('ODSTĘPSTWO D45 (przypadek): ' + x for x in odstepstwa))
     print('\n'.join('ODSTĘPSTWO D45 (kombinacja): ' + x for x in komb_d45))
     print('\n'.join('ODSTĘPSTWO D50 (przypadek): ' + x for x in odst_d50))
+    print('\n'.join('ODSTĘPSTWO Q10 (przypadek): ' + x for x in odst_q10))
     print('\n'.join('INFO: ' + i for i in info))
     return 1 if bledy else 0
 

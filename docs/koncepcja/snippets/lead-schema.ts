@@ -43,7 +43,8 @@ export const LegalVersions = z.object({
 // zamienia przed wyceną na całe rekordy z zabiegi-oc-beauty.json, listy w pozycje[].lista – na sam identyfikator albo rekord bez list
 // funkcja zwraca TypeError), więc taryfa i kwota w leadzie i w CRM są takie jak na ekranie; kategorii ani kwoty z przeglądarki serwer nie bierze.
 export const RodzajGabinetu = z.enum(["kosmetyczny", "fryzjerski", "kosmetologiczny", "podologiczny", "masaz", "tatuaz"]);
-export const LiczbaOsob = z.enum(["1-5", "6-8", "9+"]);   // osoby wykonujące zabiegi (łącznie z klientem) – pytanie APK CRM
+export const LiczbaOsob = z.enum(["1-5", "6-8", "9+"]);   // osoby wykonujące zabiegi (łącznie z klientem, bez recepcji i osób
+// sprzątających – 00, Q10, decyzja zleceniodawcy z 22.12.2026) – pytanie APK CRM
 export const KategoriaOc = z.enum(["kosmetyczny_fryzjerski", "kosmetologiczny", "pelny"]); // taryfa = zakres na certyfikacie
 // Wariant programu (00, Q14; decyzje zleceniodawcy z 21.12.2026): pierwsze pytanie kalkulatora „Prowadzisz działalność gospodarczą?”
 // (pole dzialalnosc: "tak" | "nie" | puste). "nie" → "bez_dzialalnosci" – wariant dla kosmetyczek/kosmetologów nieprowadzących
@@ -100,7 +101,8 @@ export const OcCalcInput = z.object({
   // Pola wymagane tylko tam, gdzie wynik ma być kwotą z taryfy (plan, uwaga K10; kolejność sprawdzeń jak skladkaOc w portalu –
   // dla kompletu odpowiedzi wynik = wycenaNowej w CRM, która bez sumy nie wycenia; braki to stany interfejsu portalu, F1–F5):
   // zabieg z ankiety → wycena indywidualna bez dalszych pól; bez rodzaju – brak wyniku; więcej niż 8 osób → wycena
-  // indywidualna, suma opcjonalna; 1–5 i 6–8 osób → suma wymagana. Komunikaty = taryfa-oc-beauty.json → komunikaty_brakow.
+  // indywidualna, suma opcjonalna; 1–5 i 6–8 osób → suma wymagana. Każda wycena indywidualna OC gabinetu – także przy więcej niż
+  // 8 osobach bez a–h – na podstawie ankiety ERGO Hestii (00, Q11, 22.12.2026). Komunikaty = taryfa-oc-beauty.json → komunikaty_brakow.
   // CRM przy pierwszej polisie wymaga rodzaju, liczby osób i sumy zawsze – braki uzupełnia doradca w APK i we wniosku.
   if (v.surveyProcedureIds.length > 0) return;
   if (v.businessTypes.length === 0) {
@@ -186,7 +188,8 @@ export const QuoteResult = z.discriminatedUnion("individual", [
     variant: WariantOc.optional(),                                             // tylko OC (00, Q14)
     otherListProcedureIds: z.array(z.enum(LISTY_IDS)).min(1).max(LISTY_IDS.length).optional(), // tylko OC (00, D50)
     reasons: z.array(z.enum([
-    "survey_procedures", "team_over_8",          // OC: zabiegi wymagające ankiety (cała składka), więcej niż 8 osób
+    "survey_procedures", "team_over_8",          // OC: zabiegi wymagające ankiety (cała składka), więcej niż 8 osób wykonujących
+                                                 // zabiegi – oba powody = wycena na podstawie ankiety ERGO Hestii (00, Q11)
     "outside_variant",                           // OC, wariant bez działalności: zabieg z listy nr 3 – poza wariantem (bez kwoty)
     "revenue_over_3m", "disputes_2_4",           // Tax Protect
   ])) }),
@@ -208,6 +211,11 @@ export const QuoteResult = z.discriminatedUnion("individual", [
 // {nazwy z numerami list}. CRM liczy taryfę tylko z rodzajów działalności i pod linkiem pokaże niższą kwotę – zanim wyślesz link,
 // potwierdź klientowi składkę z taryfy pełnej (kwota ze zgłoszenia).” (bez danych osobowych; drugie zdanie do czasu zmiany w CRM; przy
 // wycenie indywidualnej – bez tego tekstu). CRM nie ma pola taryfy, a rodzaje działalności zaznacza klient pod linkiem.
+// OC gabinetu z powodem "team_over_8" bez pozycji a–h (00, Q11 – decyzja zleceniodawcy z 22.12.2026: „tak, wycena indywidualna w naszym
+// programie to zawsze ankieta”): powod_wyceny_indywidualnej = „zabiegi wykonuje więcej niż 8 osób”, a w notatka_dla_doradcy stały tekst
+// „Zabiegi wykonuje więcej niż 8 osób – składkę ustala ERGO Hestia na podstawie ankiety. CRM przy tej odpowiedzi nie otwiera ankiety, gdy
+// klient nie zaznaczy zabiegów a–h – zanim wyślesz link, ustal, jak klient wypełni ankietę.” (bez danych osobowych; drugie zdanie do czasu
+// zmiany w CRM – brief docs/koncepcja/do-crm/2026-12-22-Q10-Q11-osoby-i-ankieta.md; zmiana jest warunkiem uruchomienia portalu).
 
 export const ClaimInput = z.object({
   idempotencyKey: z.string().uuid(),

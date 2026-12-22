@@ -22,7 +22,7 @@ Reguła z tej odpowiedzi:
 1. Bez ankiety indywidualnej oceny ryzyka (żadnej pozycji a–h) składka OC z taryfy programu jest stała – bez zastrzeżeń.
 2. Z ankietą (pozycje a–h z Aneksu nr 5) składka nie jest stała – ustala ją indywidualnie ERGO Hestia na podstawie ankiety; kwoty nie pokazujemy.
 
-Bez zmian, bo zleceniodawca tego nie ruszał: więcej niż 8 osób wykonujących zabiegi to nadal wycena indywidualna (istniejąca reguła; w CRM działa tylko tam, gdzie kwotę liczy taryfa – p. 3 i 7 d). Reguła dotyczy tylko programu OC ERGO Hestii.
+Bez zmian, bo zleceniodawca tego nie ruszał: więcej niż 8 osób wykonujących zabiegi to nadal wycena indywidualna (istniejąca reguła; w CRM działa tylko tam, gdzie kwotę liczy taryfa – p. 3 i 7 d). **Od 22.12.2026 (00, Q11 i D51) także na podstawie ankiety ERGO Hestii – brief `2026-12-22-Q10-Q11-osoby-i-ankieta.md` (14 P1-17).** Reguła dotyczy tylko programu OC ERGO Hestii.
 
 **Zmiany w CRM opisane niżej to wniosek wykonawcy z tej reguły, nie cytat zleceniodawcy.** Liczenie jest już zgodne z regułą o ankiecie: `wycenaNowej` i `wycenaWniosku` (`src/lib/renewals/program.ts:569-579`, `:681-710`) przy zabiegach z ankiety zwracają `rodzaj: 'indywidualna'`, a kwotę podają tylko bez ankiety. Zmieniają się same słowa przy kwocie.
 
@@ -49,7 +49,7 @@ Dzisiejszy tekst „wg programu” stoi także przy kwotach, które z taryfy nie
 | Zabiegi a–h – zawsze | `program.ts:573`, `:690` | brak kwoty – wycena indywidualna |
 | Więcej niż 8 osób albo brak danych – tylko gdy kwotę liczy taryfa (pierwsza polisa, nowa działalność, nowa suma) | `program.ts:73`, `:577`, `:696`, `:703` | brak kwoty – wycena indywidualna |
 
-**Więcej niż 8 osób nie zawsze oznacza brak kwoty.** Przy odnowieniu bez nowej działalności i bez nowej sumy `wycenaWniosku` nie sprawdza liczby osób ani rodzajów z APK. Przykład: APK „9+”, obecna składka 500 zł, zaznaczona tylko ochrona prawna → CRM pokazuje 592 zł (`program.ts:706-708`). Przy samej zmianie adresu, „Innych zmianach” i odnowieniu bez zmian zostaje obecna składka. Przy kwocie z ochroną prawną łagodzą to dziś słowa „orientacyjna” i „potwierdzi doradca”; po ich usunięciu klient dostałby ją jako pewną. Rozstrzygnięcie – p. 7 d.
+**Więcej niż 8 osób nie zawsze oznacza brak kwoty.** Przy odnowieniu bez nowej działalności i bez nowej sumy `wycenaWniosku` nie sprawdza liczby osób ani rodzajów z APK. Przykład: APK „9+”, obecna składka 500 zł, zaznaczona tylko ochrona prawna → CRM pokazuje 592 zł (`program.ts:706-708`). Przy samej zmianie adresu, „Innych zmianach” i odnowieniu bez zmian zostaje obecna składka. Przy kwocie z ochroną prawną łagodzą to dziś słowa „orientacyjna” i „potwierdzi doradca”; po ich usunięciu klient dostałby ją jako pewną. Rozstrzygnięcie – p. 7 d. **[22.12.2026: kierunek wskazała odpowiedź zleceniodawcy na Q11 – „tak, wycena indywidualna w naszym programie to zawsze ankieta”: więcej niż 8 osób także przy odnowieniu to ankieta i wycena indywidualna, bez kwoty; szczegóły w briefie `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 5.]**
 
 Proponowana funkcja (kolejność jak w `wycenaWniosku`; `skladkaProgramu` i `wycenaNowej` zostają bez zmian):
 
@@ -134,7 +134,7 @@ To oświadczenie, które klient składa, więc brzmienie zatwierdza zleceniodawc
 
 ### 4.5 Komentarze w kodzie
 
-Bez wpływu na klienta, ale opisują dawną zasadę: `program.ts:71` („Wynik jest orientacyjny: ostateczną składkę potwierdza doradca.”), `WycenaInfo.svelte:4`, `stan.svelte.ts:235`, `KrokWniosek.svelte:21` i `:112`, `KrokWniosekNowy.svelte:23`, `renewalDocs.ts:259`. Propozycja dla `program.ts:71`: „Składka wg tabeli programu – stała, gdy salon nie musi wypełniać ankiety indywidualnej oceny ryzyka (decyzja zleceniodawcy z 21.12.2026). Zabiegi z ankiety i więcej niż 8 osób – wycena indywidualna.”
+Bez wpływu na klienta, ale opisują dawną zasadę: `program.ts:71` („Wynik jest orientacyjny: ostateczną składkę potwierdza doradca.”), `WycenaInfo.svelte:4`, `stan.svelte.ts:235`, `KrokWniosek.svelte:21` i `:112`, `KrokWniosekNowy.svelte:23`, `renewalDocs.ts:259`. Propozycja dla `program.ts:71`: „Składka wg tabeli programu – stała, gdy salon nie musi wypełniać ankiety indywidualnej oceny ryzyka (decyzja zleceniodawcy z 21.12.2026). Zabiegi z ankiety i więcej niż 8 osób – wycena indywidualna na podstawie ankiety.”
 
 ### 4.6 Trafienia, które nie dotyczą składki
 
@@ -160,7 +160,7 @@ Pozostałe miejsca przy polisie 436…:
 
 ## 6. Czego nie zmieniać
 
-- „**Składka do indywidualnej wyceny** — {powód}.” i „Doradca przygotuje wycenę i skontaktuje się z Tobą.” (`WycenaInfo.svelte:28-29`) – zabiegi a–h, więcej niż 8 osób, brak danych do wyceny.
+- „**Składka do indywidualnej wyceny** — {powód}.” i „Doradca przygotuje wycenę i skontaktuje się z Tobą.” (`WycenaInfo.svelte:28-29`) – zabiegi a–h, więcej niż 8 osób, brak danych do wyceny. **[22.12.2026: powód przy więcej niż 8 osobach i zdanie „Doradca przygotuje wycenę…” zmienia brief `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 3 i 4 – wycenia ERGO Hestia na podstawie ankiety.]**
 - „Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.” (`KrokWniosek.svelte:147`, `KrokWniosekNowy.svelte:185`).
 - „składka do wyceny” na kafelkach sum (`KrokWniosek.svelte:136`, `KrokWniosekNowy.svelte:174`), „Składkę ustala indywidualnie … (więcej niż 8 osób wykonujących zabiegi).” (`renewalDocs.ts:273`), „do indywidualnej wyceny przez doradcę” (`:380`), „Składka zostanie wyceniona indywidualnie — doradca skontaktuje się z Tobą.” (`+page.svelte:326`, `:353`).
 - „Doradca potwierdzi składkę i zakres…” (`+page.svelte:330`, `:357`) – stoi tylko wtedy, gdy kwoty nie ma.
@@ -179,7 +179,7 @@ Reguła z p. 1 ich nie rozstrzyga. Do odpowiedzi proponuję wariant z ostatniej 
 | a | Klient wpisał „Inne zmiany” albo „Uwagi do wniosku” (podpowiedź w polu: „np. zabiegi spoza list programu, pytania do doradcy”, `KrokWniosekNowy.svelte:274`). CRM pokazuje wtedy kwotę, choć opis może zmienić zakres | przy niepustym `zmiany.inne` pod kwotą: „Kwota dotyczy zakresu zaznaczonego we wniosku. Opisane uwagi sprawdzi doradca.” |
 | b | Zaznaczone „Wykonuję zabiegi wymagające ankiety”, ale żadna pozycja a–h. Kwota nadal jest widoczna, a wysłanie blokuje walidacja (`stan.svelte.ts:384`). Portal od 22.12.2026 kwoty wtedy nie pokazuje (pole wyniku: „Zaznacz zabiegi wymagające ankiety.”, przy sumach „składka do wyceny”), bo z ankietą składka nie jest stała | jak w portalu: przy zaznaczonej ankiecie bez pozycji nie pokazywać kwoty w `WycenaInfo` ani przy sumach (`stan.svelte.ts:238` – warunek bez `zabiegi_ankieta.length`) |
 | c | Odnowienie salonu, który w poprzednim okresie miał zabiegi a–h na certyfikacie 472… z osobnym potwierdzeniem ERGO Hestii (`policyImport/wniosek.ts:199-206`). `polisaIndywidualna` go nie rozpozna, a klient może nie zaznaczyć zabiegów ponownie – zobaczy kwotę bez zastrzeżeń | sprawdzić, czy takie certyfikaty istnieją (14 C19); jeśli tak – traktować je przy odnowieniu jak polisę 436… |
-| d | Odnowienie certyfikatu, w którym APK podaje więcej niż 8 osób (`9+`), bez nowej sumy i bez nowej działalności. CRM pokazuje obecną składkę, a przy dopisanej ochronie prawnej – obecną składkę + 92 zł (p. 3). To samo pytanie dotyczy APK z inną liczbą osób (np. 6–8 zamiast 1–5) albo z innymi rodzajami działalności niż dotąd: bez nowej sumy i nowej działalności CRM składki nie przelicza | przy `apk.osoby === '9+'` – „Składka do indywidualnej wyceny”, także przy samym adresie i bez zmian (`wycenaWniosku` i wyliczenie `skladka_nowa` w `src/routes/api/odnowienie/[klucz]/+server.ts:370-374`). Jeśli liczenia nie ruszamy – przy tej kwocie zostawić „Ostateczną składkę potwierdzi doradca.” (`WycenaInfo.svelte:26`, `+page.svelte:355`) i dotychczasowe zdanie e-maila (`renewalDocs.ts:445`) |
+| d | Odnowienie certyfikatu, w którym APK podaje więcej niż 8 osób (`9+`), bez nowej sumy i bez nowej działalności. CRM pokazuje obecną składkę, a przy dopisanej ochronie prawnej – obecną składkę + 92 zł (p. 3). To samo pytanie dotyczy APK z inną liczbą osób (np. 6–8 zamiast 1–5) albo z innymi rodzajami działalności niż dotąd: bez nowej sumy i nowej działalności CRM składki nie przelicza | przy `apk.osoby === '9+'` – „Składka do indywidualnej wyceny”, także przy samym adresie i bez zmian (`wycenaWniosku` i wyliczenie `skladka_nowa` w `src/routes/api/odnowienie/[klucz]/+server.ts:370-374`). Jeśli liczenia nie ruszamy – przy tej kwocie zostawić „Ostateczną składkę potwierdzi doradca.” (`WycenaInfo.svelte:26`, `+page.svelte:355`) i dotychczasowe zdanie e-maila (`renewalDocs.ts:445`). **[22.12.2026, wniosek wykonawcy z odpowiedzi na Q11: przy `9+` obowiązuje propozycja z tej komórki i krok ankiety – brief `2026-12-22-Q10-Q11-osoby-i-ankieta.md`, p. 5. Pytanie o inną liczbę osób do 8 i inne rodzaje działalności zostaje otwarte.]** |
 
 ## 8. Kryteria odbioru
 
@@ -191,7 +191,7 @@ Reguła z p. 1 ich nie rozstrzyga. Do odpowiedzi proponuję wariant z ostatniej 
 6. PDF APK z kwotami ma zdanie o zabiegach wymagających ankiety.
 7. `grep -rniE "orientacyjn|ostateczn\w+ składk|potwierdzi doradca|potwierdzimy przed wystawieniem" src` zwraca tylko: `renewals.ts:443` (data) oraz gałęzie polisy 436… w `WycenaInfo.svelte` i `+page.svelte` (i gałąź z p. 7 d, jeśli tam kwota zostaje). Do akceptacji nowej treści (p. 4.4) zostaje też oświadczenie w `program.ts:379` – dotyczy to również kryterium 2.
 8. Test jednostkowy `zrodloKwoty` (pierwsza polisa, nowa suma, nowa działalność, sama ochrona prawna, sam adres, bez zmian, rezygnacja).
-9. Po odpowiedzi na p. 7 d – test jednostkowy: odnowienie certyfikatu, APK „9+”, obecna składka 500 zł, tylko ochrona prawna → wycena indywidualna, bez kwoty (propozycja). Jeśli liczenie zostaje: „Składka po zmianach: 592,00 zł (obecna składka + 92 zł ochrona prawna)” i zdanie „Ostateczną składkę potwierdzi doradca.”.
+9. Po odpowiedzi na p. 7 d (dla `9+` – od 22.12.2026 obowiązuje wycena indywidualna z ankietą, brief Q10–Q11, p. 5) – test jednostkowy: odnowienie certyfikatu, APK „9+”, obecna składka 500 zł, tylko ochrona prawna → wycena indywidualna, bez kwoty (propozycja). Jeśli liczenie zostaje: „Składka po zmianach: 592,00 zł (obecna składka + 92 zł ochrona prawna)” i zdanie „Ostateczną składkę potwierdzi doradca.”.
 
 ## 9. Co zmieni się w kontrolach portalu
 
@@ -204,7 +204,7 @@ Reguła z p. 1 ich nie rozstrzyga. Do odpowiedzi proponuję wariant z ostatniej 
 
 1. CRM: D45 (`kategoriaZRodzajow`) razem z ustaleniem, od kiedy obowiązuje (brief D45, p. 4; 14 C16). Część 2 briefu D45 (zabiegi, D50) może iść później – ze zdaniem z p. 2.
 2. Zleceniodawca: akceptacja treści oświadczenia (p. 4.4) i odpowiedzi na p. 7 a–d.
-3. CRM: słowa przy składce (p. 3–5) – w tym samym wdrożeniu co D45 albo po nim. Oświadczenie z p. 4.4 dopiero po akceptacji, a słowa przy „obecnej składce” z APK „9+” – po odpowiedzi na p. 7 d; reszta może iść wcześniej.
+3. CRM: słowa przy składce (p. 3–5) – w tym samym wdrożeniu co D45 albo po nim. Oświadczenie z p. 4.4 dopiero po akceptacji, a słowa przy „obecnej składce” z APK „9+” – po odpowiedzi na p. 7 d; reszta może iść wcześniej. **[22.12.2026: dla „9+” – razem z krokiem ankiety, 14 P1-17.]**
 4. CRM daje znać portalowi (commit lub wersja).
 5. Portal: zmiana warunku w `check_zgodnosc_crm.py` (p. 9), odnotowanie w 14 (P1-15) i w 00 (Q6).
 

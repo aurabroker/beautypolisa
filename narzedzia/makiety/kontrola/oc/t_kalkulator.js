@@ -43,6 +43,11 @@
 //     #kontakt-wynik mają kwoty z taryfy w całości; w kalkulatorze OC, tabeli, hero i polisie nie ma skrótu „tys.”; żadna kwota
 //     z separatorem tysięcy ani zakres w hero (także strona OC) nie dzieli się między wiersze, liczby hero (główna, OC, Tax Protect)
 //     nie wychodzą poza swój rząd, sumy – poza kafelek, a strona nie przewija się w poziomie. Kwoty liczone tu z taryfa-oc-beauty.json.
+//   * od 22.12.2026 (00, Q10 i Q11): scenariusz osobyIAnkieta przy 320, 360, 390, 768 i 1280 px – dopisek „Nie licz recepcji ani osób
+//     sprzątających.” widoczny pod pytaniem o osoby i w opisie grupy (aria-describedby, drzewo dostępności); więcej niż 8 osób bez pozycji
+//     a–h → nota #calc-ankieta z powodem „osoby”, bez żadnej kwoty, zdanie o ankiecie przy formularzu; pozycja a–h → nota jak dotąd (także
+//     przy więcej niż 8 osobach); 6–8 i 1–5 osób → kwota, bez noty; wariant bez działalności → bez zmian; FAQ; bez JS. W przypadkach fixture
+//     nota i jej treść przy każdej wycenie indywidualnej. Sam scenariusz: SCENARIUSZ=osobyIAnkieta (z MAKIETA=… – testy mutacyjne).
 // Uruchom: node narzedzia/makiety/kontrola/oc/t_kalkulator.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
 'use strict';
 const fs = require('fs');
@@ -58,6 +63,13 @@ const F = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../kalkulator-przy
 const T = JSON.parse(fs.readFileSync(path.join(SN, 'taryfa-oc-beauty.json'), 'utf8'));
 const Z = JSON.parse(fs.readFileSync(path.join(SN, 'zabiegi-oc-beauty.json'), 'utf8'));
 const NB = ' ';
+// Q11 – zdania noty #calc-ankieta według powodu i zdanie wspólne, zapisane wprost (niezależnie od oc_taryfa.py i strony)
+const NOTY = {
+  ankieta: 'Zabiegi wymagające ankiety wycenia ERGO Hestia na podstawie ankiety.',
+  osoby: 'Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety.',
+};
+const NOTA_LINK = 'Doradca Aura Expert wyśle Ci e-\u2060mail z osobistym linkiem w serwisie portal.beautypolisa.eu – wypełnisz w nim ankietę razem z analizą potrzeb (APK) i wnioskiem.';
+const PODPOWIEDZ_OSOB = 'Nie licz recepcji ani osób sprzątających.';   // Q10
 // Q14 – teksty pierwszego pytania z oc_taryfa.py (U+00A0), niezależnie od strony
 const TX = JSON.parse(execFileSync('python3', ['-I', '-c',
   'import sys, json; sys.path.insert(0, sys.argv[1]); import oc_taryfa as o; '
@@ -148,6 +160,8 @@ async function stan(p) {
       ankietaBrak: $('ankieta-brak').hidden ? null : $('ankieta-brak').textContent,
       ankietaInfo: !$('ankieta-info').hidden,
       calcAnkieta: !$('calc-ankieta').hidden,
+      // Q11: widoczna treść noty (innerText pomija zdanie z innym powodem); ukryta nota – null
+      ankietaNota: $('calc-ankieta').getClientRects().length ? $('calc-ankieta').innerText : null,
       // Q6: widoczny tekst panelu wyniku (innerText pomija elementy ukryte) i noty pod wynikiem
       wynikWidoczny: $('wynik').innerText, notaKalk: $('calc-note').innerText, stanW: $('wynik').dataset.state, peek: $('calc-peek-cena').textContent,
       rodzaje: [...document.querySelectorAll('input[name="rodzaj"]:checked')].map((i) => i.value),
@@ -242,12 +256,12 @@ async function przypadek(b, c, tak = false) {
   // „Wykonuję…” bez pozycji a–h (D4): bez kwoty (Q6), przycisk nieaktywny – jak walidacja wniosku w CRM
   const przycisk = o.przycisk_portalu ? [o.przycisk_portalu.tekst, o.przycisk_portalu.nieaktywny] : null;
   rowne(`${id}: kafelki sum`, s.kafelki, Object.fromEntries(Object.entries(kafelkiOczekiwane(c)).map(([k, v]) => [String(k), v])));
-  // zdanie pod kafelkami: przy więcej niż 8 osobach (z rodzajem działalności) – powód z CRM jak w #cena-opis, bez wzmianki o ankiecie (Q11)
-  const powodOsoby = T.powody_wyceny_indywidualnej.osoby;
+  // zdanie pod kafelkami: przy więcej niż 8 osobach (z rodzajem działalności) – zdanie z noty wyniku: składkę ustala ERGO Hestia na podstawie
+  // ankiety (00, Q11 – decyzja zleceniodawcy z 22.12.2026; dawniej „… Doradca przygotuje wycenę …”)
   rowne(`${id}: zdanie pod kafelkami`, sp(s.nota), c.ankieta_zaznaczona
     ? 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.'
     : kat && c.osoby === '9+'
-      ? powodOsoby.charAt(0).toUpperCase() + powodOsoby.slice(1) + '. Doradca przygotuje wycenę i skontaktuje się z Tobą.'
+      ? NOTY.osoby
       : 'Składki według taryfy programu' + (c.ochrona_prawna ? ', z ochroną prawną' : '') + '.');
   rowne(`${id}: komunikat przy pozycjach a–h`, s.ankietaBrak, o.komunikat_ankiety || null);
   rowne(`${id}: dokumenty przy pozycjach a–h`, s.ankietaInfo, c.ankieta_zaznaczona && c.zabiegi_ankieta.length > 0);
@@ -280,11 +294,13 @@ async function przypadek(b, c, tak = false) {
     rowne(`${id}: przycisk`, [sp(s.cta), s.ctaDis], przycisk || ['Poproś o polisę', false]);
     rowne(`${id}: bez noty o ankiecie w panelu`, s.calcAnkieta, false);
   } else if (o.stan === 'indywidualna') {
-    rowne(`${id}: taryfa`, s.taryfa, o.powod.startsWith('zabiegi') ? null : (kat ? NAZWA_KAT[kat] : null));
+    const ank = c.zabiegi_ankieta.length > 0;   // powód: pozycje a–h (pierwszeństwo) albo więcej niż 8 osób
+    rowne(`${id}: taryfa`, s.taryfa, ank ? null : (kat ? NAZWA_KAT[kat] : null));
     rowne(`${id}: cena`, s.cena, 'Składka do indywidualnej wyceny');
-    rowne(`${id}: opis (powód)`, sp(s.opis), o.powod.charAt(0).toUpperCase() + o.powod.slice(1) + '. Doradca przygotuje wycenę i skontaktuje się z Tobą.');
+    rowne(`${id}: opis (powód)`, sp(s.opis), o.powod.charAt(0).toUpperCase() + o.powod.slice(1) + '. Doradca skontaktuje się z Tobą.');
     rowne(`${id}: przycisk`, [sp(s.cta), s.ctaDis], przycisk || ['Poproś o wycenę indywidualną', false]);
-    rowne(`${id}: nota o ankiecie w panelu`, s.calcAnkieta, o.powod.startsWith('zabiegi'));
+    // Q11: nota przy każdej wycenie indywidualnej gabinetu, z tekstem pasującym do powodu
+    rowne(`${id}: nota o ankiecie w panelu`, [s.calcAnkieta, sp(s.ankietaNota)], [true, NOTY[ank ? 'ankieta' : 'osoby'] + ' ' + NOTA_LINK]);
     // Q6: wycena indywidualna – w widocznym wyniku i notach żadnej kwoty ani „stałej” składki / taryfy
     rowne(`${id}: Q6 – panel wyniku bez kwoty i bez „stałej”`, [/\d[\s\u00a0]*(?:tys\.[\s\u00a0]*)?zł/i.test(s.wynikWidoczny), /stał/i.test(s.wynikWidoczny)], [false, false]);
     rowne(`${id}: Q6 – nota bez zdań o taryfie`, sp(s.notaKalk), 'Zakres i wyłączenia określają warunki ubezpieczenia programu.');
@@ -321,6 +337,8 @@ async function przypadek(b, c, tak = false) {
     rowne(`${id}: zdanie #kontakt-wynik – taryfa pełna przez zabieg z innej listy tylko przy kwocie`,
       [/Taryfa pełna, bo (?:co najmniej jednego )?wybranego zabiegu nie ma na liście dla zaznaczon(?:ego rodzaju|ych rodzajów) działalności\./.test(zd), zd.includes('Taryfa pełna')], [zInnej, zInnej]);
     if (o.stan !== 'kwota') rowne(`${id}: zdanie #kontakt-wynik z powodem`, zd.startsWith('Wynik kalkulatora: składka do indywidualnej wyceny – ' + o.powod + '.'), true);
+    // Q11: przy samym powodzie „więcej niż 8 osób” zdanie przy formularzu mówi o ankiecie (przy a–h wymienia pozycje)
+    rowne(`${id}: zdanie #kontakt-wynik – ankieta przy więcej niż 8 osobach`, zd.includes('Składkę ustala ERGO Hestia na podstawie ankiety.'), o.stan === 'indywidualna' && !c.zabiegi_ankieta.length);
   }
   rowne(`${id}: błędy JS`, errs, []);
   await p.close();
@@ -446,7 +464,7 @@ async function zabiegZInnejListy(b) {
     // więcej niż 8 osób: wycena indywidualna ma pierwszeństwo – bez przyczyny taryfy pełnej i bez składki z taryfy w podpowiedzi
     await p.check('#r-kosmetyczny'); await p.uncheck('#r-kosmetologiczny'); await p.check('#o-9-plus');
     const s49 = await stan(p);
-    rowne(`${t}: więcej niż 8 osób – bez przyczyny i bez taryfy w podpowiedzi`, [s49.cena, s49.powod, /taryf|składka (?:jest|będzie)/.test(s49.podp), sp(s49.podp).endsWith('Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala indywidualnie ubezpieczyciel.')],
+    rowne(`${t}: więcej niż 8 osób – bez przyczyny i bez taryfy w podpowiedzi`, [s49.cena, s49.powod, /taryf|składka (?:jest|będzie)/.test(s49.podp), sp(s49.podp).endsWith('Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety.')],
       ['Składka do indywidualnej wyceny', null, false, true]);
     await p.check('#o-1-5'); await p.check('#r-kosmetologiczny'); await p.uncheck('#r-kosmetyczny');
     // gabinet kosmetologiczny + zabieg tylko z listy nr 1 → 980 zł; dwa i trzy zabiegi z innych list – zwięzła przyczyna
@@ -701,9 +719,115 @@ async function sumyPelnaKwota(b) {
   }
 }
 
+// Q10 i Q11 (22.12.2026): kogo liczyć w pytaniu o osoby i ankieta przy każdej wycenie indywidualnej – treść, widoczność i powiązania
+async function osobyIAnkieta(b) {
+  const KWOTA = /\d[\s\u00a0]*zł/, BRAK_KWOTY = { 100000: 'składka do wyceny', 200000: 'składka do wyceny', 300000: 'składka do wyceny' };
+  const uklad = (p) => p.evaluate(() => {
+    // elementy z tekstem poza oknem albo poza swoim panelem; przewijanie strony
+    const poza = [];
+    for (const [id, panel] of [['calc-ankieta', 'wynik'], ['osoby-podpowiedz', 'kalk-osoby']]) {
+      const e = document.getElementById(id), g = document.createRange(), r = document.getElementById(panel).getBoundingClientRect();
+      if (!e.getClientRects().length) continue;
+      g.selectNodeContents(e);
+      if ([...g.getClientRects()].some((x) => x.width && (x.right > Math.min(r.right, innerWidth) + 1 || x.left < r.left - 1))) poza.push(id);
+    }
+    return { poza, przewijanie: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  for (const w of [320, 360, 390, 768, 1280]) {
+    const p = await b.newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+    const errs = [], t = `Q10/Q11 ${w} px`;
+    p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(PAGE, { waitUntil: 'load' });
+    await p.evaluate(() => document.fonts.ready);
+    const klik = async (id) => { await p.evaluate((i) => document.getElementById(i).click(), id); await p.waitForTimeout(40); };
+    // Q10: dopisek widoczny, jeden raz, między pytaniem a odpowiedziami, czytelny (12 px, kontrast 4,5:1) i w opisie grupy
+    const d = await p.evaluate((tekst) => {
+      const f = document.getElementById('kalk-osoby'), e = document.getElementById('osoby-podpowiedz'), sp = (s) => s.replace(/\s+/g, ' ').trim();
+      const cz = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), ile = [];
+      for (let n; (n = cz.nextNode());) if (!/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName) && sp(n.data).includes(tekst)) ile.push(n.parentElement.id);
+      const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      let tlo = e; while (tlo && /rgba?\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(tlo).backgroundColor)) tlo = tlo.parentElement;
+      const [a, z] = [lum(getComputedStyle(e).color), lum(tlo ? getComputedStyle(tlo).backgroundColor : 'rgb(255,255,255)')].sort((x, y) => y - x);
+      const r = e.getBoundingClientRect(), l = f.querySelector('legend').getBoundingClientRect(), o = f.querySelector('.opt-grid').getBoundingClientRect();
+      return { tekst: sp(e.textContent), ile, wGrupie: f.contains(e), opis: (f.getAttribute('aria-describedby') || '').split(' ').map((i) => (document.getElementById(i) ? i : 'brak: ' + i)),
+        widoczny: r.width > 0 && r.height > 0, miejsce: r.top >= l.bottom - 1 && r.bottom <= o.top + 1, px: parseFloat(getComputedStyle(e).fontSize) >= 12, kontrast: (a + 0.05) / (z + 0.05) >= 4.5 };
+    }, PODPOWIEDZ_OSOB);
+    rowne(`${t}: dopisek o osobach – treść, raz na stronie, w grupie pytania`, [d.tekst, d.ile, d.wGrupie], [PODPOWIEDZ_OSOB, ['osoby-podpowiedz'], true]);
+    rowne(`${t}: dopisek widoczny pod pytaniem, przed odpowiedziami, czytelny`, [d.widoczny, d.miejsce, d.px, d.kontrast], [true, true, true, true]);
+    rowne(`${t}: dopisek w opisie grupy (aria-describedby) razem ze stanem kroku`, d.opis, ['krok-stan-3', 'osoby-podpowiedz']);
+    // nazwa i opis grupy tak, jak dostaje je czytnik ekranu (drzewo dostępności przeglądarki)
+    const cdp = await p.context().newCDPSession(p);
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    const gr = nodes.find((n) => n.role && n.role.value === 'group' && n.name && /Ile osób wykonuje zabiegi/.test(n.name.value));
+    rowne(`${t}: czytnik ekranu dostaje dopisek jako opis grupy pytania`, [!!gr, gr && sp((gr.description || {}).value).includes(PODPOWIEDZ_OSOB), gr && sp(gr.name.value).includes('Nie licz')], [true, true, false]);
+    // więcej niż 8 osób bez pozycji a–h: nota o ankiecie z właściwym powodem, żadnej kwoty
+    for (const id of ['d-tak', 'r-kosmetyczny', 'o-9-plus', 's-200000']) await klik(id);
+    let s = await stan(p);
+    rowne(`${t}: więcej niż 8 osób – widoczna nota z powodem „osoby”`, sp(s.ankietaNota), NOTY.osoby + ' ' + NOTA_LINK);
+    rowne(`${t}: więcej niż 8 osób – bez kwoty w wyniku, na pasku ceny i przy sumach`, [KWOTA.test(s.wynikWidoczny), KWOTA.test(s.peek), KWOTA.test(s.nota), s.cena, s.dop, s.kafelki, s.stanW],
+      [false, false, false, 'Składka do indywidualnej wyceny', '', BRAK_KWOTY, 'individual']);
+    rowne(`${t}: więcej niż 8 osób – powód, zdanie pod sumami i przycisk`, [sp(s.opis), sp(s.nota), sp(s.cta), s.ctaDis],
+      ['Zabiegi wykonuje więcej niż 8 osób. Doradca skontaktuje się z Tobą.', NOTY.osoby, 'Poproś o wycenę indywidualną', false]);
+    rowne(`${t}: nota bez odnośnika do wzoru ankiety (Q5 c)`, await p.evaluate(() => [document.querySelectorAll('#calc-ankieta a').length, /\.pdf/i.test(document.getElementById('kalkulator-oc').innerHTML)]), [0, false]);
+    rowne(`${t}: więcej niż 8 osób – nota i dopisek mieszczą się, bez przewijania w poziomie`, await uklad(p), { poza: [], przewijanie: 0 });
+    await klik('cta-oferta');
+    s = await stan(p);
+    rowne(`${t}: więcej niż 8 osób – formularz: osoby 9+, bez pozycji a–h, zdanie o ankiecie`, [s.lead.osoby, s.lead.ankieta, sp(s.wynikKontakt).startsWith('Wynik kalkulatora: składka do indywidualnej wyceny – zabiegi wykonuje więcej niż 8 osób. Składkę ustala ERGO Hestia na podstawie ankiety.')], ['9+', '', true]);
+    // „Wykonuję zabiegi wymagające ankiety…” bez pozycji, więcej niż 8 osób: ankieta i tak jest potrzebna – powód „osoby”, przycisk czeka na pozycję
+    await klik('ankieta');
+    s = await stan(p);
+    rowne(`${t}: więcej niż 8 osób i „Wykonuję…” bez pozycji`, [sp(s.ankietaNota), KWOTA.test(s.wynikWidoczny), s.ctaDis], [NOTY.osoby + ' ' + NOTA_LINK, false, true]);
+    // pozycja a–h: nota jak dotąd – także przy więcej niż 8 osobach (pierwszeństwo ankiety)
+    await klik(KOLEJNOSC_A_H[0]);
+    for (const [opis, id] of [['więcej niż 8 osób', 'o-9-plus'], ['do 5 osób', 'o-1-5'], ['6–8 osób', 'o-6-8']]) {
+      if (id !== 'o-9-plus') await klik(id);
+      s = await stan(p);
+      rowne(`${t}: zabieg z pozycji a–h, ${opis} – nota jak dotąd, bez kwoty`, [sp(s.ankietaNota), KWOTA.test(s.wynikWidoczny), s.kafelki], [NOTY.ankieta + ' ' + NOTA_LINK, false, BRAK_KWOTY]);
+    }
+    rowne(`${t}: zabieg z pozycji a–h – układ`, await uklad(p), { poza: [], przewijanie: 0 });
+    // 6–8 osób bez ankiety: kwota z taryfy, bez noty; 1–5 osób tak samo
+    await klik('ankieta');
+    for (const [id, os] of [['o-6-8', '6-8'], ['o-1-5', '1-5']]) {
+      await klik(id);
+      s = await stan(p);
+      rowne(`${t}: ${os} osób – kwota z taryfy, bez noty o ankiecie`, [s.cena, s.dop, s.calcAnkieta, s.ankietaNota, sp(s.cta)],
+        [zl(kwotaTaryfy('kosmetyczny_fryzjerski', 200000, os, false)), 'rocznie', false, null, 'Poproś o polisę']);
+    }
+    // wariant bez działalności: zachowanie bez zmian – bez pytania o osoby, bez noty, dawne zdanie przy pozycji a–h
+    await klik('o-9-plus'); await klik('d-nie');
+    s = await stan(p);
+    rowne(`${t}: bez działalności – kwota wariantu, bez noty`, [s.cena, s.calcAnkieta, await p.evaluate(() => document.getElementById('osoby-podpowiedz').getClientRects().length)], [zl(T.bez_dzialalnosci.skladka), false, 0]);
+    await klik('ankieta');   // pozycja a) jest nadal zaznaczona z wcześniejszego kroku
+    s = await stan(p);
+    rowne(`${t}: bez działalności, pozycja a–h – opis jak dotąd, bez noty`, [sp(s.opis), s.calcAnkieta], ['Zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela. Doradca przygotuje wycenę i skontaktuje się z Tobą.', false]);
+    // powrót do gabinetu z więcej niż 8 osobami – nota z powodem „osoby” wraca
+    await klik('ankieta'); await klik('d-tak');
+    s = await stan(p);
+    rowne(`${t}: znowu gabinet, więcej niż 8 osób – nota z powodem „osoby”`, sp(s.ankietaNota), NOTY.osoby + ' ' + NOTA_LINK);
+    // FAQ: kogo liczyć i kto ustala składkę
+    const faq = await p.evaluate(() => { const x = [...document.querySelectorAll('#faq details, details')].find((e) => /Co, jeśli zabiegi wykonuje więcej niż 8/.test(e.querySelector('summary').textContent)); return x.querySelector('p').textContent; });
+    rowne(`${t}: FAQ o więcej niż 8 osobach`, [/^Liczą się tylko osoby wykonujące zabiegi, łącznie z Tobą – bez recepcji i osób sprzątających\. /.test(sp(faq)), sp(faq).includes('składkę ustala indywidualnie ERGO Hestia na podstawie ankiety'), /doradca przygotuje wycenę/i.test(faq)], [true, true, false]);
+    rowne(`${t}: błędy JS`, errs, []);
+    await p.close();
+  }
+  // bez JS: dopisek widoczny (treść strony), nota ukryta (nie ma wyniku)
+  const ctx = await b.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await p.goto(PAGE, { waitUntil: 'load' });
+  rowne('Q10/Q11 bez JS: dopisek widoczny i w opisie grupy, nota ukryta', [await p.isVisible('#osoby-podpowiedz'), await p.getAttribute('#kalk-osoby', 'aria-describedby'), await p.isVisible('#calc-ankieta')], [true, 'osoby-podpowiedz', false]);
+  await ctx.close();
+}
+
 (async () => {
   const b = await chromium.launch();
   let crm = 0, portal = 0;
+  // SCENARIUSZ=osobyIAnkieta – sam scenariusz Q10/Q11 (testy mutacyjne na kopii strony: MAKIETA=…)
+  if (process.env.SCENARIUSZ) {
+    await { osobyIAnkieta, zabiegZInnejListy, poPrzycisku, startowy, sumyPelnaKwota }[process.env.SCENARIUSZ](b);
+    await b.close();
+    console.log(`scenariusz ${process.env.SCENARIUSZ}; asercje: ${asercje}` + (bledy.length ? '\nBŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : '\nOK'));
+    process.exit(bledy.length ? 1 : 0);
+  }
   for (const c of F.przypadki) {
     const przed = bledy.length;
     await przypadek(b, c);
@@ -721,9 +845,10 @@ async function sumyPelnaKwota(b) {
   await poPrzycisku(b);
   await startowy(b);
   await sumyPelnaKwota(b);
+  await osobyIAnkieta(b);
   await b.close();
   const wszystkie = F.przypadki.length, crmMax = F.przypadki.filter((c) => !c.tylko_portal).length;
-  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); D50 – zabieg z innej listy (kwota, przyczyna, link, lead); zmiany po przycisku; sumy pełną kwotą – 5 szerokości (Q9); asercje: ${asercje}`);
+  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); D50 – zabieg z innej listy (kwota, przyczyna, link, lead); zmiany po przycisku; sumy pełną kwotą – 5 szerokości (Q9); osoby i ankieta przy wycenie indywidualnej – 5 szerokości (Q10, Q11); asercje: ${asercje}`);
   if (bledy.length) {
     console.log('BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n'));
     process.exit(1);

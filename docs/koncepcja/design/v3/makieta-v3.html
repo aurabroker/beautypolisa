@@ -734,6 +734,10 @@ main > .scene:not(.scene--hero),.site-footer{border-top:1px solid rgba(217,192,1
 .zab-full{margin-top:2px}
 /* zasada jednej listy (D47, 18.11.2026) – opis pola rodzajów działalności (fieldset aria-describedby; brzmienie z oc_taryfa.py) */
 .rodzaje-zasada{font-size:var(--text-xs);line-height:1.55;color:var(--color-taupe)}
+/* Q10 (22.12.2026): kogo nie liczyć w pytaniu o osoby – pod pytaniem, w stylu pozostałych opisów pól (fieldset aria-describedby; brzmienie
+   z taryfa-oc-beauty.json); z przewodnikiem po krokach w jednej linii z legendą i wierszem stanu (wcięcie za numerem kroku) */
+.osoby-podpowiedz{margin-top:-6px;font-size:var(--text-xs);line-height:1.55;color:var(--color-taupe)}
+.krok > .osoby-podpowiedz{margin-left:44px}
 /* podpowiedź list pod chipami „Wybrane zabiegi” (D47; OcSkladka.podpowiedzList) – notka Z38; region aria-live="polite": pusty zostaje
    w drzewie dostępności, ale jest ukryty wizualnie i wyjęty z siatki (bez odstępu gap) */
 .zab-podpowiedz{margin:0;padding:10px 14px;background:var(--bp-notka-tlo);border-left:2px solid var(--bp-notka-kreska);font-size:var(--text-sm);line-height:1.5;color:var(--color-ink);overflow-wrap:anywhere}
@@ -1817,9 +1821,10 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                  go nie powtarza; w ścieżce gabinetu pusty (ukryty wizualnie, bez odstępu – jak #zab-podpowiedz). -->
             <p class="zab-podpowiedz" id="zab-wariant" aria-live="polite" aria-atomic="true"></p>
           </div>
-          <fieldset id="kalk-osoby">
+          <fieldset id="kalk-osoby" aria-describedby="osoby-podpowiedz">
 <!-- gen:kalk-osoby -->
             <legend>Ile osób wykonuje zabiegi w&nbsp;gabinecie (łącznie z&nbsp;Tobą)?</legend>
+            <p class="osoby-podpowiedz" id="osoby-podpowiedz">Nie licz recepcji ani osób sprzątających.</p>
             <div class="opt-grid opt-grid--3">
               <div class="opt opt--center"><input type="radio" id="o-1-5" name="osoby" value="1-5"><label for="o-1-5">do 5&nbsp;osób</label></div>
               <div class="opt opt--center"><input type="radio" id="o-6-8" name="osoby" value="6-8"><label for="o-6-8">6–8&nbsp;osób</label></div>
@@ -1886,7 +1891,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           <a class="calc-peek" href="#wynik" tabindex="-1" aria-hidden="true" data-state="empty"><span>Składka roczna</span><strong id="calc-peek-cena">Odpowiedz, czy prowadzisz działalność gospodarczą.</strong></a>
         </div>
         <!-- Panel wyniku: stany funkcji OcSkladka.skladkaOc – brak (rodzaje / osoby / suma: podpowiedź, przycisk nieaktywny), kwota (z groszami,
-             „rocznie”, opis wyliczenia jak w CRM), indywidualna (zabiegi wymagające ankiety albo więcej niż 8 osób). Wartość startowa (bez JS
+             „rocznie”, opis wyliczenia jak w CRM), indywidualna (zabiegi wymagające ankiety albo więcej niż 8 osób – zawsze na podstawie ankiety ERGO Hestii, Q11). Wartość startowa (bez JS
              i ze skryptem bez odpowiedzi): brak odpowiedzi na pierwsze pytanie (Q14, poprawka po weryfikacji – oc_taryfa BRAK_DZIALALNOSC,
              asercja w gen_kalkulator_dane.py) – bez kwoty wybranej za klienta. -->
         <div class="result" id="wynik" data-state="empty">
@@ -1915,9 +1920,12 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
           <!-- Q6 (21.12.2026): kiedy składka jest stała (oc_taryfa.SKLADKA_STALA – do 8 osób i bez ankiety indywidualnej oceny ryzyka); przy
                odpowiedzi „Nie” – zdanie o wariancie bez liczby osób (#calc-note-bez zamiast #calc-note-gabinet, sciezka()). Zdania o taryfie
                (#calc-note-taryfa) skrypt ukrywa, gdy nie ma kwoty z taryfy: wycena indywidualna (a–h, więcej niż 8 osób), „Wykonuję…” bez
-               pozycji a–h i zabieg poza wariantem – nota nie przeczy wtedy wynikowi ani #calc-ankieta. Bez JS – tekst gabinetu. -->
-          <p class="note" id="calc-note"><span id="calc-note-taryfa">Taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. <span id="calc-note-gabinet"><span data-gen="oc-stala">Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia.</span> Przy działalności gospodarczej składka zależy od rodzaju działalności, listy zabiegów, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej.</span><span data-gen="oc-stala-bez-dz" id="calc-note-bez" hidden>Składka w&nbsp;wariancie bez działalności gospodarczej jest stała, gdy żaden zabieg nie wymaga ankiety indywidualnej oceny ryzyka; przy zabiegach z&nbsp;ankiety ustala ją indywidualnie ERGO&nbsp;Hestia.</span></span> Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
-          <p class="note" id="calc-ankieta" hidden>Zabiegi wymagające ankiety wycenia ERGO&nbsp;Hestia na podstawie ankiety. Doradca Aura&nbsp;Expert wyśle Ci e-&#8288;mail z&nbsp;osobistym linkiem w&nbsp;serwisie portal.beautypolisa.eu&nbsp;– wypełnisz w&nbsp;nim ankietę razem z&nbsp;analizą potrzeb (APK) i&nbsp;wnioskiem.</p>
+               pozycji a–h i zabieg poza wariantem – nota nie przeczy wtedy wynikowi ani #calc-ankieta. Bez JS – tekst gabinetu.
+               Q11 (22.12.2026): #calc-ankieta przy każdej wycenie indywidualnej gabinetu – pierwsze zdanie według powodu (oc_taryfa.NOTY_ANKIETY). -->
+          <p class="note" id="calc-note"><span id="calc-note-taryfa">Taryfa programu OC z&nbsp;ERGO&nbsp;Hestią dla branży beauty. <span id="calc-note-gabinet"><span data-gen="oc-stala">Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia na podstawie ankiety.</span> Przy działalności gospodarczej składka zależy od rodzaju działalności, listy zabiegów, liczby osób wykonujących zabiegi i&nbsp;sumy gwarancyjnej.</span><span data-gen="oc-stala-bez-dz" id="calc-note-bez" hidden>Składka w&nbsp;wariancie bez działalności gospodarczej jest stała, gdy żaden zabieg nie wymaga ankiety indywidualnej oceny ryzyka; przy zabiegach z&nbsp;ankiety ustala ją indywidualnie ERGO&nbsp;Hestia.</span></span> Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu.</p>
+<!-- gen:kalk-ankieta-nota -->
+          <p class="note" id="calc-ankieta" hidden><span id="calc-ankieta-ankieta">Zabiegi wymagające ankiety wycenia ERGO&nbsp;Hestia na podstawie ankiety.</span><span id="calc-ankieta-osoby" hidden>Gdy zabiegi wykonuje więcej niż 8&nbsp;osób, składkę ustala ERGO&nbsp;Hestia na podstawie ankiety.</span> Doradca Aura&nbsp;Expert wyśle Ci e-&#8288;mail z&nbsp;osobistym linkiem w&nbsp;serwisie portal.beautypolisa.eu&nbsp;– wypełnisz w&nbsp;nim ankietę razem z&nbsp;analizą potrzeb (APK) i&nbsp;wnioskiem.</p>
+<!-- /gen:kalk-ankieta-nota -->
         </div>
         <p class="sr-only" id="calc-status" role="status" aria-atomic="true"></p>
       </form>
@@ -1948,7 +1956,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         </table>
         </div>
         </div>
-        <p class="tariff-note">6–8&nbsp;osób wykonujących zabiegi&nbsp;– składka z&nbsp;taryfy wyższa o&nbsp;25% (klauzula ochrony prawnej +92&nbsp;zł bez tej dopłaty). Więcej niż 8&nbsp;osób&nbsp;– wycena indywidualna. W&nbsp;wariancie bez działalności gospodarczej zabiegi z&nbsp;listy nr&nbsp;3 (podologia) nie są objęte.</p>
+        <p class="tariff-note">6–8&nbsp;osób wykonujących zabiegi&nbsp;– składka z&nbsp;taryfy wyższa o&nbsp;25% (klauzula ochrony prawnej +92&nbsp;zł bez tej dopłaty). Więcej niż 8&nbsp;osób&nbsp;– wycena indywidualna na podstawie ankiety ERGO&nbsp;Hestii. W&nbsp;wariancie bez działalności gospodarczej zabiegi z&nbsp;listy nr&nbsp;3 (podologia) nie są objęte.</p>
 <!-- /gen:taryfa -->
       </details>
       </div>
@@ -2253,7 +2261,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
             <li><strong>Zgłoś szkodę niezwłocznie</strong>&nbsp;– przez BeautyPolisa, która przekaże zgłoszenie do ERGO&nbsp;Hestii, albo bezpośrednio u&nbsp;ubezpieczyciela. Terminy określają warunki ubezpieczenia programu.</li>
             <li><strong>Przekaż komplet dokumentów</strong>&nbsp;– numer polisy, roszczenie klienta, dokumentację zabiegu i&nbsp;korespondencję z&nbsp;klientem.</li>
           </ol></details>
-        <details><summary>Od czego zależy składka OC?</summary><p>Przy działalności gospodarczej&nbsp;– od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), list, na których są Twoje zabiegi (jeśli choć jednego zabiegu nie ma na liście Twojego rodzaju działalności&nbsp;– taryfa pełna „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100&nbsp;000, 200&nbsp;000 albo 300&nbsp;000&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Bez działalności gospodarczej (wariant dla kosmetyczek/kosmetologów) składka jest jedna: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>. <span data-gen="bd-ochrona">Możesz dokupić klauzulę ochrony prawnej&nbsp;– taką samą jak w&nbsp;OC gabinetu: +92&nbsp;zł rocznie, razem 442&nbsp;zł.</span> Kwoty wynikają z&nbsp;taryfy programu&nbsp;– wszystkie stawki znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>. <span data-gen="oc-stala">Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia.</span> Więcej niż 8&nbsp;osób wykonujących zabiegi&nbsp;– wycena indywidualna.</p></details>
+        <details><summary>Od czego zależy składka OC?</summary><p>Przy działalności gospodarczej&nbsp;– od rodzaju działalności gabinetu (gabinet kosmetyczny, salon fryzjerski, gabinet kosmetologiczny, gabinet podologiczny, salon masażu, salon tatuażu), list, na których są Twoje zabiegi (jeśli choć jednego zabiegu nie ma na liście Twojego rodzaju działalności&nbsp;– taryfa pełna „Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i&nbsp;podologiczne”), liczby osób wykonujących zabiegi, sumy gwarancyjnej (100&nbsp;000, 200&nbsp;000 albo 300&nbsp;000&nbsp;zł) i&nbsp;klauzuli ochrony prawnej (+92&nbsp;zł). Bez działalności gospodarczej (wariant dla kosmetyczek/kosmetologów) składka jest jedna: <span data-gen="bd-cena">350&nbsp;zł rocznie, suma gwarancyjna 50&nbsp;000&nbsp;zł</span>. <span data-gen="bd-ochrona">Możesz dokupić klauzulę ochrony prawnej&nbsp;– taką samą jak w&nbsp;OC gabinetu: +92&nbsp;zł rocznie, razem 442&nbsp;zł.</span> Kwoty wynikają z&nbsp;taryfy programu&nbsp;– wszystkie stawki znajdziesz w&nbsp;<a href="#taryfa-tabela">tabeli pod kalkulatorem</a>. <span data-gen="oc-stala">Składka jest stała, gdy zabiegi wykonuje do 8&nbsp;osób i&nbsp;żaden nie wymaga ankiety indywidualnej oceny ryzyka; w&nbsp;pozostałych przypadkach ustala ją indywidualnie ERGO&nbsp;Hestia na podstawie ankiety.</span></p></details>
         <details><summary>Jak sprawdzić, czy mój zabieg jest na liście programu?</summary><p>Wpisz nazwę zabiegu w&nbsp;wyszukiwarce w&nbsp;<a href="#kalkulator" data-calc="oc">kalkulatorze OC</a>&nbsp;– zobaczysz, na której liście programu jest zabieg. Lista nr&nbsp;1 (gabinety kosmetyczne i&nbsp;fryzjerskie) ma <span data-gen="liczba-lista-1">49</span>&nbsp;pozycji, lista nr&nbsp;2 (gabinety kosmetyczne i&nbsp;kosmetologiczne)&nbsp;– <span data-gen="liczba-lista-2">63</span>, lista nr&nbsp;3 (podologia)&nbsp;– <span data-gen="liczba-lista-3">41</span>; część zabiegów jest na listach nr&nbsp;1 i&nbsp;2. Dopisanie zabiegów z&nbsp;innej listy zmienia rodzaj działalności i&nbsp;składkę według taryfy programu. <!-- gen:faq-zasada-listy -->
 Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj działalności z&nbsp;tej listy&nbsp;– składka jest wtedy z&nbsp;tej listy. Jeśli choć jeden zabieg jest tylko na innej liście, obowiązuje taryfa pełna.
 <!-- /gen:faq-zasada-listy --> Zabieg z&nbsp;listy nr&nbsp;3 (rodzaj działalności z&nbsp;tej listy: „Gabinet podologiczny”) oznacza taryfę pełną. Wszystkie pozycje w&nbsp;brzmieniu z&nbsp;załączników do programu znajdziesz na <a href="oc-beauty.html#zabiegi">liście zabiegów na stronie OC</a>. Zabiegi wymagające ankiety ERGO&nbsp;Hestii podlegają ocenie ubezpieczyciela. Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia programu. Nie ma Twojego zabiegu na liście? <a href="#kontakt">Zapytaj doradcę</a>.</p></details>
@@ -2267,7 +2275,7 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
 </details>
         <details id="faq-ochrona-prawna"><summary>Co obejmuje ochrona prawna za 92&nbsp;zł?</summary><p>To rozszerzenie OC o&nbsp;koszty obrony Twoich praw przed sądami polskimi, gdy jesteś pozwanym, podejrzanym lub oskarżonym, także w&nbsp;postępowaniu dyscyplinarnym. Postępowanie musi być wszczęte w&nbsp;okresie ubezpieczenia i&nbsp;dotyczyć Twoich czynności zawodowych objętych umową. Adwokata lub radcę prawnego wybierasz samodzielnie. Ubezpieczyciel zwraca koszty jednego pełnomocnika do wysokości stawek minimalnych z&nbsp;przepisów o&nbsp;wynagrodzeniu adwokatów i&nbsp;radców prawnych, a&nbsp;górna granica zwrotu (suma ubezpieczenia) to <span data-gen="op-limit">100&nbsp;000&nbsp;zł</span>. Klauzula ma wyłączenia, np. postępowania z&nbsp;zakresu prawa pracy i&nbsp;prawa podatkowego. W&nbsp;sprawach karnych dotyczy tylko czynów, za których nieumyślne popełnienie grozi kara. Jeśli sąd prawomocnie stwierdzi winę umyślną, ubezpieczyciel może żądać zwrotu wypłaconych kwot. O&nbsp;wszczęciu postępowania albo jego bezpośredniej groźbie zawiadom ubezpieczyciela niezwłocznie. Przeczytaj <a href="oc-beauty.html#ochrona-prawna" data-klauzula>pełną treść klauzuli</a>.</p></details>
         <details><summary>Jakie dane i&nbsp;dokumenty przygotować do wniosku?</summary><p>Przy OC gabinetu (działalność gospodarcza) we wniosku pod osobistym linkiem podasz m.in.&nbsp;NIP i&nbsp;REGON, datę rozpoczęcia działalności, liczbę osób wykonujących zabiegi, informację o&nbsp;szkodach z&nbsp;ostatnich 3&nbsp;lat, zabiegi wymagające ankiety ERGO&nbsp;Hestii (jeśli je wykonujesz), formularze zgody na zabieg i&nbsp;informacje o&nbsp;kwalifikacjach zespołu. W&nbsp;wariancie bez działalności gospodarczej doradca Aura&nbsp;Expert skontaktuje się z&nbsp;Tobą i&nbsp;poprowadzi wniosek. W&nbsp;formularzu kontaktowym tych danych nie podajesz.</p></details>
-        <details><summary>Co, jeśli zabiegi wykonuje więcej niż 8&nbsp;osób?</summary><p>Gdy zabiegi wykonuje więcej niż 8&nbsp;osób (łącznie z&nbsp;Tobą), ubezpieczyciel wycenia składkę indywidualnie. Zostaw kontakt, a&nbsp;doradca przygotuje wycenę.</p></details>
+        <details><summary>Co, jeśli zabiegi wykonuje więcej niż 8&nbsp;osób?</summary><p>Liczą się tylko osoby wykonujące zabiegi, łącznie z&nbsp;Tobą&nbsp;– bez recepcji i&nbsp;osób sprzątających. Gdy jest ich więcej niż&nbsp;8, składkę ustala indywidualnie ERGO&nbsp;Hestia na podstawie ankiety, także bez zabiegów z&nbsp;pozycji a–h. Zostaw kontakt&nbsp;– doradca Aura&nbsp;Expert wyśle Ci e-&#8288;mail z&nbsp;osobistym linkiem w&nbsp;serwisie portal.beautypolisa.eu: wypełnisz w&nbsp;nim ankietę razem z&nbsp;analizą potrzeb (APK) i&nbsp;wnioskiem.</p></details>
         <details><summary>Kto obsługuje polisę?</summary><p>Program OC dla branży beauty działa z&nbsp;ERGO&nbsp;Hestią we współpracy z&nbsp;Fundacją Beauty Razem. Prowadzi go Aura&nbsp;Expert sp.&nbsp;z&nbsp;o.o. z&nbsp;Warszawy&nbsp;– agent ubezpieczeniowy wpisany do Rejestru Pośredników Ubezpieczeniowych pod numerem&nbsp;11229690/A: doradca pomaga dobrać zakres, przygotowuje dokumenty i&nbsp;wspiera przy zgłoszeniu szkody.</p></details>
         <details><summary>Czy po zakończeniu polisy salon zachowa konto?</summary><p>Tak. Konto w&nbsp;<a href="strefa/logowanie.html">Strefie Klienta</a> zostaje także po zakończeniu ochrony: wygasłe polisy trafiają do archiwum, a&nbsp;„Dam&nbsp;pracę” i&nbsp;Szkolenia pozostają dostępne.</p></details>
       </div>
@@ -2436,11 +2444,11 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
      Przed skryptem kalkulatora, żeby były dostępne od razu. Skrypt kalkulatora poniżej liczy wyłącznie przez OcSkladka.skladkaOc na danych #taryfa-data. -->
 <!-- gen:taryfa-data -->
 <script type="application/json" id="taryfa-data">
-{"program":"WA50/003353/24/A","sumy":[100000,200000,300000],"kategorie":[{"klucz":"kosmetyczny_fryzjerski","nazwa":"Gabinety kosmetyczne i fryzjerskie","skladka":{"100000":400,"200000":500,"300000":650}},{"klucz":"kosmetologiczny","nazwa":"Gabinety kosmetologiczne","skladka":{"100000":650,"200000":790,"300000":950}},{"klucz":"pelny","nazwa":"Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne","skladka":{"100000":850,"200000":980,"300000":1250}}],"regula_kategorii":{"lista_1":["kosmetyczny","fryzjerski","masaz"],"lista_2":["kosmetologiczny","tatuaz"],"zawsze_pelna":["podologiczny"],"listy":[{"lista":"lista-1","numer":1,"grupa":"lista_1"},{"lista":"lista-2","numer":2,"grupa":"lista_2"},{"lista":"lista-3","numer":3,"grupa":"zawsze_pelna"}]},"doplata_6_8_osob":0.25,"ochrona_prawna":{"skladka":92,"limit":100000},"rodzaje_gabinetu":[{"klucz":"kosmetyczny","nazwa":"Gabinet kosmetyczny"},{"klucz":"fryzjerski","nazwa":"Salon fryzjerski"},{"klucz":"kosmetologiczny","nazwa":"Gabinet kosmetologiczny"},{"klucz":"podologiczny","nazwa":"Gabinet podologiczny"},{"klucz":"masaz","nazwa":"Salon masażu"},{"klucz":"tatuaz","nazwa":"Salon tatuażu"}],"liczba_osob":[{"klucz":"1-5","nazwa":"do 5 osób"},{"klucz":"6-8","nazwa":"6–8 osób"},{"klucz":"9+","nazwa":"więcej niż 8 osób"}],"pytania":{"rodzaje":"Jaką działalność prowadzisz?","rodzaje_podpowiedz":"możesz zaznaczyć kilka","osoby":"Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?"},"powody_wyceny_indywidualnej":{"ankieta":"zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela","osoby":"gabinet zatrudnia więcej niż 8 osób"},"komunikaty_brakow":{"rodzaje":"Zaznacz rodzaj działalności.","osoby":"Podaj liczbę osób wykonujących zabiegi.","suma":"Wybierz sumę gwarancyjną, żeby zobaczyć składkę.","ankieta_bez_pozycji":"Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję)."},"bez_dzialalnosci":{"klucz":"bez_dzialalnosci","nazwa":"Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej","skladka":350,"suma":50000,"osoby":1,"doplata_6_8_osob":false,"listy":["lista-1","lista-2"],"listy_nieobjete":["lista-3"],"ankieta":"indywidualna","ochrona_prawna":"ochrona_prawna","w_crm":false}}
+{"program":"WA50/003353/24/A","sumy":[100000,200000,300000],"kategorie":[{"klucz":"kosmetyczny_fryzjerski","nazwa":"Gabinety kosmetyczne i fryzjerskie","skladka":{"100000":400,"200000":500,"300000":650}},{"klucz":"kosmetologiczny","nazwa":"Gabinety kosmetologiczne","skladka":{"100000":650,"200000":790,"300000":950}},{"klucz":"pelny","nazwa":"Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne","skladka":{"100000":850,"200000":980,"300000":1250}}],"regula_kategorii":{"lista_1":["kosmetyczny","fryzjerski","masaz"],"lista_2":["kosmetologiczny","tatuaz"],"zawsze_pelna":["podologiczny"],"listy":[{"lista":"lista-1","numer":1,"grupa":"lista_1"},{"lista":"lista-2","numer":2,"grupa":"lista_2"},{"lista":"lista-3","numer":3,"grupa":"zawsze_pelna"}]},"doplata_6_8_osob":0.25,"ochrona_prawna":{"skladka":92,"limit":100000},"rodzaje_gabinetu":[{"klucz":"kosmetyczny","nazwa":"Gabinet kosmetyczny"},{"klucz":"fryzjerski","nazwa":"Salon fryzjerski"},{"klucz":"kosmetologiczny","nazwa":"Gabinet kosmetologiczny"},{"klucz":"podologiczny","nazwa":"Gabinet podologiczny"},{"klucz":"masaz","nazwa":"Salon masażu"},{"klucz":"tatuaz","nazwa":"Salon tatuażu"}],"liczba_osob":[{"klucz":"1-5","nazwa":"do 5 osób"},{"klucz":"6-8","nazwa":"6–8 osób"},{"klucz":"9+","nazwa":"więcej niż 8 osób"}],"pytania":{"rodzaje":"Jaką działalność prowadzisz?","rodzaje_podpowiedz":"możesz zaznaczyć kilka","osoby":"Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?","osoby_podpowiedz":"Nie licz recepcji ani osób sprzątających."},"powody_wyceny_indywidualnej":{"ankieta":"zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela","osoby":"zabiegi wykonuje więcej niż 8 osób"},"komunikaty_brakow":{"rodzaje":"Zaznacz rodzaj działalności.","osoby":"Podaj liczbę osób wykonujących zabiegi.","suma":"Wybierz sumę gwarancyjną, żeby zobaczyć składkę.","ankieta_bez_pozycji":"Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję)."},"bez_dzialalnosci":{"klucz":"bez_dzialalnosci","nazwa":"Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej","skladka":350,"suma":50000,"osoby":1,"doplata_6_8_osob":false,"listy":["lista-1","lista-2"],"listy_nieobjete":["lista-3"],"ankieta":"indywidualna","ochrona_prawna":"ochrona_prawna","w_crm":false}}
 </script>
 <!-- /gen:taryfa-data -->
 <!-- gen:oc-skladka -->
-<!-- = snippets/oc-skladka.js (wycena jak w CRM: skladkaProgramu, wycenaNowej; kategoria taryfy – reguły D45 i D50, odstępstwo od kategoriaZRodzajow) – globalny OcSkladka -->
+<!-- = snippets/oc-skladka.js (wycena jak w CRM: skladkaProgramu, wycenaNowej; kategoria taryfy – reguły D45 i D50, odstępstwo od kategoriaZRodzajow; powód przy więcej niż 8 osobach – Q10) – globalny OcSkladka -->
 <script>
 /*
  * Wycena OC beauty (program WA50/003353/24/A) – czysta funkcja wspólna dla makiety, aplikacji i testów.
@@ -2450,13 +2458,16 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
  * kategoria). Stałe nie są tu wpisane: przychodzą jako T = snippets/taryfa-oc-beauty.json (grupy rodzajów i listy – T.regula_kategorii).
  *
  * Dla kompletu odpowiedzi (rodzaje, osoby, suma) wynik jest taki sam jak w CRM – kwota do grosza, powód wyceny
- * indywidualnej, opis (pole opisCrm) – z wyjątkiem 9 połączeń rodzajów z D45: tam portal liczy pełną taryfę, a CRM do czasu
+ * indywidualnej (przy więcej niż 8 osobach brzmienie portalu – 00, Q10 z 22.12.2026: liczą się osoby wykonujące zabiegi; CRM ma do czasu
+ * zmiany dawne brzmienie – odstępstwo opisuje check_zgodnosc_crm.py), opis (pole opisCrm) – z wyjątkiem 9 połączeń rodzajów z D45: tam portal liczy pełną taryfę, a CRM do czasu
  * zmiany kategoriaZRodzajow – taryfę „Gabinety kosmetologiczne” (fixture: pole odstepstwo_D45 z kwotą CRM; opisCrm = opis
  * w formacie CRM dla kategorii portalu) – i z wyjątkiem zabiegów z innej listy (D50): CRM liczy taryfę tylko z rodzajów działalności
  * (fixture: pole odstepstwo_D50). Przy brakach – stany interfejsu portalu (fixture F1–F5, tylko_portal): w CRM bez
  * sumy nie ma wyceny (wycenaNowej zwraca null), a taki wniosek zatrzymuje walidacja.
  * Kolejność sprawdzeń w portalu: zabiegi wymagające ankiety (cała składka do wyceny indywidualnej), rodzaje, osoby,
  * więcej niż 8 osób, suma – wycenaNowej w CRM najpierw sprawdza sumę.
+ * Każda wycena indywidualna w programie odbywa się na podstawie ankiety ERGO Hestii (decyzja zleceniodawcy z 22.12.2026 – 00, Q11):
+ * także powodKlucz 'osoby' (więcej niż 8 osób bez pozycji a–h), a nie tylko 'ankieta' (pozycje a–h).
  *
  * Wejście po walidacji (jak w CRM po listOf/oneOf): rodzaje – klucze z T.rodzaje_gabinetu, osoby – klucz
  * z T.liczba_osob albo pusty, suma – wartość z T.sumy albo pusta, zabiegiAnkieta – wybrane pozycje a–h
@@ -2595,7 +2606,7 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     var kat = kategoriaT(T, k);
     var zInnej = k === kategoria(rodzaje, T) ? [] : zabiegiZInnejListy(rodzaje, odp.zabiegi, T);
     if (!osoby) return { stan: 'brak', pole: 'osoby', komunikat: T.komunikaty_brakow.osoby, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
-    // = skladkaProgramu (program.ts): więcej niż 8 osób – wycena indywidualna.
+    // = skladkaProgramu (program.ts): więcej niż 8 osób – wycena indywidualna, na podstawie ankiety ERGO Hestii (Q11).
     if (osoby === '9+') {
       return { stan: 'indywidualna', powodKlucz: 'osoby', powod: T.powody_wyceny_indywidualnej.osoby, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
     }
@@ -2754,8 +2765,9 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
     // „obu list” tylko przy dwóch listach w T; przy trzech – numery („list nr 1 i 2”, „list nr 1, 2 i 3”)
     var obuList = function (ks) { return ks.length === 2 && LI.length === 2 ? 'obu list' : 'list ' + nrListy(ks); };
     var zListy = function (ks) { return (ks.length > 1 ? 'list ' : 'listy ') + nrListy(ks); };
-    var INDYWIDUALNIE = (indywidualna === 'osoby' ? 'Gdy zabiegi wykonuje więcej niż 8' + NB + 'osób,' : 'Przy zabiegach wymagających ankiety')
-      + ' składkę ustala indywidualnie ubezpieczyciel.';
+    // więcej niż 8 osób – to samo zdanie co w nocie wyniku (oc_taryfa.NOTY_ANKIETY; Q11, 22.12.2026)
+    var INDYWIDUALNIE = indywidualna === 'osoby' ? 'Gdy zabiegi wykonuje więcej niż 8' + NB + 'osób, składkę ustala ERGO' + NB + 'Hestia na podstawie ankiety.'
+      : 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.';
     // D50: „…, a zaznaczony rodzaj działalności jest z listy nr 1, więc składka jest z taryfy pełnej „…”.”
     var wiecPelna = function () {
       return ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + zListy(zazn)
@@ -3184,8 +3196,9 @@ function przewodnikKrokow(cfg){
     });
     /* wynik niezależny od sumy (ankieta, więcej niż 8 osób): ten sam dla każdej sumy – stąd suma z listy, gdy żadna nie jest wybrana */
     var nota=el('suma-nota'), rs=O.skladkaOc({rodzaje:odp.rodzaje,osoby:odp.osoby,suma:odp.suma||T.sumy[0],ochronaPrawna:odp.ochronaPrawna,zabiegiAnkieta:odp.zabiegiAnkieta,zabiegi:odp.zabiegi},T);
+    /* więcej niż 8 osób – zdanie z noty wyniku (Q11, 22.12.2026: składkę ustala ERGO Hestia na podstawie ankiety, nie doradca) */
     if(nota)nota.textContent=zAnkieta?'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.'
-      :rs.stan==='indywidualna'?tw(zdanie(rs.powod)+' Doradca przygotuje wycenę i skontaktuje się z Tobą.')
+      :rs.stan==='indywidualna'?txt('calc-ankieta-'+rs.powodKlucz)
       :'Składki według taryfy programu'+(odp.ochronaPrawna?', z'+NB+'ochroną prawną':'')+'.';
   }
   /* Podpowiedź list (D47 – zasada jednej listy; OcSkladka.podpowiedzList z bloku gen:oc-skladka): z wybranych zabiegów (chipy) i zaznaczonych
@@ -3264,7 +3277,9 @@ function przewodnikKrokow(cfg){
       cta.removeAttribute('aria-disabled');cta.textContent='Poproś o'+NB+'polisę';
     }else if(r.stan==='indywidualna'){
       w.dataset.state='individual';el('cena').textContent='Składka do indywidualnej wyceny';el('cena-dop').textContent='';
-      opis=tw(zdanie(r.powod)+' Doradca przygotuje wycenę i skontaktuje się z Tobą.');
+      /* Q11 (22.12.2026): w ścieżce gabinetu składkę ustala ERGO Hestia na podstawie ankiety (nota #calc-ankieta) – doradca się kontaktuje,
+         nie wycenia; tekst wariantu bez działalności bez zmian (noty z linkiem tam nie ma – 00 Q14 (7)) */
+      opis=tw(zdanie(r.powod)+(r.wariantOc?' Doradca przygotuje wycenę i skontaktuje się z Tobą.':' Doradca skontaktuje się z Tobą.'));
       cta.removeAttribute('aria-disabled');cta.textContent='Poproś o'+NB+'wycenę indywidualną';
     }else if(r.stan==='poza_wariantem'){
       /* Q14: zabieg z listy nr 3 w wariancie bez działalności – bez kwoty; zgłoszenie idzie do doradcy (lead z wynikiem „poza wariantem”) */
@@ -3278,9 +3293,12 @@ function przewodnikKrokow(cfg){
     }
     if(r.stan!=='brak'&&bezPozycji){cta.setAttribute('aria-disabled','true');cta.textContent=CTA_BRAK.ankieta}
     var o=el('cena-opis');o.textContent=opis;o.hidden=!opis;
-    /* nota o ankiecie z linkiem do APK – tylko w ścieżce gabinetu (wariant bez działalności: CRM go nie zna, bez APK – 00 Q14 (7);
-       zakres a–h wariantu podaje #bez-dz-ankieta) */
-    el('calc-ankieta').hidden=r.powodKlucz!=='ankieta'||!!r.wariantOc;
+    /* nota o ankiecie z linkiem do APK – przy każdej wycenie indywidualnej gabinetu (Q11, 22.12.2026: „wycena indywidualna w naszym
+       programie to zawsze ankieta”), z pierwszym zdaniem według powodu: pozycje a–h albo więcej niż 8 osób (przy obu – a–h, jak powód
+       wyniku); tylko w ścieżce gabinetu (wariant bez działalności: CRM go nie zna, bez APK – 00 Q14 (7); zakres a–h wariantu podaje
+       #bez-dz-ankieta) */
+    el('calc-ankieta').hidden=r.stan!=='indywidualna'||!!r.wariantOc;
+    ['ankieta','osoby'].forEach(function(k){el('calc-ankieta-'+k).hidden=k!==(r.powodKlucz||'ankieta')});
     /* Q6 (21.12.2026): zdania o taryfie i stałej składce w nocie tylko wtedy, gdy wynik jest z taryfy (kwota) albo jeszcze go nie ma,
        a „Wykonuję zabiegi wymagające ankiety…” nie jest zaznaczone */
     var nt=el('calc-note-taryfa');if(nt)nt.hidden=bezPozycji||r.stan!=='kwota'&&r.stan!=='brak';
@@ -3322,10 +3340,11 @@ function przewodnikKrokow(cfg){
       t='Wynik kalkulatora: '+r.nazwa+' ('+odp.rodzaje.map(function(k){return lc(RODZAJ[k])}).join(', ')+'), suma gwarancyjna '+O.formatSuma(r.suma)
         +', '+OSOBY[odp.osoby]+' wykonujących zabiegi'+(odp.ochronaPrawna?', z ochroną prawną':'')+' – '+O.formatKwota(r.kwota)+' rocznie.';
     }else{
-      t='Wynik kalkulatora: składka do indywidualnej wyceny – '+r.powod+'.';
+      /* Q11: przy więcej niż 8 osobach zdanie mówi doradcy, że potrzebna jest ankieta (przy a–h mówią to pozycje niżej) */
+      t='Wynik kalkulatora: składka do indywidualnej wyceny – '+r.powod+'.'+(r.powodKlucz==='osoby'?' Składkę ustala ERGO'+NB+'Hestia na podstawie ankiety.':'');
     }
     /* D50: doradca widzi, że taryfa pełna wynika z zabiegu z innej listy (nazwy i listy – w „Wybrane zabiegi” niżej); tylko przy kwocie –
-       przy więcej niż 8 osobach składkę ustala ubezpieczyciel, nie taryfa (poprawka po weryfikacji) */
+       przy więcej niż 8 osobach składkę ustala ERGO Hestia na podstawie ankiety, nie taryfa (poprawka po weryfikacji) */
     if(r.stan==='kwota'&&(r.zabiegiZInnejListy||[]).length)t+=' Taryfa pełna, bo '+(wybrane.length>1?'co najmniej jednego wybranego':'wybranego')
       +' zabiegu nie ma na liście dla '+(odp.rodzaje.length>1?'zaznaczonych rodzajów':'zaznaczonego rodzaju')+' działalności.';
     if(odp.zabiegiAnkieta.length)t+=' Zabiegi wymagające ankiety: '+odp.zabiegiAnkieta.map(nazwaAnkiety).join('; ')+'.';

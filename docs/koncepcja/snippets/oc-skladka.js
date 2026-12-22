@@ -6,13 +6,16 @@
  * kategoria). Stałe nie są tu wpisane: przychodzą jako T = snippets/taryfa-oc-beauty.json (grupy rodzajów i listy – T.regula_kategorii).
  *
  * Dla kompletu odpowiedzi (rodzaje, osoby, suma) wynik jest taki sam jak w CRM – kwota do grosza, powód wyceny
- * indywidualnej, opis (pole opisCrm) – z wyjątkiem 9 połączeń rodzajów z D45: tam portal liczy pełną taryfę, a CRM do czasu
+ * indywidualnej (przy więcej niż 8 osobach brzmienie portalu – 00, Q10 z 22.12.2026: liczą się osoby wykonujące zabiegi; CRM ma do czasu
+ * zmiany dawne brzmienie – odstępstwo opisuje check_zgodnosc_crm.py), opis (pole opisCrm) – z wyjątkiem 9 połączeń rodzajów z D45: tam portal liczy pełną taryfę, a CRM do czasu
  * zmiany kategoriaZRodzajow – taryfę „Gabinety kosmetologiczne” (fixture: pole odstepstwo_D45 z kwotą CRM; opisCrm = opis
  * w formacie CRM dla kategorii portalu) – i z wyjątkiem zabiegów z innej listy (D50): CRM liczy taryfę tylko z rodzajów działalności
  * (fixture: pole odstepstwo_D50). Przy brakach – stany interfejsu portalu (fixture F1–F5, tylko_portal): w CRM bez
  * sumy nie ma wyceny (wycenaNowej zwraca null), a taki wniosek zatrzymuje walidacja.
  * Kolejność sprawdzeń w portalu: zabiegi wymagające ankiety (cała składka do wyceny indywidualnej), rodzaje, osoby,
  * więcej niż 8 osób, suma – wycenaNowej w CRM najpierw sprawdza sumę.
+ * Każda wycena indywidualna w programie odbywa się na podstawie ankiety ERGO Hestii (decyzja zleceniodawcy z 22.12.2026 – 00, Q11):
+ * także powodKlucz 'osoby' (więcej niż 8 osób bez pozycji a–h), a nie tylko 'ankieta' (pozycje a–h).
  *
  * Wejście po walidacji (jak w CRM po listOf/oneOf): rodzaje – klucze z T.rodzaje_gabinetu, osoby – klucz
  * z T.liczba_osob albo pusty, suma – wartość z T.sumy albo pusta, zabiegiAnkieta – wybrane pozycje a–h
@@ -151,7 +154,7 @@
     var kat = kategoriaT(T, k);
     var zInnej = k === kategoria(rodzaje, T) ? [] : zabiegiZInnejListy(rodzaje, odp.zabiegi, T);
     if (!osoby) return { stan: 'brak', pole: 'osoby', komunikat: T.komunikaty_brakow.osoby, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
-    // = skladkaProgramu (program.ts): więcej niż 8 osób – wycena indywidualna.
+    // = skladkaProgramu (program.ts): więcej niż 8 osób – wycena indywidualna, na podstawie ankiety ERGO Hestii (Q11).
     if (osoby === '9+') {
       return { stan: 'indywidualna', powodKlucz: 'osoby', powod: T.powody_wyceny_indywidualnej.osoby, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
     }
@@ -310,8 +313,9 @@
     // „obu list” tylko przy dwóch listach w T; przy trzech – numery („list nr 1 i 2”, „list nr 1, 2 i 3”)
     var obuList = function (ks) { return ks.length === 2 && LI.length === 2 ? 'obu list' : 'list ' + nrListy(ks); };
     var zListy = function (ks) { return (ks.length > 1 ? 'list ' : 'listy ') + nrListy(ks); };
-    var INDYWIDUALNIE = (indywidualna === 'osoby' ? 'Gdy zabiegi wykonuje więcej niż 8' + NB + 'osób,' : 'Przy zabiegach wymagających ankiety')
-      + ' składkę ustala indywidualnie ubezpieczyciel.';
+    // więcej niż 8 osób – to samo zdanie co w nocie wyniku (oc_taryfa.NOTY_ANKIETY; Q11, 22.12.2026)
+    var INDYWIDUALNIE = indywidualna === 'osoby' ? 'Gdy zabiegi wykonuje więcej niż 8' + NB + 'osób, składkę ustala ERGO' + NB + 'Hestia na podstawie ankiety.'
+      : 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.';
     // D50: „…, a zaznaczony rodzaj działalności jest z listy nr 1, więc składka jest z taryfy pełnej „…”.”
     var wiecPelna = function () {
       return ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + zListy(zazn)

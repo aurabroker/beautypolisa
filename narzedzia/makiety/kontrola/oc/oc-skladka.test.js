@@ -28,6 +28,8 @@
 //     nr 1 i 3 – brak rodzaju z listy nr 1 (bez wezwania do dopisania – taryfa pełna już obowiązuje, D50); przegląd 64 zestawów rodzajów × 256 zestawów zabiegów (także z listy nr 3) × kwota / ankieta / ankieta bez pozycji / więcej niż 8 osób:
 //     stan i wariant z reguły zapisanej w teście, kategoria = skladkaOc, w tekście tylko taryfy z zaznaczeń albo z zasady (podpowiedź
 //     nie przeczy cenie), przy cenie z taryfy pełnej i tańszej taryfie z zasady – „odznacz” z nazwami rodzajów, twarde spacje;
+//   * Q10 i Q11 (22.12.2026): więcej niż 8 osób – powód „zabiegi wykonuje więcej niż 8 osób” (odstepstwo_Q10 z brzmieniem CRM) i podpowiedź list
+//     „…, składkę ustala ERGO Hestia na podstawie ankiety.”; kwoty i reguła taryfy bez zmian;
 //   * Q14 (wariant bez działalności gospodarczej – Aneks nr 5 pkt 3, decyzje zleceniodawcy z 21.12.2026): stałe T.bez_dzialalnosci =
 //     decyzja (350 zł, jedna suma 50 000 zł, ochrona prawna = T.ochrona_prawna – 92 zł, razem 442 zł, listy nr 1 i 2, lista nr 3
 //     nieobjęta, nazwa słowami Aneksu); dzialalnosc: 'nie' – 350,00 / 442,00 zł niezależnie od rodzajów, liczby osób i sumy
@@ -151,6 +153,10 @@ for (const p of F.przypadki) {
     rowne(`${p.id} odstepstwo_D50: CRM = wynik z samych rodzajów, niższy`, [od50.kategoria_crm, od50.nazwa_crm, od50.kwota_crm, od50.opis_crm, od50.kwota_crm < od50.kwota_portalu],
       [kategoriaCrm(p.rodzaje), bez.nazwa, bez.kwota, bez.opisCrm, true]);
   }
+  // Q10 (22.12.2026): więcej niż 8 osób – powód mówi o osobach wykonujących zabiegi; CRM ma do czasu zmiany inne brzmienie (odstepstwo_Q10)
+  const q10 = !p.tylko_portal && o.stan === 'indywidualna' && p.osoby === '9+' && p.zabiegi_ankieta.length === 0;
+  rowne(`${p.id} odstepstwo_Q10 tylko przy więcej niż 8 osobach bez pozycji a–h`, [!!p.odstepstwo_Q10, w.powodKlucz === 'osoby'], [q10, q10]);
+  if (q10) rowne(`${p.id} powód Q10`, [w.powod, o.powod, p.odstepstwo_Q10.powod_crm !== o.powod], ['zabiegi wykonuje więcej niż 8 osób', 'zabiegi wykonuje więcej niż 8 osób', true]);
   // kwota z OcSkladka (jak w CRM), której portal nie pokazuje: „Wykonuję…” bez pozycji a–h (00, Q6 – strona: t_kalkulator.js)
   rowne(`${p.id} portal_bez_kwoty tylko przy kwocie i „Wykonuję…” bez pozycji a–h`, o.portal_bez_kwoty || null,
     bezPozycji && o.stan === 'kwota' ? 'Zaznacz zabiegi wymagające ankiety.' : null);
@@ -383,7 +389,7 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
     [true, null, true, false]);
   // więcej niż 8 osób i „Wykonuję zabiegi wymagające ankiety…” bez pozycji a–h: wycena indywidualna, więc bez obietnicy składki z taryfy
   // (poprawka po weryfikacji D50)
-  for (const [opis, inne, ind, zdanie] of [['więcej niż 8 osób', { osoby: '9+' }, 'osoby', 'Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala indywidualnie ubezpieczyciel.'],
+  for (const [opis, inne, ind, zdanie] of [['więcej niż 8 osób', { osoby: '9+' }, 'osoby', 'Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety.'],
     ['„Wykonuję…” bez pozycji a–h', { ankietaBezPozycji: true }, 'ankieta', 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.'],
     ['ankieta przed liczbą osób', { ankietaBezPozycji: true, osoby: '9+' }, 'ankieta', 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.']]) {
     const pi = P([MI], ['kosmetyczny'], [], inne);
@@ -580,7 +586,9 @@ const sedno = (p) => ({ stan: p.stan, wariant: p.wariant, lista: p.lista, wymaga
         }
         const wolno = [p.kategoria, p.kategoriaZasady].filter(Boolean);
         if (nazwy.some((k) => !wolno.includes(k))) e.push(`taryfy w tekście ${nazwy} spoza ${wolno}`);
-        if (ind && (nazwy.length || /taryf|składka (?:jest|będzie)/.test(p.tekst) || !/indywidualnie/.test(p.tekst)) && p.stan !== 'brak') e.push('wycena indywidualna: taryfa albo obietnica składki w tekście, albo brak wyceny indywidualnej');
+        // Q11 (22.12.2026): przy więcej niż 8 osobach zdanie mówi, na jakiej podstawie ERGO Hestia ustala składkę
+        const kto = ind === 'osoby' ? /składkę ustala ERGO Hestia na podstawie ankiety\./ : /składkę ustala indywidualnie ubezpieczyciel\./;
+        if (ind && (nazwy.length || /taryf|składka (?:jest|będzie)/.test(p.tekst) || !kto.test(sp(p))) && p.stan !== 'brak') e.push('wycena indywidualna: taryfa albo obietnica składki w tekście, albo brak wyceny indywidualnej');
         if (ind && p.stan !== 'brak' && /więcej niż 8/.test(sp(p)) !== (ind === 'osoby')) e.push(`powód w tekście ≠ ${ind}`);
         if (PELNA_TXT.test(sp(p)) !== nazwy.includes('pelny')) e.push('„taryfa pełna” bez nazwy pełnej taryfy albo odwrotnie');
         if (!ind && ['zgodny', 'obie_listy'].includes(p.wariant) && !nazwy.includes(p.kategoria)) e.push(`wariant ${p.wariant} bez taryfy z ceny`);

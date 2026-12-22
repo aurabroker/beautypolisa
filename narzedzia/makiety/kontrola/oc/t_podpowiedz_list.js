@@ -111,7 +111,9 @@ async function krok(p, opis, akcja, oczekiwane) {
     `${opis}: przyczyna przy wyniku ${JSON.stringify(sp(s.powod))}, zabiegi z innej listy: ${inne.map((z) => z.nazwa)}`);
   // kto może zapłacić mniej po zmianie rodzajów, czyta wprost, co odznaczyć; przy wycenie indywidualnej – żadnej taryfy ani obietnicy składki
   ok(ind || !['inna_lista', 'obie_listy'].includes(f.wariant) || f.kategoriaZasady === 'pelny' || /odznacz /.test(s.tekst), `${opis}: podpowiedź z tańszą taryfą bez „odznacz”: ${sp(s.tekst)}`);
-  ok(!ind || !s.tekst || !/taryf|składka (?:jest|będzie)|odznacz/.test(s.tekst) && /indywidualnie/.test(s.tekst), `${opis}: wycena indywidualna, a podpowiedź mówi o taryfie: ${sp(s.tekst)}`);
+  // Q11 (22.12.2026): przy samym powodzie „więcej niż 8 osób” – składkę ustala ERGO Hestia na podstawie ankiety
+  const kto = s.ankTak ? /składkę ustala indywidualnie ubezpieczyciel\./ : /Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety\./;
+  ok(!ind || !s.tekst || !/taryf|składka (?:jest|będzie)|odznacz/.test(s.tekst) && kto.test(sp(s.tekst)), `${opis}: wycena indywidualna, a podpowiedź mówi o taryfie: ${sp(s.tekst)}`);
   ok(!s.powod || (sp(s.tekst).match(/„[^”]*”/g) || []).every((x) => !sp(s.powod).includes(x)), `${opis}: przyczyna powtarza nazwę taryfy z podpowiedzi`);
   if (oczekiwane) {
     if (oczekiwane.rodzaje) ok(JSON.stringify(s.rodzaje) === JSON.stringify(oczekiwane.rodzaje), `${opis}: rodzaje ${s.rodzaje} ≠ ${oczekiwane.rodzaje} (podpowiedź nie zmienia zaznaczeń)`);
@@ -175,7 +177,7 @@ async function krok(p, opis, akcja, oczekiwane) {
     await krok(p, '+ gabinet kosmetyczny → rodzaje z obu list', () => klik(p, 'r-kosmetyczny'),
       { rodzaje: ['kosmetyczny', 'kosmetologiczny'], stan: 'kilka', wariant: 'zgodny', zawiera: ['składka jest z taryfy pełnej'], cena: `980,00${NB}zł` });
     // więcej niż 8 osób: pierwszeństwo wyceny indywidualnej – podpowiedź bez taryfy, w każdym wariancie; powrót do 1–5 osób ją przywraca
-    await krok(p, 'więcej niż 8 osób – kilka list', () => klik(p, 'o-9-plus'), { wariant: 'zgodny', zawiera: ['Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala indywidualnie ubezpieczyciel.'], cena: 'Składka do indywidualnej wyceny' });
+    await krok(p, 'więcej niż 8 osób – kilka list', () => klik(p, 'o-9-plus'), { wariant: 'zgodny', zawiera: ['Gdy zabiegi wykonuje więcej niż 8 osób, składkę ustala ERGO Hestia na podstawie ankiety.'], cena: 'Składka do indywidualnej wyceny' });
     await krok(p, 'znowu 1–5 osób', () => klik(p, 'o-1-5'), { wariant: 'zgodny', zawiera: ['taryfy pełnej'], cena: `980,00${NB}zł` });
     // ankieta: pierwszeństwo wyceny indywidualnej – podpowiedź bez taryfy, już przy samym „Wykonuję…” (Q6: pole wyniku bez kwoty)
     await krok(p, '„Wykonuję zabiegi wymagające ankiety…”', () => klik(p, 'ankieta'), { wariant: 'zgodny', zawiera: ['Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.'], bez: ['taryf'], cena: 'Zaznacz zabiegi wymagające ankiety.' });

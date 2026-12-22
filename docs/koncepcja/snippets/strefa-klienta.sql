@@ -370,7 +370,7 @@ create table client_policies (
   premium_amount      numeric(10,2) check (premium_amount >= 0),
   premium_period      text check (premium_period in ('year','month','month_per_person')),
   -- OC beauty (00, D43): parametry taryfy programu (składka stała, gdy zabiegi wykonuje do 8 osób i żaden nie wymaga ankiety
-  -- indywidualnej oceny ryzyka; inaczej ustala ją indywidualnie ERGO Hestia – 00, Q6 z 21.12.2026), klucze jak w CRM (snippets/taryfa-oc-beauty.json).
+  -- indywidualnej oceny ryzyka; inaczej ustala ją indywidualnie ERGO Hestia na podstawie ankiety – 00, Q6 z 21.12.2026 i Q11 z 22.12.2026), klucze jak w CRM (snippets/taryfa-oc-beauty.json).
   -- Doradca wybiera rodzaje działalności, liczbę osób, sumę, ochronę prawną i zabiegi wymagające ankiety; serwer liczy
   -- kategorię i składkę z aktywnej wersji cennika tą samą czystą funkcją co kalkulator (snippets/oc-skladka.js) i odrzuca
   -- zapis, jeśli oc_kategoria albo premium_amount się nie zgadza. Zabiegi z list nr 1–3 (00, D50, 22.12.2026): zabieg z innej listy niż
@@ -388,12 +388,12 @@ create table client_policies (
   oc_kategoria        text check (oc_kategoria in ('kosmetyczny_fryzjerski','kosmetologiczny','pelny')), -- taryfa z rodzajów i zabiegów = zakres na certyfikacie
   oc_sum_insured      integer check (oc_sum_insured in (50000, 100000, 200000, 300000)), -- 50000 tylko w wariancie bez działalności
   oc_legal_protection boolean,
-  oc_team_size_band   text check (oc_team_size_band in ('1-5','6-8','9+')), -- osoby wykonujące zabiegi (łącznie z klientem)
+  oc_team_size_band   text check (oc_team_size_band in ('1-5','6-8','9+')), -- osoby wykonujące zabiegi (łącznie z klientem, bez recepcji i osób sprzątających – 00, Q10)
   oc_zabiegi_ankieta  text[] not null default '{}'                          -- zabiegi wymagające ankiety (a–h, id g4-xx);
                         check (array_to_string(oc_zabiegi_ankieta, ',') ~ '^(g4-[0-9]{2}(,g4-[0-9]{2})*)?$'), -- + CHECK z zabiegi_ids() niżej
   oc_zabiegi_inna_lista text[] not null default '{}'                        -- zabiegi z list nr 1–3 z innej listy niż oc_rodzaje (D50);
                         check (array_to_string(oc_zabiegi_inna_lista, ',') ~ '^(g[1-3]-[0-9]{2}(,g[1-3]-[0-9]{2})*)?$'), -- + CHECK z zabiegi_ids() niżej
-  oc_individual_quote boolean not null default false, -- zabiegi wymagające ankiety albo więcej niż 8 osób: składka z wyceny indywidualnej
+  oc_individual_quote boolean not null default false, -- zabiegi wymagające ankiety albo więcej niż 8 osób: składka z wyceny indywidualnej, zawsze na podstawie ankiety ERGO Hestii (00, Q11)
   pricing_version_id  uuid references pricing_versions(id),
   published_at        timestamptz,            -- klient widzi polisę dopiero po publikacji przez personel
   crm_ref             text check (char_length(crm_ref) <= 64), -- id polisy w CRM Aura Expert (crm_renewals.polisa_id, w obrębie crm_tenant konta – 12 §5.2, Q7); tylko personel
@@ -2587,7 +2587,8 @@ create policy client_documents_staff_read on storage.objects
   using (bucket_id = 'client-documents' and public.app_is_staff());
 
 -- 00, Q5 c (decyzja zleceniodawcy 21.12.2026: „tak, tylko po zalogowaniu”): puste wzory dokumentów programów do pobrania tylko
--- po zalogowaniu – dziś pusty wzór ankiety ERGO Hestii do zabiegów a–h (OC beauty, Aneks nr 5 pkt 2; 11 §10.1a). Prywatny kubełek,
+-- po zalogowaniu – dziś pusty wzór ankiety ERGO Hestii do zabiegów a–h (OC beauty, Aneks nr 5 pkt 2; 11 §10.1a), od 22.12.2026
+-- potrzebnej też przy więcej niż 8 osobach wykonujących zabiegi (00, Q11). Prywatny kubełek,
 -- tylko PDF; ścieżka <produkt>/<nazwa>.pdf (oc-beauty/ankieta-oceny-ryzyka-wa50-003353-24-a.pdf), plik = kopia do publikacji
 -- z repozytorium: metadane bez autora (Info /Author i XMP usunięte – check_zabiegi_pdf.py), sha256 i rozmiar w
 -- snippets/dokumenty-produktowe.json (dostep „strefa-klienta”). Wgrywa i podmienia wyłącznie serwer (service_role) po zmianie wzoru
