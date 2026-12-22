@@ -61,7 +61,7 @@ H. Pracownicy i benefity                 H1 Zatrudnienie i odpowiedzialność ·
 | A2.2 | Zabiegi wymagające ankiety ERGO Hestii – wycena indywidualna | oc kosmetologa medycyna estetyczna | Ś | inf. / kom. | opis procesu (PŹ) |
 | A2.3 | Quiz „Ile zapłacisz za OC?” (rodzaj działalności → liczba osób → składka) | ubezpieczenie oc zabiegi lista | N | kom. | narzędzie |
 | A3.1 | Co przygotować do wniosku (NIP, REGON, szkodowość 3 lat, zabiegi, zgody, kwalifikacje) | wniosek oc kosmetyczka dokumenty | N | trans. | checklista |
-| A3.2 | Klauzula ochrony prawnej | ochrona prawna dla kosmetyczki | N | inf. | wyjaśnienie; pełna treść klauzuli jest już na stronie OC (`#ochrona-prawna`, 00, D30) – artykuł ją objaśnia i linkuje, nie streszcza zamiast niej |
+| A3.2 | Klauzula ochrony prawnej | ochrona prawna dla kosmetyczki | N | inf. | wyjaśnienie; pełna treść klauzuli jest już na stronie OC (`#ochrona-prawna`, 00, D30) – artykuł ją objaśnia i linkuje, nie streszcza zamiast niej; limit – „do 100 000 zł” w granicach klauzuli, bez dopisku, czy na zdarzenie, czy na okres ubezpieczenia (00, Q8) |
 | A3.3 | Więcej niż 8 osób wykonujących zabiegi – wycena indywidualna | oc salon kosmetyczny pracownicy | N | kom. | poradnik |
 | A4.1 | Nieudany zabieg – zgłoszenie szkody krok po kroku | odszkodowanie za nieudany zabieg kosmetyczny | W | inf. | poradnik procesowy |
 | A4.2 | Poparzenie, uczulenie, migracja pigmentu – scenariusze (hipotetyczne) | roszczenie klientki salon kosmetyczny | N | inf. | studia przypadków |

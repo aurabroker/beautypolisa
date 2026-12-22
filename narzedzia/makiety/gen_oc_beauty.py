@@ -117,6 +117,8 @@ def pole(k):
         return ot.doplata_proc()
     if k == 'op.skladka':
         return ot.zl(T['ochrona_prawna']['skladka'])
+    if k == 'op.limit':          # Q8 (22.12.2026): limit ochrony prawnej – z taryfy (oc_taryfa.LIMIT_OP; na stronie także data-gen op-limit)
+        return ot.zl(T['ochrona_prawna']['limit'])
     if k == 'reguly_kategorii':   # bez warunku o zabiegu – w tej samej odpowiedzi mówi go {zasada_jednej_listy} (D50)
         return ot.reguly_kategorii(zabiegi=False)
     if k == 'zasada_jednej_listy':
@@ -436,8 +438,8 @@ def inject(src):
 
 
 # data-gen (oc_taryfa.DATA_GEN) → minimalna liczba elementów na stronie OC: lead i figura w hero, OC gabinetu w leadzie, sumy, wariant w nocie
-# i warunek stałości składki w leadzie sekcji taryfy (oc-stala – Q6)
-DATA_GEN_MIN = {'oc-od': 2, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1, 'oc-stala': 1}
+# i warunek stałości składki w leadzie sekcji taryfy (oc-stala – Q6); limit ochrony prawnej w akapicie i w fakcie sekcji #ochrona-prawna (op-limit – Q8)
+DATA_GEN_MIN = {'oc-od': 2, 'oc-gabinet-od': 1, 'oc-sumy': 1, 'bd-cena': 1, 'oc-stala': 1, 'op-limit': 2}
 
 
 def init():
@@ -533,6 +535,16 @@ def check(src):
     assert any(ot.ZASADA_JEDNEJ_LISTY in t for _, _, t in FAQ), 'D47: brak zasady jednej listy w FAQPage'
     # FAQ: widoczne pytania = FAQPage
     assert len(re.findall(r'<details id="pytanie-\d+">', B['faq'])) == len(F['pytania'])
+    # Q8 (decyzja zleceniodawcy z 22.12.2026): limit ochrony prawnej w sekcji #ochrona-prawna (akapit i fakt „Suma ubezpieczenia”), w FAQ
+    # i w FAQPage – kwota z taryfy; dopłata w sekcji = taryfa; dosłowna treść klauzuli limitu nie podaje (D30)
+    op = re.search(r'<section[^>]* id="ochrona-prawna".*?<!-- GEN:klauzula', src, re.S)
+    opt = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', op.group(0) if op else '')).replace(NB, ' '))
+    assert 'za %s rocznie. %s' % (ot.zl(T['ochrona_prawna']['skladka']).replace(NB, ' '), ot.ZDANIE_LIMITU_OP) in opt, \
+        'Q8: akapit sekcji #ochrona-prawna bez zdania „%s” po cenie klauzuli (oc_taryfa.ZDANIE_LIMITU_OP)' % ot.ZDANIE_LIMITU_OP
+    assert '<dt>Suma ubezpieczenia</dt><dd>do&nbsp;<span data-gen="op-limit">%s</span></dd>' % eh(ot.zl(T['ochrona_prawna']['limit'])) in src, \
+        'Q8: fakt „Suma ubezpieczenia” bez „do %s”' % ot.LIMIT_OP
+    assert any(ot.ZDANIE_LIMITU_OP in t for q, _, t in FAQ if q.startswith('Czym jest klauzula ochrony prawnej')), 'Q8: FAQ o klauzuli bez limitu ({op.limit})'
+    assert ot.LIMIT_OP not in strip_tags(B['klauzula']), 'Q8, D30: limit dopisany do dosłownej treści klauzuli'
     # Q14 (3/3, decyzje zleceniodawcy z 21.12.2026): wariant bez działalności gospodarczej na stronie OC – tabela wariantu w GEN:taryfa
     # (nazwa słowami Aneksu, suma, składka, składka z ochroną prawną = taryfa), zdanie w zasadach pod listami, pytanie FAQ (= FAQPage) i cena
     # w FAQ „Ile kosztuje…”; najniższa składka OC w tekstach ręcznych z data-gen (bez „od 400 zł” poza OC gabinetu)

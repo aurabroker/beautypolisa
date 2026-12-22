@@ -43,7 +43,8 @@ samodzielnie”).
 Liczby pozycji list w tekstach ręcznych: <span data-gen="liczba-lista-1|liczba-lista-2|liczba-lista-3|liczba-ankieta">N</span> – z JSON.
 Tryb przejściowy: dopóki w makiecie nie ma znacznika gen:kalk-rodzaje (stary układ kalkulatora z kafelkami grup), bloki pól są
 pomijane, a teksty ręczne sprawdzane są według starego układu; od kroku 4 obowiązują wszystkie znaczniki i nowe teksty
-(link „Listy zabiegów programu”, „Klauzula ochrony prawnej (+92 zł/rok)” z opisem i limitem, limit w stopce dialogu klauzuli,
+(link „Listy zabiegów programu”, „Klauzula ochrony prawnej (+92 zł/rok)” z opisem i limitem, limit w stopce dialogu klauzuli i w FAQ
+o ochronie prawnej – data-gen="op-limit" z taryfy, Q8,
 zdanie CRM o zabiegach z innej listy – K12, kafelki „Dla kogo” z rodzajem działalności) oraz zakazane frazy w całej strefie
 kalkulatora OC.
 Podmienia wyłącznie treść między znacznikami (idempotentnie). Uruchom: python3 -I gen_kalkulator_dane.py [--check]
@@ -317,7 +318,9 @@ def klauzula_block():
 # hero strony głównej pokazuje wyłącznie OC gabinetu – lead bez najniższej składki OC (oc-od: 2 → 1; asercja hero w main())
 # Q6 (21.12.2026): kiedy składka OC jest stała – pełne zdanie w nocie kalkulatora i w FAQ (oc-stala), krótkie w atucie „Taryfa programu OC”
 # (oc-stala-krotko), zdanie o wariancie bez działalności w nocie przy odpowiedzi „Nie” (oc-stala-bez-dz)
-DATA_GEN_MIN = {'oc-od': 1, 'oc-od-kwota': 1, 'oc-gabinet-od': 2, 'oc-sumy-gabinet': 1, 'bd-cena': 1, 'bd-ochrona': 1, 'oc-stala': 2, 'oc-stala-krotko': 1, 'oc-stala-bez-dz': 1}
+# Q8 (22.12.2026): limit ochrony prawnej w stopce dialogu klauzuli i w FAQ „Co obejmuje ochrona prawna za 92 zł?” (op-limit)
+DATA_GEN_MIN = {'oc-od': 1, 'oc-od-kwota': 1, 'oc-gabinet-od': 2, 'oc-sumy-gabinet': 1, 'bd-cena': 1, 'bd-ochrona': 1, 'oc-stala': 2, 'oc-stala-krotko': 1, 'oc-stala-bez-dz': 1,
+                'op-limit': 2}
 
 
 def put(page, name, block):
@@ -379,9 +382,15 @@ def main():
     if nowy:
         assert 'Listy zabiegów programu' in new, 'link pod rodzajami działalności'
         assert 'Klauzula ochrony prawnej (+%d&nbsp;zł/rok)' % doplata in new, 'dopłata przy checkboxie'
-        # Q8 (rozstrzygnięcie): opis pola z CRM z limitem w polskiej typografii; limit także w stopce dialogu klauzuli (źródło: program w CRM)
+        # Q8 (decyzja zleceniodawcy z 22.12.2026): opis pola z CRM z limitem w polskiej typografii; limit także w stopce dialogu klauzuli (bez
+        # adnotacji o źródle – była do czasu decyzji) i w FAQ o ochronie prawnej; dosłowna treść klauzuli limitu nie podaje (D30)
         assert 'Koszty obrony prawnej, np.&nbsp;w&nbsp;sporze z&nbsp;klientem, do %s.' % eh(ot.zl(op['limit'])) in new, 'opis pola ochrony prawnej (CRM)'
-        assert 'Limit: %s' % eh(ot.zl(op['limit'])) in new, 'limit ochrony prawnej w stopce dialogu klauzuli (źródło: program w CRM)'
+        limit = '<span data-gen="op-limit">%s</span>.' % eh(ot.zl(op['limit']))
+        assert '<p>Dopłata za klauzulę: %d&nbsp;zł rocznie. Limit:&nbsp;%s' % (doplata, limit) in new, 'Q8: limit ochrony prawnej w stopce dialogu klauzuli'
+        faq_op = re.search(r'<details id="faq-ochrona-prawna">.*?</details>', new, re.S)
+        assert faq_op and 'górna granica zwrotu (suma ubezpieczenia) to ' + limit in re.sub(r'<a [^>]*>|</a>', '', faq_op.group(0)), 'Q8: FAQ „Co obejmuje ochrona prawna…” bez limitu'
+        assert 'treść klauzuli go nie podaje' not in html.unescape(new).replace(NB, ' '), 'Q8: dawna adnotacja o źródle limitu w oknie klauzuli'
+        assert ot.LIMIT_OP not in html.unescape(kb).replace(NB, ' '), 'Q8, D30: limit dopisany do dosłownej treści klauzuli'
         # K12: zdanie CRM o zabiegach z innej listy – dosłownie (pierwsze zdanie) przy wyszukiwarce i w FAQ
         k12 = sierotki(eh(ot.zdanie_z_innej_listy()))
         assert k12 in strefa_kalkulatora(new), 'K12: zdanie CRM przy wyszukiwarce zabiegów'

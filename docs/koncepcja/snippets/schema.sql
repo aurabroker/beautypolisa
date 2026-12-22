@@ -39,7 +39,7 @@ create unique index pricing_versions_one_active on pricing_versions (product) wh
 create table pricing_oc_params (
   version_id             uuid primary key references pricing_versions(id) on delete cascade,
   legal_protection_addon numeric(10,2) not null default 92.00,   -- klauzula ochrony prawnej, bez dopłaty za 6–8 osób
-  legal_protection_limit integer       not null default 100000,  -- limit klauzuli wg programu w CRM (informacja w kalkulatorze)
+  legal_protection_limit integer       not null default 100000,  -- limit klauzuli: 00, Q8 (decyzja 22.12.2026) = program w CRM (informacja na stronach)
   team_6_8_surcharge     numeric(4,2)  not null default 0.25,    -- 6–8 osób wykonujących zabiegi: stawka × (1 + 0,25)
   max_team_size          smallint      not null default 8,       -- więcej osób → wycena indywidualna
   -- Wariant dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej (Aneks nr 5 pkt 3; decyzje zleceniodawcy

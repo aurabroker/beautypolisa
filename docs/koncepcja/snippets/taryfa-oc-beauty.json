@@ -71,7 +71,7 @@
  "ochrona_prawna": {
   "skladka": 92,
   "limit": 100000,
-  "limit_zrodlo": "program w CRM (OCHRONA_PRAWNA_LIMIT, KLAUZULA_OCHRONY_PRAWNEJ); treść klauzuli w klauzula-ochrona-prawna.json limitu nie podaje"
+  "limit_zrodlo": "decyzja zleceniodawcy z 22.12.2026 (00, Q8) i program w CRM (OCHRONA_PRAWNA_LIMIT, KLAUZULA_OCHRONY_PRAWNEJ); treść klauzuli w klauzula-ochrona-prawna.json limitu nie podaje (dosłowna, D30); źródła nie mówią, czy limit jest na zdarzenie, czy na okres ubezpieczenia – na stronach bez takiego dopisku"
  },
  "rodzaje_gabinetu": [
   {

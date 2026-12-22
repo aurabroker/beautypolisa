@@ -172,6 +172,16 @@ SKLADKA_STALA_BEZ_DZIALALNOSCI = '%s; przy zabiegach z ankiety ustala ją indywi
 TEKSTY_STALEJ_SKLADKI = {'oc-stala': SKLADKA_STALA, 'oc-stala-krotko': SKLADKA_STALA_KROTKO, 'oc-stala-bez-dz': SKLADKA_STALA_BEZ_DZIALALNOSCI}
 
 
+# Q8 – decyzja zleceniodawcy z 22.12.2026 (cała odpowiedź, dosłownie): „q8: 100.000 zł” – portal podaje limit ochrony prawnej także na stronie OC
+# i w FAQ (do 22.12.2026 tylko w opisie pola kalkulatora i w stopce dialogu klauzuli). Kwota wyłącznie z taryfa-oc-beauty.json →
+# ochrona_prawna.limit: na stronach data-gen op-limit, w faq-oc-beauty.json {op.limit}, w llms.txt, słowniku i schema produktu – asercja
+# kontroli (kontrola/check_oc_spojnosc.py, część M). Treść klauzuli limitu nie podaje i zostaje dosłowna (D30). Źródła nie mówią, czy limit
+# jest na zdarzenie, czy na okres ubezpieczenia – nigdy „rocznie”, „na zdarzenie”, „na sprawę” przy limicie. „W granicach klauzuli”: koszty
+# jednego adwokata lub radcy prawnego klauzula zwraca do wysokości stawek minimalnych, ma też wyłączenia – limit to górna granica.
+LIMIT_OP = _PL_ZL(T['ochrona_prawna']['limit'])   # „100 000 zł”
+ZDANIE_LIMITU_OP = 'Pokrywa koszty ochrony prawnej w granicach klauzuli – do %s.' % LIMIT_OP   # strona OC, FAQ (FAQPage), llms.txt
+
+
 # Q14 (3/3): najniższa składka i zakres sum OC w treściach stron (decyzja z 21.12.2026: wariant za 350 zł). Gdzie mowa o OC dla branży
 # beauty ogólnie – najniższa składka programu z wariantem („od 350 zł”), gdzie mowa wyraźnie o OC gabinetu – najniższa stawka taryfy
 # gabinetu („od 400 zł”). Teksty pisane ręcznie na stronach biorą te wartości z elementów <… data-gen="KLUCZ">…</…> (wypelnij_data_gen –
@@ -204,6 +214,7 @@ DATA_GEN = {
     'oc-stala': None,                                                       # SKLADKA_STALA – kiedy składka jest stała, a kiedy ustala ją ERGO Hestia (Q6)
     'oc-stala-krotko': None,                                                # SKLADKA_STALA_KROTKO – sam warunek stałości (atut na stronie głównej)
     'oc-stala-bez-dz': None,                                                # SKLADKA_STALA_BEZ_DZIALALNOSCI – nota kalkulatora przy odpowiedzi „Nie”
+    'op-limit': None,                                                       # LIMIT_OP – limit klauzuli ochrony prawnej (Q8): „100 000 zł”
 }
 
 
@@ -218,6 +229,8 @@ def tekst_data_gen(klucz):
         return ty.tekst(ZDANIE_OCHRONY_BEZ_DZIALALNOSCI)
     if klucz in TEKSTY_STALEJ_SKLADKI:
         return ty.tekst(TEKSTY_STALEJ_SKLADKI[klucz])
+    if klucz == 'op-limit':
+        return ty.tekst(LIMIT_OP)
     return DATA_GEN[klucz]
 
 
@@ -455,6 +468,24 @@ def kontrola():
         e.append('ZASADA_JEDNEJ_LISTY: podwójna albo twarda spacja (typografię dodaje typografia.py)')
     e += kontrola_bez_dzialalnosci()
     e += kontrola_stalej_skladki()
+    e += kontrola_limitu_op()
+    return e
+
+
+def kontrola_limitu_op():
+    """Q8 – limit ochrony prawnej: dane taryfy = decyzja zleceniodawcy z 22.12.2026 (zapisana tu wprost), zdanie „do …” bez słów, na co jest
+    limit (zdarzenie, sprawa, rok – źródła tego nie podają), bez obietnicy poza granicami klauzuli; typografia – tylko odstępy."""
+    e = []
+    if T['ochrona_prawna']['limit'] != 100000 or '22.12.2026' not in T['ochrona_prawna']['limit_zrodlo'] or 'Q8' not in T['ochrona_prawna']['limit_zrodlo']:
+        e.append('ochrona_prawna.limit = %r albo limit_zrodlo bez decyzji z 22.12.2026 (00, Q8: „q8: 100.000 zł”)' % T['ochrona_prawna']['limit'])
+    for n, s in (('LIMIT_OP', LIMIT_OP), ('ZDANIE_LIMITU_OP', ZDANIE_LIMITU_OP)):
+        t = ty.tekst(s)
+        if NB in s or '  ' in s or ty.porownaj(t) != s or ty.tekst(t) != t:
+            e.append('%s: podwójna albo twarda spacja, typografia.py zmienia coś poza odstępami' % n)
+        if re.search(r'roczn|rok|zdarzeni|spraw[ęay]\b|okres', s, re.I):
+            e.append('%s: słowo o tym, na co jest limit – źródła tego nie podają (Q8)' % n)
+    if 'w granicach klauzuli – do ' + LIMIT_OP not in ZDANIE_LIMITU_OP or tekst_data_gen('op-limit') != zl(T['ochrona_prawna']['limit']):
+        e.append('ZDANIE_LIMITU_OP / data-gen op-limit ≠ „w granicach klauzuli – do %s”' % LIMIT_OP)
     return e
 
 
@@ -555,7 +586,7 @@ def kontrola_bez_dzialalnosci():
 
 if __name__ == '__main__':
     b = kontrola()
-    print('\n'.join('BŁĄD: ' + x for x in b) or 'OK – opis reguły = kategoria() (D45) = fixture (63 połączenia rodzajów); wariant bez działalności (Q14) i warunek stałości składki (Q6) = decyzje z 21.12.2026')
+    print('\n'.join('BŁĄD: ' + x for x in b) or 'OK – opis reguły = kategoria() (D45) = fixture (63 połączenia rodzajów); wariant bez działalności (Q14) i warunek stałości składki (Q6) = decyzje z 21.12.2026; limit ochrony prawnej (Q8) = decyzja z 22.12.2026')
     print(reguly_kategorii())
     print('\n'.join(tabela_taryfy('Taryfa OC')))
     sys.exit(1 if b else 0)
