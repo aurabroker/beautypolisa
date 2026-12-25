@@ -2198,7 +2198,7 @@ def sprawdz_decyzje_q7_d50(dok):
             out.append('00: %s bez dopisku „doprecyzowane w D50”' % x)
     if not re.search(r'^\*\*OC po Aneksie nr 5 \(D43\) – pytania Q1–Q15\*\*.*Q7 – 22\.12\.2026', d00, re.M):
         out.append('00: wstęp do Q1–Q15 nie wymienia Q7 wśród rozstrzygniętych (22.12.2026)')
-    if not re.search(r'ostatnia aktualizacja: 22 grudnia 2026[^|]*D50', d00):
+    if not re.search(r'(?:ostatnia aktualizacja: |wcześniej )22 grudnia 2026[^|]*D50', d00):
         out.append('00: nagłówek bez aktualizacji z 22 grudnia 2026 (D50)')
     # brief D45 + D50: reguła, dane, miejsca w kodzie, przykład leada
     br = norm(dok.get(BRIEF_D45, ''))
@@ -2826,7 +2826,7 @@ def sprawdz_q8(dok):
             out.append('%s: pytania o OC po Aneksie nr 5 inne niż w 00 (otwarte %s, a z Q8 – opis przy polu): %s' % (n, otw, zapisy))
     if not re.search(r'^\*\*OC po Aneksie nr 5 \(D43\) – pytania Q1–Q15\*\*.*Q8 – 22\.12\.2026 \(limit', d00, re.M):
         out.append('00: wstęp do Q1–Q15 nie wymienia Q8 wśród rozstrzygniętych (22.12.2026)')
-    if not re.search(r'ostatnia aktualizacja: 22 grudnia 2026 – (?:(?!\b21 grudnia)[^|])*?limit ochrony prawnej %s(?:(?!\b21 grudnia)[^|])*Q8 rozstrzygnięte decyzją zleceniodawcy w części o limicie' % re.escape(ot.LIMIT_OP), d00):
+    if not re.search(r'(?:ostatnia aktualizacja: |wcześniej )22 grudnia 2026 – (?:(?!\b21 grudnia)[^|])*?limit ochrony prawnej %s(?:(?!\b21 grudnia)[^|])*Q8 rozstrzygnięte decyzją zleceniodawcy w części o limicie' % re.escape(ot.LIMIT_OP), d00):
         out.append('00: nagłówek bez aktualizacji z 22 grudnia 2026 albo bez zakresu decyzji – „w części o limicie” (Q8)')
     for n, slowa in (('10-design-v3-old-money.md', (ot.ZDANIE_LIMITU_OP, 'suma ubezpieczenia do %s' % ot.LIMIT_OP, '„Limit: %s.”' % ot.LIMIT_OP, 'data-gen="op-limit"')),
                      ('05-strategia-tresci.md', ('limit – „do %s” w granicach klauzuli' % ot.LIMIT_OP,)),
@@ -3564,7 +3564,7 @@ def sprawdz_q10_q11(dok):
     sloty('00: Q6 (odnowienia, 9+)', wiersz(d00, 'Q6'), ('wniosek wykonawcy z odpowiedzi na Q11, nie cytat: ankieta i wycena indywidualna',))
     d49 = wiersz(d00, 'D49')
     sloty('00: D49', d49, ('„%s”' % ot.SKLADKA_STALA, 'D51'))
-    sloty('00: D43', wiersz(d00, 'D43'), ('Q10 i Q11 – 22.12.2026, D51', 'Pytania otwarte Q12–Q13 i Q15'))
+    sloty('00: D43', wiersz(d00, 'D43'), ('Q10 i Q11 – 22.12.2026, D51', 'Pytania otwarte %s' % pytania_otwarte(d00)))
     sloty('00: wstęp do Q1–Q15', ''.join(re.findall(r'^\*\*OC po Aneksie nr 5 \(D43\) – pytania Q1–Q15\*\*.*$', d00, re.M)), ('Q10 i Q11 – 22.12.2026 (liczą się tylko osoby wykonujące zabiegi; każda wycena indywidualna OC to ankieta, D51)',))
     sloty('00: nagłówek', ''.join(re.findall(r'^\| Data \|.*$', d00, re.M)).partition('wcześniej tego dnia')[0], ('(Q10)', '(Q11)', 'nowa decyzja D51', 'warunek uruchomienia portalu'))
     p13 = d00.partition('## 13. Decyzje zleceniodawcy blokujące start fazy 1')[2].partition('\n## ')[0]
