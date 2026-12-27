@@ -38,7 +38,13 @@
 /* cała pozycja prowadzi na stronę ubezpieczenia */
 .product-link { text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.16em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
 .product-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-duzy); }
-.product-link:focus-visible { outline: 0; }
+/* Obrys ma cała pozycja, a przeglądarka przewija do samej nazwy. Zapas nie może być większy niż wolne miejsce w oknie, bo wtedy nazwa
+   wyjeżdża pod nagłówek: stąd clamp z wysokością okna (małe telefony, telefon w poziomie, laptop powiększony do 200%). */
+.product-link:focus-visible { scroll-margin-block: 2.5rem clamp(0rem, 100dvh - 18rem, 9rem); outline: 0; }
+@media (max-width: 40rem) {
+  .product-link:focus-visible { scroll-margin-block-end: clamp(0rem, 100dvh - 18rem, 14rem); }
+  .product--oc .product-link:focus-visible { scroll-margin-block-end: clamp(0rem, 100dvh - 18rem, 32.5rem); }
+}
 .product-link:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: -3px; }
 .product--oc .product-link:focus-visible::after { outline-offset: -8px; }   /* jasny obrys musi leżeć w granacie, nie na krawędzi z gruntem */
 .product:target .product-link { text-decoration-color: currentColor; }

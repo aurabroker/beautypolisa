@@ -567,10 +567,11 @@ body { padding-top: var(--header-h); }
   .site-header { pointer-events: none; }
   .site-header :is(a, button, summary, .menu-panel, .mega) { pointer-events: auto; }
 }
-/* Puste miejsca paska zatrzymują dotyk, żeby palec obok „Menu” nie trafił w odnośnik ukryty pod paskiem. Wolny zostaje pionowy pas 8 px
-   na środku: tam, w połowie szerokości okna, przeglądarka szuka przy obrocie elementu, do którego ma wrócić. */
+/* Puste miejsca paska zatrzymują dotyk, żeby palec obok „Menu” nie trafił w odnośnik ukryty pod paskiem. Wolny zostaje otwór
+   8 × 6 px na środku górnej krawędzi (w pasku po przewinięciu, niższym o 12 px): tam przeglądarka szuka przy obrocie elementu, do którego
+   ma wrócić. */
 @media (pointer: coarse) {
-  .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: auto; clip-path: polygon(0 0, calc(50% - 4px) 0, calc(50% - 4px) 100%, calc(50% + 4px) 100%, calc(50% + 4px) 0, 100% 0, 100% 100%, 0 100%); }
+  .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: auto; clip-path: polygon(0 0, calc(50% - 4px) 0, calc(50% - 4px) 18px, calc(50% + 4px) 18px, calc(50% + 4px) 0, 100% 0, 100% 100%, 0 100%); }
 }
 /* ========== pierwszy ekran: zdjęcie salonu do dołu okna, tekst wprost na ścianie ==========
    Zdjęcie jest szersze niż okno (116%) i stoi od lewej: listwa ściany przed komodą (43% kadru) wypada wtedy tuż za „salonu”,
@@ -651,7 +652,13 @@ body { padding-top: var(--header-h); }
 /* cała pozycja prowadzi na stronę ubezpieczenia */
 .product-link { text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.16em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
 .product-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-duzy); }
-.product-link:focus-visible { outline: 0; }
+/* Obrys ma cała pozycja, a przeglądarka przewija do samej nazwy. Zapas nie może być większy niż wolne miejsce w oknie, bo wtedy nazwa
+   wyjeżdża pod nagłówek: stąd clamp z wysokością okna (małe telefony, telefon w poziomie, laptop powiększony do 200%). */
+.product-link:focus-visible { scroll-margin-block: 2.5rem clamp(0rem, 100dvh - 18rem, 9rem); outline: 0; }
+@media (max-width: 40rem) {
+  .product-link:focus-visible { scroll-margin-block-end: clamp(0rem, 100dvh - 18rem, 14rem); }
+  .product--oc .product-link:focus-visible { scroll-margin-block-end: clamp(0rem, 100dvh - 18rem, 32.5rem); }
+}
 .product-link:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: -3px; }
 .product--oc .product-link:focus-visible::after { outline-offset: -8px; }   /* jasny obrys musi leżeć w granacie, nie na krawędzi z gruntem */
 .product:target .product-link { text-decoration-color: currentColor; }
@@ -800,7 +807,7 @@ body { padding-top: var(--header-h); }
 .opt input:checked { border-color: var(--color-on-granat); }
 .opt input:checked + label { border-color: var(--color-granat); background: var(--color-granat); color: var(--color-on-granat); }
 .opt input:checked + label:hover { background: var(--color-granat-2); }
-.opt input:focus-visible { outline: none; }
+.opt input:focus-visible { scroll-margin-block-end: 1rem; outline: none; }
 .opt input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
 /* sumy jak w cenniku: linia pojawia się razem z kwotą, na telefonie kwota schodzi pod sumę.
@@ -868,7 +875,13 @@ body { padding-top: var(--header-h); }
 .check-row--opis:has(input:checked) .co-opis { color: var(--color-on-granat-2); }
 .calc .check-row--opis:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .calc .check-row--opis input:focus-visible { outline: none; }
-.check-row--opis input { scroll-margin-block: 0 12rem; }   /* przeglądarka przewija do kwadratu: zapas odsłania całe pole nad paskiem ceny */
+.check-row--opis input:focus-visible { scroll-margin-block: 0 12rem; }   /* przeglądarka przewija do kwadratu: zapas odsłania całe pole nad paskiem ceny */
+/* Kliknięcie w etykietę ustawia fokus na samym kółku. Gdy leży ono w marginesie html { scroll-padding }, strona skakałaby o pół ekranu, choć
+   całe pole widać. Ujemny zapas znosi ten margines dla myszy i dotyku; przy fokusie z klawiatury działają zapasy z reguł :focus-visible. */
+.calc-form input:not(:focus-visible) { scroll-margin-block: calc(-1 * var(--space-3xl)); }
+.ankieta-lista input:focus-visible { scroll-margin-block-end: 4rem; }   /* pozycje ankiety mają do trzech wierszy */
+/* Odpowiedź odsłania pytania i opisy pod sobą. Bez tej reguły przeglądarka trzyma w miejscu element niżej i kliknięte pole ucieka pod nagłówek. */
+html:has(.calc-form input:focus) { overflow-anchor: none; }
 .zakres-opcja > .link-quiet { margin-inline-start: 52px; }
 .ankieta-pozycje { display: grid; gap: var(--space-md); width: 100%; padding: var(--space-sm) 0 0 var(--space-md); }
 .ankieta-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-lg); }
@@ -973,9 +986,8 @@ body { padding-top: var(--header-h); }
      Więcej niż 13rem wypycha notę za dolną krawędź sekcji. */
   .result { margin-bottom: -13rem; }
   .tariff-table { max-width: var(--arkusz); }
-  /* Tab przewija do samego kółka, więc zapas odsłania całe pole. Tylko przy fokusie z klawiatury: po kliknięciu myszą strona ma stać w miejscu. */
-  .calc-form :is(.opt, .ankieta-lista) input:focus-visible { scroll-margin-block-end: 4rem; }
-  .check-row--opis input:not(:focus-visible) { scroll-margin-block: 0; }
+  /* Tab przewija do samego kółka, więc zapas odsłania całe pole */
+  .calc-form .opt input:focus-visible { scroll-margin-block-end: 4rem; }
 }
 @media (min-width: 75em) and (max-height: 47.99rem) {   /* niski ekran i długi powód taryfy pełnej: mniej pustego miejsca pod kwotą, żeby zmieścił się przycisk */
   .result:has(.taryfa-powod:not([hidden]))::before { min-height: 12.5rem; }
@@ -988,6 +1000,10 @@ body { padding-top: var(--header-h); }
   .calc-peek strong { font: 500 var(--text-name)/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
   .calc-peek:is([data-state="individual"], [data-state="outside"]) strong { font-size: var(--text-item); line-height: 1.2; }
   .calc-peek[data-state="empty"] { visibility: hidden; }
+  /* po zaznaczeniu ankiety pasek jest widoczny od razu, więc nie wyskakuje na pozycję, którą właśnie się zaznacza */
+  .calc-form:has([name="ankieta-tak"]:checked) .calc-peek[data-state="empty"] { visibility: visible; }
+  .calc-form:has([name="ankieta-tak"]:checked) .calc-peek[data-state="empty"] span { display: none; }
+  .calc-form:has([name="ankieta-tak"]:checked) .calc-peek[data-state="empty"] strong { font: 500 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; white-space: normal; }
   .calc-peek[data-krok] { visibility: visible; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
   .calc-peek[data-krok] strong { max-width: 100%; overflow: hidden; font: 500 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; text-overflow: ellipsis; }
   .kroki-on > :nth-last-child(2) { border-radius: 0; }
@@ -1496,6 +1512,40 @@ body { padding-top: var(--header-h); }
 @media (max-width: 74.99em) { html { scroll-padding-bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom)); } }   /* element z fokusem zatrzymuje się nad paskiem akcji i paskiem ceny */
 @media (max-width: 21.2rem) { html { scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom)); } }   /* tu przyciski paska stoją w dwóch wierszach (129 px) */
 
+/* ========== telefon z domyślną czcionką przeglądarki powiększoną do ok. 200% ==========
+   Progi rem rosną razem z czcionką, więc przy zwykłej wielkości ten blok nie działa na żadnym telefonie (19,5rem = 312 px). */
+@media (max-width: 19.5rem) {
+  :root { --gutter: 16px; --text-figure: 1.75rem; --text-price: 2.5rem; --text-poster: min(2.5rem, 20vw); --text-section: min(2.25rem, 12.4vw); }
+  body { overflow-wrap: break-word; }   /* nie anywhere: ono zwęża kolumny tabel i łamie kwoty oraz godziny w środku liczby */
+  .product-price, .partners li, .opt-suma, .opt-kwota, .bez-dz-cena strong, .tariff-table .tariff-bd tbody td, .result[data-state="price"] .price strong { white-space: normal; }
+  .brand { font-size: 4.4vw; }   /* dopisek pod logo zostaje w jednym wierszu, bo pasek ma stałą wysokość */
+  .menu > summary { font-size: min(1rem, 7vw); }
+  .btn, .szkoda .btn, .lead-form .btn, .szkoda-tekst, .clue-open { min-width: 0; }
+  .btn, .calc-form, .result .price strong, .clue-risk, .faq li, .szkoda, .legal-idd > summary { overflow-wrap: anywhere; }
+  .opt-suma, .opt-kwota, .bez-dz-cena strong { overflow-wrap: normal; }
+  .szkoda { flex-wrap: nowrap; }
+  .legal, .footer-nav { grid-template-columns: minmax(0, 1fr); }
+  .clue summary { display: flex; flex-wrap: wrap; justify-content: space-between; }   /* „Odsłoń” schodzi pod godzinę, gdy brakuje miejsca */
+  .clue-risk { order: 1; flex: 1 0 100%; }
+  .opt-kwota::before { content: none; }
+  #kalk-dzialalnosc .opt-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); }
+  .result[data-state="price"] .price strong { font-size: 2rem; }
+  .calc-peek strong { font-size: min(1rem, 7.5vw); }
+  .calc-peek:is([data-state="individual"], [data-state="outside"]) strong { white-space: normal; }
+  .calc-peek[data-krok] strong { font-size: min(var(--text-sm), 6.4vw); white-space: normal; }
+  /* taryfa OC: kolumna nie węższa niż kwota, tabela przewija się w swoim polu, a nazwa wariantu zostaje w oknie */
+  #taryfa-tabela .table-scroll:not(.tariff-bd) tr { grid-template-columns: repeat(3, minmax(5rem, 1fr)); }
+  #taryfa-tabela .table-scroll:not(.tariff-bd) :is(th, td):first-child { position: sticky; left: 0; max-width: calc(100vw - 2 * var(--gutter)); white-space: normal; }
+  /* klauzula: przewija się całe okno, a „Zamknij” zostaje przy górnej krawędzi */
+  .klauzula[open] { display: flex; flex-direction: column; overflow-y: auto; }
+  .klauzula-head { display: contents; }
+  .klauzula :is(h2, .klauzula-close, .klauzula-body, .klauzula-foot) { flex: none; }
+  .klauzula-head h2 { padding: var(--space-md) var(--bok); }
+  .klauzula-close { order: -1; position: sticky; top: 0; z-index: 1; border-width: 0 0 1px; border-radius: 0; background: var(--color-sheet); }
+  .klauzula-close:focus-visible { outline-offset: -3px; border-radius: 0; }
+  .klauzula-body { overflow: visible; }
+}
+
 /* ========== wysoki kontrast systemowy ========== */
 @media (forced-colors: active) {
   .szkoda, .kontakt-arkusz, .lead-calc, .pasek-akcji { border: 1px solid CanvasText; }
@@ -1508,22 +1558,39 @@ body { padding-top: var(--header-h); }
 
 /* ========== druk: treść bez nawigacji, zdjęć i ciemnych teł ========== */
 @media print {
-  .pasek-akcji, .calc-peek, .mega, .hero-media, .sk-tlo, .kontakt-foto, .kontakt .lead-form, .kontakt .link-lux { display: none !important; }
+  .pasek-akcji, .calc-peek, .mega, .hero-media, .sk-tlo, .kontakt-foto, .kontakt .lead-form, .kontakt-tekst .lead, .kontakt .link-lux { display: none !important; }
   body { padding-top: 0; }   /* miejsce na nagłówek, którego na wydruku nie ma */
   body, .section, .site-footer, .hero-plakat, .kontakt, .na-granacie, .btn { background: none !important; }
   .na-granacie { --color-heading: var(--color-granat); --color-ink: var(--color-atrament); --color-ink-2: var(--color-atrament-2); --color-muted: var(--color-szary); --color-rule: var(--color-linia); --color-line: var(--color-linia-cennika); --btn-cichy: var(--color-granat); color: var(--color-ink); }
-  .btn { border-color: var(--color-granat); color: var(--color-granat) !important; }
+  .btn, .result .btn { border-color: var(--color-granat); color: var(--color-granat) !important; }
+  .tabs-on .calc-panel-title { display: block; }   /* przełącznika nie widać, więc nazwę ubezpieczenia podaje nagłówek */
   .section { padding-block: var(--space-lg); }
   .hero-plakat, .kontakt-uklad { min-height: 0; }
   .szkoda, .kontakt-arkusz { padding: 0; }
   h2, h3, summary { break-after: avoid; }
-  details, li, tr, .result, .zab-search, .calc-form fieldset { break-inside: avoid; }   /* „Składka roczna” razem z kwotą; pole podzielone między strony nachodziło na wynik */
+  h2, h3, .btn { break-inside: avoid; }
+  details, li, tr, .result, .zab-search, .calc-form fieldset, .product, .pro, .member-card, .promo-szkolenia { break-inside: avoid; }   /* „Składka roczna” razem z kwotą; pole podzielone między strony nachodziło na wynik */
+  /* siatki wyższe niż strona Chromium dzieli tak, że teksty nachodzą na siebie: w druku stoją jako zwykłe bloki */
+  .calc, .calc-form, .calc-form .zakres, .zakres-opcja, .ankieta-pozycje { display: block; }
+  .zakres-opcja, .ankieta-pozycje > * + *, .calc > * + * { margin-top: var(--space-md); }
+  .site-footer { padding-block: var(--space-lg) 0; }
+  .footer-nav a { padding-block: 2px; }
+  .footer-nav, .legal { margin-top: var(--space-lg); }
+  .legal { padding-top: var(--space-lg); }
+  /* wydruk przy otwartej klauzuli: sama klauzula, cała, a nie okno powtórzone na każdej stronie */
+  body:has(.klauzula[open]) :is(.skip, .hero-plakat, main > :not(#kalkulator), .site-footer, #kalkulator .container > :not(.klauzula)) { display: none !important; }
+  .klauzula[open] { position: absolute; inset: 0 auto auto 0; display: block; width: 100%; max-width: none; max-height: none; margin: 0; }
+  .klauzula-body { overflow: visible; }
+  .klauzula-close, .klauzula::backdrop { display: none; }
   .calc-form * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* wybrane pola to jasny tekst na granacie: bez tła znikają */
 }
 </style>
 <noscript><style>
 .calc-peek { display: none !important; }
-@media (max-width: 74.99em) { .site-header { position: absolute; } }   /* bez skryptu menu się nie zamyka: pasek zostaje na górze, a strona przewija się do wybranej sekcji */
+@media (max-width: 74.99em) {   /* bez skryptu menu się nie zamyka: pasek zostaje na górze, a strona przewija się do wybranej sekcji i dalej */
+  .site-header { position: absolute; }
+  html:has(details.menu[open]) { overflow-y: visible; }
+}
 </style></noscript>
 </head>
 <body>
@@ -3607,7 +3674,7 @@ function przewodnikKrokow(cfg){
 (function(){
   var dlg=document.getElementById('klauzula-dialog'); if(!dlg||typeof dlg.showModal!=='function') return;
   var body=dlg.querySelector('.klauzula-body'), back=null;
-  function show(from){if(dlg.open)return;back=from||document.activeElement;dlg.showModal();if(body)body.scrollTop=0}
+  function show(from){if(dlg.open)return;back=from||document.activeElement;dlg.showModal();dlg.scrollTop=0;if(body)body.scrollTop=0}
   var a=document.getElementById('klauzula-open');
   if(a){
     var b=document.createElement('button');

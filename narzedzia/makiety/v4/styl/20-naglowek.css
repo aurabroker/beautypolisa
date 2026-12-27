@@ -96,8 +96,9 @@ body { padding-top: var(--header-h); }
   .site-header { pointer-events: none; }
   .site-header :is(a, button, summary, .menu-panel, .mega) { pointer-events: auto; }
 }
-/* Puste miejsca paska zatrzymują dotyk, żeby palec obok „Menu” nie trafił w odnośnik ukryty pod paskiem. Wolny zostaje pionowy pas 8 px
-   na środku: tam, w połowie szerokości okna, przeglądarka szuka przy obrocie elementu, do którego ma wrócić. */
+/* Puste miejsca paska zatrzymują dotyk, żeby palec obok „Menu” nie trafił w odnośnik ukryty pod paskiem. Wolny zostaje otwór
+   8 × 6 px na środku górnej krawędzi (w pasku po przewinięciu, niższym o 12 px): tam przeglądarka szuka przy obrocie elementu, do którego
+   ma wrócić. */
 @media (pointer: coarse) {
-  .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: auto; clip-path: polygon(0 0, calc(50% - 4px) 0, calc(50% - 4px) 100%, calc(50% + 4px) 100%, calc(50% + 4px) 0, 100% 0, 100% 100%, 0 100%); }
+  .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: auto; clip-path: polygon(0 0, calc(50% - 4px) 0, calc(50% - 4px) 18px, calc(50% + 4px) 18px, calc(50% + 4px) 0, 100% 0, 100% 100%, 0 100%); }
 }

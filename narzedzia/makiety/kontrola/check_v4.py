@@ -84,7 +84,10 @@ CONTENT = {'""', "''", 'none', 'normal', '", "', '"Teraz"', '"Teraz" / ""'}   # 
 CHRONIONE = {   # klasa albo #id: co to jest
     'lead-notice': 'informacja RODO', 'consent': 'zgoda', 'legal': 'informacje o agencie', '#pro-warunek': 'warunki składek przy zawodach',
 }
-UKRYTE_CELOWO = {('.kontakt .lead-form', '@media print'): 'wydruk bez formularza'}   # (selektor, warunek): powód
+UKRYTE_CELOWO = {   # (selektor, warunek): powód
+    ('.kontakt .lead-form', '@media print'): 'wydruk bez formularza',
+    ('body:has(.klauzula[open]) :is(.skip, .hero-plakat, main > :not(#kalkulator), .site-footer, #kalkulator .container > :not(.klauzula))', '@media print'): 'wydruk samej klauzuli przy otwartym oknie',
+}
 
 PUSTE = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 BLOKI = {'a', 'address', 'article', 'aside', 'blockquote', 'body', 'button', 'caption', 'dd', 'details', 'dialog', 'div', 'dl', 'dt', 'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2',

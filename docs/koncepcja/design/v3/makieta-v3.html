@@ -3792,7 +3792,7 @@ function przewodnikKrokow(cfg){
 (function(){
   var dlg=document.getElementById('klauzula-dialog'); if(!dlg||typeof dlg.showModal!=='function') return;
   var body=dlg.querySelector('.klauzula-body'), back=null;
-  function show(from){if(dlg.open)return;back=from||document.activeElement;dlg.showModal();if(body)body.scrollTop=0}
+  function show(from){if(dlg.open)return;back=from||document.activeElement;dlg.showModal();dlg.scrollTop=0;if(body)body.scrollTop=0}
   var a=document.getElementById('klauzula-open');
   if(a){
     var b=document.createElement('button');

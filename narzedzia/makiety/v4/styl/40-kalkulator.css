@@ -76,7 +76,7 @@
 .opt input:checked { border-color: var(--color-on-granat); }
 .opt input:checked + label { border-color: var(--color-granat); background: var(--color-granat); color: var(--color-on-granat); }
 .opt input:checked + label:hover { background: var(--color-granat-2); }
-.opt input:focus-visible { outline: none; }
+.opt input:focus-visible { scroll-margin-block-end: 1rem; outline: none; }
 .opt input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
 /* sumy jak w cenniku: linia pojawia się razem z kwotą, na telefonie kwota schodzi pod sumę.
@@ -144,7 +144,13 @@
 .check-row--opis:has(input:checked) .co-opis { color: var(--color-on-granat-2); }
 .calc .check-row--opis:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .calc .check-row--opis input:focus-visible { outline: none; }
-.check-row--opis input { scroll-margin-block: 0 12rem; }   /* przeglądarka przewija do kwadratu: zapas odsłania całe pole nad paskiem ceny */
+.check-row--opis input:focus-visible { scroll-margin-block: 0 12rem; }   /* przeglądarka przewija do kwadratu: zapas odsłania całe pole nad paskiem ceny */
+/* Kliknięcie w etykietę ustawia fokus na samym kółku. Gdy leży ono w marginesie html { scroll-padding }, strona skakałaby o pół ekranu, choć
+   całe pole widać. Ujemny zapas znosi ten margines dla myszy i dotyku; przy fokusie z klawiatury działają zapasy z reguł :focus-visible. */
+.calc-form input:not(:focus-visible) { scroll-margin-block: calc(-1 * var(--space-3xl)); }
+.ankieta-lista input:focus-visible { scroll-margin-block-end: 4rem; }   /* pozycje ankiety mają do trzech wierszy */
+/* Odpowiedź odsłania pytania i opisy pod sobą. Bez tej reguły przeglądarka trzyma w miejscu element niżej i kliknięte pole ucieka pod nagłówek. */
+html:has(.calc-form input:focus) { overflow-anchor: none; }
 .zakres-opcja > .link-quiet { margin-inline-start: 52px; }
 .ankieta-pozycje { display: grid; gap: var(--space-md); width: 100%; padding: var(--space-sm) 0 0 var(--space-md); }
 .ankieta-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-lg); }
@@ -249,9 +255,8 @@
      Więcej niż 13rem wypycha notę za dolną krawędź sekcji. */
   .result { margin-bottom: -13rem; }
   .tariff-table { max-width: var(--arkusz); }
-  /* Tab przewija do samego kółka, więc zapas odsłania całe pole. Tylko przy fokusie z klawiatury: po kliknięciu myszą strona ma stać w miejscu. */
-  .calc-form :is(.opt, .ankieta-lista) input:focus-visible { scroll-margin-block-end: 4rem; }
-  .check-row--opis input:not(:focus-visible) { scroll-margin-block: 0; }
+  /* Tab przewija do samego kółka, więc zapas odsłania całe pole */
+  .calc-form .opt input:focus-visible { scroll-margin-block-end: 4rem; }
 }
 @media (min-width: 75em) and (max-height: 47.99rem) {   /* niski ekran i długi powód taryfy pełnej: mniej pustego miejsca pod kwotą, żeby zmieścił się przycisk */
   .result:has(.taryfa-powod:not([hidden]))::before { min-height: 12.5rem; }
@@ -264,6 +269,10 @@
   .calc-peek strong { font: 500 var(--text-name)/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
   .calc-peek:is([data-state="individual"], [data-state="outside"]) strong { font-size: var(--text-item); line-height: 1.2; }
   .calc-peek[data-state="empty"] { visibility: hidden; }
+  /* po zaznaczeniu ankiety pasek jest widoczny od razu, więc nie wyskakuje na pozycję, którą właśnie się zaznacza */
+  .calc-form:has([name="ankieta-tak"]:checked) .calc-peek[data-state="empty"] { visibility: visible; }
+  .calc-form:has([name="ankieta-tak"]:checked) .calc-peek[data-state="empty"] span { display: none; }
+  .calc-form:has([name="ankieta-tak"]:checked) .calc-peek[data-state="empty"] strong { font: 500 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; white-space: normal; }
   .calc-peek[data-krok] { visibility: visible; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
   .calc-peek[data-krok] strong { max-width: 100%; overflow: hidden; font: 500 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; text-overflow: ellipsis; }
   .kroki-on > :nth-last-child(2) { border-radius: 0; }

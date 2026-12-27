@@ -12,7 +12,10 @@
 </style>
 <noscript><style>
 .calc-peek { display: none !important; }
-@media (max-width: 74.99em) { .site-header { position: absolute; } }   /* bez skryptu menu się nie zamyka: pasek zostaje na górze, a strona przewija się do wybranej sekcji */
+@media (max-width: 74.99em) {   /* bez skryptu menu się nie zamyka: pasek zostaje na górze, a strona przewija się do wybranej sekcji i dalej */
+  .site-header { position: absolute; }
+  html:has(details.menu[open]) { overflow-y: visible; }
+}
 </style></noscript>
 </head>
 <body>

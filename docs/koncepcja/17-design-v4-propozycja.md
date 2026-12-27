@@ -71,7 +71,7 @@ Pełna lista różnic w tekście jest na początku `narzedzia/makiety/kontrola/c
 
 Stan z 27.12.2026, Chromium:
 
-- **Pełny zestaw kontroli projektu**: 58 z 58 bez błędów. Osiem testów przeglądarkowych kalkulatora i strony głównej przeszło na v3 i na v4.
+- **Pełny zestaw kontroli projektu**: 60 z 60 bez błędów. Osiem testów przeglądarkowych kalkulatora i strony głównej przeszło na v3 i na v4.
 - **Zgodność z v3** (`check_v4.py`): 187 identyfikatorów, 142 adresy i wszystkie teksty zgodne poza zamkniętą listą różnic. Test samej kontroli: 86 z 86 celowo wstawionych błędów wykrytych.
 - **Kwoty**: 105 losowych stanów kalkulatora OC i Tax Protect na siedmiu szerokościach, 0 różnic między v3 i v4.
 - **Hallmark** (`sloplint --render`):
@@ -84,9 +84,12 @@ Stan z 27.12.2026, Chromium:
 
   Dwa błędy zostają celowo: nazwa ENEL-MED jest zapisana wielkimi literami, a podpowiedź „Najpierw odpowiedz, czy prowadzisz działalność gospodarczą” przy 320 px zajmuje dwa wiersze.
 - **Układ**: szerokości od 320 do 1920 px, 31 stanów kalkulatora; bez nachodzenia tekstów i przewijania w bok.
+- **Przewijanie i fokus** (`t_v4_przewijanie.js`, nowy test): 220 kliknięć i dotknięć odpowiedzi przy krawędzi okna, strona stoi w miejscu; przejście klawiszem Tab przez całą stronę w obie strony na pięciu rozmiarach okna, obrys fokusu nieucięty i niezasłonięty.
+- **Druk**: 144 wydruki (6 stanów, A4 i Letter, pion i poziom, 6 marginesów); teksty nie nachodzą na siebie, a przy otwartej klauzuli drukuje się cała klauzula.
+- **Brak skryptu i duża czcionka**: bez JavaScriptu menu i przewijanie działają; przy czcionce przeglądarki powiększonej do 200% teksty mieszczą się na telefonie, a kwoty nie łamią się w środku liczby.
 - **Paczka podglądu**: strona `/v4` otwiera się bez błędów, wszystkie zdjęcia, kroje i odnośniki działają, brak zapytań do obcych serwerów.
 
-Znane drobiazgi, zostawione: przy szerokości 320–375 px od jednej do pięciu najdłuższych nazw zabiegów łamie się w środku słowa; w oknie 1200×720 przycisk pod najdłuższym wyjaśnieniem taryfy jest ucięty o 15 px (kwota jest widoczna).
+Znane drobiazgi, zostawione: przy szerokości 320–375 px od jednej do pięciu najdłuższych nazw zabiegów łamie się w środku słowa; w oknie 1200×720 przycisk pod najdłuższym wyjaśnieniem taryfy jest ucięty o 15 px (kwota jest widoczna); na wydruku poziomym z wariantem bez działalności i ankietą jedna strona ma tylko pole wyszukiwarki.
 
 Nie sprawdzono: Safari i Firefox, prawdziwe telefony, czytniki ekranu, tryb wysokiego kontrastu w prawdziwym Windows, wysyłka formularza (w makiecie formularz nie wysyła danych).
 

@@ -15,6 +15,40 @@
 @media (max-width: 74.99em) { html { scroll-padding-bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom)); } }   /* element z fokusem zatrzymuje się nad paskiem akcji i paskiem ceny */
 @media (max-width: 21.2rem) { html { scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom)); } }   /* tu przyciski paska stoją w dwóch wierszach (129 px) */
 
+/* ========== telefon z domyślną czcionką przeglądarki powiększoną do ok. 200% ==========
+   Progi rem rosną razem z czcionką, więc przy zwykłej wielkości ten blok nie działa na żadnym telefonie (19,5rem = 312 px). */
+@media (max-width: 19.5rem) {
+  :root { --gutter: 16px; --text-figure: 1.75rem; --text-price: 2.5rem; --text-poster: min(2.5rem, 20vw); --text-section: min(2.25rem, 12.4vw); }
+  body { overflow-wrap: break-word; }   /* nie anywhere: ono zwęża kolumny tabel i łamie kwoty oraz godziny w środku liczby */
+  .product-price, .partners li, .opt-suma, .opt-kwota, .bez-dz-cena strong, .tariff-table .tariff-bd tbody td, .result[data-state="price"] .price strong { white-space: normal; }
+  .brand { font-size: 4.4vw; }   /* dopisek pod logo zostaje w jednym wierszu, bo pasek ma stałą wysokość */
+  .menu > summary { font-size: min(1rem, 7vw); }
+  .btn, .szkoda .btn, .lead-form .btn, .szkoda-tekst, .clue-open { min-width: 0; }
+  .btn, .calc-form, .result .price strong, .clue-risk, .faq li, .szkoda, .legal-idd > summary { overflow-wrap: anywhere; }
+  .opt-suma, .opt-kwota, .bez-dz-cena strong { overflow-wrap: normal; }
+  .szkoda { flex-wrap: nowrap; }
+  .legal, .footer-nav { grid-template-columns: minmax(0, 1fr); }
+  .clue summary { display: flex; flex-wrap: wrap; justify-content: space-between; }   /* „Odsłoń” schodzi pod godzinę, gdy brakuje miejsca */
+  .clue-risk { order: 1; flex: 1 0 100%; }
+  .opt-kwota::before { content: none; }
+  #kalk-dzialalnosc .opt-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); }
+  .result[data-state="price"] .price strong { font-size: 2rem; }
+  .calc-peek strong { font-size: min(1rem, 7.5vw); }
+  .calc-peek:is([data-state="individual"], [data-state="outside"]) strong { white-space: normal; }
+  .calc-peek[data-krok] strong { font-size: min(var(--text-sm), 6.4vw); white-space: normal; }
+  /* taryfa OC: kolumna nie węższa niż kwota, tabela przewija się w swoim polu, a nazwa wariantu zostaje w oknie */
+  #taryfa-tabela .table-scroll:not(.tariff-bd) tr { grid-template-columns: repeat(3, minmax(5rem, 1fr)); }
+  #taryfa-tabela .table-scroll:not(.tariff-bd) :is(th, td):first-child { position: sticky; left: 0; max-width: calc(100vw - 2 * var(--gutter)); white-space: normal; }
+  /* klauzula: przewija się całe okno, a „Zamknij” zostaje przy górnej krawędzi */
+  .klauzula[open] { display: flex; flex-direction: column; overflow-y: auto; }
+  .klauzula-head { display: contents; }
+  .klauzula :is(h2, .klauzula-close, .klauzula-body, .klauzula-foot) { flex: none; }
+  .klauzula-head h2 { padding: var(--space-md) var(--bok); }
+  .klauzula-close { order: -1; position: sticky; top: 0; z-index: 1; border-width: 0 0 1px; border-radius: 0; background: var(--color-sheet); }
+  .klauzula-close:focus-visible { outline-offset: -3px; border-radius: 0; }
+  .klauzula-body { overflow: visible; }
+}
+
 /* ========== wysoki kontrast systemowy ========== */
 @media (forced-colors: active) {
   .szkoda, .kontakt-arkusz, .lead-calc, .pasek-akcji { border: 1px solid CanvasText; }
@@ -27,15 +61,29 @@
 
 /* ========== druk: treść bez nawigacji, zdjęć i ciemnych teł ========== */
 @media print {
-  .pasek-akcji, .calc-peek, .mega, .hero-media, .sk-tlo, .kontakt-foto, .kontakt .lead-form, .kontakt .link-lux { display: none !important; }
+  .pasek-akcji, .calc-peek, .mega, .hero-media, .sk-tlo, .kontakt-foto, .kontakt .lead-form, .kontakt-tekst .lead, .kontakt .link-lux { display: none !important; }
   body { padding-top: 0; }   /* miejsce na nagłówek, którego na wydruku nie ma */
   body, .section, .site-footer, .hero-plakat, .kontakt, .na-granacie, .btn { background: none !important; }
   .na-granacie { --color-heading: var(--color-granat); --color-ink: var(--color-atrament); --color-ink-2: var(--color-atrament-2); --color-muted: var(--color-szary); --color-rule: var(--color-linia); --color-line: var(--color-linia-cennika); --btn-cichy: var(--color-granat); color: var(--color-ink); }
-  .btn { border-color: var(--color-granat); color: var(--color-granat) !important; }
+  .btn, .result .btn { border-color: var(--color-granat); color: var(--color-granat) !important; }
+  .tabs-on .calc-panel-title { display: block; }   /* przełącznika nie widać, więc nazwę ubezpieczenia podaje nagłówek */
   .section { padding-block: var(--space-lg); }
   .hero-plakat, .kontakt-uklad { min-height: 0; }
   .szkoda, .kontakt-arkusz { padding: 0; }
   h2, h3, summary { break-after: avoid; }
-  details, li, tr, .result, .zab-search, .calc-form fieldset { break-inside: avoid; }   /* „Składka roczna” razem z kwotą; pole podzielone między strony nachodziło na wynik */
+  h2, h3, .btn { break-inside: avoid; }
+  details, li, tr, .result, .zab-search, .calc-form fieldset, .product, .pro, .member-card, .promo-szkolenia { break-inside: avoid; }   /* „Składka roczna” razem z kwotą; pole podzielone między strony nachodziło na wynik */
+  /* siatki wyższe niż strona Chromium dzieli tak, że teksty nachodzą na siebie: w druku stoją jako zwykłe bloki */
+  .calc, .calc-form, .calc-form .zakres, .zakres-opcja, .ankieta-pozycje { display: block; }
+  .zakres-opcja, .ankieta-pozycje > * + *, .calc > * + * { margin-top: var(--space-md); }
+  .site-footer { padding-block: var(--space-lg) 0; }
+  .footer-nav a { padding-block: 2px; }
+  .footer-nav, .legal { margin-top: var(--space-lg); }
+  .legal { padding-top: var(--space-lg); }
+  /* wydruk przy otwartej klauzuli: sama klauzula, cała, a nie okno powtórzone na każdej stronie */
+  body:has(.klauzula[open]) :is(.skip, .hero-plakat, main > :not(#kalkulator), .site-footer, #kalkulator .container > :not(.klauzula)) { display: none !important; }
+  .klauzula[open] { position: absolute; inset: 0 auto auto 0; display: block; width: 100%; max-width: none; max-height: none; margin: 0; }
+  .klauzula-body { overflow: visible; }
+  .klauzula-close, .klauzula::backdrop { display: none; }
   .calc-form * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* wybrane pola to jasny tekst na granacie: bez tła znikają */
 }
