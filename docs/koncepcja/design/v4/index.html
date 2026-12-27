@@ -12,7 +12,6 @@
 <meta property="og:url" content="https://beautypolisa.eu/">
 <meta property="og:title" content="Ubezpieczenia dla branży beauty | BeautyPolisa">
 <meta property="og:description" content="Ubezpieczenia dla salonów beauty: OC zawodowe ERGO Hestia, Tax Protect, utrata dochodu, NNW dla dzieci, grupowe, opieka medyczna. Zamów kontakt z doradcą.">
-<meta name="theme-color" content="#F5F7FB">
 <meta name="color-scheme" content="only light">
 <meta property="og:image" content="https://beautypolisa.eu/img/og-beautypolisa.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,7 +22,9 @@
 <meta name="site-kind" content="service">
 <link rel="icon" href="../v3/img/ikona-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../v3/img/apple-touch-icon.png">
-<!-- Dane strukturalne z v3. Tag Google (decyzja G1): żadnego przed zgodą, ładuje go Cloudflare Zaraz z Consent Mode v2. -->
+<meta name="theme-color" content="#F5F7FB">
+<!-- Tytuł, znaczniki meta, ikony i dane strukturalne pochodzą z v3 (gen_v4.py); tu jest tylko to, co v4 ma inne.
+     Tag Google (decyzja G1): żadnego przed zgodą, ładuje go Cloudflare Zaraz z Consent Mode v2. -->
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -239,6 +240,10 @@
 /* Hallmark · waive 39b · 56 px mają pole wyszukiwarki i dwuwierszowa podpowiedź w miejscu przycisku wyniku, przyciski 52 px · pole „Zabieg” stoi w jednym szeregu z polami wyboru kalkulatora, które kierunek ustala na co najmniej 56 px */
 /* Hallmark · waive 49b · nazwy produktów i odnośniki w zdaniach, bez przycisków · przy 320 px pełne nazwy ubezpieczenia i zatwierdzone zdania nie mieszczą się w jednym wierszu, a tekstu nie skracamy */
 /* Hallmark · waive 79 · pod przyciskami leży zdjęcie do dołu okna, nie puste tło · tekst stoi w połowie wysokości plakatu: nad „Ochrona” i pod przyciskami jest po ok. 170 px tej samej ściany salonu */
+/* Wyjątek od bramki 67 (wersaliki): nazwy ENEL-MED i LUX MED w menu, klasa .nazwa-sieci. Sieci medyczne same tak je zapisują i słów nie zmieniamy.
+   Drugi wyjątek, bramka 49a przy 320 px: podpowiedź „Najpierw odpowiedz, czy prowadzisz działalność gospodarczą” ma dwa wiersze. Stoi w miejscu
+   przycisku i ma jego klasę, ale wygląda i działa jak zdanie bez ramki, a zatwierdzonego tekstu nie skracamy.
+   Tych bramek sloplint nie pozwala uchylić wpisem „waive”, więc pokaże dwa FAIL: 67 i 49a. To znane wyniki, nie nowe błędy. */
 
 /* ---------- kroje (OFL, pliki własne): Półtawski Nowy (zmienny), Poppins 400 i 500 ---------- */
 @font-face { font-family: "Poltawski Nowy"; src: url(fonty/poltawski-nowy-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -278,8 +283,6 @@
   --color-rule: var(--color-linia);               /* linie działowe */
   --color-line: var(--color-linia-cennika);       /* linia cennika od nazwy do ceny */
   --color-focus: var(--color-serce);
-  --color-accent: var(--color-serce);
-  --color-accent-ink: oklch(97.6% 0.006 267);
   --color-on-granat: oklch(97.6% 0.006 267);      /* tekst na granacie i aksamicie */
   --color-on-granat-2: oklch(87% 0.024 267);      /* opisy na granacie i aksamicie */
   --color-rule-granat: oklch(48% 0.07 267);       /* linie na granacie i aksamicie */
@@ -334,14 +337,13 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { overflow-x: clip; }
-html { scroll-padding-top: var(--space-3xl); scrollbar-color: var(--color-granat) var(--color-paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: var(--color-dotyk); }
+html { scroll-padding-block: var(--space-3xl) var(--space-sm); scrollbar-color: var(--color-granat) var(--color-paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: var(--color-dotyk); }
 body { margin: 0; background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-md)/var(--lh-tekst) var(--font-body); font-synthesis: none; -webkit-font-smoothing: antialiased; caret-color: var(--color-serce); }
 ::selection { background: var(--color-granat); color: var(--color-on-granat); }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; border-radius: var(--radius-fokus); }
-h1, h2, h3, h4 { margin: 0; min-width: 0; color: var(--color-heading); font-family: var(--font-display); font-weight: 500; font-synthesis: none; line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: break-word; text-wrap: balance; }
+h1, h2, h3 { margin: 0; min-width: 0; color: var(--color-heading); font-family: var(--font-display); font-weight: 500; font-synthesis: none; line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: break-word; text-wrap: balance; }
 h2 { font-size: var(--text-section); line-height: 1.04; }
 h3 { font-size: var(--text-title); line-height: 1.2; letter-spacing: -0.01em; }
-h4 { font-size: var(--text-item); line-height: 1.2; letter-spacing: -0.01em; }
 p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 p { text-wrap: pretty; }
 ul, ol { list-style: none; }
@@ -420,7 +422,7 @@ main > .section--flush-top[id] { scroll-margin-top: 0; }
 .link-quiet { font-size: var(--text-sm); font-weight: 400; }
 .link-lux:hover, .link-quiet:hover { text-decoration-thickness: 2px; }
 .link-lux:active, .link-quiet:active { color: var(--color-ink); }
-.logo-nazwa { white-space: nowrap; }   /* ENEL-MED, LUX MED: nazwa sieci zostaje w jednym wierszu */
+.nazwa-sieci { white-space: nowrap; }   /* ENEL-MED, LUX MED: nazwa sieci zostaje w jednym wierszu */
 
 /* dopisek roboczy makiety („do decyzji”) */
 .mock-note { display: inline-block; padding: var(--space-2xs) var(--space-xs); border: 1px dashed var(--color-muted); border-radius: var(--radius-fokus); color: var(--color-ink-2); font: 400 var(--text-xs)/1.6 var(--font-body); letter-spacing: 0; }
@@ -435,7 +437,7 @@ main > .section--flush-top[id] { scroll-margin-top: 0; }
 .cennik-cena::before, .mm-price::before { content: ""; flex: 1 1 auto; width: 40px; max-width: calc((100cqi - 100% - 1px) * 9999); height: 1px; margin-inline-end: clamp(0px, (100cqi - 100% - 1px) * 9999, 12px); background: var(--color-line); transition: background-color var(--dur-micro) var(--ease-out); }
 :is(a, label, button):hover :is(.cennik-cena, .mm-price)::before { background: var(--color-heading); }
 /* kwota krojem nagłówków; rozmiar nadaje miejsce, domyślnie jak nazwa w wierszu */
-.kwota, .cennik-cena b { color: var(--color-heading); font: 500 var(--text-item)/1.1 var(--font-display); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.cennik-cena b { color: var(--color-heading); font: 500 var(--text-item)/1.1 var(--font-display); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 
 /* ========== wiersz rozwijany: plus po prawej zamienia się w minus (pytania, pełna taryfa, informacje o agencie) ========== */
 :is(.faq details, .tariff-table, .legal-idd) > summary { position: relative; display: flex; align-items: center; padding-inline-end: var(--space-2xl); color: var(--color-heading); }
@@ -460,15 +462,18 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .bp-dymek { position: fixed; top: auto !important; left: var(--space-sm) !important; right: var(--space-sm); bottom: calc(var(--space-sm) + env(safe-area-inset-bottom)); width: auto; max-width: 35rem; max-height: min(70dvh, 35rem) !important; margin-inline: auto; overflow-y: auto; }
 }
 
+/* „none”, a nie 0,01 ms: skrócony czas uruchamia przejście wszystkich właściwości na wszystkich elementach, więc po obrocie telefonu
+   układ zmienia się o klatkę za późno i strona gubi miejsce (żaden skrypt nie czeka na koniec przejścia) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) { .cennik-cena::before, .mm-price::before, hr { background: CanvasText; } .bp-dymek, .mega { border: 1px solid CanvasText; } }
 @media print { .skip, .site-header, .bp-dymek { display: none !important; } }
 /* ========== nagłówek: pełny, jasny pasek nad zdjęciem ==========
    Skrypt v3: data-compact="1" po 40 px (pasek podjeżdża o 12 px, zawartość wyrównuje się w środku), data-hidden="1" przy przewijaniu w dół.
-   Oba stany to tylko transform, więc układ strony się nie rusza. */
-.site-header { position: sticky; top: 0; z-index: var(--z-nav); background: var(--color-paper); transition: transform var(--dur-short) var(--ease-out); }
+   Oba stany to tylko transform, więc układ strony się nie rusza. Pasek jest fixed, nie sticky: Tab w otwartym menu nie przewija wtedy strony. */
+body { padding-top: var(--header-h); }
+.site-header { position: fixed; inset: 0 0 auto; z-index: var(--z-nav); background: var(--color-paper); transition: transform var(--dur-short) var(--ease-out); }
 .site-header::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--color-rule); opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
 .header-bar { display: flex; align-items: center; min-height: var(--header-h); transition: transform var(--dur-short) var(--ease-out); }
 .site-header[data-compact="1"] { transform: translateY(-12px); }
@@ -496,6 +501,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 /* ---------- menu „Ubezpieczenia”: strona z cennika ---------- */
 .nav-produkty { position: relative; }
 .mega { position: absolute; left: calc(-1 * var(--space-lg)); top: calc(100% + var(--space-md)); z-index: var(--z-dropdown); width: 47rem; max-height: calc(100dvh - var(--header-h) - var(--space-md)); padding: var(--space-lg) var(--space-xl) var(--space-xl); overflow-y: auto; overscroll-behavior: contain; border-radius: 0 0 var(--radius-duzy) var(--radius-duzy); background: var(--color-sheet); box-shadow: var(--shadow-menu); }
+.site-header[data-compact="1"] .mega { top: calc(100% + var(--space-md) - 6px); }   /* pasek jest wtedy niższy o 6 px z każdej strony: panel ma przylegać */
 .mega-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-lg); }
 .mega-title { color: var(--color-ink-2); }
 .mega-all { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-heading); font-weight: 500; }
@@ -505,6 +511,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .mega-text { display: grid; grid-template-columns: max-content minmax(40px, 1fr) max-content; column-gap: var(--space-sm); align-items: baseline; }
 .mega-text::before { content: ""; grid-area: 1 / 2; height: 1px; background: var(--color-line); transition: background-color var(--dur-micro) var(--ease-out); }
 .mega-item:hover .mega-text::before { background: var(--color-heading); }
+.mega-item:is([href*="utrata-dochodu"], [href*="opieka-medyczna"]) .mega-text::before { background: transparent; }   /* zdanie zamiast kwoty stoi bez linii; reguła musi leżeć po :hover, bo waży tyle samo */
 .mega-name { grid-area: 1 / 1; color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; }
 .mega-price { display: contents; font-variant-numeric: lining-nums tabular-nums; }
 .mega-cena { grid-area: 1 / 3; text-align: end; }
@@ -526,7 +533,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .menu > summary:hover { background: var(--color-paper-2); }
 .menu > summary:focus-visible { border-radius: var(--radius-maly); }
 .menu-panel { position: absolute; left: 0; right: 0; top: 100%; z-index: var(--z-dropdown); height: calc(100dvh - var(--header-h)); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-md) max(var(--gutter), env(safe-area-inset-right)) calc(var(--space-2xl) + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left)); background: var(--color-paper); }
-.site-header[data-compact="1"] .menu-panel { height: calc(100dvh - var(--header-h) + 12px); }
+.site-header[data-compact="1"] .menu-panel { top: calc(100% - 6px); height: calc(100dvh - var(--header-h) + 12px); }   /* bez szczeliny pod węższym paskiem, jak .mega */
 .menu:not([open]) > .menu-panel { visibility: hidden; }
 .mm-oblicz, .mm-doradca { width: 100%; }
 .mm-tytul { margin-top: var(--space-lg); color: var(--color-ink-2); }
@@ -534,6 +541,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .mm-produkty a { display: flex; align-items: center; min-height: 48px; padding-block: var(--space-xs); text-decoration: none; }
 .mm-produkty a:hover .mm-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .mm-price { color: var(--color-ink); font-size: var(--text-sm); }
+.mm-produkty a:is([href*="utrata-dochodu"], [href*="opieka-medyczna"]) .mm-price::before { background: transparent; }   /* jak w panelu: linia tylko przy kwocie */
 .mm-reszta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); margin-block: var(--space-md) var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
 .mm-reszta a { display: flex; align-items: center; min-height: 48px; font-weight: 500; text-decoration: none; }
 .mm-reszta a:hover { text-decoration: underline; }
@@ -546,12 +554,24 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 @media (min-width: 40.01rem) and (max-width: 74.99em) {
   .mm-oblicz, .mm-doradca { width: auto; }
 }
+@media (max-width: 40rem) { .mm-text { display: grid; } }   /* telefon: każda cena pod nazwą, a nie tylko te, które się nie zmieściły */
 @media (max-width: 22.5rem) {
   .brand img { width: 160px; }
   .menu > summary { padding-inline: var(--space-sm); }
   .menu > summary svg { display: none; }
 }
-@media (max-height: 500px) { .site-header { position: relative; } }   /* telefon w poziomie: pasek nie zabiera ekranu */
+@media (max-height: 500px) { .site-header { position: absolute; } }   /* telefon w poziomie: pasek nie zabiera ekranu */
+/* Obrót telefonu: przeglądarka wraca do elementu, który leży pod górną krawędzią okna. Pasek musi być dla niej przezroczysty,
+   inaczej trzyma się paska i gubi miejsce na stronie. Dotyk działa na wszystkim, co w pasku da się nacisnąć. */
+@media (pointer: coarse) {
+  .site-header { pointer-events: none; }
+  .site-header :is(a, button, summary, .menu-panel, .mega) { pointer-events: auto; }
+}
+/* Puste miejsca paska zatrzymują dotyk, żeby palec obok „Menu” nie trafił w odnośnik ukryty pod paskiem. Wolny zostaje pionowy pas 8 px
+   na środku: tam, w połowie szerokości okna, przeglądarka szuka przy obrocie elementu, do którego ma wrócić. */
+@media (pointer: coarse) {
+  .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: auto; clip-path: polygon(0 0, calc(50% - 4px) 0, calc(50% - 4px) 100%, calc(50% + 4px) 100%, calc(50% + 4px) 0, 100% 0, 100% 100%, 0 100%); }
+}
 /* ========== pierwszy ekran: zdjęcie salonu do dołu okna, tekst wprost na ścianie ==========
    Zdjęcie jest szersze niż okno (116%) i stoi od lewej: listwa ściany przed komodą (43% kadru) wypada wtedy tuż za „salonu”,
    a łóżko (41% kadru) za drugim przyciskiem także przy 960–1100 px. */
@@ -569,7 +589,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 /* wiersz pod zdjęciem: reszta oferty i partnerzy */
 .hero-pod { align-items: baseline; padding-block: var(--space-xl) 0; color: var(--color-ink-2); }
 .hero-note { grid-column: 1 / 6; max-width: 34em; }
-.partners { grid-column: 7 / 13; }
+.partners { grid-column: 7 / 13; text-wrap: balance; }
 .partners p, .partners ul, .partners li { display: inline; }
 .partners li { color: var(--color-ink); font-weight: 500; white-space: nowrap; }
 .partners li:not(:last-child)::after { content: ", "; white-space: normal; }   /* wiersz łamie się między nazwami, nie w nazwie */
@@ -625,6 +645,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .oc-warianty { grid-area: warianty; display: grid; gap: var(--space-md); margin-top: var(--space-md); }
 .oc-warianty :is(.cennik-cena, dt) { color: var(--color-ink-2); }
 .oc-warianty .cennik-nazwa { color: var(--color-heading); }
+.cennik-suma { flex: 0 0 100%; color: var(--color-ink-2); font-size: var(--text-sm); font-variant-numeric: lining-nums tabular-nums; }   /* suma stoi przy swoim wariancie, pod jego nazwą; wiersz z ceną zostaje bez zmian */
 .oc-sumy { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-lg); }
 
 /* cała pozycja prowadzi na stronę ubezpieczenia */
@@ -652,6 +673,10 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .product--oc h3 { grid-area: nazwa; }
   .product--oc .product-price { grid-area: cena; display: block; margin-top: var(--space-md); line-height: 1; }
   .product--oc .product-price::before { content: none; }
+}
+
+@container (max-width: 28.5rem) {   /* miarą jest .cennik-wiersz: oba warianty OC łamią się razem, a nie tylko dłuższy */
+  .oc-warianty .cennik-cena { flex-basis: 100%; }
 }
 
 @container pozycje (max-width: 42rem) {   /* na linię przy najdłuższej nazwie zostaje mniej niż 40 px */
@@ -704,6 +729,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 #kalkulator:has(.calc-panel:not([hidden]) .krok:first-child[aria-current="step"]) { --zakladka-tlo: var(--color-paper-2); }   /* pierwszy krok i zakładka to wtedy jeden kształt */
 .calc-panel + .calc-panel { margin-top: var(--space-3xl); }
 .tabs-on .calc-panel + .calc-panel { margin-top: 0; }
+.tabs-on .calc-panel { scroll-margin-top: var(--zakladka-h); }   /* link do kalkulatora zatrzymuje się nad zakładkami, więc widać, który jest wybrany */
 .calc-panel-title { margin-bottom: var(--space-lg); font-size: var(--text-name); }
 .tabs-on .calc-panel-title { display: none; }
 
@@ -725,7 +751,8 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 
 /* ---------- arkusz z pytaniami ---------- */
 .calc { display: grid; gap: var(--space-xl); }
-.calc-form { display: grid; gap: var(--space-2xl); min-width: 0; padding: var(--bok); border-radius: var(--radius-duzy); }
+/* kolumny minmax(0, 1fr): długi tekst bez łamania (ukryty pasek ceny, nazwa zabiegu) nie może rozepchnąć arkusza */
+.calc-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); min-width: 0; padding: var(--bok); border-radius: var(--radius-duzy); }
 .tabs-on .calc-form { border-radius: 0 0 var(--radius-duzy) var(--radius-duzy); }
 .calc-form.kroki-on { gap: 0; padding: 0; }
 /* pasy na całą szerokość arkusza: linie rysuje ::before, więc przy zmianie kroku nic się nie przesuwa */
@@ -750,7 +777,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .krok-stan { height: 24px; margin-top: calc(-1 * var(--space-sm)); overflow: hidden; color: var(--color-muted); font: 400 var(--text-sm)/24px var(--font-body); white-space: nowrap; }
 .krok[data-krok-stan="teraz"] .krok-stan { color: var(--color-serce-tekst); font-size: 0; }
 .krok-wiecej { font: 500 var(--text-md)/24px var(--font-body); }
-.krok-wiecej::before { content: "Teraz" / ""; }
+.krok-wiecej::before { content: "Teraz"; content: "Teraz" / ""; }   /* pierwszy zapis dla przeglądarek, które nie znają drugiego */
 .pole-brak, .ankieta-brak { color: var(--color-serce-tekst); font-weight: 500; }
 
 /* ---------- pola wyboru: pełne pole z kółkiem albo kwadratem, wybrane na granacie ---------- */
@@ -778,6 +805,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 
 /* sumy jak w cenniku: linia pojawia się razem z kwotą, na telefonie kwota schodzi pod sumę.
    Bez container-type: w <fieldset> Chromium przestaje malować zawartość pojemnika po zmianie szerokości okna. */
+#tax-suma .opt label { font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }   /* też kwoty, więc krój jak przy sumach OC */
 .opt--suma label { align-items: baseline; align-content: center; flex-wrap: wrap; column-gap: var(--space-sm); min-height: 64px; font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
 .opt-suma { white-space: nowrap; }
 .opt-kwota { flex: 1; display: flex; align-items: baseline; white-space: nowrap; }
@@ -793,17 +821,19 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .bez-dz { display: grid; gap: var(--space-xs); max-width: 44em; margin-top: var(--space-xs); color: var(--color-ink-2); }
 .bez-dz-nazwa, .tariff-table tbody th { color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
 .bez-dz-cena { margin-bottom: var(--space-xs); color: var(--color-ink); font-variant-numeric: lining-nums tabular-nums; }
-.bez-dz-cena strong { margin-inline-end: 0.08em; color: var(--color-heading); font: 500 var(--text-figure)/1.1 var(--font-display); letter-spacing: -0.02em; white-space: nowrap; }
+.bez-dz-cena strong { margin-inline-end: 0.08em; color: var(--color-heading); font: 500 var(--text-item)/1.1 var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }   /* jedyną dużą kwotą jest wynik */
 
 /* ---------- wyszukiwarka zabiegów ---------- */
-.zab-search { display: grid; gap: var(--space-md); }
+.zab-search { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
 .zab-box { position: relative; }
 .zab-ico { position: absolute; left: 16px; top: calc(50% - 12px); width: 24px; height: 24px; fill: none; stroke: var(--color-heading); stroke-width: 1.75; stroke-linecap: round; pointer-events: none; }
 .zab-input { width: 100%; min-height: 56px; padding: var(--space-xs) var(--space-md) var(--space-xs) 52px; border: 1px solid var(--color-muted); border-radius: var(--radius-maly); background: var(--color-sheet); color: var(--color-ink); text-overflow: ellipsis; transition: border-color var(--dur-micro) var(--ease-out); }
 .zab-input::placeholder { color: var(--color-muted); opacity: 1; }
 .zab-input:hover { border-color: var(--color-heading); }
 .zab-input:focus-visible { border-radius: var(--radius-maly); }
-.zab-pop { position: absolute; inset: calc(100% + var(--space-xs)) 0 auto; z-index: var(--z-dropdown); max-height: min(22rem, 50dvh); padding: var(--space-xs); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-maly); background: var(--color-sheet); box-shadow: var(--shadow-menu); outline: 1px solid var(--color-line); }
+/* o warstwę wyżej niż pasek ceny, inaczej pasek przykrywa podpowiedzi i zabiera im kliknięcia */
+.zab-pop { position: absolute; inset: calc(100% + var(--space-xs)) 0 auto; z-index: calc(var(--z-dropdown) + 1); padding: var(--space-xs); border-radius: var(--radius-maly); background: var(--color-sheet); box-shadow: var(--shadow-menu); outline: 1px solid var(--color-line); }
+.zab-list { max-height: calc(min(22rem, 50dvh) - 2 * var(--space-xs)); overflow-y: auto; overscroll-behavior: contain; }   /* przewija się lista, którą strzałkami obsługuje pole, a nie jej opakowanie bez dostępu z klawiatury */
 .zab-opt { display: flex; align-items: center; gap: var(--space-xs) var(--space-md); min-height: 48px; padding: var(--space-xs) var(--space-sm); border-radius: calc(var(--radius-maly) - 4px); line-height: 1.4; cursor: pointer; }
 .zab-opt > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
 .zab-opt:hover { background: var(--color-paper-2); }
@@ -811,13 +841,13 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .zab-badge { flex: none; color: var(--color-ink-2); font-size: var(--text-sm); white-space: nowrap; }
 .zab-opt.is-active .zab-badge { color: var(--color-on-granat-2); }
 .zab-empty { padding-inline-start: var(--space-md); border-inline-start: 0; color: var(--color-heading); font-weight: 500; }
-.zab-chosen { display: grid; gap: var(--space-xs); }
+.zab-chosen { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
 .zab-chosen-label { color: var(--color-heading); font-weight: 500; }
 .zab-chosen-label span { color: var(--color-ink-2); font-weight: 400; }
 .zab-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .zab-chip { display: inline-flex; align-items: center; max-width: 100%; min-height: 44px; padding-inline-start: var(--space-md); border-radius: var(--radius-maly); background: var(--color-granat); color: var(--color-on-granat); line-height: 1.35; }
-.zab-chip > span { min-width: 0; padding-block: var(--space-xs); }
-.zab-chip small { color: var(--color-on-granat-2); }
+.zab-chip > span { min-width: 0; padding-block: var(--space-xs); overflow-wrap: anywhere; }
+.zab-chip small { color: var(--color-on-granat-2); white-space: nowrap; }
 .zab-chip-x { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; align-self: stretch; padding: 0; border: 0; border-radius: var(--radius-maly); background: none; color: inherit; font-size: 1.375rem; line-height: 1; --color-focus: var(--color-on-granat); }
 .zab-chip-x:hover { background: var(--color-granat-2); }
 .zab-chip-x:focus-visible { border-radius: var(--radius-maly); outline-offset: -5px; }
@@ -838,6 +868,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .check-row--opis:has(input:checked) .co-opis { color: var(--color-on-granat-2); }
 .calc .check-row--opis:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .calc .check-row--opis input:focus-visible { outline: none; }
+.check-row--opis input { scroll-margin-block: 0 12rem; }   /* przeglądarka przewija do kwadratu: zapas odsłania całe pole nad paskiem ceny */
 .zakres-opcja > .link-quiet { margin-inline-start: 52px; }
 .ankieta-pozycje { display: grid; gap: var(--space-md); width: 100%; padding: var(--space-sm) 0 0 var(--space-md); }
 .ankieta-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-lg); }
@@ -848,12 +879,13 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .ankieta-info li::marker { color: var(--color-muted); }
 
 /* ---------- wynik: wprost na aksamicie ---------- */
-.result { display: grid; grid-template-areas: "taryfa" "etykieta" "cena" "opis" "przycisk" "dalej" "nota" "ankieta"; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; container-type: inline-size; }
+.result { display: grid; grid-template-areas: "taryfa" "etykieta" "cena" "opis" "krok" "przycisk" "dalej" "nota" "ankieta"; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; container-type: inline-size; }
 .result .rule { display: none; }
 .result > .result-row { grid-area: taryfa; padding-bottom: var(--space-md); }
 .result > .label { grid-area: etykieta; }
 .result > .price { grid-area: cena; }
-.result > :is(.result-krok, .price-opis, noscript) { grid-area: opis; }
+.result > :is(.price-opis, noscript) { grid-area: opis; }
+.result > .result-krok { grid-area: krok; }   /* własny wiersz: przy wycenie indywidualnej widać naraz opis i następny krok */
 .result > .btn { grid-area: przycisk; }
 .result > .next { grid-area: dalej; }
 .result > #calc-note, .result > #tax-note { grid-area: nota; }
@@ -874,7 +906,8 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .rk-pasek > .is-now { background: linear-gradient(90deg, var(--color-heading) 50%, var(--color-rule) 50%); }
 .result .btn { justify-self: start; min-width: min(100%, 18rem); margin-top: var(--space-md); border-color: var(--btn-bg); background: var(--btn-bg); color: var(--btn-ink); font-size: var(--text-lg); }
 .result .btn:hover { background: var(--btn-bg-2); border-color: var(--btn-bg-2); }
-.result .btn[aria-disabled="true"] { opacity: 1; border-color: var(--color-line); background: transparent; color: var(--color-ink-2); font-size: var(--text-md); }
+/* zanim padną odpowiedzi, przycisk jest podpowiedzią: wygląda jak zdanie, a klik prowadzi do brakującego pytania */
+.result .btn[aria-disabled="true"] { justify-content: flex-start; padding-inline: 0; border: 0; background: transparent; color: var(--color-ink-2); font-size: var(--text-sm); text-align: start; opacity: 1; cursor: pointer; }
 .next { margin-top: var(--space-xl); color: var(--color-ink-2); font-size: var(--text-sm); }
 .result .next .label { margin-bottom: var(--space-2xs); color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); }
 .result > .note { margin-top: var(--space-md); color: var(--color-ink-2); font-size: var(--text-xs); line-height: var(--lh-tekst); }
@@ -906,7 +939,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .klauzula::backdrop { background: color-mix(in oklab, var(--color-aksamit) 78%, transparent); }
 .klauzula-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-lg) var(--bok) var(--space-md); }
 .klauzula-head h2 { font-size: var(--text-name); line-height: 1.12; }
-.klauzula-close { flex: none; min-height: 48px; margin-inline-end: calc(-1 * var(--space-xs)); padding: 0 var(--space-md); border: 1px solid var(--color-heading); border-radius: var(--radius-maly); background: none; color: var(--color-heading); font-weight: 500; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.klauzula-close { flex: none; min-height: 48px; padding: 0 var(--space-md); border: 1px solid var(--color-heading); border-radius: var(--radius-maly); background: none; color: var(--color-heading); font-weight: 500; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .klauzula-close:hover { background: var(--color-granat); color: var(--color-on-granat); }
 .klauzula-close:focus-visible { border-radius: var(--radius-maly); }
 .klauzula-body { padding: var(--space-lg) var(--bok); overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--color-rule); line-height: 1.65; }
@@ -923,15 +956,29 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 /* ---------- od 1200 px: wynik obok arkusza, przyklejony ----------
    Miejsce na taryfę leży na wysokości zakładek, więc „Składka roczna” zaczyna się równo z arkuszem i nie skacze, gdy pojawia się taryfa. */
 @media (min-width: 75em) {
-  #kalkulator { --arkusz: calc(100% - var(--kol-wynik) - var(--kol-odstep)); }
+  #kalkulator { --arkusz: calc(100% - var(--kol-wynik) - var(--kol-odstep)); --pas: 24px; }
+  /* „Tak” i „Nie” obok pytania: wszystkie cztery kroki są bliżej jednego ekranu */
+  #kalk-dzialalnosc { grid-template-columns: minmax(0, 1fr) clamp(15rem, 22vw, 20rem); column-gap: var(--space-lg); }   /* przy 1200 px stałe 20rem ucinało wiersz „Teraz: …” */
+  #kalk-dzialalnosc > * { grid-column: 1; }
+  #kalk-dzialalnosc > .opt-grid { grid-area: 1 / 2 / span 2; align-self: center; }
+  #kalk-dzialalnosc > .bez-dz { grid-column: 1 / -1; }
   .calc { grid-template-columns: minmax(0, 1fr) var(--kol-wynik); column-gap: var(--kol-odstep); align-items: start; }
-  .result { position: sticky; top: calc(var(--header-h) + var(--space-sm)); grid-template-rows: auto auto auto 1fr; }
-  .result::before { content: ""; grid-area: cena / 1 / opis / 1; min-height: 13.75rem; }   /* wspólne miejsce na kwotę i jej opis: przycisk stoi w miejscu */
-  .tabs-on .result { grid-template-rows: minmax(var(--zakladka-h), auto) auto auto 1fr; margin-top: calc(-1 * var(--zakladka-h)); }
+  .result { position: sticky; top: calc(var(--header-h) + var(--space-sm)); grid-template-rows: auto auto auto auto 1fr; }
+  .result::before { content: ""; grid-area: cena / 1 / krok / 1; min-height: 13.75rem; }   /* wspólne miejsce na kwotę, jej opis i następny krok: przycisk stoi w miejscu */
+  .tabs-on .result { grid-template-rows: minmax(var(--zakladka-h), auto) auto auto auto 1fr; margin-top: calc(-1 * var(--zakladka-h)); }
   .result[data-state="price"] .price strong { font-size: min(21.4cqi, 5.75rem); }
+  .result > .result-row { padding-bottom: var(--space-sm); }   /* nazwa wariantu bez działalności ma trzy wiersze: przycisk i tak stoi tam, gdzie zawsze */
   .result .btn { width: 100%; }
-  .tariff-grid { grid-template-columns: minmax(0, 1fr) var(--kol-wynik); gap: var(--kol-odstep); }
-  #taryfa-tax .table-scroll { max-width: calc(100% - var(--kol-wynik) - var(--kol-odstep) + 4px); }
+  /* wynik schodzi o 13rem niżej, obok taryfy zwężonej do arkusza: kwotę widać jeszcze przy ostatnich pytaniach (zakres dodatkowy, spory).
+     Więcej niż 13rem wypycha notę za dolną krawędź sekcji. */
+  .result { margin-bottom: -13rem; }
+  .tariff-table { max-width: var(--arkusz); }
+  /* Tab przewija do samego kółka, więc zapas odsłania całe pole. Tylko przy fokusie z klawiatury: po kliknięciu myszą strona ma stać w miejscu. */
+  .calc-form :is(.opt, .ankieta-lista) input:focus-visible { scroll-margin-block-end: 4rem; }
+  .check-row--opis input:not(:focus-visible) { scroll-margin-block: 0; }
+}
+@media (min-width: 75em) and (max-height: 47.99rem) {   /* niski ekran i długi powód taryfy pełnej: mniej pustego miejsca pod kwotą, żeby zmieścił się przycisk */
+  .result:has(.taryfa-powod:not([hidden]))::before { min-height: 12.5rem; }
 }
 
 /* ---------- do 1200 px: wynik pod arkuszem, na dole ekranu pasek ceny ---------- */
@@ -946,9 +993,10 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .kroki-on > :nth-last-child(2) { border-radius: 0; }
 }
 @media (min-width: 40.01rem) and (max-width: 74.99em) {
-  .result { grid-template: "taryfa taryfa" auto "etykieta etykieta" auto "cena przycisk" auto "opis opis" auto "dalej nota" auto "dalej ankieta" 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2xl); }
+  .result { grid-template: "taryfa taryfa" auto "etykieta etykieta" auto "cena przycisk" auto "opis opis" auto "krok krok" auto "dalej nota" auto "dalej ankieta" 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2xl); }
   .calc-peek { justify-self: end; width: min(100% - 2 * var(--space-sm), 26rem); }
   .result .btn { align-self: start; justify-self: end; margin-top: var(--space-xs); }
+  .result .btn[aria-disabled="true"] { justify-self: start; }   /* zdanie bez ramki stoi równo z notą pod spodem */
   .result > .note { margin-top: var(--space-xl); }
   .result > #calc-ankieta { margin-top: var(--space-md); }
 }
@@ -982,19 +1030,32 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .result .btn { width: 100%; }
 }
 @media (max-width: 31rem) {
-  .opt-kwota { flex-basis: 100%; color: var(--color-ink-2); }
+  /* bez linii cennika suma i składka stoją jedna pod drugą, więc rozróżnia je krój: suma zwykłym tekstem, składka jak cena */
+  .opt-suma { font: 400 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; }
+  .opt-kwota { flex-basis: 100%; color: var(--color-heading); }
   .opt-kwota::before { content: none; }
-  .opt input:checked + label .opt-kwota { color: var(--color-on-granat-2); }
+  .opt input:checked + label .opt-kwota { color: var(--color-on-granat); }
+  /* plakietka „poza wariantem” schodzi pod nazwę zabiegu, zamiast ściskać ją do kilku liter */
+  .zab-opt { flex-wrap: wrap; }
+  .zab-opt > span:first-child { flex: 1 1 60%; min-width: 9rem; }
+  .zab-badge--poza { flex-basis: 100%; }
   .opt--suma label { min-height: 72px; padding-block: var(--space-xs); }   /* miejsce na kwotę pod sumą, zanim wpisze ją skrypt */
   .zab-input { padding-inline: 48px var(--space-xs); }
+  .zab-chip { font-size: var(--text-sm); }   /* najdłuższe człony nazw („mikroskopia/trichoskopia”) rzadziej łamią się w środku słowa */
+}
+@media (max-width: 27rem) {   /* dwie kolumny z kwotami krojem nagłówków mieszczą się dopiero od 430 px */
+  #tax-suma .opt-grid, #tax-spory .opt-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 22.5rem) {
-  .result .btn[aria-disabled="true"] { padding-inline: var(--space-sm); font-size: var(--text-sm); }
+  .calc-peek[data-krok] strong { font-size: var(--text-sm); }   /* „Wybierz sumę ubezpieczenia” mieści się w pasku także przy 320 px */
   .tariff-table > summary { font-size: 1.25rem; }
   #taryfa-tax tbody :is(th, td) { font-size: 1.0625rem; }
   .krok[data-krok-stan="teraz"] .krok-stan { font: 500 var(--text-sm)/24px var(--font-body); }
   .krok-wiecej { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .krok-wiecej::before { content: none; }
+}
+@media (max-width: 22.49rem) {   /* poniżej 360 px nazwa OC ma trzy wiersze i zakładki są wyższe niż --zakladka-h */
+  .tabs-on .calc-panel { scroll-margin-top: 176px; }
 }
 
 /* ---------- ruch: jedno mignięcie obwódki przy zmianie kroku, zmiana zakładki, okno klauzuli ---------- */
@@ -1012,7 +1073,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .kroki-on > .krok[aria-current="step"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .zab-opt.is-active { outline: 2px solid Highlight; outline-offset: -3px; }
 }
-@media print { .calc-peek, .calc-switch { display: none; } }
+@media print { .calc-switch { display: none; } }
 /* ========== dla kogo: osiem zawodów w układzie cennika ==========
    Cały wiersz jest linkiem do pola #kalk-rodzaje. Podkreślona nazwa mówi to bez najechania; tło wychodzi poza kolumnę, więc tekst stoi w osi nagłówka. */
 .pro-warunek { margin-top: var(--space-lg); color: var(--color-ink-2); }
@@ -1034,6 +1095,9 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 }
 .pro:focus-visible { outline-offset: -3px; border-radius: var(--radius-maly); }
 
+@media (min-width: 60.01rem) and (max-width: 62rem) {   /* najwęższe dwie kolumny: bez tego sama „Stylistka paznokci” ma cenę pod nazwą */
+  .pros { column-gap: var(--space-xl); }
+}
 @media (max-width: 60rem) {
   .pros { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1041,6 +1105,14 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .pros { row-gap: 0; }
   .pro { margin-inline: calc(-1 * var(--space-sm)); padding: var(--space-xs) var(--space-sm); }
   .pro .cennik-cena { font-size: var(--text-sm); }
+  /* wszystkie osiem cen w jednym wierszu z nazwą, także przy najdłuższej, z linią co najmniej 40 px */
+  .pro :is(.cennik-nazwa, .cennik-cena b) { font-size: var(--text-lg); }
+  .pros .cennik-wiersz { column-gap: var(--space-xs); }
+  .pros .cennik-cena::before { margin-inline-end: 6px; }
+}
+@media (max-width: 23.4rem) {   /* poniżej 375 px najdłuższa się nie mieści: cena schodzi pod nazwę we wszystkich */
+  .pros .cennik-wiersz { flex-direction: column; }
+  .pros .cennik-cena::before { content: none; }
 }
 /* ========== Jeden dzień w salonie: oś dnia ==========
    Godziny do prawej, dwukropki w jednej linii, za nimi pionowa oś z kreską przy każdej chwili. Nagłówek stoi, chwile przewijają się obok. */
@@ -1109,6 +1181,8 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .steps { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
   .step { grid-column: span 3; }
   .step:nth-child(2) { grid-column: span 6; }
+  .step:not(:last-child) p { padding-inline-end: var(--space-lg); }   /* przerwa między opisami: bez niej wiersze czyta się w poprzek kroków */
+  .step:nth-child(2) p { max-inline-size: 62ch; }
 }
 @media (max-width: 75rem) {
   .step + .step { margin-top: var(--space-xl); }
@@ -1267,8 +1341,8 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
    Trzy układy według szerokości samej sekcji (@container):
    – wąsko (telefon): nagłówek, od razu formularz, zdjęcie wychodzi spod arkusza;
    – średnio (tablet, mały laptop): tak samo, ale pola formularza stoją parami, więc arkusz jest niski;
-   – szeroko (od 76rem): zdjęcie u dołu od lewej krawędzi okna, nad nim ta sama ściana jako kolor i na niej nagłówek; piwonie, pióro i cała
-     kartka po lewej, arkusz na spokojnej części ściany. Do 1440 px zdjęcie ma szerokość okna, dalej rośnie wolniej, żeby kwiaty
+   – szeroko (od 76rem): zdjęcie u dołu od lewej krawędzi okna, u góry przechodzi w chłodny grunt, na którym stoi nagłówek (beż ze zdjęcia
+     nie jest tłem sekcji); piwonie, pióro i cała kartka po lewej, arkusz po prawej. Do 1440 px zdjęcie ma szerokość okna, dalej rośnie wolniej, żeby kwiaty
      nie weszły pod tekst; --foto-w trzyma też najmniejszą wysokość sekcji, gdy po wysłaniu formularz znika. */
 .kontakt { container-type: inline-size; position: relative; isolation: isolate; overflow: clip; padding-bottom: 0; background: var(--color-paper-2); }
 .kontakt-tekst { --color-focus: var(--color-granat); margin-bottom: var(--space-xl); }
@@ -1292,7 +1366,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .kontakt-uklad { --foto-w: min(100cqi, 75rem + 25cqi); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: start; min-height: calc(var(--foto-w) * 0.48 + 31rem - var(--section-gap)); padding-bottom: var(--section-gap); }
   .kontakt-tekst { grid-column: 1 / 8; margin-bottom: 0; }
   .kontakt-arkusz { grid-column: 8 / 13; }
-  .kontakt-foto { position: absolute; inset: 0; margin: 0; background: var(--color-wall); }
+  .kontakt-foto { position: absolute; inset: 0; margin: 0; background: var(--color-paper-2); }
   .kontakt-foto img { position: absolute; left: 0; bottom: 0; width: min(100cqi, 75rem + 25cqi); max-width: none; mask-image: linear-gradient(to bottom, transparent, rgb(from var(--color-ink) r g b / 0.06) 4%, rgb(from var(--color-ink) r g b / 0.24) 8%, rgb(from var(--color-ink) r g b / 0.56) 13%, rgb(from var(--color-ink) r g b / 0.86) 19%, var(--color-ink) 26%), linear-gradient(to right, var(--color-ink) 76%, transparent); mask-composite: intersect; }
 }
 
@@ -1349,7 +1423,9 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .lead-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-md); }
   .lead-form :is(.lead-calc, .fields-2, .lead-blad) { grid-column: 1 / -1; }
   .lead-form .btn { justify-self: end; }
-  .lead-next { padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+  /* dwa teksty w dwóch kolumnach: 48 px przerwy, żeby nie czytać ich w poprzek, a linia nad nimi biegnie przez cały rząd bez przerwy */
+  .lead-next { padding-block-start: var(--space-lg); padding-inline-end: var(--space-md); border-top: 1px solid var(--color-rule); }
+  .lead-notice { margin-inline-start: calc(-1 * var(--space-md)); padding-inline-start: calc(2 * var(--space-md)); }
 }
 @media (max-width: 40rem) {
   .lead-form .btn { justify-self: stretch; }
@@ -1376,6 +1452,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .legal-idd > summary:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .legal-idd-body { columns: 22rem 3; column-gap: var(--space-xl); padding-block: var(--space-xs) var(--space-xl); }
 .legal-idd-body > * + * { margin-top: var(--space-md); }
+.legal-idd-body > p { break-inside: avoid; }
 .legal-idd-body > ul { break-inside: avoid; margin-top: var(--space-xs); padding-inline-start: 1.1em; list-style: disc; }
 .legal-idd-body li { break-inside: avoid; }
 .legal-idd-body li + li { margin-top: var(--space-2xs); }
@@ -1396,6 +1473,10 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 @media (max-width: 40rem) {
   .footer-nav, .legal { margin-top: var(--space-xl); }
   .footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: var(--text-xs); }
+  /* ostatnia grupa na całą szerokość, bo jej najdłuższy odnośnik w połowie telefonu ma siedem wierszy; reszta w dwóch kolumnach, żeby stopka nie rosła */
+  .footer-nav > :last-child { grid-column: 1 / -1; }
+  .footer-nav > :last-child ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+  .footer-nav li:has(> a[href*="beautyrazem.pl"]) { grid-column: 1 / -1; }
   .legal { font-size: var(--text-xs); }
 }
 /* ========== pasek akcji na telefonie ==========
@@ -1413,10 +1494,12 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 .pa-tel-txt { display: grid; justify-items: start; text-align: start; }
 .pa-nr { color: var(--color-ink-2); font-size: var(--text-xs); font-weight: 400; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 @media (max-width: 74.99em) { html { scroll-padding-bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom)); } }   /* element z fokusem zatrzymuje się nad paskiem akcji i paskiem ceny */
+@media (max-width: 21.2rem) { html { scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom)); } }   /* tu przyciski paska stoją w dwóch wierszach (129 px) */
 
 /* ========== wysoki kontrast systemowy ========== */
 @media (forced-colors: active) {
   .szkoda, .kontakt-arkusz, .lead-calc, .pasek-akcji { border: 1px solid CanvasText; }
+  .krok[data-krok-stan="gotowe"] .krok-nr::before { background: CanvasText; }   /* haczyk ukończonego kroku; ogólna reguła w kalkulatorze ma mniejszą wagę */
   .lead-form .consent input { appearance: auto; }
   .lead-form .consent input::before { content: none; }
   .lead-status:not(:empty)::before { background: CanvasText; }
@@ -1426,6 +1509,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
 /* ========== druk: treść bez nawigacji, zdjęć i ciemnych teł ========== */
 @media print {
   .pasek-akcji, .calc-peek, .mega, .hero-media, .sk-tlo, .kontakt-foto, .kontakt .lead-form, .kontakt .link-lux { display: none !important; }
+  body { padding-top: 0; }   /* miejsce na nagłówek, którego na wydruku nie ma */
   body, .section, .site-footer, .hero-plakat, .kontakt, .na-granacie, .btn { background: none !important; }
   .na-granacie { --color-heading: var(--color-granat); --color-ink: var(--color-atrament); --color-ink-2: var(--color-atrament-2); --color-muted: var(--color-szary); --color-rule: var(--color-linia); --color-line: var(--color-linia-cennika); --btn-cichy: var(--color-granat); color: var(--color-ink); }
   .btn { border-color: var(--color-granat); color: var(--color-granat) !important; }
@@ -1433,10 +1517,14 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
   .hero-plakat, .kontakt-uklad { min-height: 0; }
   .szkoda, .kontakt-arkusz { padding: 0; }
   h2, h3, summary { break-after: avoid; }
-  details, li, tr { break-inside: avoid; }
+  details, li, tr, .result, .zab-search, .calc-form fieldset { break-inside: avoid; }   /* „Składka roczna” razem z kwotą; pole podzielone między strony nachodziło na wynik */
+  .calc-form * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* wybrane pola to jasny tekst na granacie: bez tła znikają */
 }
 </style>
-<noscript><style>.calc-peek { display: none !important; }</style></noscript>
+<noscript><style>
+.calc-peek { display: none !important; }
+@media (max-width: 74.99em) { .site-header { position: absolute; } }   /* bez skryptu menu się nie zamyka: pasek zostaje na górze, a strona przewija się do wybranej sekcji */
+</style></noscript>
 </head>
 <body>
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -1461,7 +1549,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
                 <li><a class="mega-item" href="../v3/utrata-dochodu.html" aria-labelledby="mp-utrata-dochodu-n" aria-describedby="mp-utrata-dochodu-d mp-utrata-dochodu-c"><span class="mega-text"><span class="mega-name" id="mp-utrata-dochodu-n">Utrata dochodu</span><span class="mega-desc" id="mp-utrata-dochodu-d">Prywatne L4: miesięczne świadczenie, gdy choroba lub wypadek wyłączą Cię z&nbsp;pracy&nbsp;– <span translate="no">Lloyd’s</span> przez <span translate="no">Leadenhall</span> i&nbsp;<span translate="no">CEU</span>.</span><span class="mega-price" id="mp-utrata-dochodu-c"><span class="mega-cena">Składkę wylicza ubezpieczyciel po ocenie ryzyka</span></span></span></a></li>
                 <li><a class="mega-item" href="../v3/nnw-dzieci.html" aria-labelledby="mp-nnw-dzieci-n" aria-describedby="mp-nnw-dzieci-d mp-nnw-dzieci-c"><span class="mega-text"><span class="mega-name" id="mp-nnw-dzieci-n">NNW dla dzieci</span><span class="mega-desc" id="mp-nnw-dzieci-d">Ochrona dziecka od następstw nieszczęśliwych wypadków&nbsp;– całą dobę (<span translate="no">Colonnade</span>).</span><span class="mega-price" id="mp-nnw-dzieci-c"><span class="mega-cena">od 40&nbsp;zł rocznie za osobę</span><span class="mega-dop">Zakup online u&nbsp;<span translate="no">Colonnade</span></span></span></span></a></li>
                 <li><a class="mega-item" href="../v3/grupowe-ergo.html" aria-labelledby="mp-grupowe-ergo-n" aria-describedby="mp-grupowe-ergo-d mp-grupowe-ergo-c"><span class="mega-text"><span class="mega-name" id="mp-grupowe-ergo-n">Grupowe ERGO dla beauty</span><span class="mega-desc" id="mp-grupowe-ergo-d">Ubezpieczenie na życie dla zespołu (2–&#8288;100&nbsp;osób) albo <span translate="no">ERGO&nbsp;Razem</span> dla Ciebie i&nbsp;rodziny.</span><span class="mega-price" id="mp-grupowe-ergo-c"><span class="mega-cena">Zespół: od 58&nbsp;zł za osobę&nbsp;/&nbsp;mies.</span><span class="mega-cena"><span translate="no">ERGO&nbsp;Razem</span>: od 57&nbsp;zł&nbsp;/&nbsp;mies.</span></span></span></a></li>
-                <li><a class="mega-item" href="../v3/opieka-medyczna.html" aria-labelledby="mp-opieka-medyczna-n" aria-describedby="mp-opieka-medyczna-d mp-opieka-medyczna-c"><span class="mega-text"><span class="mega-name" id="mp-opieka-medyczna-n">Opieka medyczna</span><span class="mega-desc" id="mp-opieka-medyczna-d">Abonamenty <span class="logo-nazwa" translate="no">ENEL-&#8288;MED</span> lub <span class="logo-nazwa" translate="no">LUX&nbsp;MED</span> dla pracowników, partnerów i&nbsp;rodzin.</span><span class="mega-price" id="mp-opieka-medyczna-c"><span class="mega-cena">Cenę przygotuje doradca</span></span></span></a></li>
+                <li><a class="mega-item" href="../v3/opieka-medyczna.html" aria-labelledby="mp-opieka-medyczna-n" aria-describedby="mp-opieka-medyczna-d mp-opieka-medyczna-c"><span class="mega-text"><span class="mega-name" id="mp-opieka-medyczna-n">Opieka medyczna</span><span class="mega-desc" id="mp-opieka-medyczna-d">Abonamenty <span class="nazwa-sieci" translate="no">ENEL-&#8288;MED</span> lub <span class="nazwa-sieci" translate="no">LUX&nbsp;MED</span> dla pracowników, partnerów i&nbsp;rodzin.</span><span class="mega-price" id="mp-opieka-medyczna-c"><span class="mega-cena">Cenę przygotuje doradca</span></span></span></a></li>
               </ul>
               <div class="mega-foot"><a class="btn btn-navy" href="#kalkulator" data-calc="oc">Oblicz składkę OC</a><a class="btn btn-ghost" href="#kalkulator-tax">Oblicz składkę Tax Protect</a></div>
             </div>
@@ -1556,7 +1644,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
           <p class="product-opis">OC za szkody wyrządzone klientom podczas zabiegów, także przy tatuażu. Taryfa programu dla gabinetów i&nbsp;wariant bez działalności gospodarczej.</p>
           <dl class="oc-warianty">
             <div class="cennik-wiersz"><dt class="cennik-nazwa">OC gabinetu</dt><dd class="cennik-cena"><span><span data-gen="oc-gabinet-od">od <b>400&nbsp;zł</b></span> rocznie</span></dd></div>
-            <div class="cennik-wiersz"><dt class="cennik-nazwa">Bez działalności gospodarczej</dt><dd class="cennik-cena"><span><b><strong data-gen="oc-od-kwota">350</strong>&nbsp;zł</b> rocznie</span></dd></div>
+            <div class="cennik-wiersz"><dt class="cennik-nazwa">Bez działalności gospodarczej</dt><dd class="cennik-cena"><span><b><strong data-gen="oc-od-kwota">350</strong>&nbsp;zł</b> rocznie</span></dd><dd class="cennik-suma">suma gwarancyjna 50&nbsp;000&nbsp;zł</dd></div>
             <div class="oc-sumy"><dt>Sumy gwarancyjne gabinetu</dt><dd data-gen="oc-sumy-gabinet">100&nbsp;000–300&nbsp;000&nbsp;zł</dd></div>
           </dl>
           <div class="product-actions"><a class="btn btn-navy" href="#kalkulator" data-calc="oc">Oblicz składkę<span class="sr-only"> OC</span></a></div>
@@ -1926,14 +2014,14 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
            w kalkulatorze; odnośnik do pola #kalk-rodzaje. Przykłady to nazwy pozycji z listy zabiegów tego rodzaju. Kwoty liczy gen_v4.py
            z taryfy ({{kwota:…}}), zawsze razem ze zdaniem o warunkach (#pro-warunek) tuż nad listą. -->
       <div class="pros" role="group" aria-labelledby="pro-title" aria-describedby="pro-warunek">
-        <a class="pro" href="#kalk-rodzaje" data-rodzaj="kosmetologiczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Kosmetolog</strong> <span class="cennik-cena"><span>od <b>650&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Mezoterapia igłowa, różnorodne peelingi chemiczne</span> <small>Rodzaj: Gabinet kosmetologiczny</small></span></a>
-        <a class="pro" href="#kalk-rodzaje" data-rodzaj="fryzjerski"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Fryzjer i&nbsp;barber</strong> <span class="cennik-cena"><span>od <b>400&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Koloryzacja i&nbsp;dekoloryzacja włosów, przedłużanie włosów</span> <small>Rodzaj: Salon fryzjerski</small></span></a>
-        <a class="pro" href="#kalk-rodzaje" data-rodzaj="podologiczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Podolog</strong> <span class="cennik-cena"><span>od <b>850&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Pedicure podologiczny (medyczny) całościowy, ozonoterapia</span> <small>Rodzaj: Gabinet podologiczny</small></span></a>
-        <a class="pro" href="#kalk-rodzaje" data-rodzaj="kosmetologiczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Linergistka</strong> <span class="cennik-cena"><span>od <b>650&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Makijaż permanentny, microblading</span> <small>Rodzaj: Gabinet kosmetologiczny</small></span></a>
-        <a class="pro" href="#kalk-rodzaje" data-rodzaj="kosmetyczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Stylistka paznokci</strong> <span class="cennik-cena"><span>od <b>400&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Manicure, pedicure kosmetyczny</span> <small>Rodzaj: Gabinet kosmetyczny</small></span></a>
+        <a class="pro" href="#kalk-rodzaje" data-rodzaj="kosmetologiczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Kosmetolog</strong> <span class="cennik-cena"><span>od <b>650&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Mezoterapia igłowa; Różnorodne peelingi chemiczne</span> <small>Rodzaj: Gabinet kosmetologiczny</small></span></a>
+        <a class="pro" href="#kalk-rodzaje" data-rodzaj="fryzjerski"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Fryzjer i&nbsp;barber</strong> <span class="cennik-cena"><span>od <b>400&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Koloryzacja i&nbsp;dekoloryzacja włosów; Przedłużanie włosów</span> <small>Rodzaj: Salon fryzjerski</small></span></a>
+        <a class="pro" href="#kalk-rodzaje" data-rodzaj="podologiczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Podolog</strong> <span class="cennik-cena"><span>od <b>850&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Pedicure podologiczny (medyczny) całościowy; Ozonoterapia</span> <small>Rodzaj: Gabinet podologiczny</small></span></a>
+        <a class="pro" href="#kalk-rodzaje" data-rodzaj="kosmetologiczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Linergistka</strong> <span class="cennik-cena"><span>od <b>650&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Makijaż permanentny; Microblading</span> <small>Rodzaj: Gabinet kosmetologiczny</small></span></a>
+        <a class="pro" href="#kalk-rodzaje" data-rodzaj="kosmetyczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Stylistka paznokci</strong> <span class="cennik-cena"><span>od <b>400&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Manicure; Pedicure kosmetyczny</span> <small>Rodzaj: Gabinet kosmetyczny</small></span></a>
         <a class="pro" href="#kalk-rodzaje" data-rodzaj="tatuaz"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Tatuażysta</strong> <span class="cennik-cena"><span>od <b>650&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Tatuaż</span> <small>Rodzaj: Salon tatuażu</small></span></a>
-        <a class="pro" href="#kalk-rodzaje" data-rodzaj="kosmetyczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Trycholog</strong> <span class="cennik-cena"><span>od <b>400&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Kosmetyczny zabieg trychologiczny, diagnoza skóry głowy i&nbsp;USG włosa</span> <small>Rodzaj: Gabinet kosmetyczny</small></span></a>
-        <a class="pro" href="#kalk-rodzaje" data-rodzaj="masaz"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Masażysta</strong> <span class="cennik-cena"><span>od <b>400&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Masaż manualny ciała, w&nbsp;tym masaż głowy i&nbsp;twarzy, masaż kobido</span> <small>Rodzaj: Salon masażu</small></span></a>
+        <a class="pro" href="#kalk-rodzaje" data-rodzaj="kosmetyczny"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Trycholog</strong> <span class="cennik-cena"><span>od <b>400&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Kosmetyczny zabieg trychologiczny; Diagnoza skóry głowy i&nbsp;USG włosa</span> <small>Rodzaj: Gabinet kosmetyczny</small></span></a>
+        <a class="pro" href="#kalk-rodzaje" data-rodzaj="masaz"><span class="pro-text"><span class="cennik-wiersz"><strong class="cennik-nazwa">Masażysta</strong> <span class="cennik-cena"><span>od <b>400&nbsp;zł</b> rocznie</span></span></span> <span class="pro-zabiegi">Masaż manualny ciała, w&nbsp;tym masaż głowy i&nbsp;twarzy; Masaż kobido</span> <small>Rodzaj: Salon masażu</small></span></a>
       </div>
     </div>
   </section>
@@ -2008,7 +2096,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
       </ul>
       <div class="sk-foot">
         <p class="sk-note">Konto zostaje także po zakończeniu ochrony: wygasłe polisy pozostają w&nbsp;archiwum, a&nbsp;„Dam&nbsp;pracę” i&nbsp;Szkolenia&nbsp;– dostępne.</p>
-        <p class="sk-note">Konto klienta z&nbsp;polisą aktywuje Aura&nbsp;Expert po zawarciu ubezpieczenia&nbsp;– zaproszenie przychodzi e-mailem. <small class="mock-note">Założenie&nbsp;– do decyzji zleceniodawcy</small> Pracodawcy i&nbsp;osoby szukające pracy zakładają konto samodzielnie, z&nbsp;weryfikacją numeru telefonu kodem SMS.</p>
+        <p class="sk-note">Konto klienta z&nbsp;polisą aktywuje Aura&nbsp;Expert po zawarciu ubezpieczenia&nbsp;– zaproszenie przychodzi e-&#8288;mailem. <small class="mock-note">Założenie&nbsp;– do decyzji zleceniodawcy</small> Pracodawcy i&nbsp;osoby szukające pracy zakładają konto samodzielnie, z&nbsp;weryfikacją numeru telefonu kodem SMS.</p>
       </div>
     </div>
   </section>
@@ -2086,9 +2174,9 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
     <div class="container kontakt-uklad">
       <header class="kontakt-tekst">
         <h2 id="cta-title">Porozmawiajmy o&nbsp;ochronie Twojego salonu</h2>
-        <p class="lead">Zostaw imię i&nbsp;e-mail, a&nbsp;jeśli wolisz rozmowę&nbsp;– także numer telefonu. Doradca odpowie i&nbsp;pomoże dobrać zakres do Twoich zabiegów.</p>
+        <p class="lead">Zostaw imię i&nbsp;e-&#8288;mail, a&nbsp;jeśli wolisz rozmowę&nbsp;– także numer telefonu. Doradca odpowie i&nbsp;pomoże dobrać zakres do Twoich zabiegów.</p>
         <a class="link-lux" href="#kalkulator" data-calc="oc">Najpierw oblicz składkę OC</a>
-        <p class="office-note mock-note">[Telefon i&nbsp;e-mail biura Aura&nbsp;Expert&nbsp;– do uzupełnienia przed publikacją.]</p>
+        <p class="office-note mock-note">[Telefon i&nbsp;e-&#8288;mail biura Aura&nbsp;Expert&nbsp;– do uzupełnienia przed publikacją.]</p>
       </header>
       <div class="kontakt-arkusz na-jasnym">
 <form class="lead-form" id="lead" action="/api/leads" method="post">
@@ -2160,7 +2248,7 @@ a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: so
             <ul><li>UNUM Życie Towarzystwo Ubezpieczeń i&nbsp;Reasekuracji&nbsp;S.A.</li><li>Generali Życie Towarzystwo Ubezpieczeń&nbsp;S.A.</li><li>UNIQA Towarzystwo Ubezpieczeń na Życie&nbsp;S.A.</li><li><span translate="no">Lloyd’s</span> Insurance Company SA/NV</li><li>SALTUS Towarzystwo Ubezpieczeń na Życie&nbsp;S.A.</li><li>SALTUS Towarzystwo Ubezpieczeń Wzajemnych</li><li>Sopockie Towarzystwo Ubezpieczeń <span translate="no">ERGO&nbsp;Hestia</span>&nbsp;S.A.</li><li>Sopockie Towarzystwo Ubezpieczeń na Życie <span translate="no">ERGO&nbsp;Hestia</span>&nbsp;S.A.</li><li>Towarzystwo Ubezpieczeń na Życie WARTA&nbsp;S.A.</li><li><span translate="no">Colonnade</span> Insurance Société Anonyme Oddział w&nbsp;Polsce</li></ul>
             <p><strong>Wynagrodzenie.</strong> Agent otrzymuje od zakładu ubezpieczeń prowizję, która jest uwzględniona w&nbsp;składce. Może też otrzymywać od zakładu ubezpieczeń inny rodzaj wynagrodzenia.</p>
             <p><strong>Powiązania kapitałowe.</strong> Agent nie ma akcji ani udziałów zakładu ubezpieczeń dających co najmniej 10% głosów na walnym zgromadzeniu. Żaden zakład ubezpieczeń nie ma udziałów agenta dających co najmniej 10% głosów na zgromadzeniu wspólników.</p>
-            <p><strong>Reklamacje</strong> na działalność agenta w&nbsp;zakresie niezwiązanym z&nbsp;ochroną ubezpieczeniową możesz złożyć: pisemnie&nbsp;– osobiście albo pocztą na adres <span translate="no">Aura&nbsp;Expert</span> sp.&nbsp;z&nbsp;o.o., ul.&nbsp;Bolkowska 2A/28, 01-466&nbsp;Warszawa; ustnie&nbsp;– telefonicznie pod numerem <a href="tel:+48504400901">+48&nbsp;504&nbsp;400&nbsp;901</a> albo osobiście do protokołu; e-mailem na adres <a href="mailto:reklamacje@auraexpert.pl">reklamacje@auraexpert.pl</a>. Możesz też złożyć skargę. Spór klienta będącego osobą fizyczną z&nbsp;agentem w&nbsp;zakresie niezwiązanym z&nbsp;udzielaną ochroną ubezpieczeniową może zakończyć pozasądowe postępowanie przed Rzecznikiem Finansowym (<a href="https://www.rf.gov.pl/">www.rf.gov.pl</a>); udział agenta w&nbsp;takim postępowaniu jest obowiązkowy.</p>
+            <p><strong>Reklamacje</strong> na działalność agenta w&nbsp;zakresie niezwiązanym z&nbsp;ochroną ubezpieczeniową możesz złożyć: pisemnie&nbsp;– osobiście albo pocztą na adres <span translate="no">Aura&nbsp;Expert</span> sp.&nbsp;z&nbsp;o.o., ul.&nbsp;Bolkowska 2A/28, 01-&#8288;466&nbsp;Warszawa; ustnie&nbsp;– telefonicznie pod numerem <a href="tel:+48504400901">+48&nbsp;504&nbsp;400&nbsp;901</a> albo osobiście do protokołu; e-&#8288;mailem na adres <a href="mailto:reklamacje@auraexpert.pl">reklamacje@auraexpert.pl</a>. Możesz też złożyć skargę. Spór klienta będącego osobą fizyczną z&nbsp;agentem w&nbsp;zakresie niezwiązanym z&nbsp;udzielaną ochroną ubezpieczeniową może zakończyć pozasądowe postępowanie przed Rzecznikiem Finansowym (<a href="https://www.rf.gov.pl/">www.rf.gov.pl</a>); udział agenta w&nbsp;takim postępowaniu jest obowiązkowy.</p>
             <p><strong>Kontakt z&nbsp;agentem:</strong> <a href="mailto:zarzad@auraexpert.pl">zarzad@auraexpert.pl</a>, <a href="tel:+48504400901">+48&nbsp;504&nbsp;400&nbsp;901</a>. Wpis agenta (numer 11229690/A) sprawdzisz w&nbsp;Rejestrze Pośredników Ubezpieczeniowych na stronie <a href="https://rpu.knf.gov.pl/">rpu.knf.gov.pl</a>.</p>
           </div>
         </details>

@@ -13,6 +13,8 @@
   .steps { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
   .step { grid-column: span 3; }
   .step:nth-child(2) { grid-column: span 6; }
+  .step:not(:last-child) p { padding-inline-end: var(--space-lg); }   /* przerwa między opisami: bez niej wiersze czyta się w poprzek kroków */
+  .step:nth-child(2) p { max-inline-size: 62ch; }
 }
 @media (max-width: 75rem) {
   .step + .step { margin-top: var(--space-xl); }

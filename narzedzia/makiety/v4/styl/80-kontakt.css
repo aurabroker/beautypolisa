@@ -2,8 +2,8 @@
    Trzy układy według szerokości samej sekcji (@container):
    – wąsko (telefon): nagłówek, od razu formularz, zdjęcie wychodzi spod arkusza;
    – średnio (tablet, mały laptop): tak samo, ale pola formularza stoją parami, więc arkusz jest niski;
-   – szeroko (od 76rem): zdjęcie u dołu od lewej krawędzi okna, nad nim ta sama ściana jako kolor i na niej nagłówek; piwonie, pióro i cała
-     kartka po lewej, arkusz na spokojnej części ściany. Do 1440 px zdjęcie ma szerokość okna, dalej rośnie wolniej, żeby kwiaty
+   – szeroko (od 76rem): zdjęcie u dołu od lewej krawędzi okna, u góry przechodzi w chłodny grunt, na którym stoi nagłówek (beż ze zdjęcia
+     nie jest tłem sekcji); piwonie, pióro i cała kartka po lewej, arkusz po prawej. Do 1440 px zdjęcie ma szerokość okna, dalej rośnie wolniej, żeby kwiaty
      nie weszły pod tekst; --foto-w trzyma też najmniejszą wysokość sekcji, gdy po wysłaniu formularz znika. */
 .kontakt { container-type: inline-size; position: relative; isolation: isolate; overflow: clip; padding-bottom: 0; background: var(--color-paper-2); }
 .kontakt-tekst { --color-focus: var(--color-granat); margin-bottom: var(--space-xl); }
@@ -27,7 +27,7 @@
   .kontakt-uklad { --foto-w: min(100cqi, 75rem + 25cqi); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: start; min-height: calc(var(--foto-w) * 0.48 + 31rem - var(--section-gap)); padding-bottom: var(--section-gap); }
   .kontakt-tekst { grid-column: 1 / 8; margin-bottom: 0; }
   .kontakt-arkusz { grid-column: 8 / 13; }
-  .kontakt-foto { position: absolute; inset: 0; margin: 0; background: var(--color-wall); }
+  .kontakt-foto { position: absolute; inset: 0; margin: 0; background: var(--color-paper-2); }
   .kontakt-foto img { position: absolute; left: 0; bottom: 0; width: min(100cqi, 75rem + 25cqi); max-width: none; mask-image: linear-gradient(to bottom, transparent, rgb(from var(--color-ink) r g b / 0.06) 4%, rgb(from var(--color-ink) r g b / 0.24) 8%, rgb(from var(--color-ink) r g b / 0.56) 13%, rgb(from var(--color-ink) r g b / 0.86) 19%, var(--color-ink) 26%), linear-gradient(to right, var(--color-ink) 76%, transparent); mask-composite: intersect; }
 }
 
@@ -84,7 +84,9 @@
   .lead-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-md); }
   .lead-form :is(.lead-calc, .fields-2, .lead-blad) { grid-column: 1 / -1; }
   .lead-form .btn { justify-self: end; }
-  .lead-next { padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+  /* dwa teksty w dwóch kolumnach: 48 px przerwy, żeby nie czytać ich w poprzek, a linia nad nimi biegnie przez cały rząd bez przerwy */
+  .lead-next { padding-block-start: var(--space-lg); padding-inline-end: var(--space-md); border-top: 1px solid var(--color-rule); }
+  .lead-notice { margin-inline-start: calc(-1 * var(--space-md)); padding-inline-start: calc(2 * var(--space-md)); }
 }
 @media (max-width: 40rem) {
   .lead-form .btn { justify-self: stretch; }

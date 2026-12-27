@@ -5,6 +5,7 @@
 #kalkulator:has(.calc-panel:not([hidden]) .krok:first-child[aria-current="step"]) { --zakladka-tlo: var(--color-paper-2); }   /* pierwszy krok i zakładka to wtedy jeden kształt */
 .calc-panel + .calc-panel { margin-top: var(--space-3xl); }
 .tabs-on .calc-panel + .calc-panel { margin-top: 0; }
+.tabs-on .calc-panel { scroll-margin-top: var(--zakladka-h); }   /* link do kalkulatora zatrzymuje się nad zakładkami, więc widać, który jest wybrany */
 .calc-panel-title { margin-bottom: var(--space-lg); font-size: var(--text-name); }
 .tabs-on .calc-panel-title { display: none; }
 
@@ -26,7 +27,8 @@
 
 /* ---------- arkusz z pytaniami ---------- */
 .calc { display: grid; gap: var(--space-xl); }
-.calc-form { display: grid; gap: var(--space-2xl); min-width: 0; padding: var(--bok); border-radius: var(--radius-duzy); }
+/* kolumny minmax(0, 1fr): długi tekst bez łamania (ukryty pasek ceny, nazwa zabiegu) nie może rozepchnąć arkusza */
+.calc-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); min-width: 0; padding: var(--bok); border-radius: var(--radius-duzy); }
 .tabs-on .calc-form { border-radius: 0 0 var(--radius-duzy) var(--radius-duzy); }
 .calc-form.kroki-on { gap: 0; padding: 0; }
 /* pasy na całą szerokość arkusza: linie rysuje ::before, więc przy zmianie kroku nic się nie przesuwa */
@@ -51,7 +53,7 @@
 .krok-stan { height: 24px; margin-top: calc(-1 * var(--space-sm)); overflow: hidden; color: var(--color-muted); font: 400 var(--text-sm)/24px var(--font-body); white-space: nowrap; }
 .krok[data-krok-stan="teraz"] .krok-stan { color: var(--color-serce-tekst); font-size: 0; }
 .krok-wiecej { font: 500 var(--text-md)/24px var(--font-body); }
-.krok-wiecej::before { content: "Teraz" / ""; }
+.krok-wiecej::before { content: "Teraz"; content: "Teraz" / ""; }   /* pierwszy zapis dla przeglądarek, które nie znają drugiego */
 .pole-brak, .ankieta-brak { color: var(--color-serce-tekst); font-weight: 500; }
 
 /* ---------- pola wyboru: pełne pole z kółkiem albo kwadratem, wybrane na granacie ---------- */
@@ -79,6 +81,7 @@
 
 /* sumy jak w cenniku: linia pojawia się razem z kwotą, na telefonie kwota schodzi pod sumę.
    Bez container-type: w <fieldset> Chromium przestaje malować zawartość pojemnika po zmianie szerokości okna. */
+#tax-suma .opt label { font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }   /* też kwoty, więc krój jak przy sumach OC */
 .opt--suma label { align-items: baseline; align-content: center; flex-wrap: wrap; column-gap: var(--space-sm); min-height: 64px; font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
 .opt-suma { white-space: nowrap; }
 .opt-kwota { flex: 1; display: flex; align-items: baseline; white-space: nowrap; }
@@ -94,17 +97,19 @@
 .bez-dz { display: grid; gap: var(--space-xs); max-width: 44em; margin-top: var(--space-xs); color: var(--color-ink-2); }
 .bez-dz-nazwa, .tariff-table tbody th { color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
 .bez-dz-cena { margin-bottom: var(--space-xs); color: var(--color-ink); font-variant-numeric: lining-nums tabular-nums; }
-.bez-dz-cena strong { margin-inline-end: 0.08em; color: var(--color-heading); font: 500 var(--text-figure)/1.1 var(--font-display); letter-spacing: -0.02em; white-space: nowrap; }
+.bez-dz-cena strong { margin-inline-end: 0.08em; color: var(--color-heading); font: 500 var(--text-item)/1.1 var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }   /* jedyną dużą kwotą jest wynik */
 
 /* ---------- wyszukiwarka zabiegów ---------- */
-.zab-search { display: grid; gap: var(--space-md); }
+.zab-search { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
 .zab-box { position: relative; }
 .zab-ico { position: absolute; left: 16px; top: calc(50% - 12px); width: 24px; height: 24px; fill: none; stroke: var(--color-heading); stroke-width: 1.75; stroke-linecap: round; pointer-events: none; }
 .zab-input { width: 100%; min-height: 56px; padding: var(--space-xs) var(--space-md) var(--space-xs) 52px; border: 1px solid var(--color-muted); border-radius: var(--radius-maly); background: var(--color-sheet); color: var(--color-ink); text-overflow: ellipsis; transition: border-color var(--dur-micro) var(--ease-out); }
 .zab-input::placeholder { color: var(--color-muted); opacity: 1; }
 .zab-input:hover { border-color: var(--color-heading); }
 .zab-input:focus-visible { border-radius: var(--radius-maly); }
-.zab-pop { position: absolute; inset: calc(100% + var(--space-xs)) 0 auto; z-index: var(--z-dropdown); max-height: min(22rem, 50dvh); padding: var(--space-xs); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-maly); background: var(--color-sheet); box-shadow: var(--shadow-menu); outline: 1px solid var(--color-line); }
+/* o warstwę wyżej niż pasek ceny, inaczej pasek przykrywa podpowiedzi i zabiera im kliknięcia */
+.zab-pop { position: absolute; inset: calc(100% + var(--space-xs)) 0 auto; z-index: calc(var(--z-dropdown) + 1); padding: var(--space-xs); border-radius: var(--radius-maly); background: var(--color-sheet); box-shadow: var(--shadow-menu); outline: 1px solid var(--color-line); }
+.zab-list { max-height: calc(min(22rem, 50dvh) - 2 * var(--space-xs)); overflow-y: auto; overscroll-behavior: contain; }   /* przewija się lista, którą strzałkami obsługuje pole, a nie jej opakowanie bez dostępu z klawiatury */
 .zab-opt { display: flex; align-items: center; gap: var(--space-xs) var(--space-md); min-height: 48px; padding: var(--space-xs) var(--space-sm); border-radius: calc(var(--radius-maly) - 4px); line-height: 1.4; cursor: pointer; }
 .zab-opt > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
 .zab-opt:hover { background: var(--color-paper-2); }
@@ -112,13 +117,13 @@
 .zab-badge { flex: none; color: var(--color-ink-2); font-size: var(--text-sm); white-space: nowrap; }
 .zab-opt.is-active .zab-badge { color: var(--color-on-granat-2); }
 .zab-empty { padding-inline-start: var(--space-md); border-inline-start: 0; color: var(--color-heading); font-weight: 500; }
-.zab-chosen { display: grid; gap: var(--space-xs); }
+.zab-chosen { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
 .zab-chosen-label { color: var(--color-heading); font-weight: 500; }
 .zab-chosen-label span { color: var(--color-ink-2); font-weight: 400; }
 .zab-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .zab-chip { display: inline-flex; align-items: center; max-width: 100%; min-height: 44px; padding-inline-start: var(--space-md); border-radius: var(--radius-maly); background: var(--color-granat); color: var(--color-on-granat); line-height: 1.35; }
-.zab-chip > span { min-width: 0; padding-block: var(--space-xs); }
-.zab-chip small { color: var(--color-on-granat-2); }
+.zab-chip > span { min-width: 0; padding-block: var(--space-xs); overflow-wrap: anywhere; }
+.zab-chip small { color: var(--color-on-granat-2); white-space: nowrap; }
 .zab-chip-x { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; align-self: stretch; padding: 0; border: 0; border-radius: var(--radius-maly); background: none; color: inherit; font-size: 1.375rem; line-height: 1; --color-focus: var(--color-on-granat); }
 .zab-chip-x:hover { background: var(--color-granat-2); }
 .zab-chip-x:focus-visible { border-radius: var(--radius-maly); outline-offset: -5px; }
@@ -139,6 +144,7 @@
 .check-row--opis:has(input:checked) .co-opis { color: var(--color-on-granat-2); }
 .calc .check-row--opis:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .calc .check-row--opis input:focus-visible { outline: none; }
+.check-row--opis input { scroll-margin-block: 0 12rem; }   /* przeglądarka przewija do kwadratu: zapas odsłania całe pole nad paskiem ceny */
 .zakres-opcja > .link-quiet { margin-inline-start: 52px; }
 .ankieta-pozycje { display: grid; gap: var(--space-md); width: 100%; padding: var(--space-sm) 0 0 var(--space-md); }
 .ankieta-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-lg); }
@@ -149,12 +155,13 @@
 .ankieta-info li::marker { color: var(--color-muted); }
 
 /* ---------- wynik: wprost na aksamicie ---------- */
-.result { display: grid; grid-template-areas: "taryfa" "etykieta" "cena" "opis" "przycisk" "dalej" "nota" "ankieta"; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; container-type: inline-size; }
+.result { display: grid; grid-template-areas: "taryfa" "etykieta" "cena" "opis" "krok" "przycisk" "dalej" "nota" "ankieta"; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; container-type: inline-size; }
 .result .rule { display: none; }
 .result > .result-row { grid-area: taryfa; padding-bottom: var(--space-md); }
 .result > .label { grid-area: etykieta; }
 .result > .price { grid-area: cena; }
-.result > :is(.result-krok, .price-opis, noscript) { grid-area: opis; }
+.result > :is(.price-opis, noscript) { grid-area: opis; }
+.result > .result-krok { grid-area: krok; }   /* własny wiersz: przy wycenie indywidualnej widać naraz opis i następny krok */
 .result > .btn { grid-area: przycisk; }
 .result > .next { grid-area: dalej; }
 .result > #calc-note, .result > #tax-note { grid-area: nota; }
@@ -175,7 +182,8 @@
 .rk-pasek > .is-now { background: linear-gradient(90deg, var(--color-heading) 50%, var(--color-rule) 50%); }
 .result .btn { justify-self: start; min-width: min(100%, 18rem); margin-top: var(--space-md); border-color: var(--btn-bg); background: var(--btn-bg); color: var(--btn-ink); font-size: var(--text-lg); }
 .result .btn:hover { background: var(--btn-bg-2); border-color: var(--btn-bg-2); }
-.result .btn[aria-disabled="true"] { opacity: 1; border-color: var(--color-line); background: transparent; color: var(--color-ink-2); font-size: var(--text-md); }
+/* zanim padną odpowiedzi, przycisk jest podpowiedzią: wygląda jak zdanie, a klik prowadzi do brakującego pytania */
+.result .btn[aria-disabled="true"] { justify-content: flex-start; padding-inline: 0; border: 0; background: transparent; color: var(--color-ink-2); font-size: var(--text-sm); text-align: start; opacity: 1; cursor: pointer; }
 .next { margin-top: var(--space-xl); color: var(--color-ink-2); font-size: var(--text-sm); }
 .result .next .label { margin-bottom: var(--space-2xs); color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); }
 .result > .note { margin-top: var(--space-md); color: var(--color-ink-2); font-size: var(--text-xs); line-height: var(--lh-tekst); }
@@ -207,7 +215,7 @@
 .klauzula::backdrop { background: color-mix(in oklab, var(--color-aksamit) 78%, transparent); }
 .klauzula-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-lg) var(--bok) var(--space-md); }
 .klauzula-head h2 { font-size: var(--text-name); line-height: 1.12; }
-.klauzula-close { flex: none; min-height: 48px; margin-inline-end: calc(-1 * var(--space-xs)); padding: 0 var(--space-md); border: 1px solid var(--color-heading); border-radius: var(--radius-maly); background: none; color: var(--color-heading); font-weight: 500; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.klauzula-close { flex: none; min-height: 48px; padding: 0 var(--space-md); border: 1px solid var(--color-heading); border-radius: var(--radius-maly); background: none; color: var(--color-heading); font-weight: 500; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .klauzula-close:hover { background: var(--color-granat); color: var(--color-on-granat); }
 .klauzula-close:focus-visible { border-radius: var(--radius-maly); }
 .klauzula-body { padding: var(--space-lg) var(--bok); overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--color-rule); line-height: 1.65; }
@@ -224,15 +232,29 @@
 /* ---------- od 1200 px: wynik obok arkusza, przyklejony ----------
    Miejsce na taryfę leży na wysokości zakładek, więc „Składka roczna” zaczyna się równo z arkuszem i nie skacze, gdy pojawia się taryfa. */
 @media (min-width: 75em) {
-  #kalkulator { --arkusz: calc(100% - var(--kol-wynik) - var(--kol-odstep)); }
+  #kalkulator { --arkusz: calc(100% - var(--kol-wynik) - var(--kol-odstep)); --pas: 24px; }
+  /* „Tak” i „Nie” obok pytania: wszystkie cztery kroki są bliżej jednego ekranu */
+  #kalk-dzialalnosc { grid-template-columns: minmax(0, 1fr) clamp(15rem, 22vw, 20rem); column-gap: var(--space-lg); }   /* przy 1200 px stałe 20rem ucinało wiersz „Teraz: …” */
+  #kalk-dzialalnosc > * { grid-column: 1; }
+  #kalk-dzialalnosc > .opt-grid { grid-area: 1 / 2 / span 2; align-self: center; }
+  #kalk-dzialalnosc > .bez-dz { grid-column: 1 / -1; }
   .calc { grid-template-columns: minmax(0, 1fr) var(--kol-wynik); column-gap: var(--kol-odstep); align-items: start; }
-  .result { position: sticky; top: calc(var(--header-h) + var(--space-sm)); grid-template-rows: auto auto auto 1fr; }
-  .result::before { content: ""; grid-area: cena / 1 / opis / 1; min-height: 13.75rem; }   /* wspólne miejsce na kwotę i jej opis: przycisk stoi w miejscu */
-  .tabs-on .result { grid-template-rows: minmax(var(--zakladka-h), auto) auto auto 1fr; margin-top: calc(-1 * var(--zakladka-h)); }
+  .result { position: sticky; top: calc(var(--header-h) + var(--space-sm)); grid-template-rows: auto auto auto auto 1fr; }
+  .result::before { content: ""; grid-area: cena / 1 / krok / 1; min-height: 13.75rem; }   /* wspólne miejsce na kwotę, jej opis i następny krok: przycisk stoi w miejscu */
+  .tabs-on .result { grid-template-rows: minmax(var(--zakladka-h), auto) auto auto auto 1fr; margin-top: calc(-1 * var(--zakladka-h)); }
   .result[data-state="price"] .price strong { font-size: min(21.4cqi, 5.75rem); }
+  .result > .result-row { padding-bottom: var(--space-sm); }   /* nazwa wariantu bez działalności ma trzy wiersze: przycisk i tak stoi tam, gdzie zawsze */
   .result .btn { width: 100%; }
-  .tariff-grid { grid-template-columns: minmax(0, 1fr) var(--kol-wynik); gap: var(--kol-odstep); }
-  #taryfa-tax .table-scroll { max-width: calc(100% - var(--kol-wynik) - var(--kol-odstep) + 4px); }
+  /* wynik schodzi o 13rem niżej, obok taryfy zwężonej do arkusza: kwotę widać jeszcze przy ostatnich pytaniach (zakres dodatkowy, spory).
+     Więcej niż 13rem wypycha notę za dolną krawędź sekcji. */
+  .result { margin-bottom: -13rem; }
+  .tariff-table { max-width: var(--arkusz); }
+  /* Tab przewija do samego kółka, więc zapas odsłania całe pole. Tylko przy fokusie z klawiatury: po kliknięciu myszą strona ma stać w miejscu. */
+  .calc-form :is(.opt, .ankieta-lista) input:focus-visible { scroll-margin-block-end: 4rem; }
+  .check-row--opis input:not(:focus-visible) { scroll-margin-block: 0; }
+}
+@media (min-width: 75em) and (max-height: 47.99rem) {   /* niski ekran i długi powód taryfy pełnej: mniej pustego miejsca pod kwotą, żeby zmieścił się przycisk */
+  .result:has(.taryfa-powod:not([hidden]))::before { min-height: 12.5rem; }
 }
 
 /* ---------- do 1200 px: wynik pod arkuszem, na dole ekranu pasek ceny ---------- */
@@ -247,9 +269,10 @@
   .kroki-on > :nth-last-child(2) { border-radius: 0; }
 }
 @media (min-width: 40.01rem) and (max-width: 74.99em) {
-  .result { grid-template: "taryfa taryfa" auto "etykieta etykieta" auto "cena przycisk" auto "opis opis" auto "dalej nota" auto "dalej ankieta" 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2xl); }
+  .result { grid-template: "taryfa taryfa" auto "etykieta etykieta" auto "cena przycisk" auto "opis opis" auto "krok krok" auto "dalej nota" auto "dalej ankieta" 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2xl); }
   .calc-peek { justify-self: end; width: min(100% - 2 * var(--space-sm), 26rem); }
   .result .btn { align-self: start; justify-self: end; margin-top: var(--space-xs); }
+  .result .btn[aria-disabled="true"] { justify-self: start; }   /* zdanie bez ramki stoi równo z notą pod spodem */
   .result > .note { margin-top: var(--space-xl); }
   .result > #calc-ankieta { margin-top: var(--space-md); }
 }
@@ -283,19 +306,32 @@
   .result .btn { width: 100%; }
 }
 @media (max-width: 31rem) {
-  .opt-kwota { flex-basis: 100%; color: var(--color-ink-2); }
+  /* bez linii cennika suma i składka stoją jedna pod drugą, więc rozróżnia je krój: suma zwykłym tekstem, składka jak cena */
+  .opt-suma { font: 400 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; }
+  .opt-kwota { flex-basis: 100%; color: var(--color-heading); }
   .opt-kwota::before { content: none; }
-  .opt input:checked + label .opt-kwota { color: var(--color-on-granat-2); }
+  .opt input:checked + label .opt-kwota { color: var(--color-on-granat); }
+  /* plakietka „poza wariantem” schodzi pod nazwę zabiegu, zamiast ściskać ją do kilku liter */
+  .zab-opt { flex-wrap: wrap; }
+  .zab-opt > span:first-child { flex: 1 1 60%; min-width: 9rem; }
+  .zab-badge--poza { flex-basis: 100%; }
   .opt--suma label { min-height: 72px; padding-block: var(--space-xs); }   /* miejsce na kwotę pod sumą, zanim wpisze ją skrypt */
   .zab-input { padding-inline: 48px var(--space-xs); }
+  .zab-chip { font-size: var(--text-sm); }   /* najdłuższe człony nazw („mikroskopia/trichoskopia”) rzadziej łamią się w środku słowa */
+}
+@media (max-width: 27rem) {   /* dwie kolumny z kwotami krojem nagłówków mieszczą się dopiero od 430 px */
+  #tax-suma .opt-grid, #tax-spory .opt-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 22.5rem) {
-  .result .btn[aria-disabled="true"] { padding-inline: var(--space-sm); font-size: var(--text-sm); }
+  .calc-peek[data-krok] strong { font-size: var(--text-sm); }   /* „Wybierz sumę ubezpieczenia” mieści się w pasku także przy 320 px */
   .tariff-table > summary { font-size: 1.25rem; }
   #taryfa-tax tbody :is(th, td) { font-size: 1.0625rem; }
   .krok[data-krok-stan="teraz"] .krok-stan { font: 500 var(--text-sm)/24px var(--font-body); }
   .krok-wiecej { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .krok-wiecej::before { content: none; }
+}
+@media (max-width: 22.49rem) {   /* poniżej 360 px nazwa OC ma trzy wiersze i zakładki są wyższe niż --zakladka-h */
+  .tabs-on .calc-panel { scroll-margin-top: 176px; }
 }
 
 /* ---------- ruch: jedno mignięcie obwódki przy zmianie kroku, zmiana zakładki, okno klauzuli ---------- */
@@ -313,4 +349,4 @@
   .kroki-on > .krok[aria-current="step"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .zab-opt.is-active { outline: 2px solid Highlight; outline-offset: -3px; }
 }
-@media print { .calc-peek, .calc-switch { display: none; } }
+@media print { .calc-switch { display: none; } }

@@ -19,6 +19,7 @@
 .legal-idd > summary:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .legal-idd-body { columns: 22rem 3; column-gap: var(--space-xl); padding-block: var(--space-xs) var(--space-xl); }
 .legal-idd-body > * + * { margin-top: var(--space-md); }
+.legal-idd-body > p { break-inside: avoid; }
 .legal-idd-body > ul { break-inside: avoid; margin-top: var(--space-xs); padding-inline-start: 1.1em; list-style: disc; }
 .legal-idd-body li { break-inside: avoid; }
 .legal-idd-body li + li { margin-top: var(--space-2xs); }
@@ -39,5 +40,9 @@
 @media (max-width: 40rem) {
   .footer-nav, .legal { margin-top: var(--space-xl); }
   .footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: var(--text-xs); }
+  /* ostatnia grupa na całą szerokość, bo jej najdłuższy odnośnik w połowie telefonu ma siedem wierszy; reszta w dwóch kolumnach, żeby stopka nie rosła */
+  .footer-nav > :last-child { grid-column: 1 / -1; }
+  .footer-nav > :last-child ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+  .footer-nav li:has(> a[href*="beautyrazem.pl"]) { grid-column: 1 / -1; }
   .legal { font-size: var(--text-xs); }
 }

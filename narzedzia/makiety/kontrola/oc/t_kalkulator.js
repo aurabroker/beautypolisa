@@ -54,6 +54,9 @@
 //     w hero; w jednym wierszu i w swoich ramach mają się mieścić kwota hero, wiersze cennika na karcie OC i kwoty w polach sum; dopisek
 //     o osobach ma ≥ 14 px (v3: 12 px). Strony OC i Tax Protect nadal są w v3, więc przy v4 test bierze je z docs/koncepcja/design/v3.
 //     Kontrast liczy barwy odczytane z canvas (także oklch), po nałożeniu półprzezroczystych teł.
+//   * od 27.12.2026: scenariusz tekstyWyniku przy 390, 768, 1024 i 1440 px – wycena indywidualna przed wyborem sumy gwarancyjnej (więcej
+//     niż 8 osób, potem także pozycja a–h) pokazuje naraz opis (#cena-opis) i następny krok (#wynik-krok); żadne dwa widoczne teksty
+//     wyniku nie nachodzą na siebie. Sam scenariusz: SCENARIUSZ=tekstyWyniku.
 // Uruchom: node narzedzia/makiety/kontrola/oc/t_kalkulator.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
 'use strict';
 const fs = require('fs');
@@ -856,13 +859,55 @@ async function osobyIAnkieta(b) {
   await ctx.close();
 }
 
+// Teksty pola wyniku nie nachodzą na siebie. Najwięcej jest ich naraz przy wycenie indywidualnej przed wyborem sumy gwarancyjnej: opis
+// („Doradca skontaktuje się z Tobą”) i następny krok („Krok 4 z 4: …”). W v4 stały w jednym polu siatki, jeden na drugim.
+async function tekstyWyniku(b) {
+  const uklad = (p) => p.evaluate(() => {
+    const w = document.createTreeWalker(document.getElementById('wynik'), NodeFilter.SHOW_TEXT), wiersze = [];
+    for (let n; (n = w.nextNode());) {
+      const e = n.parentElement, cs = getComputedStyle(e);
+      if (!n.data.trim() || cs.visibility !== 'visible' || e.closest('.sr-only, script, style')) continue;
+      const g = document.createRange(); g.selectNodeContents(n);
+      // wiersz tekstu ma wysokość interlinii: samo pole kroju bywa od niej wyższe, choć litery się nie stykają
+      const lh = parseFloat(cs.lineHeight) || Infinity;
+      for (const r of g.getClientRects()) if (r.width > 1) {
+        const h = Math.min(r.height, lh), y = r.top + r.height / 2;
+        wiersze.push({ n, t: n.data.replace(/\s+/g, ' ').trim().slice(0, 40), l: r.left, p: r.right, g: y - h / 2, d: y + h / 2 });
+      }
+    }
+    const pary = new Set();
+    wiersze.forEach((a, i) => wiersze.slice(i + 1).forEach((c) => {
+      const x = Math.min(a.p, c.p) - Math.max(a.l, c.l), y = Math.min(a.d, c.d) - Math.max(a.g, c.g);
+      if (a.n !== c.n && x > 1 && y > 1) pary.add(`„${a.t}” i „${c.t}”`);
+    }));
+    const widac = (id) => { const e = document.getElementById(id); return e.getClientRects().length ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
+    return { opis: widac('cena-opis'), krok: widac('wynik-krok'), nachodza: [...pary] };
+  });
+  for (const w of [390, 768, 1024, 1440]) {
+    const p = await b.newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+    const errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(PAGE, { waitUntil: 'load' });
+    await p.evaluate(() => document.fonts.ready);
+    const klik = async (...ids) => { for (const id of ids) await p.evaluate((i) => document.getElementById(i).click(), id); await p.waitForTimeout(40); };
+    await klik('d-tak', 'r-kosmetologiczny', 'o-9-plus');
+    rowne(`wynik ${w} px: więcej niż 8 osób, przed wyborem sumy – opis i następny krok widoczne, żadne dwa teksty nie nachodzą na siebie`, await uklad(p),
+      { opis: 'Zabiegi wykonuje więcej niż 8 osób. Doradca skontaktuje się z Tobą.', krok: 'Krok 4 z 4: suma gwarancyjna', nachodza: [] });
+    await klik('ankieta', KOLEJNOSC_A_H[0]);
+    rowne(`wynik ${w} px: więcej niż 8 osób i pozycja a–h, przed wyborem sumy – opis i następny krok widoczne, żadne dwa teksty nie nachodzą na siebie`, await uklad(p),
+      { opis: 'Zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela. Doradca skontaktuje się z Tobą.', krok: 'Krok 4 z 4: suma gwarancyjna', nachodza: [] });
+    rowne(`wynik ${w} px: błędy JS`, errs, []);
+    await p.close();
+  }
+}
+
 (async () => {
   const b = await chromium.launch();
   V4 = (await wersja(b, PAGE)) === 'v4';
   let crm = 0, portal = 0;
   // SCENARIUSZ=osobyIAnkieta – sam scenariusz Q10/Q11 (testy mutacyjne na kopii strony: MAKIETA=…)
   if (process.env.SCENARIUSZ) {
-    await { osobyIAnkieta, zabiegZInnejListy, poPrzycisku, startowy, sumyPelnaKwota }[process.env.SCENARIUSZ](b);
+    await { osobyIAnkieta, zabiegZInnejListy, poPrzycisku, startowy, sumyPelnaKwota, tekstyWyniku }[process.env.SCENARIUSZ](b);
     await b.close();
     console.log(`scenariusz ${process.env.SCENARIUSZ}; strona ${V4 ? 'v4' : 'v3'}; asercje: ${asercje}` + (bledy.length ? '\nBŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : '\nOK'));
     process.exit(bledy.length ? 1 : 0);
@@ -885,9 +930,10 @@ async function osobyIAnkieta(b) {
   await startowy(b);
   await sumyPelnaKwota(b);
   await osobyIAnkieta(b);
+  await tekstyWyniku(b);
   await b.close();
   const wszystkie = F.przypadki.length, crmMax = F.przypadki.filter((c) => !c.tylko_portal).length;
-  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); D50 – zabieg z innej listy (kwota, przyczyna, link, lead); zmiany po przycisku; sumy pełną kwotą – 5 szerokości (Q9); osoby i ankieta przy wycenie indywidualnej – 5 szerokości (Q10, Q11); strona ${V4 ? 'v4' : 'v3'}; asercje: ${asercje}`);
+  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); D50 – zabieg z innej listy (kwota, przyczyna, link, lead); zmiany po przycisku; sumy pełną kwotą – 5 szerokości (Q9); osoby i ankieta przy wycenie indywidualnej – 5 szerokości (Q10, Q11); teksty wyniku nie nachodzą na siebie – 4 szerokości; strona ${V4 ? 'v4' : 'v3'}; asercje: ${asercje}`);
   if (bledy.length) {
     console.log('BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n'));
     process.exit(1);

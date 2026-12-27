@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Strony v3 są punktem stałym typografia.html() (runda 3 weryfikacji, 17.11.2026).
+"""Strony v3 i strona główna v4 są punktem stałym typografia.html() (runda 3 weryfikacji, 17.11.2026; v4 od 27.12.2026).
 
-Dla 9 stron publicznych (z design-preview.html) i 4 stron Strefy: treść <body> poza komentarzami, <script>, <style>, <svg>
+Dla 9 stron publicznych (z design-preview.html), 4 stron Strefy i strony głównej v4: treść <body> poza komentarzami, <script>, <style>, <svg>
 (tytuły symboli ikon), <textarea> i <pre> przepuszczona przez typografia.html() nie może się zmienić – wszystkie twarde spacje,
 półpauzy i cudzysłowy są już na miejscu, także w blokach generowanych (generatory używają tego samego modułu) i na granicy
 znaczników elementów liniowych („</strong>&nbsp;– …”, „tekst&nbsp;<em>– …</em>”). Wypisuje pierwsze różnice każdej strony.
+Usterkę w v4/index.html popraw w narzedzia/makiety/v4/sekcje/*.html albo w v3, potem uruchom gen_v4.py.
 Nic nie zapisuje. Uruchom: python3 -I narzedzia/makiety/kontrola/strony/typografia_stron.py   (kod wyjścia 1 przy różnicach)
 """
 import difflib
@@ -19,7 +20,8 @@ import typografia as ty  # noqa: E402
 
 STRONY = ['makieta-v3.html', 'oc-beauty.html', 'tax-protect.html', 'utrata-dochodu.html', 'nnw-dzieci.html', 'grupowe-ergo.html',
           'opieka-medyczna.html', 'slownik.html', 'design-preview.html',
-          'strefa/logowanie.html', 'strefa/panel.html', 'strefa/dam-prace.html', 'strefa/szkolenia.html']
+          'strefa/logowanie.html', 'strefa/panel.html', 'strefa/dam-prace.html', 'strefa/szkolenia.html',
+          '../v4/index.html']   # ścieżki względem katalogu design/v3
 POMIN = re.compile(r'(<!--.*?-->|<script\b.*?</script\s*>|<style\b.*?</style\s*>|<svg\b.*?</svg>|<textarea\b.*?</textarea>|<pre\b.*?</pre>)',
                    re.S | re.I)
 

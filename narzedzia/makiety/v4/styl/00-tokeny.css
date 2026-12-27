@@ -3,6 +3,10 @@
 /* Hallmark · waive 39b · 56 px mają pole wyszukiwarki i dwuwierszowa podpowiedź w miejscu przycisku wyniku, przyciski 52 px · pole „Zabieg” stoi w jednym szeregu z polami wyboru kalkulatora, które kierunek ustala na co najmniej 56 px */
 /* Hallmark · waive 49b · nazwy produktów i odnośniki w zdaniach, bez przycisków · przy 320 px pełne nazwy ubezpieczenia i zatwierdzone zdania nie mieszczą się w jednym wierszu, a tekstu nie skracamy */
 /* Hallmark · waive 79 · pod przyciskami leży zdjęcie do dołu okna, nie puste tło · tekst stoi w połowie wysokości plakatu: nad „Ochrona” i pod przyciskami jest po ok. 170 px tej samej ściany salonu */
+/* Wyjątek od bramki 67 (wersaliki): nazwy ENEL-MED i LUX MED w menu, klasa .nazwa-sieci. Sieci medyczne same tak je zapisują i słów nie zmieniamy.
+   Drugi wyjątek, bramka 49a przy 320 px: podpowiedź „Najpierw odpowiedz, czy prowadzisz działalność gospodarczą” ma dwa wiersze. Stoi w miejscu
+   przycisku i ma jego klasę, ale wygląda i działa jak zdanie bez ramki, a zatwierdzonego tekstu nie skracamy.
+   Tych bramek sloplint nie pozwala uchylić wpisem „waive”, więc pokaże dwa FAIL: 67 i 49a. To znane wyniki, nie nowe błędy. */
 
 /* ---------- kroje (OFL, pliki własne): Półtawski Nowy (zmienny), Poppins 400 i 500 ---------- */
 @font-face { font-family: "Poltawski Nowy"; src: url(fonty/poltawski-nowy-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -42,8 +46,6 @@
   --color-rule: var(--color-linia);               /* linie działowe */
   --color-line: var(--color-linia-cennika);       /* linia cennika od nazwy do ceny */
   --color-focus: var(--color-serce);
-  --color-accent: var(--color-serce);
-  --color-accent-ink: oklch(97.6% 0.006 267);
   --color-on-granat: oklch(97.6% 0.006 267);      /* tekst na granacie i aksamicie */
   --color-on-granat-2: oklch(87% 0.024 267);      /* opisy na granacie i aksamicie */
   --color-rule-granat: oklch(48% 0.07 267);       /* linie na granacie i aksamicie */

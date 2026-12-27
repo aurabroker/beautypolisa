@@ -21,7 +21,10 @@
 //     półpauzie, zakres w jednym wierszu; axe-core (WCAG 2.2 AA) na stronie z zakładką Tax Protect (start i krok 2) – po zakończeniu
 //     skończonych animacji (odsłanianie sekcji, przejścia obwódek), bez wyścigu; style kroków też po animacjach; bez błędów JS;
 //   * bez JS: nic nie jest zaznaczone, bez kwoty i bez przewodnika, przycisk jest zwykłym odnośnikiem do formularza, tabela taryfy jest;
-//     obwódka pól (.calc fieldset) przezroczysta – włączenie przewodnika bez błysku ramki w kolorze tekstu.
+//     obwódka pól (.calc fieldset) przezroczysta – włączenie przewodnika bez błysku ramki w kolorze tekstu;
+//   * strona v4 (MAKIETA=…; rozpoznanie – wersja(), jak w t_przewodnik.js): działanie, teksty i dostępność bez zmian, a wygląd według v4:
+//     bieżący krok wyróżnia tło i numer w kolorze serca z logo (zamiast złotej ramki), dalsze – bez tła, szary numer, pytanie granatowe,
+//     pełne krycie; bez JS pola nie mają ramki, odstępów ani tła, więc przewodnik nie włącza się z błyskiem.
 // Uruchom: node narzedzia/makiety/kontrola/oc/t_przewodnik_tax.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
 'use strict';
 const path = require('path');
@@ -41,6 +44,31 @@ const ok = (war, opis) => { asercje++; if (!war) bledy.push(opis); };
 const kwota = (t) => /\d|zł/.test(t);
 // kanał alfa koloru z getComputedStyle („rgb(…)” – 1, „rgba(…, a)” – a)
 const alfa = (c) => { const v = (c.match(/rgba?\(([^)]+)\)/) || [, '0,0,0,1'])[1].split(',').map(Number); return v.length === 4 ? v[3] : 1; };
+// v4: barwy z logo zapisane wprost (serce #D30C54, granat #2A3B68)
+const SERCE = [211, 12, 84, 255], GRANAT = [42, 59, 104, 255];
+// wersja strony głównej: po tokenie barwy w :root (v4 – --color-aksamit, v3 – --color-gold), nigdy po nazwie pliku; brak obu to błąd testu
+async function wersja(b, adres) {
+  const p = await b.newPage();
+  await p.goto(adres, { waitUntil: 'load' });
+  const w = await p.evaluate(() => {
+    const ma = (token) => getComputedStyle(document.documentElement).getPropertyValue(token).trim() !== '';
+    return ma('--color-aksamit') ? 'v4' : ma('--color-gold') ? 'v3' : null;
+  });
+  await p.close();
+  if (!w) throw new Error('nieznana wersja strony głównej – w :root nie ma ani --color-aksamit (v4), ani --color-gold (v3): ' + adres);
+  return w;
+}
+// barwy z CSS jako [r, g, b, krycie] 0–255 – z canvas, więc niezależnie od zapisu (rgb(), rgba(), oklch())
+const barwy = (p, lista) => p.evaluate((l) => {
+  const c = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  return l.map((x) => { c.clearRect(0, 0, 1, 1); c.fillStyle = x; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; });
+}, lista);
+const taSama = (x, y) => x.every((v, i) => Math.abs(v - y[i]) <= 1);   // 1 – zaokrąglenie przy przeliczeniu oklch na sRGB
+const kontrast = (x, y) => {
+  const lum = (c) => { const v = c.slice(0, 3).map((k) => k / 255).map((k) => (k <= 0.03928 ? k / 12.92 : ((k + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const [jasny, ciemny] = [lum(x), lum(y)].sort((m, n) => n - m);
+  return (jasny + 0.05) / (ciemny + 0.05);
+};
 // koniec animacji i przejść w czasie (wejście nagłówka i hero, przejścia obwódek kroków) i przewijania do kotwicy – bez wyścigu z kontrolą
 // stylów i axe; animacje odsłaniania przewijaniem (.rv-rise, animation-timeline: view()) zależą od pozycji, nie od czasu – pomijane
 const spokoj = async (p) => {
@@ -88,6 +116,7 @@ const lead = (p) => p.evaluate(() => {
 
 (async () => {
   const b = await chromium.launch();
+  const v4 = (await wersja(b, PAGE)) === 'v4';
 
   // ---------- 0. taryfa z danych: tabela na stronie produktu (tax-protect.html#taryfa – źródło) = tabela „Pełna taryfa Tax Protect”
   const TARYFA = {};
@@ -129,10 +158,25 @@ const lead = (p) => p.evaluate(() => {
     const nazwa = await p.evaluate(() => { const l = document.querySelector('#tax-spory > legend').cloneNode(true); l.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return l.textContent.replace(/\s+/g, ' ').trim(); });
     ok(nazwa === 'Ile sporów w roku chcesz ubezpieczyć?Taryfa obejmuje jeden pełny spór podatkowy w roku', 'nazwa grupy sporów bez numeru: ' + nazwa);
     ok((await p.textContent('#tax-status')) === '' && (await puls(p)).length === 0, 'start: bez ogłoszenia i bez pulsu');
-    const css = await p.evaluate(() => { const g = (id) => getComputedStyle(document.getElementById(id)), l = (id) => getComputedStyle(document.querySelector('#' + id + ' > legend'));
-      return { b1: g('tax-przychody').borderTopColor, b2: g('tax-suma').borderTopColor, o2: g('tax-suma').opacity, l2: l('tax-suma').color, l1: l('tax-przychody').color }; });
-    ok(css.b1 === 'rgb(184, 151, 90)' && alfa(css.b2) === 0 && css.o2 === '1' && css.l2 === 'rgb(95, 87, 77)' && css.l1 === 'rgb(42, 59, 104)',
-      'obwódka tylko na bieżącym kroku, dalszy przygaszony kolorem (jak OC): ' + JSON.stringify(css));
+    // wyróżnienie bieżącego kroku: v3 – złota obwódka i legenda taupe w dalszych, v4 – tło kroku i numer w kolorze serca, dalej szary numer
+    if (v4) {
+      const w = await p.evaluate((ids) => {
+        const g = (e) => getComputedStyle(e), pola = ids.map((id) => document.getElementById(id));
+        return { tla: pola.map((f) => g(f).backgroundColor), numery: pola.map((f) => g(f.querySelector('.krok-nr')).color), legendy: pola.map((f) => g(f.querySelector('legend')).color),
+          krycie: pola.map((f) => g(f).opacity), arkusz: g(pola[0].closest('.calc-form')).backgroundColor, teraz: g(pola[0].querySelector('.krok-wiecej')).color, szary: g(document.documentElement).getPropertyValue('--color-muted') };
+      }, KROKI);
+      const tla = await barwy(p, w.tla), numery = await barwy(p, w.numery), legendy = await barwy(p, w.legendy), [arkusz, teraz, szary] = await barwy(p, [w.arkusz, w.teraz, w.szary]);
+      ok(tla[0][3] === 255 && arkusz[3] === 255 && Math.max(...tla[0].map((x, i) => Math.abs(x - arkusz[i]))) >= 8 && tla.slice(1).every((x) => x[3] === 0) && taSama(numery[0], SERCE) && numery.slice(1).every((x) => !taSama(x, SERCE)),
+        'tło i numer w kolorze serca tylko na bieżącym kroku (jak OC): ' + JSON.stringify({ tla, arkusz, numery }));
+      ok(w.krycie.every((x) => x === '1') && legendy.every((x) => taSama(x, GRANAT)) && numery.slice(1).every((x) => taSama(x, szary)) && kontrast(szary, arkusz) >= 4.5,
+        'dalszy krok: szary numer, pytanie granatowe, pełne krycie: ' + JSON.stringify({ krycie: w.krycie, legendy, numery, szary }));
+      ok(kontrast(teraz, tla[0]) >= 5, '„Teraz: …” na tle bieżącego kroku – kontrast ≥ 5:1: ' + kontrast(teraz, tla[0]).toFixed(2));
+    } else {
+      const css = await p.evaluate(() => { const g = (id) => getComputedStyle(document.getElementById(id)), l = (id) => getComputedStyle(document.querySelector('#' + id + ' > legend'));
+        return { b1: g('tax-przychody').borderTopColor, b2: g('tax-suma').borderTopColor, o2: g('tax-suma').opacity, l2: l('tax-suma').color, l1: l('tax-przychody').color }; });
+      ok(css.b1 === 'rgb(184, 151, 90)' && alfa(css.b2) === 0 && css.o2 === '1' && css.l2 === 'rgb(95, 87, 77)' && css.l1 === 'rgb(42, 59, 104)',
+        'obwódka tylko na bieżącym kroku, dalszy przygaszony kolorem (jak OC): ' + JSON.stringify(css));
+    }
 
     await nasluch(p);
     // kolejność dowolna: suma przed przychodami – bieżący nadal krok 1, krok 2 „Gotowe”, bez ogłoszenia i bez kwoty
@@ -357,10 +401,13 @@ const lead = (p) => p.evaluate(() => {
         cta: cta.getAttribute('href') + '|' + cta.getAttribute('aria-disabled') + '|' + cta.textContent,
         pola: [...f.querySelectorAll('input')].filter((i) => { const l = i.nextElementSibling.getBoundingClientRect(); return l.width > 0 && l.height > 0; }).length,
         tabela: document.querySelectorAll('#taryfa-tax tbody tr').length, panel: !document.getElementById('kalkulator-tax').hidden,
-        // pola przed włączeniem przewodnika: obwódka przezroczysta (.calc fieldset) – przejście do .kroki-on > .krok startuje bez błysku ramki
-        ramki: ['tax-przychody', 'tax-suma', 'tax-spory', 'kalk-osoby'].map((id) => getComputedStyle(document.getElementById(id)).borderTopColor) };
+        // pola przed włączeniem przewodnika: v3 – obwódka przezroczysta (.calc fieldset), przejście do .kroki-on > .krok startuje bez błysku
+        // ramki; v4 – pole nie ma żadnej ramki, odstępów ani tła
+        ramki: ['tax-przychody', 'tax-suma', 'tax-spory', 'kalk-osoby'].map((id) => getComputedStyle(document.getElementById(id)).borderTopColor),
+        pudla: ['tax-przychody', 'tax-suma', 'tax-spory', 'kalk-osoby'].map((id) => { const s = getComputedStyle(document.getElementById(id)); return [s.borderTopWidth, s.borderLeftWidth, s.paddingTop, s.paddingLeft, s.backgroundColor].join('/'); }) };
     });
-    ok(r.ramki.every((c) => alfa(c) === 0), 'bez przewodnika: obwódka pól przezroczysta (bez błysku ramki w kolorze tekstu na starcie): ' + r.ramki);
+    if (v4) ok(r.pudla.every((x) => x === '0px/0px/0px/0px/rgba(0, 0, 0, 0)'), 'bez przewodnika: pola bez ramki, odstępów i tła: ' + r.pudla.join(' | '));
+    else ok(r.ramki.every((c) => alfa(c) === 0), 'bez przewodnika: obwódka pól przezroczysta (bez błysku ramki w kolorze tekstu na starcie): ' + r.ramki);
     ok(r.zazn === 0 && r.krok === 0 && r.wk && r.blok, 'bez JS: nic nie jest zaznaczone, bez przewodnika: ' + JSON.stringify(r));
     ok(!/\d/.test(r.cena) && !/\d/.test(r.peek) && r.peekVis === 'hidden', 'bez JS: bez kwoty, pasek ceny niewidoczny: ' + JSON.stringify(r));
     ok(r.cta === `#kontakt|null|Poproś o${NB}polisę Tax Protect` && r.pola === 9 && r.tabela === 4 && r.panel, 'bez JS: przycisk – odnośnik do formularza, 9 opcji, tabela taryfy: ' + JSON.stringify(r));

@@ -32,6 +32,7 @@
 .oc-warianty { grid-area: warianty; display: grid; gap: var(--space-md); margin-top: var(--space-md); }
 .oc-warianty :is(.cennik-cena, dt) { color: var(--color-ink-2); }
 .oc-warianty .cennik-nazwa { color: var(--color-heading); }
+.cennik-suma { flex: 0 0 100%; color: var(--color-ink-2); font-size: var(--text-sm); font-variant-numeric: lining-nums tabular-nums; }   /* suma stoi przy swoim wariancie, pod jego nazwą; wiersz z ceną zostaje bez zmian */
 .oc-sumy { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-lg); }
 
 /* cała pozycja prowadzi na stronę ubezpieczenia */
@@ -59,6 +60,10 @@
   .product--oc h3 { grid-area: nazwa; }
   .product--oc .product-price { grid-area: cena; display: block; margin-top: var(--space-md); line-height: 1; }
   .product--oc .product-price::before { content: none; }
+}
+
+@container (max-width: 28.5rem) {   /* miarą jest .cennik-wiersz: oba warianty OC łamią się razem, a nie tylko dłuższy */
+  .oc-warianty .cennik-cena { flex-basis: 100%; }
 }
 
 @container pozycje (max-width: 42rem) {   /* na linię przy najdłuższej nazwie zostaje mniej niż 40 px */

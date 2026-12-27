@@ -1,7 +1,7 @@
 # Podgląd roboczy makiet na Cloudflare Workers
 
 Zamknięty podgląd makiet z `docs/koncepcja/design/v3` (strona główna, strony produktów z opieką medyczną, słownik pojęć,
-Strefa Klienta ze szkoleniami)
+Strefa Klienta ze szkoleniami) i propozycji nowej strony głównej z `docs/koncepcja/design/v4`
 pod adresem https://podglad.beautypolisa.eu (Workers Custom Domain; workers.dev wyłączone). To nie jest produkcja.
 
 - Dostęp tylko z hasłem (HTTP Basic, użytkownik `beautypolisa`). Hasło jest wyłącznie sekretem Workera
@@ -21,8 +21,15 @@ npx -y wrangler@4.155.0 deploy
 Zmiana hasła: `npx -y wrangler@4.155.0 secret put PODGLAD_HASLO`.
 Usunięcie podglądu: `npx -y wrangler@4.155.0 delete beautypolisa-podglad`.
 
+Przed `build.py` uruchom generatory makiet, na końcu `gen_v4.py` (`narzedzia/makiety/README.md`, „Kolejność uruchamiania”).
+
 ## Zawartość i rozmiar paczki
 
+- **Nowa strona główna (v4), od 26.12.2026:** `v4.html` = `docs/koncepcja/design/v4/index.html`, adres
+  https://podglad.beautypolisa.eu/v4. Obecna strona główna (v3) zostaje pod `/`. Logo w v4 prowadzi do `v4.html`, pozostałe linki
+  do tych samych podstron co w v3, a podstrony wracają do strony głównej v3. Zdjęcia są wspólne (`img/`).
+- `fonty/` – kroje pisma strony v4: 6 plików `.woff2` (Poltawski Nowy, Poppins; zakresy latin i latin-ext) i 2 pliki licencji OFL (`.txt`),
+  kopia `docs/koncepcja/design/v4/fonty/`. Strony v3 dalej biorą kroje z Google Fonts.
 - Strony: `index.html` (= `makieta-v3.html`), `oc-beauty`, `tax-protect`, `utrata-dochodu`, `nnw-dzieci`, `grupowe-ergo`,
   `opieka-medyczna`, `slownik` (od 15.11.2026 także dwie ostatnie) i wszystkie `strefa/*.html` (logowanie, panel, Dam pracę, szkolenia)
   z `strefa/strefa.css`, `strefa/zakladki.js` (od 16.11.2026; „Zakładki w Strefie”, wspólny skrypt panelu, „Dam pracę” i szkoleń)

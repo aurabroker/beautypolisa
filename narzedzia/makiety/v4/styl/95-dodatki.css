@@ -13,10 +13,12 @@
 .pa-tel-txt { display: grid; justify-items: start; text-align: start; }
 .pa-nr { color: var(--color-ink-2); font-size: var(--text-xs); font-weight: 400; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 @media (max-width: 74.99em) { html { scroll-padding-bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom)); } }   /* element z fokusem zatrzymuje się nad paskiem akcji i paskiem ceny */
+@media (max-width: 21.2rem) { html { scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom)); } }   /* tu przyciski paska stoją w dwóch wierszach (129 px) */
 
 /* ========== wysoki kontrast systemowy ========== */
 @media (forced-colors: active) {
   .szkoda, .kontakt-arkusz, .lead-calc, .pasek-akcji { border: 1px solid CanvasText; }
+  .krok[data-krok-stan="gotowe"] .krok-nr::before { background: CanvasText; }   /* haczyk ukończonego kroku; ogólna reguła w kalkulatorze ma mniejszą wagę */
   .lead-form .consent input { appearance: auto; }
   .lead-form .consent input::before { content: none; }
   .lead-status:not(:empty)::before { background: CanvasText; }
@@ -26,6 +28,7 @@
 /* ========== druk: treść bez nawigacji, zdjęć i ciemnych teł ========== */
 @media print {
   .pasek-akcji, .calc-peek, .mega, .hero-media, .sk-tlo, .kontakt-foto, .kontakt .lead-form, .kontakt .link-lux { display: none !important; }
+  body { padding-top: 0; }   /* miejsce na nagłówek, którego na wydruku nie ma */
   body, .section, .site-footer, .hero-plakat, .kontakt, .na-granacie, .btn { background: none !important; }
   .na-granacie { --color-heading: var(--color-granat); --color-ink: var(--color-atrament); --color-ink-2: var(--color-atrament-2); --color-muted: var(--color-szary); --color-rule: var(--color-linia); --color-line: var(--color-linia-cennika); --btn-cichy: var(--color-granat); color: var(--color-ink); }
   .btn { border-color: var(--color-granat); color: var(--color-granat) !important; }
@@ -33,5 +36,6 @@
   .hero-plakat, .kontakt-uklad { min-height: 0; }
   .szkoda, .kontakt-arkusz { padding: 0; }
   h2, h3, summary { break-after: avoid; }
-  details, li, tr { break-inside: avoid; }
+  details, li, tr, .result, .zab-search, .calc-form fieldset { break-inside: avoid; }   /* „Składka roczna” razem z kwotą; pole podzielone między strony nachodziło na wynik */
+  .calc-form * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* wybrane pola to jasny tekst na granacie: bez tła znikają */
 }

@@ -1,7 +1,7 @@
 # Generatory i kontrole makiet BeautyPolisa
 
-Skrypty, które tworzą i sprawdzają bloki generowane w makietach (`docs/koncepcja/design/v3/`) i plikach
-pomocniczych (`docs/koncepcja/snippets/`). Do 14.11.2026 leżały tylko w katalogu roboczym sesji; przeniesione
+Skrypty, które tworzą i sprawdzają bloki generowane w makietach (`docs/koncepcja/design/v3/`), stronę główną v4
+(`docs/koncepcja/design/v4/index.html`) i pliki pomocnicze (`docs/koncepcja/snippets/`). Do 14.11.2026 leżały tylko w katalogu roboczym sesji; przeniesione
 do repozytorium w kroku 0 planu „OC beauty po Aneksie nr 5” **bez zmiany logiki**. Zmieniło się tylko to:
 
 - ścieżki bezwzględne do repozytorium i do katalogu sesji są liczone względem położenia skryptu
@@ -22,7 +22,7 @@ do repozytorium w kroku 0 planu „OC beauty po Aneksie nr 5” **bez zmiany log
 ## Generatory
 
 Ścieżki względem katalogu głównego repozytorium. Każdy generator podmienia wyłącznie treść między swoimi znacznikami
-(idempotentnie); `slownik/gen_strona.py` i `opieka-medyczna/build.py` budują całą stronę.
+(idempotentnie); `slownik/gen_strona.py`, `opieka-medyczna/build.py` i `gen_v4.py` budują całą stronę.
 
 | Skrypt | Źródło → wynik |
 |---|---|
@@ -36,6 +36,7 @@ do repozytorium w kroku 0 planu „OC beauty po Aneksie nr 5” **bez zmiany log
 | `utrata-dochodu/gen_faq.py` | lista pytań w skrypcie (przeniesiona 17.11.2026 z dawnego skryptu budującego stronę z katalogu roboczego sesji) → `design/v3/utrata-dochodu.html`: blok `GEN:faq` (widoczne `<details>`, tekst przez `typografia.html()`) i węzeł `FAQPage` w bloku `GEN:jsonld` (bez twardych spacji i znaczników; pozostałe węzły JSON-LD bez zmian – asercja, że `json.dumps(indent=1)` odtwarza blok znak w znak); brzmienie bez pierwszej osoby i strony biernej (raport 16, 3.3); zakazane zwroty („podajemy”, „nie zostały zgłoszone”) – asercja |
 | `slownik/gen_strona.py` | `snippets/slownik.json` (+ szkielet z `tax-protect.html`, bloki z `gen_wspolne.py`) → cała `design/v3/slownik.html`; pole `dawne_id` hasła → pusta kotwica `span.haslo-alias#haslo-<dawne_id>` bez `hidden` (np. `#haslo-grupa-ryzyka` → hasło „Rodzaj działalności (OC dla branży beauty)”, 00 D43) |
 | `slownik/gen_terminy.py` | `snippets/slownik.json` → oznaczenia pojęć (`a.bp-termin`), bloki `gen:slownik-css` i `gen:slownik-js` na 11 stronach (lista `STRONY`; od 15.11.2026 także `opieka-medyczna.html` i `strefa/szkolenia.html`) i link „Słownik pojęć” w stopce / szufladzie; pomija bloki `gen:*`/`GEN:*`, nazwy zabiegów, klauzulę i przykłady `data-przyklad="tak"` (stawki opieki medycznej); klasy wykluczone z oznaczania obejmują listy zabiegów po Aneksie nr 5 (`zlista`, `z-nr`, `z-inna`, `z-alias`, `ankieta-lista`, `zab-groups`, `zab-tags` – uwaga K3) i od 21.12.2026 kartę „Wzory dokumentów” w Strefie (`wzory`, Q5 c – nazwa wzoru dosłownie, ten sam opis na dwóch pulpitach; limit 12 oznaczeń strony zostaje dla „Ustawień”); od 21.12.2026 pomija też elementy `data-gen` (treść z danych – liczby pozycji list, składki i sumy OC; Q14 (3/3)); `INNE_ZNACZENIE` – hasła, których słowo stoi na danej stronie w innym znaczeniu (opieka: „świadczenia medyczne”; szkolenia: prowizja portalu, reklamacja u organizatora) |
+| `gen_v4.py [--check \| --wyjscie PLIK]` | `v4/strona.html`, `v4/sekcje/*.html`, `v4/styl/*.css` i `design/v3/makieta-v3.html` (treść, kalkulatory, formularz, skrypty) oraz `taryfa-oc-beauty.json` (składki przy zawodach, suma wariantu bez działalności) → cała `design/v4/index.html`. Uruchamiany jako ostatni, bo czyta wynik pozostałych. Opis niżej: „Strona główna v4” |
 | `gen_nazwy_potoczne.py [--check]` | `snippets/zabiegi-oc-beauty-nazwy-potoczne.json` → `do-akceptacji/2026-12-26-Q15-nazwy-potoczne.html`: potoczne nazwy zabiegów do przejrzenia przez zleceniodawcę (00, Q15); strony z nich jeszcze nie korzystają |
 | `check_zabiegi_1do1.py [--bez-pdf]` | kontrola (nic nie zapisuje): JSON v2 i archiwum (`zabiegi_model.py`), `#zabiegi-data` w `makieta-v3.html`, listy na `oc-beauty.html` (kolejność, numery/`value`, brzmienie, kotwice, odnośniki „także na liście nr …”, aliasy bez `hidden`, brak `a.bp-termin` w sekcjach list), dane i checkboxy w `dam-prace.html`, `zabiegi_ids()` w SQL; na końcu uruchamia `check_zabiegi_pdf.py` (JSON = PDF i CRM) |
 
@@ -97,11 +98,45 @@ python3 -I narzedzia/makiety/gen_wspolne.py
 python3 -I narzedzia/makiety/opieka-medyczna/build.py      # po każdej zmianie gen_wspolne.py
 python3 -I narzedzia/makiety/slownik/gen_strona.py          # po każdej zmianie gen_wspolne.py albo slownik.json
 python3 -I narzedzia/makiety/utrata-dochodu/gen_faq.py      # FAQ utraty dochodu (przed gen_terminy.py)
-python3 -I narzedzia/makiety/slownik/gen_terminy.py         # na końcu: po każdej zmianie treści stron albo slownik.json
+python3 -I narzedzia/makiety/slownik/gen_terminy.py         # po każdej zmianie treści stron albo slownik.json
+python3 -I narzedzia/makiety/gen_v4.py                      # ostatni: po każdej zmianie makieta-v3.html, taryfy albo plików v4/
 python3 -I narzedzia/makiety/check_zabiegi_1do1.py
+python3 -I narzedzia/makiety/kontrola/check_v4.py           # v4 zgodna z v3
 ```
 
 Na końcu przebudowa paczki podglądu: `narzedzia/podglad-cloudflare/README.md`.
+
+### Strona główna v4
+
+`docs/koncepcja/design/v4/index.html` to propozycja nowego wyglądu strony głównej. Składa ją `gen_v4.py`, nie edytuj jej ręcznie.
+
+| Plik | Co zawiera |
+|---|---|
+| `v4/strona.html` | szkielet dokumentu: `<head>`, kolejność sekcji, miejsce na skrypty |
+| `v4/sekcje/*.html` | po jednym pliku na sekcję strony |
+| `v4/styl/*.css` | style, łączone w kolejności nazw plików; kolory i kroje tylko w `00-tokeny.css` |
+| `docs/koncepcja/design/v4/fonty/` | kroje pisma (`.woff2`) i ich licencje |
+
+Dyrektywy w szablonach (wartości pochodzą z `makieta-v3.html`, chyba że napisano inaczej):
+
+| Dyrektywa | Co wstawia |
+|---|---|
+| `{{sekcja:X}}`, `{{styl}}` | plik `v4/sekcje/X.html`; wszystkie pliki `v4/styl/*.css` |
+| `{{meta}}` | tytuł, znaczniki meta, canonical i ikony z `<head>` (bez `theme-color`, które v4 ma własne) |
+| `{{jsonld}}`, `{{skrypty}}` | dane strukturalne; wszystkie skrypty strony |
+| `{{id:X}}` | element o `id="X"` z zawartością |
+| `{{klasa:X}}` | pierwszy element z klasą X w `main` albo `footer`; „e-mail” i kod pocztowy nie dzielą się w nim na łączniku |
+| `{{blok:X}}` | zawartość bloku `gen:X` |
+| `{{gen:X}}`, `{{cena:X}}` | element `data-gen="X"`; to samo z kwotą w `<b>` |
+| `{{kwota:X}}` | składka roczna dla rodzaju działalności X, z taryfy (do 5 osób, najniższa suma) |
+| `{{suma:bez-dzialalnosci}}` | suma gwarancyjna wariantu bez działalności, z taryfy |
+
+Adresy względne pisz tak jak w v3 (`img/…`, `oc-beauty.html`): generator zamienia je na `../v3/…`. Dyrektywa z literówką albo z nieznaną
+nazwą zatrzymuje generator. Kilka kwot, które także w v3 są wpisane ręcznie, jest w sekcjach przepisanych (lista na początku `gen_v4.py`).
+Przy zmianie popraw v3 i sekcję, a różnicę wykryje `kontrola/check_v4.py`.
+
+Szkic bez zmiany `index.html`: `gen_v4.py --wyjscie KATALOG/v4/index.html`. Obok `v4/` ma leżeć `v3`, a w `v4/` katalog `fonty`
+(mogą być dowiązania), bo strona korzysta z `../v3/…` i `fonty/…`. Taki plik sprawdzisz przez `check_v4.py --plik PLIK`.
 
 Poprawki z raportów 15 i 16 we wspólnych wzorcach i generatorach (17.11.2026): `gen_wspolne.py` – progi belka/szuflada w em
 (`75em`, JS `matchMedia('(min-width:75em)')`), hover „Wszystkie ubezpieczenia” i przycisku z `data-biezacy`, `PRODUKTY` przez
@@ -266,12 +301,15 @@ pliki aktualne (komunikat `OK`, „Bez zmian”, „slownik.html aktualny”), 1
 zakazane frazy) działają także w trybie `--check`. Wszystkie naraz:
 
 ```bash
-for g in gen_kalkulator_dane gen_oc_beauty gen_strefa_zabiegi gen_zabiegi_sql gen_wspolne opieka-medyczna/build slownik/gen_strona utrata-dochodu/gen_faq slownik/gen_terminy; do
+for g in gen_kalkulator_dane gen_oc_beauty gen_strefa_zabiegi gen_zabiegi_sql gen_wspolne opieka-medyczna/build slownik/gen_strona utrata-dochodu/gen_faq slownik/gen_terminy gen_v4; do
   python3 -I narzedzia/makiety/$g.py --check || echo "!! $g"
 done
 python3 -I narzedzia/makiety/gen_klauzula.py docs/koncepcja/snippets/klauzula-ochrona-prawna.json docs/koncepcja/design/v3/strefa/panel.html --check
 python3 -I narzedzia/makiety/check_zabiegi_1do1.py
+python3 -I narzedzia/makiety/kontrola/check_v4.py
 ```
+
+`gen_v4.py --check` porównuje z bieżącą `makieta-v3.html`, więc po zmianie v3 zgłosi różnicę, dopóki nie uruchomisz `gen_v4.py`.
 
 Stan po kroku 3 (15.11.2026): wszystkie `OK`. `gen_kalkulator_dane.py` wypisuje dodatkowo „uwaga: kalkulator OC w starym układzie” –
 bloki pól kalkulatora powstaną po wstawieniu znaczników w kroku 4. Uruchomienie `gen_oc_beauty.py` przeniosło do `oc-beauty.html` opis
@@ -690,8 +728,21 @@ przepisanych albo dodanych w kroku 4 – po krokach 4–6 (15.11.2026); „rapor
 | `strefa/ankieta.js` | – (nowy, 21.12.2026, 00 Q5 c) | pusty wzór ankiety ERGO Hestii tylko po zalogowaniu: karta „Wzory dokumentów” w `strefa/panel.html` na pulpicie właściciela (`#wzory`) i pracownika (`#wzory-prac`) – nazwa pozycji, „Pusty wzór · PDF”, jeden odnośnik z `download` do pliku z `dokumenty-produktowe.json` (sha256, `dostep: strefa-klienta`), rozmiar w nazwie odnośnika = plik (KB), pobranie (zdarzenie `download`, nazwa i rozmiar), opis (kiedy potrzebna; wypełnienie i podpis pod osobistym linkiem, nie w Strefie), bez `data-zakladka` i bez `aria-live`; widoczna przy obu ukrytych zakładkach (właściciel i pracownik – obok pustego stanu), w widoku pracownika (`#pracownik`, `?rola=pracownik`) i bez JS; strony publiczne (12 plików, także `strefa/logowanie.html`, `dam-prace.html`, `szkolenia.html`) – w DOM żadnego odnośnika ani atrybutu z adresem pliku ankiety; kalkulator – `#ankieta-wzor` w `#ankieta-pozycje` za `#ankieta-info`, ukryte do „Wykonuję…”, potem widoczne, bez JS widoczne, jedyny odnośnik → `strefa/logowanie.html` (przejście działa), żaden region `aria-live` nie powtarza zdania; strona OC – `#ankieta-wzor` w nagłówku sekcji `#ankieta`; axe (WCAG 2.2 AA) i brak przewijania w poziomie przy 320 i 1280 px; od 22.12.2026 (00, Q11) zdanie kart także o więcej niż 8 osobach i zdanie w „Załóż konto” „…do indywidualnej wyceny OC.” (szyk celowy – „wycena indywidualna” to alias hasła słownika i generator terminów wstawiłby odnośnik) | `OK` (252 asercje) |
 | `strony/t_glowna_stan.js` | – (nowy, 17.11.2026) | strona główna (`MAKIETA=` – inna kopia, od 21.12.2026): hero – wyłącznie OC gabinetu z taryfy, bez 350 zł i bez „stałej” (od 21.12.2026, Q14 (8), Q6), powrót „wstecz” bez bfcache (pageshow – OC, Tax – od 19.12.2026 z liczbą sporów, bo Tax nie ma wartości domyślnych, „co dalej”; od 21.12.2026 – Q14 – odpowiedź „Nie” po pageshow: kwota wariantu, pola gabinetu ukryte), odpowiedzi kalkulatorów w adresie (zapis, odtworzenie, nieznane wartości pomijane), zakładka w kotwicy, komunikat braku przy polu (`aria-describedby`), wysyłka formularza (stan wysyłania, błąd sieci, podziękowanie), długie dane przy 320 px | `OK` |
 | `strony/t_axe_strony.js` | – (nowy, 17.11.2026) | 9 stron publicznych: axe (WCAG 2.2 AA) przy 320 i 1280 px, przewijanie w poziomie przy 320–1440 px (od 22.12.2026 także przy 320 px z ograniczonym ruchem i otwartymi wszystkimi `<details>` – żaden tekst poza oknem, z próbą kontrolną na stronie OC), błędy JS, jeden H1, Z1 (hero podstron = 1 ekran, panel ≥ 24 px nad dołem okna), Z2 (przycisk w 1. ekranie 320×640 i 390×844), Z3, Z29, Z37 (także H1 podstron jednym rozmiarem), Z8–Z10 (sekcje 1 albo 2 ekrany przy 1440×900, 1280×900, 1366×768 i 1536×864, poza hero i K6; przy 1280×720 i 1024×768 1 / 2 ekrany albo `"n"`; zawsze przycięty padding ≤ 96 px, K6 – `"n"`; H2 sekcji 2-ekranowej w pierwszej połowie ekranu; `.chapter-no` w obrysie sekcji – rundy 2 i 3) | `OK` (runda 3) |
-| `strony/typografia_stron.py` | – (nowy, runda 3 weryfikacji 17.11.2026) | 13 stron (9 publicznych z `design-preview.html` i 4 Strefy) są punktem stałym `typografia.html()`: treść `<body>` poza komentarzami, `<script>`, `<style>`, `<svg>`, `<textarea>` i `<pre>` bez zmian po przepuszczeniu (także bloki generowane) | `OK (13 stron)` |
+| `strony/typografia_stron.py` | – (nowy, runda 3 weryfikacji 17.11.2026) | 14 stron (9 publicznych z `design-preview.html`, 4 Strefy i od 27.12.2026 strona główna v4) są punktem stałym `typografia.html()`: treść `<body>` poza komentarzami, `<script>`, `<style>`, `<svg>`, `<textarea>` i `<pre>` bez zmian po przepuszczeniu (także bloki generowane) | `OK (14 stron)` |
 | `strony/k4_seo_links.js` | `kontrola/tech/k4_seo_links.js` | 4 strony: JSON-LD, FAQPage = widoczne FAQ, linki i kotwice, odwołania `id`, brak adresów `/w/` | raport; 1 uwaga na stronę: pusty `#` „Więcej w słowniku” (szablon dymka) |
+| `check_v4.py [--plik PLIK]` | – (nowy, 26.12.2026) | strona główna v4 względem v3, bez przeglądarki: aktualność (`gen_v4.py --check`), `id`, adresy, pola formularza, teksty i skrypty takie jak w v3. Pary na strukturze strony: ubezpieczenie (nazwa, partner, opis, cena, adresy, `data-produkt`), zawód (nazwa, `data-rodzaj`, zabiegi, kwota z taryfy), etykieta i kwota, link i jego adres, pole i etykieta. `<head>` (tytuł, meta, canonical, bez `noindex`), poziomy nagłówków, atrybuty dostępności i formularza, dozwolone domeny, style tylko z tokenów, bez tekstu dopisanego w CSS i bez ukrywania informacji RODO, zgód i informacji o agencie. Dozwolone różnice są na zamkniętych listach na początku skryptu | `check_v4: OK` |
+| `check_v4.py --mutacje` | – (nowy, 26.12.2026) | ta sama kontrola na kopiach w pamięci z celowo wstawionymi błędami, np. zamienione kwoty, dopisany `noindex`, ukryta informacja RODO. Każdy błąd ma być wykryty; nowa kontrola wymaga nowej mutacji. Trwa ok. 10 s | `86 z 86 wykrytych` |
+
+Na stronie głównej v4 działają też `oc/t_kalkulator.js`, `oc/t_przewodnik.js`, `oc/t_przewodnik_tax.js`, `oc/t_podpowiedz_list.js`,
+`oc/t_bez_dzialalnosci.js`, `oc/t_deeplink.js` (część o kalkulatorze) i `strony/t_glowna_stan.js`. Plik wskazuje zmienna `MAKIETA`,
+bez niej testy otwierają v3:
+
+```bash
+MAKIETA=docs/koncepcja/design/v4/index.html node narzedzia/makiety/kontrola/oc/t_kalkulator.js
+```
+
+Działanie strony jest sprawdzane tak samo jak na v3. Tam, gdzie v4 ma inny układ, skrypt sam rozpoznaje wersję strony.
+Po zmianie `makieta-v3.html` albo plików `v4/` uruchom te testy na obu stronach.
 
 Kontrole przepisane w kroku 4 (rozdz. 7): `oc/t_func.js` (sekcje `.zlista` vs `listy`, 18 aliasów, `#grupa-1…4` także bez JS),
 `oc/calc_search_check.js` i `oc/test_zab.js` (nowy kalkulator), nowy `oc/t_kalkulator.js` (49 przypadków); `slownik/test_slownik.js`

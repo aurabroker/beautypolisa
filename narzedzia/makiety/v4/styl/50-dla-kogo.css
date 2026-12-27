@@ -19,6 +19,9 @@
 }
 .pro:focus-visible { outline-offset: -3px; border-radius: var(--radius-maly); }
 
+@media (min-width: 60.01rem) and (max-width: 62rem) {   /* najwęższe dwie kolumny: bez tego sama „Stylistka paznokci” ma cenę pod nazwą */
+  .pros { column-gap: var(--space-xl); }
+}
 @media (max-width: 60rem) {
   .pros { grid-template-columns: minmax(0, 1fr); }
 }
@@ -26,4 +29,12 @@
   .pros { row-gap: 0; }
   .pro { margin-inline: calc(-1 * var(--space-sm)); padding: var(--space-xs) var(--space-sm); }
   .pro .cennik-cena { font-size: var(--text-sm); }
+  /* wszystkie osiem cen w jednym wierszu z nazwą, także przy najdłuższej, z linią co najmniej 40 px */
+  .pro :is(.cennik-nazwa, .cennik-cena b) { font-size: var(--text-lg); }
+  .pros .cennik-wiersz { column-gap: var(--space-xs); }
+  .pros .cennik-cena::before { margin-inline-end: 6px; }
+}
+@media (max-width: 23.4rem) {   /* poniżej 375 px najdłuższa się nie mieści: cena schodzi pod nazwę we wszystkich */
+  .pros .cennik-wiersz { flex-direction: column; }
+  .pros .cennik-cena::before { content: none; }
 }

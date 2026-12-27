@@ -15,7 +15,7 @@
 /* wiersz pod zdjęciem: reszta oferty i partnerzy */
 .hero-pod { align-items: baseline; padding-block: var(--space-xl) 0; color: var(--color-ink-2); }
 .hero-note { grid-column: 1 / 6; max-width: 34em; }
-.partners { grid-column: 7 / 13; }
+.partners { grid-column: 7 / 13; text-wrap: balance; }
 .partners p, .partners ul, .partners li { display: inline; }
 .partners li { color: var(--color-ink); font-weight: 500; white-space: nowrap; }
 .partners li:not(:last-child)::after { content: ", "; white-space: normal; }   /* wiersz łamie się między nazwami, nie w nazwie */
