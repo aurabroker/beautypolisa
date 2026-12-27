@@ -1,0 +1,316 @@
+/* ========== kalkulator: jasny arkusz na aksamicie, wynik obok wprost na ciemnym tle ==========
+   Klasy i stany nadają skrypty v3: .tabs-on na sekcji, .kroki-on na .calc-form, .krok i data-krok-stan na polach, data-state na wyniku.
+   Bez skryptu: oba kalkulatory jeden pod drugim z nagłówkami .calc-panel-title, pytania bez pasów i bez podświetlenia. */
+#kalkulator { --kol-wynik: 32%; --kol-odstep: var(--space-xl); --arkusz: 100%; --bok: clamp(20px, 2.8vw, 40px); --wciecie: 40px; --pas: 32px; --zakladka-h: 116px; --zakladka-tlo: var(--color-sheet); --haczyk: polygon(12% 46%, 0 60%, 38% 96%, 100% 20%, 86% 6%, 37% 68%); background: var(--color-aksamit); }
+#kalkulator:has(.calc-panel:not([hidden]) .krok:first-child[aria-current="step"]) { --zakladka-tlo: var(--color-paper-2); }   /* pierwszy krok i zakładka to wtedy jeden kształt */
+.calc-panel + .calc-panel { margin-top: var(--space-3xl); }
+.tabs-on .calc-panel + .calc-panel { margin-top: 0; }
+.calc-panel-title { margin-bottom: var(--space-lg); font-size: var(--text-name); }
+.tabs-on .calc-panel-title { display: none; }
+
+/* ---------- zakładki: aktywna wyrasta z arkusza, wklęsły narożnik łączy ją z jego krawędzią ---------- */
+.calc-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: var(--arkusz); }
+.calc-tab { position: relative; display: grid; grid-template: "kolko nazwa" 1fr "kolko cena" auto / auto minmax(0, 1fr); column-gap: calc(var(--wciecie) - var(--space-lg)); row-gap: var(--space-2xs); align-items: start; min-height: var(--zakladka-h); padding: var(--space-lg) var(--space-xs) var(--space-md) var(--bok); border: 0; background: var(--color-granat); color: var(--color-on-granat); font: 500 clamp(1.4375rem, 1.95vw, 1.75rem)/1.2 var(--font-display); letter-spacing: -0.01em; text-align: start; transition: background-color var(--dur-short) var(--ease-out); }
+.calc-tab:first-child { border-radius: var(--radius-duzy) 0 0 0; }
+.calc-tab:last-child { border-radius: 0 var(--radius-duzy) 0 0; }
+.calc-tab small { grid-area: cena; color: var(--color-on-granat-2); font: 400 var(--text-md)/1.5 var(--font-body); letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; }
+.calc-tab::before { content: ""; grid-area: kolko; width: 24px; height: 24px; margin-top: 0.12em; border: 1.5px solid currentColor; border-radius: 50%; }
+.calc-tab:not([aria-selected="true"]):hover { background: var(--color-granat-2); }
+.calc-tab[aria-selected="true"] { z-index: 1; border-radius: var(--radius-duzy) var(--radius-duzy) 0 0; background: var(--zakladka-tlo); color: var(--color-granat); --color-focus: var(--color-serce); }
+.calc-tab[aria-selected="true"] small { color: var(--color-atrament-2); }
+.calc-tab[aria-selected="true"]::before { border: 7px solid var(--color-granat); }
+.calc-tab[aria-selected="true"]::after { content: ""; position: absolute; bottom: 0; width: var(--radius-duzy); height: var(--radius-duzy); pointer-events: none; }
+.calc-tab:first-child::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent calc(var(--radius-duzy) - 0.5px), var(--zakladka-tlo) var(--radius-duzy)); }
+.calc-tab:last-child::after { right: 100%; background: radial-gradient(circle at 0 0, transparent calc(var(--radius-duzy) - 0.5px), var(--zakladka-tlo) var(--radius-duzy)); }
+.calc-tab:focus-visible { z-index: 2; border-radius: var(--radius-duzy) var(--radius-duzy) 0 0; outline-offset: -7px; }
+
+/* ---------- arkusz z pytaniami ---------- */
+.calc { display: grid; gap: var(--space-xl); }
+.calc-form { display: grid; gap: var(--space-2xl); min-width: 0; padding: var(--bok); border-radius: var(--radius-duzy); }
+.tabs-on .calc-form { border-radius: 0 0 var(--radius-duzy) var(--radius-duzy); }
+.calc-form.kroki-on { gap: 0; padding: 0; }
+/* pasy na całą szerokość arkusza: linie rysuje ::before, więc przy zmianie kroku nic się nie przesuwa */
+/* numer wisi w marginesie, wszystko inne stoi na jednej lewej krawędzi */
+.kroki-on > :not(.calc-peek) { position: relative; padding: var(--pas) var(--bok) var(--pas) calc(var(--bok) + var(--wciecie)); }
+.kroki-on > * + :not(.calc-peek)::before { content: ""; position: absolute; inset: 0 var(--bok) auto; height: 1px; background: var(--color-rule); }
+.kroki-on > :nth-last-child(2) { border-radius: 0 0 var(--radius-duzy) var(--radius-duzy); }
+.kroki-on > .krok { transition: background-color var(--dur-short) var(--ease-out); }
+.kroki-on > .krok[aria-current="step"] { background: var(--color-paper-2); }
+.kroki-on > .krok[aria-current="step"]::before { inset-inline: 0; background: var(--color-line); }
+.kroki-on > .krok[aria-current="step"] + ::before { inset-inline: 0; background: var(--color-line); }
+
+.calc fieldset { display: grid; gap: var(--space-md); }
+.calc :is(legend, .zab-label) { float: left; width: 100%; color: var(--color-heading); font: 500 var(--text-title)/1.2 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.calc legend small { color: var(--color-ink-2); font: 400 var(--text-sm)/1.5 var(--font-body); letter-spacing: 0; }
+.calc legend { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.7em; }
+.krok-nr { position: absolute; left: calc(-1 * var(--wciecie)); color: var(--color-muted); font-variant-numeric: lining-nums; }
+.krok[data-krok-stan="teraz"] .krok-nr { color: var(--color-serce); }
+.krok[data-krok-stan="gotowe"] .krok-nr { color: transparent; }
+.krok[data-krok-stan="gotowe"] .krok-nr::before { content: ""; position: absolute; left: 0; top: 0.22em; width: 0.72em; height: 0.72em; background: var(--color-heading); clip-path: var(--haczyk); }
+/* wiersz stanu: zawsze jedna linia tej samej wysokości; przy bieżącym kroku widać samo „Teraz: …” (cały tekst zostaje dla czytnika) */
+.krok-stan { height: 24px; margin-top: calc(-1 * var(--space-sm)); overflow: hidden; color: var(--color-muted); font: 400 var(--text-sm)/24px var(--font-body); white-space: nowrap; }
+.krok[data-krok-stan="teraz"] .krok-stan { color: var(--color-serce-tekst); font-size: 0; }
+.krok-wiecej { font: 500 var(--text-md)/24px var(--font-body); }
+.krok-wiecej::before { content: "Teraz" / ""; }
+.pole-brak, .ankieta-brak { color: var(--color-serce-tekst); font-weight: 500; }
+
+/* ---------- pola wyboru: pełne pole z kółkiem albo kwadratem, wybrane na granacie ---------- */
+.opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs) var(--space-sm); }
+.opt-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(max-content, 1fr); }
+.opt-grid--rev { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.opt-grid--rev > .opt { grid-column: span 2; }
+.opt-grid--rev > .opt:nth-child(n + 4) { grid-column: span 3; }
+#kalk-sumy .opt-grid { grid-template-columns: minmax(0, 1fr); }
+.opt { position: relative; display: grid; }
+.opt label { display: flex; align-items: center; min-height: 56px; padding: var(--space-sm) var(--space-md) var(--space-sm) 52px; border: 1px solid var(--color-muted); border-radius: var(--radius-maly); background: var(--color-sheet); color: var(--color-heading); line-height: 1.3; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.opt label:hover { border-color: var(--color-heading); background: var(--color-paper-3); }
+.calc :is(input[type="radio"], input[type="checkbox"]) { appearance: none; -webkit-appearance: none; display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin: 0; border: 1.5px solid var(--color-muted); border-radius: 50%; background: var(--color-sheet); cursor: pointer; transition: border-color var(--dur-micro) var(--ease-out); }
+.calc input[type="checkbox"] { border-radius: 5px; }
+.calc :is(input[type="radio"], input[type="checkbox"])::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--color-granat); transform: scale(0); transition: transform var(--dur-short) var(--ease-out); }
+.calc input[type="checkbox"]::before { width: 16px; height: 16px; border-radius: 0; clip-path: var(--haczyk); }
+.calc :is(input[type="radio"], input[type="checkbox"]):checked { border-color: var(--color-granat); }
+.calc :is(input[type="radio"], input[type="checkbox"]):checked::before { transform: scale(1); }
+.opt input { position: absolute; left: 16px; top: calc(50% - 12px); z-index: 1; }
+.opt input:checked { border-color: var(--color-on-granat); }
+.opt input:checked + label { border-color: var(--color-granat); background: var(--color-granat); color: var(--color-on-granat); }
+.opt input:checked + label:hover { background: var(--color-granat-2); }
+.opt input:focus-visible { outline: none; }
+.opt input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+/* sumy jak w cenniku: linia pojawia się razem z kwotą, na telefonie kwota schodzi pod sumę.
+   Bez container-type: w <fieldset> Chromium przestaje malować zawartość pojemnika po zmianie szerokości okna. */
+.opt--suma label { align-items: baseline; align-content: center; flex-wrap: wrap; column-gap: var(--space-sm); min-height: 64px; font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
+.opt-suma { white-space: nowrap; }
+.opt-kwota { flex: 1; display: flex; align-items: baseline; white-space: nowrap; }
+.opt-kwota:empty { display: none; }
+.opt-kwota::before { content: ""; flex: 1 1 40px; height: 1px; margin-inline-end: var(--space-sm); background: var(--color-line); }
+.opt input:checked + label .opt-kwota::before { background: var(--color-line-granat); }
+
+.rodzaje-zasada, .osoby-podpowiedz, .suma-nota, .zab-opis { max-width: 44em; color: var(--color-ink-2); font-size: var(--text-md); line-height: var(--lh-tekst); }
+.krok > .osoby-podpowiedz { margin-top: calc(-1 * var(--space-xs)); }
+.zab-full { margin-block: calc(-1 * var(--space-xs)) calc(-1 * var(--space-sm)); }
+
+/* wariant bez działalności gospodarczej */
+.bez-dz { display: grid; gap: var(--space-xs); max-width: 44em; margin-top: var(--space-xs); color: var(--color-ink-2); }
+.bez-dz-nazwa, .tariff-table tbody th { color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.bez-dz-cena { margin-bottom: var(--space-xs); color: var(--color-ink); font-variant-numeric: lining-nums tabular-nums; }
+.bez-dz-cena strong { margin-inline-end: 0.08em; color: var(--color-heading); font: 500 var(--text-figure)/1.1 var(--font-display); letter-spacing: -0.02em; white-space: nowrap; }
+
+/* ---------- wyszukiwarka zabiegów ---------- */
+.zab-search { display: grid; gap: var(--space-md); }
+.zab-box { position: relative; }
+.zab-ico { position: absolute; left: 16px; top: calc(50% - 12px); width: 24px; height: 24px; fill: none; stroke: var(--color-heading); stroke-width: 1.75; stroke-linecap: round; pointer-events: none; }
+.zab-input { width: 100%; min-height: 56px; padding: var(--space-xs) var(--space-md) var(--space-xs) 52px; border: 1px solid var(--color-muted); border-radius: var(--radius-maly); background: var(--color-sheet); color: var(--color-ink); text-overflow: ellipsis; transition: border-color var(--dur-micro) var(--ease-out); }
+.zab-input::placeholder { color: var(--color-muted); opacity: 1; }
+.zab-input:hover { border-color: var(--color-heading); }
+.zab-input:focus-visible { border-radius: var(--radius-maly); }
+.zab-pop { position: absolute; inset: calc(100% + var(--space-xs)) 0 auto; z-index: var(--z-dropdown); max-height: min(22rem, 50dvh); padding: var(--space-xs); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-maly); background: var(--color-sheet); box-shadow: var(--shadow-menu); outline: 1px solid var(--color-line); }
+.zab-opt { display: flex; align-items: center; gap: var(--space-xs) var(--space-md); min-height: 48px; padding: var(--space-xs) var(--space-sm); border-radius: calc(var(--radius-maly) - 4px); line-height: 1.4; cursor: pointer; }
+.zab-opt > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.zab-opt:hover { background: var(--color-paper-2); }
+.zab-opt.is-active { background: var(--color-granat); color: var(--color-on-granat); }
+.zab-badge { flex: none; color: var(--color-ink-2); font-size: var(--text-sm); white-space: nowrap; }
+.zab-opt.is-active .zab-badge { color: var(--color-on-granat-2); }
+.zab-empty { padding-inline-start: var(--space-md); border-inline-start: 0; color: var(--color-heading); font-weight: 500; }
+.zab-chosen { display: grid; gap: var(--space-xs); }
+.zab-chosen-label { color: var(--color-heading); font-weight: 500; }
+.zab-chosen-label span { color: var(--color-ink-2); font-weight: 400; }
+.zab-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.zab-chip { display: inline-flex; align-items: center; max-width: 100%; min-height: 44px; padding-inline-start: var(--space-md); border-radius: var(--radius-maly); background: var(--color-granat); color: var(--color-on-granat); line-height: 1.35; }
+.zab-chip > span { min-width: 0; padding-block: var(--space-xs); }
+.zab-chip small { color: var(--color-on-granat-2); }
+.zab-chip-x { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; align-self: stretch; padding: 0; border: 0; border-radius: var(--radius-maly); background: none; color: inherit; font-size: 1.375rem; line-height: 1; --color-focus: var(--color-on-granat); }
+.zab-chip-x:hover { background: var(--color-granat-2); }
+.zab-chip-x:focus-visible { border-radius: var(--radius-maly); outline-offset: -5px; }
+.zab-podpowiedz { max-width: 44em; color: var(--color-heading); font-weight: 500; line-height: var(--lh-tekst); }
+.zab-podpowiedz:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- zakres dodatkowy i ankieta ---------- */
+.zakres-opcja { display: grid; gap: var(--space-2xs); justify-items: start; }
+.calc .check-row { display: flex; align-items: flex-start; gap: var(--space-sm); min-height: 44px; padding-block: var(--space-sm); line-height: 1.5; cursor: pointer; }
+.calc .check-row input:focus-visible { border-radius: 5px; }
+.calc .check-row--opis { width: 100%; padding: var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-maly); background: var(--color-sheet); transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.check-row--opis:hover { border-color: var(--color-heading); background: var(--color-paper-3); }
+.co-tytul, .co-opis { display: block; }
+.co-tytul { color: var(--color-heading); font-weight: 500; }
+.co-opis { margin-top: var(--space-2xs); color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.5; }
+.calc .check-row--opis:has(input:checked) { border-color: var(--color-granat); background: var(--color-granat); }
+.check-row--opis:has(input:checked) .co-tytul { color: var(--color-on-granat); }
+.check-row--opis:has(input:checked) .co-opis { color: var(--color-on-granat-2); }
+.calc .check-row--opis:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.calc .check-row--opis input:focus-visible { outline: none; }
+.zakres-opcja > .link-quiet { margin-inline-start: 52px; }
+.ankieta-pozycje { display: grid; gap: var(--space-md); width: 100%; padding: var(--space-sm) 0 0 var(--space-md); }
+.ankieta-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-lg); }
+.ankieta-lista .check-row:hover { color: var(--color-heading); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.ankieta-lit { color: var(--color-muted); }
+.ankieta-info, .ankieta-wzor { max-width: 44em; color: var(--color-ink-2); }
+.ankieta-info ul { display: grid; gap: var(--space-xs); margin-top: var(--space-xs); padding-inline-start: 1.25em; list-style: disc; }
+.ankieta-info li::marker { color: var(--color-muted); }
+
+/* ---------- wynik: wprost na aksamicie ---------- */
+.result { display: grid; grid-template-areas: "taryfa" "etykieta" "cena" "opis" "przycisk" "dalej" "nota" "ankieta"; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; container-type: inline-size; }
+.result .rule { display: none; }
+.result > .result-row { grid-area: taryfa; padding-bottom: var(--space-md); }
+.result > .label { grid-area: etykieta; }
+.result > .price { grid-area: cena; }
+.result > :is(.result-krok, .price-opis, noscript) { grid-area: opis; }
+.result > .btn { grid-area: przycisk; }
+.result > .next { grid-area: dalej; }
+.result > #calc-note, .result > #tax-note { grid-area: nota; }
+.result > #calc-ankieta { grid-area: ankieta; }
+.result .label { color: var(--color-ink-2); font-size: var(--text-md); }
+.tariff { margin-top: var(--space-2xs); font: 500 1.25rem/1.25 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.tariff small { display: block; margin-top: var(--space-2xs); color: var(--color-ink-2); font: 400 var(--text-sm)/1.5 var(--font-body); letter-spacing: 0; }
+.taryfa-powod { margin-top: var(--space-xs); color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.5; }
+.price { display: grid; align-content: start; gap: var(--space-xs); margin-top: var(--space-xs); color: var(--color-ink-2); }
+.price strong { max-width: 15em; color: var(--color-heading); font: 500 clamp(1.75rem, 1.05vw + 1.2rem, 2.0625rem)/1.16 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+.result[data-state="price"] .price strong { font-size: clamp(2.5rem, 11.6vw, 4.25rem); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.price span { font-size: var(--text-lead); line-height: 1.4; }
+.price span:empty { display: none; }
+.price-opis, .result-krok { margin-top: var(--space-md); color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.5; }
+.rk-pasek { display: flex; gap: var(--space-2xs); max-width: 15rem; margin-bottom: var(--space-sm); }
+.rk-pasek > span { flex: 1; height: 3px; border-radius: 2px; background: var(--color-rule); }
+.rk-pasek > .is-done { background: var(--color-heading); }
+.rk-pasek > .is-now { background: linear-gradient(90deg, var(--color-heading) 50%, var(--color-rule) 50%); }
+.result .btn { justify-self: start; min-width: min(100%, 18rem); margin-top: var(--space-md); border-color: var(--btn-bg); background: var(--btn-bg); color: var(--btn-ink); font-size: var(--text-lg); }
+.result .btn:hover { background: var(--btn-bg-2); border-color: var(--btn-bg-2); }
+.result .btn[aria-disabled="true"] { opacity: 1; border-color: var(--color-line); background: transparent; color: var(--color-ink-2); font-size: var(--text-md); }
+.next { margin-top: var(--space-xl); color: var(--color-ink-2); font-size: var(--text-sm); }
+.result .next .label { margin-bottom: var(--space-2xs); color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); }
+.result > .note { margin-top: var(--space-md); color: var(--color-ink-2); font-size: var(--text-xs); line-height: var(--lh-tekst); }
+.result noscript .note { margin-top: var(--space-md); }
+
+/* ---------- pełna taryfa ---------- */
+.tariff-table { margin-top: var(--space-xl); border-block: 1px solid var(--color-rule); }
+.tariff-table > summary { min-height: 72px; padding-block: var(--space-md); font: 500 var(--text-title)/1.2 var(--font-display); letter-spacing: -0.01em; }
+.tariff-table > summary:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.tariff-grid { display: grid; gap: var(--space-2xl); }
+.table-scroll { min-width: 0; margin-inline-end: -4px; padding-inline-end: 4px; overflow-x: auto; }
+.tariff-table caption { padding-bottom: var(--space-md); color: var(--color-ink-2); text-align: start; text-wrap: pretty; }
+.tariff-table :is(th, td) { padding: var(--space-md) 0 var(--space-md) var(--space-lg); border-top: 1px solid var(--color-rule); font-weight: 400; text-align: end; vertical-align: baseline; }
+.tariff-table :is(th, td):first-child { padding-inline-start: 0; text-align: start; }
+.tariff-table thead th:not(:first-child) { width: 7.25rem; }
+.tariff-table thead th { color: var(--color-ink-2); font-size: var(--text-sm); white-space: nowrap; }
+.tariff-table tbody th small { display: block; max-width: 38em; margin-top: var(--space-2xs); color: var(--color-ink-2); font: 400 var(--text-sm)/1.5 var(--font-body); letter-spacing: 0; text-wrap: pretty; }
+.tariff-table tbody td { color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }
+.tariff-bd tbody :is(th, td) { padding-block: var(--space-sm); }
+.tariff-bd tbody th { font: 400 var(--text-md)/1.5 var(--font-body); letter-spacing: 0; color: var(--color-ink-2); }
+.tariff-note { max-width: 48em; margin-block: var(--space-lg) var(--space-xl); color: var(--color-ink-2); font-size: var(--text-sm); }
+
+/* ---------- pasek ceny: gdy wynik stoi pod arkuszem ---------- */
+.calc-peek { display: none; }
+
+/* ---------- klauzula ---------- */
+.klauzula { width: calc(100% - 2 * var(--gutter)); max-width: 47rem; max-height: min(52rem, calc(100dvh - 2 * var(--space-lg))); padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-duzy); }
+.klauzula[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.klauzula::backdrop { background: color-mix(in oklab, var(--color-aksamit) 78%, transparent); }
+.klauzula-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-lg) var(--bok) var(--space-md); }
+.klauzula-head h2 { font-size: var(--text-name); line-height: 1.12; }
+.klauzula-close { flex: none; min-height: 48px; margin-inline-end: calc(-1 * var(--space-xs)); padding: 0 var(--space-md); border: 1px solid var(--color-heading); border-radius: var(--radius-maly); background: none; color: var(--color-heading); font-weight: 500; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.klauzula-close:hover { background: var(--color-granat); color: var(--color-on-granat); }
+.klauzula-close:focus-visible { border-radius: var(--radius-maly); }
+.klauzula-body { padding: var(--space-lg) var(--bok); overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--color-rule); line-height: 1.65; }
+.klauzula-body:focus-visible { outline-offset: -3px; }
+.klauzula-tytul { margin-bottom: var(--space-lg); color: var(--color-heading); font: 500 var(--text-item)/1.35 var(--font-display); letter-spacing: -0.01em; }
+.klauzula-body ol { display: grid; gap: var(--space-md); padding-inline-start: 1.9em; list-style: decimal; }
+.klauzula-body ol > li { padding-inline-start: 0.3em; }
+.klauzula-body ol > li::marker { color: var(--color-heading); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+.klauzula-body ul { display: grid; gap: var(--space-xs); margin-top: var(--space-xs); padding-inline-start: 1.2em; list-style: disc; }
+.klauzula-body ul > li::marker { color: var(--color-muted); }
+.klauzula-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2xs) var(--space-lg); padding: var(--space-md) var(--bok); color: var(--color-ink-2); font-size: var(--text-sm); }
+.klauzula-foot p { flex: 1 1 20rem; }
+
+/* ---------- od 1200 px: wynik obok arkusza, przyklejony ----------
+   Miejsce na taryfę leży na wysokości zakładek, więc „Składka roczna” zaczyna się równo z arkuszem i nie skacze, gdy pojawia się taryfa. */
+@media (min-width: 75em) {
+  #kalkulator { --arkusz: calc(100% - var(--kol-wynik) - var(--kol-odstep)); }
+  .calc { grid-template-columns: minmax(0, 1fr) var(--kol-wynik); column-gap: var(--kol-odstep); align-items: start; }
+  .result { position: sticky; top: calc(var(--header-h) + var(--space-sm)); grid-template-rows: auto auto auto 1fr; }
+  .result::before { content: ""; grid-area: cena / 1 / opis / 1; min-height: 13.75rem; }   /* wspólne miejsce na kwotę i jej opis: przycisk stoi w miejscu */
+  .tabs-on .result { grid-template-rows: minmax(var(--zakladka-h), auto) auto auto 1fr; margin-top: calc(-1 * var(--zakladka-h)); }
+  .result[data-state="price"] .price strong { font-size: min(21.4cqi, 5.75rem); }
+  .result .btn { width: 100%; }
+  .tariff-grid { grid-template-columns: minmax(0, 1fr) var(--kol-wynik); gap: var(--kol-odstep); }
+  #taryfa-tax .table-scroll { max-width: calc(100% - var(--kol-wynik) - var(--kol-odstep) + 4px); }
+}
+
+/* ---------- do 1200 px: wynik pod arkuszem, na dole ekranu pasek ceny ---------- */
+@media (max-width: 74.99em) {
+  .calc-peek { position: sticky; bottom: calc(var(--space-sm) + env(safe-area-inset-bottom)); z-index: var(--z-dropdown); display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 60px; margin: 0 var(--space-sm) var(--space-sm); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-maly); background: var(--color-aksamit); color: var(--color-on-granat); text-decoration: none; }
+  .calc-peek span { color: var(--color-on-granat-2); font-size: var(--text-sm); line-height: 1.3; }
+  .calc-peek strong { font: 500 var(--text-name)/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .calc-peek:is([data-state="individual"], [data-state="outside"]) strong { font-size: var(--text-item); line-height: 1.2; }
+  .calc-peek[data-state="empty"] { visibility: hidden; }
+  .calc-peek[data-krok] { visibility: visible; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .calc-peek[data-krok] strong { max-width: 100%; overflow: hidden; font: 500 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; text-overflow: ellipsis; }
+  .kroki-on > :nth-last-child(2) { border-radius: 0; }
+}
+@media (min-width: 40.01rem) and (max-width: 74.99em) {
+  .result { grid-template: "taryfa taryfa" auto "etykieta etykieta" auto "cena przycisk" auto "opis opis" auto "dalej nota" auto "dalej ankieta" 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2xl); }
+  .calc-peek { justify-self: end; width: min(100% - 2 * var(--space-sm), 26rem); }
+  .result .btn { align-self: start; justify-self: end; margin-top: var(--space-xs); }
+  .result > .note { margin-top: var(--space-xl); }
+  .result > #calc-ankieta { margin-top: var(--space-md); }
+}
+
+@media (max-width: 40rem) {
+  #kalkulator { --zakladka-h: 128px; --pas: var(--space-lg); }
+  .calc-tab { grid-template: "kolko" auto "nazwa" 1fr "cena" auto / minmax(0, 1fr); row-gap: var(--space-xs); padding: var(--space-md); font-size: var(--text-item); }
+  .calc-tab::before { margin-top: 0; }
+  .calc-tab small { font-size: var(--text-sm); }
+  .kroki-on > :not(.calc-peek) { padding-left: var(--bok); }
+  .calc legend { display: block; text-wrap: pretty; }   /* numer na początku pytania, wszystko na jednej lewej krawędzi */
+  .krok-nr { position: relative; left: 0; display: inline-block; margin-inline-end: 0.4em; }
+  .krok[data-krok-stan="gotowe"] .krok-nr { min-width: 0.72em; }
+  /* taryfa Tax Protect: nagłówki sum w dwóch wierszach, trzy kolumny mieszczą się bez przewijania */
+  #taryfa-tax :is(th, td):not(:first-child) { padding-inline-start: var(--space-xs); }
+  #taryfa-tax thead th:not(:first-child) { width: auto; white-space: normal; }
+  /* taryfa OC: nazwa na całą szerokość, pod nią trzy składki w kolumnach sum – bez przewijania w bok */
+  #taryfa-tabela .table-scroll:not(.tariff-bd) :is(table, thead, tbody, caption) { display: block; }
+  #taryfa-tabela .table-scroll:not(.tariff-bd) tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-xs); padding-block: var(--space-md); border-top: 1px solid var(--color-rule); }
+  #taryfa-tabela .table-scroll:not(.tariff-bd) :is(th, td) { width: auto; padding: 0; border: 0; text-align: start; }
+  #taryfa-tabela .table-scroll:not(.tariff-bd) :is(th, td):first-child { grid-column: 1 / -1; padding-bottom: var(--space-xs); }
+  .krok-wiecej { font-size: var(--text-sm); }
+  .opt-grid:not(.opt-grid--rev) { grid-template-columns: minmax(0, 1fr); }
+  #kalk-dzialalnosc .opt-grid, #tax-suma .opt-grid, #tax-spory .opt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opt-grid--rev { grid-template-columns: minmax(0, 1fr); }
+  .opt-grid--rev > .opt:nth-child(n) { grid-column: auto; }
+  .calc legend small { display: block; margin-top: var(--space-2xs); }
+  .ankieta-lista { grid-template-columns: minmax(0, 1fr); }
+  .zakres-opcja > .link-quiet { margin-inline-start: 0; }
+  .ankieta-pozycje { padding-inline-start: 0; }
+  .result .btn { width: 100%; }
+}
+@media (max-width: 31rem) {
+  .opt-kwota { flex-basis: 100%; color: var(--color-ink-2); }
+  .opt-kwota::before { content: none; }
+  .opt input:checked + label .opt-kwota { color: var(--color-on-granat-2); }
+  .opt--suma label { min-height: 72px; padding-block: var(--space-xs); }   /* miejsce na kwotę pod sumą, zanim wpisze ją skrypt */
+  .zab-input { padding-inline: 48px var(--space-xs); }
+}
+@media (max-width: 22.5rem) {
+  .result .btn[aria-disabled="true"] { padding-inline: var(--space-sm); font-size: var(--text-sm); }
+  .tariff-table > summary { font-size: 1.25rem; }
+  #taryfa-tax tbody :is(th, td) { font-size: 1.0625rem; }
+  .krok[data-krok-stan="teraz"] .krok-stan { font: 500 var(--text-sm)/24px var(--font-body); }
+  .krok-wiecej { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .krok-wiecej::before { content: none; }
+}
+
+/* ---------- ruch: jedno mignięcie obwódki przy zmianie kroku, zmiana zakładki, okno klauzuli ---------- */
+.kroki-on > .krok::after { content: ""; position: absolute; inset: 6px; border: 2px solid var(--color-granat); border-radius: var(--radius-maly); opacity: 0; pointer-events: none; }
+@keyframes krok-puls { 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes kalk-wejscie { from { opacity: 0.3; transform: translateY(8px); } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .kroki-on > .krok.krok-puls::after { animation: krok-puls 1.1s var(--ease-out) 1; }
+  .calc-panel.is-switching :is(.calc-form > *, .result) { animation: kalk-wejscie var(--dur-long) var(--ease-out); }
+  .klauzula[open] { animation: kalk-wejscie var(--dur-long) var(--ease-out); }
+}
+@media (forced-colors: active) {
+  .opt input:checked + label, .calc .check-row--opis:has(input:checked), .calc-tab[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -4px; }
+  .calc :is(input[type="radio"], input[type="checkbox"])::before, .opt-kwota::before, .krok-nr::before { background: CanvasText; forced-color-adjust: none; }
+  .kroki-on > .krok[aria-current="step"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .zab-opt.is-active { outline: 2px solid Highlight; outline-offset: -3px; }
+}
+@media print { .calc-peek, .calc-switch { display: none; } }

@@ -205,11 +205,13 @@
 
   // Rekord zabiegu z polem listy (kalkulator) albo pozycje[].lista (zabiegi-oc-beauty.json). Sam identyfikator i rekord bez niepustej
   // tablicy listy ani pozycje – błąd programisty: bez list zabieg z innej listy dałby po cichu za niską składkę (D50). Pozycja a–h
-  // ma listę „ankieta” – spoza T.regula_kategorii.listy, więc pomijana, nie błąd.
+  // ma listę „ankieta” (pozycje[].lista) albo – w danych kalkulatora (#zabiegi-data) – samą literę w polu ankieta; jest spoza
+  // T.regula_kategorii.listy, więc pomijana, nie błąd.
   function listyZabiegu(z) {
     var pelna = function (t) { return Array.isArray(t) && t.length > 0; };
     if (z && pelna(z.listy)) return z.listy;
     if (z && pelna(z.pozycje)) return z.pozycje.map(function (p) { return p.lista; });
+    if (z && typeof z.ankieta === 'string' && z.ankieta) return ['ankieta'];
     throw new TypeError('Zabieg bez list (listy albo pozycje[].lista): ' + (z && z.id ? z.id : z));
   }
 

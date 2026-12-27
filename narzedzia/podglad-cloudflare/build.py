@@ -9,6 +9,8 @@ ankiety ERGO Hestii – wyłącznie jako cel odnośnika z kart „Wzory dokument
 po weryfikacji 21.12.2026 także strefa/dam-prace.html i strefa/szkolenia.html – każde konto Strefy; podgląd jest za hasłem, a strony
 publiczne pliku nie linkują – asercja niżej); całego katalogu (25 plików, ok. 10,6 MB) nie – limit rozmiaru Workera, patrz README,
 „Rozmiar paczki”. --bez-pdf: paczka bez PDF-ów.
+Propozycja nowego wyglądu strony głównej (design/v4/index.html) jest w paczce jako v4.html, obok obecnej (index.html = v3); kroje
+z design/v4/fonty/ → fonty/, wspólne zdjęcia i podstrony – z v3.
 Na końcu raport: złe ścieżki (repozytorium, makieta-v3.html), linki względne do plików, których nie ma w paczce, i strony
 z odnośnikiem do pliku ankiety – dokładnie STRONY_Z_WZOREM (inaczej kod 1, także gdy karta zniknie); plik ankiety w paczce to kopia
 do publikacji bez pola autora i bez XMP (narzedzia/makiety/pdf_bez_autora.py; sha256 = wpis w snippets/dokumenty-produktowe.json)."""
@@ -19,6 +21,7 @@ import pdf_bez_autora
 # Q5 c (00): strony Strefy z kartą „Wzory dokumentów” (odnośnik do pliku ankiety; w produkcji – trasa z podpisanym URL, 11 §10.1a)
 STRONY_Z_WZOREM = ['strefa/dam-prace.html', 'strefa/panel.html', 'strefa/szkolenia.html']
 V3 = REPO / 'docs/koncepcja/design/v3'
+V4 = REPO / 'docs/koncepcja/design/v4'
 OUT = pathlib.Path(__file__).resolve().parent / 'public'
 Z_PDF = '--bez-pdf' not in sys.argv
 if OUT.exists(): shutil.rmtree(OUT)
@@ -57,6 +60,13 @@ for name in STRONY:
     assert f.exists(), f
     s = f.read_text(encoding='utf-8').replace('../../../../BeautyPolisa_logo_podstawowe_poziome.png', 'logo.png')
     (OUT / f'{name}.html').write_text(finish(s, ''), encoding='utf-8')
+# v4 (propozycja wyglądu, 26.12.2026): adresy ../v3/… → pliki podglądu; logo i strona główna prowadzą do v4.html, reszta – na podstrony v3
+s = (V4 / 'index.html').read_text(encoding='utf-8')
+assert 'makieta-v3.html' not in s, 'v4 linkuje makietę v3 – dopisz przepięcie'
+s = re.sub(r'href="/"', 'href="v4.html"', s.replace('../v3/', ''))
+(OUT / 'v4.html').write_text(finish(s, ''), encoding='utf-8')
+(OUT / 'fonty').mkdir()
+for p in sorted((V4 / 'fonty').iterdir()): shutil.copy(p, OUT / 'fonty' / p.name)   # .woff2 i teksty licencji OFL
 for f in sorted((V3 / 'strefa').glob('*.html')):
     s = f.read_text(encoding='utf-8').replace('../../../../../BeautyPolisa_logo_podstawowe_poziome.png', '../logo.png')
     s = s.replace('../makieta-v3.html', '../index.html')
@@ -78,6 +88,9 @@ if Z_PDF:   # tylko PDF-y, do których prowadzą strony
                 shutil.copy(V3 / rel, OUT / rel)
 (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 bad = [(p.name, m) for p in OUT.rglob('*.html') for m in re.findall(r'(?:src|href)="([^"]*(?:\.\./\.\./|makieta-v3)[^"]*)"', p.read_text(encoding='utf-8'))]
+bad += [('v4.html', m) for m in re.findall(r'[^\s"\'(]*\.\./v3/[^\s"\')]*', (OUT / 'v4.html').read_text(encoding='utf-8'))]
+bad += [('v4.html', u) for u in re.findall(r'url\(["\']?([^"\')]+)', (OUT / 'v4.html').read_text(encoding='utf-8'))
+        if not re.match(r'(?:data:|#)', u) and not (OUT / u).exists()]
 print('złe ścieżki:', bad[:5])
 brak = sorted({(str(p.relative_to(OUT)), str(t.relative_to(OUT.resolve()))) for p in OUT.rglob('*.html') for t in wzgledne(p) if not t.exists()})
 print('linki do plików spoza paczki (w podglądzie: 404 „Nie ma takiej strony”):', brak)

@@ -1,0 +1,43 @@
+/* ========== stopka: jasna nota z logo ========== */
+.site-footer { padding-block: var(--space-2xl) calc(var(--space-2xl) + env(safe-area-inset-bottom)); background: var(--color-paper); font-size: var(--text-sm); }
+.site-footer a:hover { text-decoration-thickness: 2px; }
+.footer-brand img { width: 208px; }
+.footer-brand p { max-width: 26em; margin-top: var(--space-md); color: var(--color-ink-2); }
+
+.footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); gap: var(--space-xl) var(--gap-columns); margin-top: var(--space-2xl); }
+.footer-title { font: 500 var(--text-md)/1.4 var(--font-body); letter-spacing: 0; }
+.footer-nav ul { margin-top: var(--space-xs); }
+.footer-nav a { display: block; padding-block: calc((44px - 1.5em) / 2); color: var(--color-ink-2); line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+.footer-nav a:hover { color: var(--color-heading); text-decoration: underline; text-decoration-thickness: 1px; }
+
+/* nota prawna: trzy krótkie kolumny zamiast jednej ściany, pod nimi rozwijane informacje o agencie */
+.legal { display: grid; gap: var(--space-lg) var(--gap-columns); margin-top: var(--space-xl); padding-top: var(--space-xl); border-top: 1px solid var(--color-rule); color: var(--color-ink-2); }
+.legal strong { color: var(--color-ink); }
+.legal > p { max-width: 42em; }
+.legal-idd { border-block: 1px solid var(--color-rule); }
+.legal-idd > summary { min-height: 56px; font-size: var(--text-md); font-weight: 500; }
+.legal-idd > summary:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.legal-idd-body { columns: 22rem 3; column-gap: var(--space-xl); padding-block: var(--space-xs) var(--space-xl); }
+.legal-idd-body > * + * { margin-top: var(--space-md); }
+.legal-idd-body > ul { break-inside: avoid; margin-top: var(--space-xs); padding-inline-start: 1.1em; list-style: disc; }
+.legal-idd-body li { break-inside: avoid; }
+.legal-idd-body li + li { margin-top: var(--space-2xs); }
+.legal-idd-body li::marker { color: var(--color-muted); }
+
+@media (min-width: 60.01rem) {
+  .legal > p:nth-of-type(1) { grid-area: 1 / 1 / 2 / 6; }
+  .legal > p:nth-of-type(2) { grid-area: 1 / 6 / 2 / 10; }
+  .legal > p:nth-of-type(3) { grid-area: 1 / 10 / 2 / 13; }
+  .legal-idd { grid-column: 1 / -1; }
+}
+@media (min-width: 80rem) {   /* logo obok linków dopiero wtedy, gdy kolumny mieszczą najdłuższy adres */
+  .footer-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+  .footer-brand { grid-column: 1 / 4; }
+  .footer-nav { grid-column: 4 / 13; margin-top: 0; }
+}
+@media (min-width: 60.01rem) and (pointer: fine) { .footer-nav a { padding-block: calc((36px - 1.5em) / 2); } }
+@media (max-width: 40rem) {
+  .footer-nav, .legal { margin-top: var(--space-xl); }
+  .footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: var(--text-xs); }
+  .legal { font-size: var(--text-xs); }
+}

@@ -1,0 +1,39 @@
+/* ========== pierwszy ekran: zdjęcie salonu do dołu okna, tekst wprost na ścianie ==========
+   Zdjęcie jest szersze niż okno (116%) i stoi od lewej: listwa ściany przed komodą (43% kadru) wypada wtedy tuż za „salonu”,
+   a łóżko (41% kadru) za drugim przyciskiem także przy 960–1100 px. */
+.hero-plakat { position: relative; isolation: isolate; overflow: clip; display: grid; align-items: center; min-height: min(100svh - var(--header-h), 62vw, 67.5rem); background: var(--color-wall); --color-focus: var(--color-granat); }
+.hero-media { position: absolute; inset: 0; z-index: -1; }
+.hero-media img { width: max(116%, 80rem); max-width: none; height: 100%; object-fit: cover; object-position: 0 46%; }
+.hero-tekst { padding-block: var(--space-xl) var(--space-2xl); }
+.hero h1 { font-size: var(--text-poster); line-height: 1; letter-spacing: -0.03em; }
+.hero h1 span { display: block; }
+.hero-lead { margin-top: var(--space-xl); font-size: var(--text-lead); line-height: 1.5; }
+.hero-kwota { display: block; margin-top: var(--space-2xs); color: var(--color-heading); font: 500 var(--text-figure)/1.15 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
+.hero-actions .btn:not(.btn-navy, :hover) { background: color-mix(in oklab, var(--color-paper) 24%, transparent); }   /* pod obrysowanym przyciskiem ściana o ton jaśniejsza: tekst ≥ 4,5:1 także na listwie ściany */
+
+/* wiersz pod zdjęciem: reszta oferty i partnerzy */
+.hero-pod { align-items: baseline; padding-block: var(--space-xl) 0; color: var(--color-ink-2); }
+.hero-note { grid-column: 1 / 6; max-width: 34em; }
+.partners { grid-column: 7 / 13; }
+.partners p, .partners ul, .partners li { display: inline; }
+.partners li { color: var(--color-ink); font-weight: 500; white-space: nowrap; }
+.partners li:not(:last-child)::after { content: ", "; white-space: normal; }   /* wiersz łamie się między nazwami, nie w nazwie */
+
+@media (max-width: 60rem) {   /* telefon i tablet w pionie: tekst na kolorze ściany, zdjęcie wyłania się pod przyciskami */
+  .hero-plakat { display: flex; flex-direction: column; min-height: 0; }
+  .hero-tekst { padding-block: var(--space-xl) 0; }
+  .hero-lead, .hero-actions { margin-top: var(--space-lg); }
+  .hero-media { position: relative; inset: auto; order: 1; height: clamp(20rem, 98vw, 40rem); margin-top: calc(-1 * var(--space-xl)); }
+  .hero-media img { width: 100%; object-position: 69.5% 50%; mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 28%); }
+  .hero-pod { padding-top: var(--space-lg); }
+  .partners { margin-top: var(--space-sm); }
+}
+@media (max-width: 40rem) {
+  .hero-actions .btn { flex: 1 1 100%; }
+}
+@media (max-width: 60rem) and (max-height: 500px) {   /* telefon w poziomie: nagłówek, cena i akcje w jednym oknie */
+  .hero h1 { font-size: var(--text-section); }
+  .hero-tekst { padding-top: var(--space-lg); }
+  .hero-lead, .hero-actions { margin-top: var(--space-md); }
+}

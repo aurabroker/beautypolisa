@@ -56,10 +56,15 @@ PRODUKTY = [
          cena=['Cenę przygotuje doradca'], krotko='cenę przygotuje doradca'),
 ]
 
+# „Oblicz składkę OC” na stronie głównej: data-calc="oc" otwiera zakładkę OC, także gdy ktoś oglądał wcześniej Tax Protect
+# (z innych stron odnośnik ładuje stronę główną, a tam zakładka OC jest otwarta od razu)
+def calc_oc(strona):
+    return ' data-calc="oc"' if strona == HOME else ''
+
 # akcja główna paska na telefonie (kontekstowo)
 def akcja(strona, H):
     if strona in ('makieta-v3.html', 'oc-beauty.html'):
-        return f'<a class="pa-glowny" href="{H}#kalkulator">Oblicz składkę<span class="sr-only"> OC</span></a>'
+        return f'<a class="pa-glowny" href="{H}#kalkulator"{calc_oc(strona)}>Oblicz składkę<span class="sr-only"> OC</span></a>'
     if strona == 'tax-protect.html':
         return f'<a class="pa-glowny" href="{H}#kalkulator-tax">Oblicz składkę<span class="sr-only"> Tax Protect</span></a>'
     if strona == 'nnw-dzieci.html':
@@ -122,7 +127,7 @@ def menu_produkty(strona, H):
         *items,
         '              </ul>',
         '              <div class="mega-foot">'
-        f'<a class="btn btn-navy" href="{H}#kalkulator">Oblicz składkę OC</a>'
+        f'<a class="btn btn-navy" href="{H}#kalkulator"{calc_oc(strona)}>Oblicz składkę OC</a>'
         f'<a class="btn btn-ghost" href="{H}#kalkulator-tax">Oblicz składkę Tax Protect</a></div>',
         '            </div>',
         '          </li>',
@@ -136,7 +141,7 @@ def menu_mobilne(strona, H):
             f'<svg class="lux-icon lux-icon--sm" aria-hidden="true"><use href="#{p["ikona"]}"/></svg>'
             f'<span class="mm-text"><span class="mm-name">{tx(p["nazwa"])}</span><span class="mm-price">{tx(p["krotko"])}</span></span></a></li>')
     return '\n'.join([
-        f'          <a class="btn btn-navy mm-oblicz" href="{H}#kalkulator">Oblicz składkę OC</a>',
+        f'          <a class="btn btn-navy mm-oblicz" href="{H}#kalkulator"{calc_oc(strona)}>Oblicz składkę OC</a>',
         '          <p class="mm-tytul" id="mm-produkty-t">Ubezpieczenia</p>',
         '          <ul class="mm-produkty" aria-labelledby="mm-produkty-t">',
         *rows,

@@ -1,0 +1,92 @@
+/* ========== kontakt: drugi plakat strony ==========
+   Trzy układy według szerokości samej sekcji (@container):
+   – wąsko (telefon): nagłówek, od razu formularz, zdjęcie wychodzi spod arkusza;
+   – średnio (tablet, mały laptop): tak samo, ale pola formularza stoją parami, więc arkusz jest niski;
+   – szeroko (od 76rem): zdjęcie u dołu od lewej krawędzi okna, nad nim ta sama ściana jako kolor i na niej nagłówek; piwonie, pióro i cała
+     kartka po lewej, arkusz na spokojnej części ściany. Do 1440 px zdjęcie ma szerokość okna, dalej rośnie wolniej, żeby kwiaty
+     nie weszły pod tekst; --foto-w trzyma też najmniejszą wysokość sekcji, gdy po wysłaniu formularz znika. */
+.kontakt { container-type: inline-size; position: relative; isolation: isolate; overflow: clip; padding-bottom: 0; background: var(--color-paper-2); }
+.kontakt-tekst { --color-focus: var(--color-granat); margin-bottom: var(--space-xl); }
+.kontakt-tekst .lead { max-width: 32em; margin-top: var(--space-lg); color: var(--color-ink); }
+.kontakt-tekst .link-lux { margin-top: var(--space-xs); }
+.kontakt-tekst .office-note { display: block; width: fit-content; margin-top: var(--space-xs); color: var(--color-ink); }
+.kontakt-arkusz { min-width: 0; padding: var(--space-xl); border-radius: var(--radius-duzy); }
+.kontakt-foto { position: relative; z-index: -1; margin-top: calc(-1 * var(--space-xl)); pointer-events: none; }
+.kontakt-foto img { width: 100%; height: auto; }
+@media (max-width: 40rem) {
+  .kontakt-tekst { margin-bottom: var(--space-lg); }
+  .kontakt-arkusz { margin-inline: calc(-1 * var(--gutter)); padding: var(--space-lg) var(--gutter) var(--space-xl); }
+  .kontakt-foto img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 0 100%; }
+}
+@container (min-width: 60.01rem) and (max-width: 75.99rem) {
+  .kontakt-tekst { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-xl); justify-items: start; }
+  .kontakt-tekst h2 { grid-area: 1 / 1 / 4 / 2; }
+  .kontakt-tekst .lead { margin-top: 0; }
+}
+@container (min-width: 76rem) {
+  .kontakt-uklad { --foto-w: min(100cqi, 75rem + 25cqi); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: start; min-height: calc(var(--foto-w) * 0.48 + 31rem - var(--section-gap)); padding-bottom: var(--section-gap); }
+  .kontakt-tekst { grid-column: 1 / 8; margin-bottom: 0; }
+  .kontakt-arkusz { grid-column: 8 / 13; }
+  .kontakt-foto { position: absolute; inset: 0; margin: 0; background: var(--color-wall); }
+  .kontakt-foto img { position: absolute; left: 0; bottom: 0; width: min(100cqi, 75rem + 25cqi); max-width: none; mask-image: linear-gradient(to bottom, transparent, rgb(from var(--color-ink) r g b / 0.06) 4%, rgb(from var(--color-ink) r g b / 0.24) 8%, rgb(from var(--color-ink) r g b / 0.56) 13%, rgb(from var(--color-ink) r g b / 0.86) 19%, var(--color-ink) 26%), linear-gradient(to right, var(--color-ink) 76%, transparent); mask-composite: intersect; }
+}
+
+/* ========== formularz ========== */
+.lead-form { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+.lead-form .fields-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: var(--space-lg) var(--space-md); }
+.lead-form .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); align-content: start; }
+.lead-form .field label { color: var(--color-ink); font-weight: 500; line-height: 1.4; }
+.lead-form .field label span { color: var(--color-muted); font-weight: 400; }
+.lead-form :is(.field input, .field select) { scroll-margin-top: var(--space-xl); width: 100%; min-width: 0; min-height: var(--control); padding: var(--space-xs) var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-maly); background: var(--color-sheet); color: var(--color-ink); font: 400 var(--text-md)/1.4 var(--font-body); transition: border-color var(--dur-micro) var(--ease-out); }
+.lead-form :is(.field input, .field select):hover { border-color: var(--color-heading); }
+.lead-form :is(.field input, .field select):focus-visible { border-color: var(--color-heading); border-radius: var(--radius-maly); outline-offset: 2px; }
+.lead-form .field input:-webkit-autofill { box-shadow: inset 0 0 0 100px var(--color-paper-2); -webkit-text-fill-color: var(--color-ink); }
+
+/* lista tematów: strzałka rysowana kreską w kolorze tekstu, „Wybierz…” ciszej niż wybrana odpowiedź */
+.lead-form .field select { grid-area: 2 / 1; appearance: none; padding-inline-end: var(--space-2xl); text-overflow: ellipsis; cursor: pointer; }
+.lead-form .field select:has(option[value=""]:checked) { color: var(--color-muted); }
+.lead-form .field select option { color: var(--color-ink); }
+.lead-form .field:has(> select)::after { content: ""; grid-area: 2 / 1; align-self: center; justify-self: end; width: 9px; height: 9px; margin-inline-end: var(--space-lg); border: solid var(--color-heading); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); pointer-events: none; }
+
+/* błąd pola: ramka i zdanie, co wpisać */
+.lead-form .field [aria-invalid="true"] { border-color: var(--color-serce-tekst); box-shadow: inset 0 0 0 1px var(--color-serce-tekst); }
+.field-error { color: var(--color-serce-tekst); font-size: var(--text-sm); line-height: 1.5; }
+
+/* zgoda: 24 px kwadratu, klika się cały wiersz */
+.lead-form .consent { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-sm); align-items: start; min-height: 44px; font-size: var(--text-sm); line-height: var(--lh-tekst); cursor: pointer; }
+.lead-form .consent input { appearance: none; display: grid; place-content: center; width: 24px; height: 24px; margin: 0; border: 1px solid var(--color-muted); border-radius: 7px; background: var(--color-sheet); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.lead-form .consent input::before { content: ""; width: 7px; height: 12px; border: solid var(--color-on-granat); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); opacity: 0; }
+.lead-form .consent:hover input { border-color: var(--color-heading); }
+.lead-form .consent input:checked { border-color: var(--color-granat); background: var(--color-granat); }
+.lead-form .consent input:checked::before { opacity: 1; }
+.lead-form .consent input:focus-visible { border-radius: 7px; }
+
+/* pułapka na roboty: w dokumencie jest, na ekranie, w kolejności fokusu i dla czytników nie (aria-hidden i tabindex w HTML) */
+.lead-form .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.lead-form .btn { align-self: start; justify-self: start; min-width: 14rem; }
+/* wynik kalkulatora: nagłówek arkusza, od krawędzi do krawędzi */
+.lead-calc { margin: calc(-1 * var(--space-xl)) calc(-1 * var(--space-xl)) 0; padding: var(--space-lg) var(--space-xl); border-radius: var(--radius-duzy) var(--radius-duzy) 0 0; background: var(--color-paper-3); color: var(--color-heading); overflow-wrap: anywhere; }
+/* błąd wysyłki: treść wpisana w pola zostaje */
+.lead-blad { padding: var(--space-md); border: 1px solid var(--color-serce-tekst); border-radius: var(--radius-maly); color: var(--color-serce-tekst); overflow-wrap: anywhere; }
+.lead-blad:empty { display: none; }
+.lead-next, .lead-notice { color: var(--color-ink-2); font-size: var(--text-sm); }
+.lead-notice { padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.lead-notice a:hover { text-decoration-thickness: 2px; }
+/* potwierdzenie po wysłaniu zastępuje formularz: znak „gotowe” i zdanie, co dalej */
+.lead-status { font-size: var(--text-lg); line-height: var(--lh-tekst); overflow-wrap: anywhere; }
+.lead-status:not(:empty) { position: relative; padding-top: calc(var(--control) + var(--space-md)); }
+.lead-status:not(:empty)::before { content: ""; position: absolute; top: 0; left: 0; width: var(--control); height: var(--control); border-radius: 50%; background: var(--color-granat); }
+.lead-status:not(:empty)::after { content: ""; position: absolute; top: 15px; left: 20px; width: 12px; height: 18px; border: solid var(--color-on-granat); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+/* średnia szerokość: pola parami, obok zgody przycisk, pod spodem „co dalej” i informacja o danych */
+@container (min-width: 40.01rem) and (max-width: 75.99rem) {
+  .lead-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-md); }
+  .lead-form :is(.lead-calc, .fields-2, .lead-blad) { grid-column: 1 / -1; }
+  .lead-form .btn { justify-self: end; }
+  .lead-next { padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+}
+@media (max-width: 40rem) {
+  .lead-form .btn { justify-self: stretch; }
+  .lead-calc { margin: calc(-1 * var(--space-lg)) calc(-1 * var(--gutter)) 0; padding: var(--space-lg) var(--gutter); }
+}

@@ -1,0 +1,106 @@
+/* ========== sześć ubezpieczeń: osobne pozycje jednego cennika ==========
+   Pierwszy wiersz pozycji: nazwa, linia, cena. Drugi: partner, opis, akcja, w tych samych trzech kolumnach także w OC.
+   Linia jest tylko przy kwocie, zdanie zamiast ceny stoi bez niej. Przycisk: składkę liczy się albo kupuje od razu; link: odpowiada doradca. */
+#ubezpieczenia .ledger { container: pozycje / inline-size; display: grid; gap: var(--space-md); }
+
+.product { position: relative; display: grid; grid-template: "linia linia linia" auto "partner opis akcja" auto / minmax(10.5rem, 5fr) minmax(0, 11fr) 16rem; gap: var(--space-sm) var(--gap-columns); align-items: start; padding: var(--space-lg) var(--space-xl); border-radius: var(--radius-duzy); background: var(--color-paper-2); transition: background-color var(--dur-short) var(--ease-out); }
+.product-linia { grid-area: linia; display: flex; align-items: last baseline; gap: var(--space-md); min-width: 0; }
+.product h3 { flex: 0 1 auto; font-size: var(--text-name); line-height: 1.15; letter-spacing: -0.02em; }
+.product .tag { grid-area: partner; align-self: baseline; color: var(--color-ink-2); }
+.product-opis { grid-area: opis; align-self: baseline; max-width: 38em; }
+.product-actions { grid-area: akcja; justify-self: end; position: relative; z-index: var(--z-raised); }
+.product-actions .link-lux { margin-block: calc((1lh - 44px) / 2); }   /* cel 44 px, a podpis w linii z partnerem i opisem */
+
+.product-price { flex: 1 1 auto; display: flex; align-items: baseline; gap: var(--space-md); color: var(--color-ink-2); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.product-price::before { content: ""; flex: 1 1 40px; height: 1px; background: var(--color-line); transition: background-color var(--dur-micro) var(--ease-out); }
+.product-price b { margin-inline: 0.06em; color: var(--color-heading); font: 500 var(--text-figure)/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.product-price--text { display: block; flex: 0 99 auto; margin-inline-start: auto; color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; text-align: end; text-wrap: balance; white-space: normal; }
+.product-price--text::before { content: none; }
+.product h3:has(+ .product-price--text) { flex-shrink: 0; }
+.product-druga { grid-area: akcja; align-self: baseline; justify-self: end; color: var(--color-ink-2); }
+.product-druga b { color: var(--color-heading); font: 500 var(--text-item)/1 var(--font-display); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
+.product-druga + .product-actions { margin-top: var(--space-xl); }
+
+/* OC: ta sama siatka w większej skali, na granacie logo; pod opisem dwa wiersze cennika i sumy gwarancyjne */
+.product--oc { --text-oc: clamp(2.25rem, 2.3vw + 1.2rem, 3.5rem); grid-template: "linia linia linia" auto "partner opis opis" auto "akcja warianty warianty" auto / minmax(10.5rem, 5fr) minmax(0, 11fr) 16rem; row-gap: var(--space-lg); padding: var(--space-xl) var(--space-xl) calc(var(--space-xl) + var(--space-xs)); background: var(--color-granat); }
+.product--oc .product-linia { gap: var(--space-lg); }
+.product--oc h3 { font-size: var(--text-oc); line-height: 1.05; }
+.product--oc .product-price { gap: var(--space-lg); font-size: var(--text-lead); }
+.product--oc .product-price b { font-size: var(--text-price); letter-spacing: -0.035em; }
+.product--oc .product-opis { font-size: var(--text-lead); line-height: var(--lh-tekst); }
+.product--oc .product-actions { align-self: end; justify-self: start; }
+.oc-warianty { grid-area: warianty; display: grid; gap: var(--space-md); margin-top: var(--space-md); }
+.oc-warianty :is(.cennik-cena, dt) { color: var(--color-ink-2); }
+.oc-warianty .cennik-nazwa { color: var(--color-heading); }
+.oc-sumy { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-lg); }
+
+/* cała pozycja prowadzi na stronę ubezpieczenia */
+.product-link { text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 0.16em; transition: text-decoration-color var(--dur-short) var(--ease-out); }
+.product-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-duzy); }
+.product-link:focus-visible { outline: 0; }
+.product-link:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+.product--oc .product-link:focus-visible::after { outline-offset: -8px; }   /* jasny obrys musi leżeć w granacie, nie na krawędzi z gruntem */
+.product:target .product-link { text-decoration-color: currentColor; }
+
+@media (hover: hover) {
+  .product:hover { background: var(--color-paper-3); }
+  .product--oc:hover { background: var(--color-granat-2); }
+  .product:hover .product-link { text-decoration-color: currentColor; }
+  .product:hover .product-price::before { background: var(--color-heading); }
+  .product:has(.product-actions a:hover) .product-link { text-decoration-color: transparent; }   /* kursor na akcji: nie zapowiadaj strony ubezpieczenia */
+}
+
+@media (max-width: 60rem) {   /* tablet: opis schodzi pod partnera, akcja zostaje po prawej; w OC cena staje obok przycisku */
+  .product { grid-template: "linia linia" auto "partner akcja" auto "opis akcja" 1fr / minmax(0, 1fr) 16rem; row-gap: var(--space-2xs); padding-inline: var(--space-lg); }
+  .product-linia { margin-bottom: var(--space-xs); }
+  .product-price--text { flex-basis: 20rem; }
+  .product--oc { grid-template: "nazwa nazwa" auto "partner partner" auto "opis opis" auto "cena akcja" auto "warianty warianty" auto / minmax(0, 1fr) auto; row-gap: var(--space-xs); padding-block: var(--space-lg) var(--space-xl); }
+  .product--oc .product-linia { display: contents; }
+  .product--oc h3 { grid-area: nazwa; }
+  .product--oc .product-price { grid-area: cena; display: block; margin-top: var(--space-md); line-height: 1; }
+  .product--oc .product-price::before { content: none; }
+}
+
+@container pozycje (max-width: 42rem) {   /* na linię przy najdłuższej nazwie zostaje mniej niż 40 px */
+  .product:has(.product-druga) .product-price { flex: none; margin-inline-start: auto; }
+  .product:has(.product-druga) .product-price::before { content: none; }
+}
+
+@media (max-width: 40rem) {   /* telefon: cena w wierszu partnera, przy prawej krawędzi; na dole akcja */
+  #ubezpieczenia .ledger { gap: var(--space-sm); }
+  .product { grid-template: "nazwa nazwa" auto "partner partner" auto "opis opis" auto "dol akcja" auto / minmax(0, 1fr) auto; padding: var(--space-md) var(--space-md) var(--space-2xs); }
+  .product-linia { display: contents; }
+  .product h3 { grid-area: nazwa; }
+  .product .tag, .product-price { font-size: var(--text-sm); }
+  .product-opis { margin-top: var(--space-2xs); line-height: 1.5; }
+  .product-price { grid-area: partner; display: block; align-self: baseline; justify-self: end; }
+  .product-price::before { content: none; }
+  .product-price b { font-size: var(--text-title); }
+  .product-actions .link-lux { margin-block: 0; }
+  .product-actions .btn-ghost { justify-content: flex-start; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-fokus); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .product-actions .btn-ghost:hover { background: transparent; color: var(--color-heading); text-decoration-thickness: 2px; }
+  /* zdanie zamiast ceny i druga cena stoją na dole, naprzeciw akcji */
+  .product-price--text, .product-druga { grid-area: dol; align-self: center; justify-self: start; margin: 0; padding-block: var(--space-2xs); font: 500 var(--text-sm)/1.4 var(--font-body); letter-spacing: 0; text-align: start; }
+  .product-druga { font-weight: 400; }
+  .product-druga span { display: block; }
+  .product-druga b { font-size: var(--text-lg); }
+  .product-druga + .product-actions { margin-top: 0; align-self: center; }
+
+  .product--oc { grid-template: "nazwa" auto "partner" auto "opis" auto "cena" auto "warianty" auto "akcja" auto / minmax(0, 1fr); padding: 20px var(--space-md) var(--space-md); }
+  .product--oc .product-price { grid-area: cena; justify-self: start; }
+  .oc-warianty { gap: var(--space-sm); }
+  .product--oc .product-actions { width: 100%; margin-top: var(--space-md); }
+  .product--oc .btn { width: 100%; }
+}
+
+@container pozycje (max-width: 21rem) {   /* wąskie telefony: cena pod partnerem, do lewej; wszystko w jednej kolumnie */
+  .product:not(.product--oc) { grid-template: "nazwa" auto "partner" auto "cena" auto "opis" auto "dol" auto "akcja" auto / minmax(0, 1fr); }
+  .product:not(.product--oc) .product-price { grid-area: cena; justify-self: start; margin-inline-start: 0; }
+  .product-price--text { padding-block: 0; }
+  .product-druga span { display: inline; }
+}
+
+@media (forced-colors: active) {
+  .product { border: 1px solid CanvasText; }
+  .product-price::before { background: CanvasText; }
+}

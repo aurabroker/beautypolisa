@@ -1,0 +1,29 @@
+/* ========== dla kogo: osiem zawodów w układzie cennika ==========
+   Cały wiersz jest linkiem do pola #kalk-rodzaje. Podkreślona nazwa mówi to bez najechania; tło wychodzi poza kolumnę, więc tekst stoi w osi nagłówka. */
+.pro-warunek { margin-top: var(--space-lg); color: var(--color-ink-2); }
+@media (min-width: 60.01rem) {   /* długi wstęp stoi po prawej; warunek kwot zamyka lewą kolumnę, tuż nad pierwszą ceną */
+  #dla-kogo .section-head { grid-template-rows: auto 1fr; align-items: start; margin-bottom: var(--space-xl); }
+  #dla-kogo .lead { grid-row: 1 / 3; }
+  .pro-warunek { grid-column: 1 / 7; align-self: end; }
+}
+.pros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs) var(--space-2xl); }
+.pro { display: block; margin-inline: calc(-1 * var(--space-lg)); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-maly); text-decoration: none; transition: background-color var(--dur-short) var(--ease-out); }
+.pro-text { display: grid; justify-items: start; gap: var(--space-2xs); }
+.pro .cennik-nazwa { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.pro .cennik-cena { color: var(--color-ink-2); }
+.pro-zabiegi { text-wrap: pretty; }
+.pro small { color: var(--color-muted); }
+@media (hover: hover) {
+  .pro:hover { background: var(--color-paper-2); }
+  .pro:hover .cennik-nazwa { text-decoration-thickness: 2px; }
+}
+.pro:focus-visible { outline-offset: -3px; border-radius: var(--radius-maly); }
+
+@media (max-width: 60rem) {
+  .pros { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .pros { row-gap: 0; }
+  .pro { margin-inline: calc(-1 * var(--space-sm)); padding: var(--space-xs) var(--space-sm); }
+  .pro .cennik-cena { font-size: var(--text-sm); }
+}

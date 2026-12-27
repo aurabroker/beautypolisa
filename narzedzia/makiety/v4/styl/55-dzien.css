@@ -1,0 +1,52 @@
+/* ========== Jeden dzień w salonie: oś dnia ==========
+   Godziny do prawej, dwukropki w jednej linii, za nimi pionowa oś z kreską przy każdej chwili. Nagłówek stoi, chwile przewijają się obok. */
+.day-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-lg); }
+.clue-count { color: var(--color-ink-2); font-size: var(--text-sm); }
+
+.clues { --os: 0px; position: relative; padding-left: var(--space-lg); }
+.clues::before, .clues::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--os); width: 1px; background: var(--color-line); }
+.clues::after { left: calc(var(--os) - 1px); width: 3px; background: var(--color-granat); transform-origin: top; transform: scaleY(0); }
+
+/* wiersz podstawowy (do 75rem): oś po lewej, godzina i znak w jednej linii, sytuacja pod nimi */
+.clue summary { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xs) var(--space-md); padding-block: var(--space-md); }
+.clue-time { color: var(--color-heading); font: 500 var(--text-section)/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; }
+.clue-risk { grid-column: 1 / -1; grid-row: 2; font-size: var(--text-lead); line-height: 1.45; text-wrap: pretty; }
+
+/* znak rozwijania: słowo i plus, po rozwinięciu minus */
+.clue-open { display: inline-flex; align-items: center; justify-content: end; gap: var(--space-sm); min-width: 7rem; color: var(--color-heading); font-size: var(--text-sm); font-weight: 500; }
+.clue-open::after { content: ""; flex: none; width: 44px; height: 44px; border: 1px solid var(--color-muted); border-radius: 50%; background: linear-gradient(currentColor, currentColor) center / 16px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 16px no-repeat; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.clue[open] .clue-zw, .clue:not([open]) .clue-ro { display: none; }
+.clue[open] .clue-open::after { background-size: 16px 2px, 2px 0; }
+@media (hover: hover) {
+  .clue summary:hover .clue-open::after { border-color: var(--color-granat); background-color: var(--color-granat); color: var(--color-on-granat); }
+}
+
+.clue-answer { max-width: 40em; padding-block: var(--space-sm) var(--space-xl); }
+.clue-answer p { margin-top: var(--space-xs); color: var(--color-ink-2); }
+.clue-answer .link-lux { margin-top: var(--space-2xs); }
+
+@media (min-width: 60.01rem) {
+  .day-head { grid-column: 1 / 5; margin-bottom: 0; }
+  .clues { grid-column: 5 / 13; }
+}
+@media (min-width: 60.01rem) and (min-height: 40rem) {
+  .day-head { position: sticky; top: calc(var(--header-h) + var(--space-xl)); }
+}
+@media (min-width: 75.01rem) {   /* godzina, oś, sytuacja i znak w jednym wierszu */
+  .clues { --godzina: calc(2.6 * var(--text-section)); --os: calc(var(--godzina) + var(--space-lg)); padding-left: 0; }
+  .clue summary { grid-template-columns: var(--godzina) minmax(0, 1fr) auto; gap: 0 var(--space-lg); min-height: 6rem; }
+  .clue summary::before { content: ""; position: absolute; left: var(--os); top: 50%; width: var(--space-sm); height: 1px; background: var(--color-line); }
+  .clue-time { justify-self: end; }
+  .clue-risk { grid-column: auto; grid-row: auto; padding-left: var(--space-lg); }
+  .clue-answer { margin-left: calc(var(--os) + var(--space-lg)); }
+}
+
+/* oś wypełnia się w miarę przewijania dnia: tylko transform, bez ruchu zostaje sama linia */
+@media (prefers-reduced-motion: no-preference) {
+  .sl-js .clues::after { transform: scaleY(var(--day-rail, 0)); }
+  @supports (animation-timeline: view()) {
+    .clues::after { animation: dzien-os linear both; animation-timeline: view(); animation-range: cover 18% cover 76%; }
+  }
+}
+@keyframes dzien-os { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (forced-colors: active) { .clues::before, .clue summary::before { background: CanvasText; } }

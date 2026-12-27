@@ -1,0 +1,135 @@
+/* ========== podstawa ========== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: var(--space-3xl); scrollbar-color: var(--color-granat) var(--color-paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: var(--color-dotyk); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-md)/var(--lh-tekst) var(--font-body); font-synthesis: none; -webkit-font-smoothing: antialiased; caret-color: var(--color-serce); }
+::selection { background: var(--color-granat); color: var(--color-on-granat); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; border-radius: var(--radius-fokus); }
+h1, h2, h3, h4 { margin: 0; min-width: 0; color: var(--color-heading); font-family: var(--font-display); font-weight: 500; font-synthesis: none; line-height: 1.08; letter-spacing: -0.02em; overflow-wrap: break-word; text-wrap: balance; }
+h2 { font-size: var(--text-section); line-height: 1.04; }
+h3 { font-size: var(--text-title); line-height: 1.2; letter-spacing: -0.01em; }
+h4 { font-size: var(--text-item); line-height: 1.2; letter-spacing: -0.01em; }
+p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+p { text-wrap: pretty; }
+ul, ol { list-style: none; }
+strong, b { font-weight: 500; }
+small { font-size: var(--text-sm); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
+img { display: block; max-width: 100%; height: auto; }
+svg { display: block; flex-shrink: 0; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+button { cursor: pointer; }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+hr { height: 1px; margin: 0; border: 0; background: var(--color-rule); }
+
+/* ========== układ ========== */
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
+@media (min-width: 60.01rem) {   /* jedna siatka 12 kolumn dla wszystkich sekcji */
+  .hero-pod, .section-head--dwie, .day-grid, .sk, .sk-cols li, .sk-foot, .promo, .pytania, .legal { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: start; }
+}
+.section { padding-block: var(--section-gap); }
+.section--flush-top { padding-top: 0; }               /* druga sekcja na tym samym gruncie */
+.section--ton { background: var(--color-paper-2); }   /* grunt o ton ciemniejszy */
+main > section[id] { scroll-margin-top: calc(-1 * var(--space-3xl)); }   /* kotwica sekcji: jej własny górny odstęp mieści pasek nawigacji */
+main > .section--flush-top[id] { scroll-margin-top: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: var(--space-md); top: var(--space-md); z-index: var(--z-skip); padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-maly); background: var(--color-granat); color: var(--color-on-granat); font-weight: 500; text-decoration: none; transform: translateY(-300%); }
+.skip:focus { transform: none; }
+
+/* nagłówek sekcji: h2, pod nim wstęp; --dwie: h2 po lewej, wstęp po prawej na wspólnej dolnej linii */
+.section-head { margin-bottom: var(--head-gap); }
+.section-head .lead { margin-top: var(--space-lg); }
+.lead { max-width: 38em; font-size: var(--text-lead); line-height: var(--lh-tekst); color: var(--color-ink-2); }
+@media (max-width: 40rem) {
+  .section-head .lead { margin-top: var(--space-md); }
+}
+@media (min-width: 60.01rem) {
+  .section-head--dwie { align-items: last baseline; }
+  .section-head--dwie h2 { grid-column: 1 / 8; }
+  .section-head--dwie .lead { grid-column: 8 / 13; margin-top: 0; }
+}
+
+/* ========== odwrócenie kolorów ==========
+   .na-granacie: na granacie i aksamicie (tło daje sekcja), .na-jasnym: jasny arkusz leżący na aksamicie */
+.na-granacie {
+  color: var(--color-on-granat);
+  --color-heading: var(--color-on-granat); --color-ink: var(--color-on-granat); --color-ink-2: var(--color-on-granat-2); --color-muted: var(--color-on-granat-2);
+  --color-rule: var(--color-rule-granat); --color-line: var(--color-line-granat); --color-focus: var(--color-on-granat);
+  --btn-bg: var(--color-on-granat); --btn-bg-2: var(--color-on-granat-2); --btn-ink: var(--color-granat);
+  --btn-cichy: var(--color-on-granat); --btn-cichy-bg-2: var(--color-on-granat); --btn-cichy-ink-2: var(--color-granat);
+}
+.na-jasnym {
+  --color-heading: var(--color-granat); --color-ink: var(--color-atrament); --color-ink-2: var(--color-atrament-2); --color-muted: var(--color-szary);
+  --color-rule: var(--color-linia); --color-line: var(--color-linia-cennika); --color-focus: var(--color-serce);
+  --btn-bg: var(--color-granat); --btn-bg-2: var(--color-aksamit); --btn-ink: var(--color-on-granat);
+  --btn-cichy: var(--color-granat); --btn-cichy-bg-2: var(--color-granat); --btn-cichy-ink-2: var(--color-on-granat);
+  background: var(--color-sheet); color: var(--color-ink);
+}
+
+/* ========== przyciski: jeden pełny, jeden obrysowany ==========
+   Etykieta łamie się dopiero, gdy przycisk jest szerszy niż jego miejsce. */
+.btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-xs); max-width: 100%; min-height: var(--control); padding: var(--space-xs) var(--space-lg); border: 1px solid var(--btn-cichy); border-radius: var(--radius-maly); background: transparent; color: var(--btn-cichy); font: 500 var(--text-md)/1.2 var(--font-body); text-align: center; text-decoration: none; text-wrap: balance; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--btn-cichy-bg-2); color: var(--btn-cichy-ink-2); }
+.btn-navy { border-color: var(--btn-bg); background: var(--btn-bg); color: var(--btn-ink); }
+.btn-navy:hover { background: var(--btn-bg-2); color: var(--btn-ink); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { border-radius: var(--radius-maly); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn[aria-busy="true"] { cursor: progress; }
+
+/* ========== linki: .link-lux prowadzi dalej, .link-quiet dopowiada ========== */
+.link-lux, .link-quiet { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-heading); font-family: var(--font-body); line-height: 1.4; text-align: start; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; cursor: pointer; }
+.link-lux { font-size: var(--text-md); font-weight: 500; }
+.link-quiet { font-size: var(--text-sm); font-weight: 400; }
+.link-lux:hover, .link-quiet:hover { text-decoration-thickness: 2px; }
+.link-lux:active, .link-quiet:active { color: var(--color-ink); }
+.logo-nazwa { white-space: nowrap; }   /* ENEL-MED, LUX MED: nazwa sieci zostaje w jednym wierszu */
+
+/* dopisek roboczy makiety („do decyzji”) */
+.mock-note { display: inline-block; padding: var(--space-2xs) var(--space-xs); border: 1px dashed var(--color-muted); border-radius: var(--radius-fokus); color: var(--color-ink-2); font: 400 var(--text-xs)/1.6 var(--font-body); letter-spacing: 0; }
+
+/* ========== wiersz cennika: nazwa, cienka linia, cena ==========
+   Linia należy do ceny. W jednym wierszu z nazwą wypełnia wolne miejsce (co najmniej 40 px). Gdy cena się nie mieści, schodzi pod nazwę,
+   zajmuje całą szerokość (100% = 100cqi), a wtedy linia i jej odstęp mają zerową miarę i cena staje do lewej.
+   W .cennik-cena jest JEDEN element albo sam tekst. */
+.cennik-wiersz, .mm-text { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-sm); width: 100%; }
+.cennik-nazwa, .mm-name { flex: 0 1 auto; min-width: 0; color: var(--color-heading); font: 500 var(--text-item)/1.25 var(--font-display); letter-spacing: -0.01em; }
+.cennik-cena, .mm-price { flex: 1 1 auto; display: flex; align-items: baseline; min-width: 0; font-variant-numeric: lining-nums tabular-nums; }
+.cennik-cena::before, .mm-price::before { content: ""; flex: 1 1 auto; width: 40px; max-width: calc((100cqi - 100% - 1px) * 9999); height: 1px; margin-inline-end: clamp(0px, (100cqi - 100% - 1px) * 9999, 12px); background: var(--color-line); transition: background-color var(--dur-micro) var(--ease-out); }
+:is(a, label, button):hover :is(.cennik-cena, .mm-price)::before { background: var(--color-heading); }
+/* kwota krojem nagłówków; rozmiar nadaje miejsce, domyślnie jak nazwa w wierszu */
+.kwota, .cennik-cena b { color: var(--color-heading); font: 500 var(--text-item)/1.1 var(--font-display); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+
+/* ========== wiersz rozwijany: plus po prawej zamienia się w minus (pytania, pełna taryfa, informacje o agencie) ========== */
+:is(.faq details, .tariff-table, .legal-idd) > summary { position: relative; display: flex; align-items: center; padding-inline-end: var(--space-2xl); color: var(--color-heading); }
+:is(.faq details, .tariff-table, .legal-idd) > summary::before, :is(.faq details, .tariff-table, .legal-idd) > summary::after { content: ""; position: absolute; top: calc(50% - 1px); right: var(--space-2xs); width: 18px; border-top: 2px solid currentColor; }
+:is(.faq details, .tariff-table, .legal-idd) > summary::after { transform: rotate(90deg); transition: transform var(--dur-short) var(--ease-out); }
+:is(.faq details, .tariff-table, .legal-idd)[open] > summary::after { transform: none; }
+
+/* ========== pojęcia ze słownika i dymek z objaśnieniem (skrypt słownika) ========== */
+a.bp-termin { text-decoration-style: dotted; text-decoration-thickness: 1.5px; border-radius: var(--radius-fokus); }
+a.bp-termin:hover, a.bp-termin[aria-expanded="true"] { text-decoration-style: solid; }
+.bp-dymek { position: absolute; top: 0; left: 0; z-index: var(--z-sticky); width: min(30rem, calc(100% - 2 * var(--space-md))); padding: var(--space-lg); border-radius: var(--radius-maly); background: var(--color-sheet); box-shadow: var(--shadow-menu); overscroll-behavior: contain; }
+.bp-dymek-t { margin-inline-end: var(--space-xl); color: var(--color-heading); font: 500 var(--text-item)/1.2 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.bp-dymek-d { margin-top: var(--space-xs); }
+.bp-dymek-o { margin-top: var(--space-xs); color: var(--color-ink-2); font-size: var(--text-sm); }
+.bp-dymek-akcje { margin-top: var(--space-xs); }
+.bp-dymek-wiecej { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-heading); font-weight: 500; }
+.bp-dymek-wiecej:hover { text-decoration-thickness: 2px; }
+.bp-dymek-x { position: absolute; top: var(--space-sm); right: var(--space-sm); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-maly); background: none; color: var(--color-heading); }
+.bp-dymek-x:hover { background: var(--color-paper-2); }
+.bp-dymek-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+@media (max-width: 599px), (max-height: 599px) {
+  .bp-dymek { position: fixed; top: auto !important; left: var(--space-sm) !important; right: var(--space-sm); bottom: calc(var(--space-sm) + env(safe-area-inset-bottom)); width: auto; max-width: 35rem; max-height: min(70dvh, 35rem) !important; margin-inline: auto; overflow-y: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) { .cennik-cena::before, .mm-price::before, hr { background: CanvasText; } .bp-dymek, .mega { border: 1px solid CanvasText; } }
+@media print { .skip, .site-header, .bp-dymek { display: none !important; } }

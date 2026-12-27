@@ -27,6 +27,8 @@
 //   * zasada jednej listy w opisie grupy rodzajów (fieldset aria-describedby, p#rodzaje-zasada = oc_taryfa.ZASADA_JEDNEJ_LISTY);
 //   * 320, 390 i 1440 px: bez przewijania w poziomie, notka w obrębie wyszukiwarki; axe-core (WCAG 2.2 AA) na kalkulatorze z podpowiedzią;
 //     bez błędów JS; bez JS – brak podpowiedzi (wyszukiwarka ukryta), zasada w opisie pola widoczna.
+//   * strona v4 (docs/koncepcja/design/v4/index.html przez MAKIETA=…; rozpoznanie – wersja(), po tokenie w :root): wszystkie asercje te same;
+//     jedyna różnica to najmniejszy tekst podpowiedzi – 14 px (v3: 12 px). Kartę zawodu test klika po nazwie, nie po ikonie (v4 ikon nie ma).
 // Uruchom: node narzedzia/makiety/kontrola/oc/t_podpowiedz_list.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
 'use strict';
 const fs = require('fs');
@@ -53,6 +55,20 @@ const zab = (nazwa) => Z.zabiegi.find((x) => x.nazwa === nazwa);
 const ZT = zab('Kosmetyczny zabieg trychologiczny'), MI = zab('Mezoterapia igłowa'), DG = zab('Diagnoza skóry głowy i USG włosa');
 const PP = zab('Pedicure podologiczny (medyczny) całościowy'), PK = zab('Pedicure kosmetyczny');
 const NAZWY_TARYF = T.kategorie.map((k) => k.nazwa);
+
+// wersja strony głównej: po tokenie barwy w :root (v4 „Aksamit i cennik” – --color-aksamit, v3 – --color-gold), nigdy po nazwie pliku;
+// strona bez żadnego z nich to błąd testu, nie domysł
+async function wersja(b, adres) {
+  const p = await b.newPage();
+  await p.goto(adres, { waitUntil: 'load' });
+  const w = await p.evaluate(() => {
+    const ma = (token) => getComputedStyle(document.documentElement).getPropertyValue(token).trim() !== '';
+    return ma('--color-aksamit') ? 'v4' : ma('--color-gold') ? 'v3' : null;
+  });
+  await p.close();
+  if (!w) throw new Error('nieznana wersja strony głównej – w :root nie ma ani --color-aksamit (v4), ani --color-gold (v3): ' + adres);
+  return w;
+}
 
 const bledy = [];
 let asercje = 0;
@@ -130,6 +146,7 @@ async function krok(p, opis, akcja, oczekiwane) {
 
 (async () => {
   const b = await chromium.launch();
+  const W = await wersja(b, PAGE), minPx = W === 'v4' ? 14 : 12;
 
   // ---------- 1. scenariusze (1440 px)
   {
@@ -157,7 +174,7 @@ async function krok(p, opis, akcja, oczekiwane) {
     const h0 = await wysWyszukiwarki();
     await nasluch(p);
 
-    await krok(p, 'karta „Trycholog”', () => p.click('.pro:has(use[href="#lux-trycholog"])'), { rodzaje: ['kosmetyczny'], wariant: null });
+    await krok(p, 'karta „Trycholog”', () => p.click('.pro[data-rodzaj] >> text="Trycholog"'), { rodzaje: ['kosmetyczny'], wariant: null });
     await krok(p, 'trycholog + „Kosmetyczny zabieg trychologiczny”', () => wybierz(p, 'kosmetyczny zabieg tryc', ZT.id),
       { rodzaje: ['kosmetyczny'], stan: 'dowolna', wariant: 'zgodny', zawiera: ['na listach nr 1 i 2', '„Gabinety kosmetyczne i fryzjerskie”'], bez: ['obu list'] });
     await krok(p, '+ „Mezoterapia igłowa” (tylko lista nr 2)', () => wybierz(p, 'mezoterapia igl', MI.id),
@@ -273,7 +290,7 @@ async function krok(p, opis, akcja, oczekiwane) {
     });
     ok(r.sw <= r.w, `${w}px: przewijanie w poziomie (scrollWidth ${r.sw})`);
     ok(r.t > 0 && r.l >= r.bl - 0.5 && r.r <= r.br + 0.5, `${w}px: notka podpowiedzi w obrębie wyszukiwarki: ` + JSON.stringify(r));
-    ok(r.fs >= 12, `${w}px: tekst podpowiedzi ≥ 12 px`);
+    ok(r.fs >= minPx, `${w}px: tekst podpowiedzi ≥ ${minPx} px`);
     await p.addScriptTag({ path: AXE });
     const ax = await p.evaluate(() => window.axe.run({ include: [['#kalkulator-oc']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })
       .then((x) => x.violations.map((v) => v.id + ' ' + v.nodes.map((n) => n.target.join(' ')).join(', '))));
@@ -296,6 +313,6 @@ async function krok(p, opis, akcja, oczekiwane) {
   }
 
   await b.close();
-  console.log(bledy.length ? 'BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : `OK (${asercje} asercji)`);
+  console.log(bledy.length ? 'BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : `OK (${asercje} asercji, strona ${W})`);
   process.exit(bledy.length ? 1 : 0);
 })();

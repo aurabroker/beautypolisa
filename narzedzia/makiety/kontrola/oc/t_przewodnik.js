@@ -21,6 +21,15 @@
 //     wcag22aa) na całej stronie – w stanie startowym i z bieżącym krokiem 2 (kalkulator po zaznaczeniu rodzaju działalności).
 //   * runda 3 weryfikacji: od 1200 px rodzaje działalności w trzech kolumnach – kafle bez przelewania treści i ze znacznikiem pola
 //     w ramce (1200, 1280, 1366, 1440, 1920 px).
+//   * strona v4 (docs/koncepcja/design/v4/index.html przez MAKIETA=…; rozpoznanie – wersja(), po tokenie w :root): asercje o działaniu,
+//     tekstach, stanach i dostępności bez zmian, a wygląd według kierunku v4 „Aksamit i cennik”:
+//       – bieżący krok wyróżnia tło i numer w kolorze serca z logo (zamiast złotej ramki), wiersz „Teraz: …” ma kontrast ≥ 5:1; dalsze
+//         kroki: bez tła, szary numer, pytanie granatowe, pełne krycie; bez JS – żadnego tła;
+//       – wiersz stanu ma stałą wysokość jednej linii, więc sprawdzany jest też brak uciętego tekstu;
+//       – przełącznik: dwie równe zakładki; pasek ceny do 1200 px (v3: do 1024 px), stąd dodatkowa szerokość 1024 px;
+//       – sześć pozycji cennika na całą szerokość kontenera, jedna pod drugą, nie stykają się (odstęp ≥ 8 px), rogi z tokena --radius-duzy;
+//       – sekcja „Dla kogo”: lista bez ikon w 2 kolumnach (do 960 px – w jednej), przy każdym zawodzie kwota z taryfy programu;
+//       – rodzaje działalności w kalkulatorze w dwóch kolumnach, pole zaznaczenia przed tekstem, w ramce.
 // Uruchom: node narzedzia/makiety/kontrola/oc/t_przewodnik.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
 'use strict';
 const path = require('path');
@@ -30,9 +39,39 @@ const REPO = path.resolve(__dirname, '../../../..');
 const PAGE = 'file://' + (process.env.MAKIETA ? path.resolve(process.env.MAKIETA) : path.join(REPO, 'docs/koncepcja/design/v3/makieta-v3.html'));
 const AXE = require.resolve('axe-core/axe.min.js');
 const NB = ' ';
-const SZER = [320, 390, 768, 1280, 1440];
+const SZER = { v3: [320, 390, 768, 1280, 1440], v4: [320, 390, 768, 1024, 1280, 1440] };
 // od 21.12.2026 (Q14) pierwszy krok – pytanie o działalność gospodarczą (zmiana celowa); dawne asercje kroków 1–3 = kroki 2–4
 const KROKI = ['kalk-dzialalnosc', 'kalk-rodzaje', 'kalk-osoby', 'kalk-sumy'];
+// v4: barwy z logo zapisane wprost (serce #D30C54, granat #2A3B68) i kwoty przy zawodach policzone z taryfy (do 5 osób, suma 100 000 zł)
+const SERCE = [211, 12, 84, 255], GRANAT = [42, 59, 104, 255];
+const SN = path.join(REPO, 'docs/koncepcja/snippets');
+const T = require(path.join(SN, 'taryfa-oc-beauty.json')), O = require(path.join(SN, 'oc-skladka.js'));
+const odKwoty = (rodzaj) => 'od ' + O.skladkaOc({ rodzaje: [rodzaj], osoby: '1-5', suma: '100000', ochronaPrawna: false, zabiegiAnkieta: [], zabiegi: [] }, T).kwota + ' zł rocznie';
+// wersja strony głównej: po tokenie barwy w :root (v4 „Aksamit i cennik” – --color-aksamit, v3 – --color-gold), nigdy po nazwie pliku;
+// strona bez żadnego z nich to błąd testu, nie domysł
+async function wersja(b, adres) {
+  const p = await b.newPage();
+  await p.goto(adres, { waitUntil: 'load' });
+  const w = await p.evaluate(() => {
+    const ma = (token) => getComputedStyle(document.documentElement).getPropertyValue(token).trim() !== '';
+    return ma('--color-aksamit') ? 'v4' : ma('--color-gold') ? 'v3' : null;
+  });
+  await p.close();
+  if (!w) throw new Error('nieznana wersja strony głównej – w :root nie ma ani --color-aksamit (v4), ani --color-gold (v3): ' + adres);
+  return w;
+}
+// barwy z CSS jako [r, g, b, krycie] 0–255 – z canvas, więc niezależnie od zapisu (rgb(), rgba(), oklch())
+const barwy = (p, lista) => p.evaluate((l) => {
+  const c = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  return l.map((b) => { c.clearRect(0, 0, 1, 1); c.fillStyle = b; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; });
+}, lista);
+const taSama = (a, b) => a.every((x, i) => Math.abs(x - b[i]) <= 1);   // 1 – zaokrąglenie przy przeliczeniu oklch na sRGB
+const kontrast = (a, b) => {
+  const lum = (c) => { const v = c.slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+
 const bledy = [];
 let asercje = 0;
 const ok = (war, opis) => { asercje++; if (!war) bledy.push(opis); };
@@ -62,6 +101,7 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
 
 (async () => {
   const b = await chromium.launch();
+  const W = await wersja(b, PAGE), v4 = W === 'v4';
 
   // ---------- 1. przewodnik (1280 px, ruch dozwolony)
   {
@@ -86,12 +126,27 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     ok(await p.evaluate(() => { const w = document.getElementById('wynik-krok'); return !w.hidden && w.textContent === 'Krok 1 z 4: działalność gospodarcza'; }), 'start: wskazówka pod polem wyniku');
     ok((await p.textContent('#calc-status')) === '', 'start: bez ogłoszenia przy wczytaniu');
     ok((await puls(p)).length === 0, 'start: bez pulsu');
-    // ramka bieżącego kroku (złota obwódka) i przygaszone dalsze kroki (legenda taupe, nie przezroczystość)
+    // wyróżnienie bieżącego kroku i przygaszone dalsze kroki (bez przezroczystości): v3 – złota obwódka i legenda taupe,
+    // v4 – tło kroku i numer w kolorze serca, dalej szary numer
     await spokoj(p);
-    const css = await p.evaluate(() => { const g = (id) => getComputedStyle(document.getElementById(id)); const l = (id) => getComputedStyle(document.querySelector('#' + id + ' > legend'));
-      return { b1: g('kalk-dzialalnosc').borderTopColor, b2: g('kalk-osoby').borderTopColor, o2: g('kalk-osoby').opacity, l2: l('kalk-osoby').color, l1: l('kalk-dzialalnosc').color }; });
-    ok(kolor(css.b1) === 'rgb(184, 151, 90)' && css.b2 === 'rgba(0, 0, 0, 0)', 'obwódka tylko na bieżącym kroku: ' + JSON.stringify(css));
-    ok(css.o2 === '1' && css.l2 === 'rgb(95, 87, 77)' && css.l1 === 'rgb(42, 59, 104)', 'dalszy krok: legenda taupe, pełne krycie: ' + JSON.stringify(css));
+    if (v4) {
+      const w = await p.evaluate((ids) => {
+        const s = (e) => getComputedStyle(e), pola = ids.map((id) => document.getElementById(id));
+        return { tla: pola.map((f) => s(f).backgroundColor), numery: pola.map((f) => s(f.querySelector('.krok-nr')).color), legendy: pola.map((f) => s(f.querySelector('legend')).color),
+          krycie: pola.map((f) => s(f).opacity), arkusz: s(pola[0].closest('.calc-form')).backgroundColor, teraz: s(pola[0].querySelector('.krok-wiecej')).color, szary: s(document.documentElement).getPropertyValue('--color-muted') };
+      }, KROKI);
+      const tla = await barwy(p, w.tla), numery = await barwy(p, w.numery), legendy = await barwy(p, w.legendy), [arkusz, teraz, szary] = await barwy(p, [w.arkusz, w.teraz, w.szary]);
+      ok(tla[0][3] === 255 && arkusz[3] === 255 && Math.max(...tla[0].map((x, i) => Math.abs(x - arkusz[i]))) >= 8 && tla.slice(1).every((x) => x[3] === 0) && taSama(numery[0], SERCE) && numery.slice(1).every((x) => !taSama(x, SERCE)),
+        'tło i numer w kolorze serca tylko na bieżącym kroku: ' + JSON.stringify({ tla, arkusz, numery }));
+      ok(w.krycie.every((x) => x === '1') && legendy.every((x) => taSama(x, GRANAT)) && numery.slice(1).every((x) => taSama(x, szary)) && kontrast(szary, arkusz) >= 4.5,
+        'dalszy krok: szary numer, pytanie granatowe, pełne krycie: ' + JSON.stringify({ krycie: w.krycie, legendy, numery, szary }));
+      ok(kontrast(teraz, tla[0]) >= 5, '„Teraz: …” na tle bieżącego kroku – kontrast ≥ 5:1: ' + kontrast(teraz, tla[0]).toFixed(2));
+    } else {
+      const css = await p.evaluate(() => { const g = (id) => getComputedStyle(document.getElementById(id)); const l = (id) => getComputedStyle(document.querySelector('#' + id + ' > legend'));
+        return { b1: g('kalk-dzialalnosc').borderTopColor, b2: g('kalk-osoby').borderTopColor, o2: g('kalk-osoby').opacity, l2: l('kalk-osoby').color, l1: l('kalk-dzialalnosc').color }; });
+      ok(kolor(css.b1) === 'rgb(184, 151, 90)' && css.b2 === 'rgba(0, 0, 0, 0)', 'obwódka tylko na bieżącym kroku: ' + JSON.stringify(css));
+      ok(css.o2 === '1' && css.l2 === 'rgb(95, 87, 77)' && css.l1 === 'rgb(42, 59, 104)', 'dalszy krok: legenda taupe, pełne krycie: ' + JSON.stringify(css));
+    }
 
     await nasluch(p);
     // krok 1 → 3 (rodzaj działalności bez odpowiedzi na pytanie o działalność – ścieżka gabinetu, Q14): fokus i przewinięcie bez zmian
@@ -257,17 +312,18 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
       krok: document.querySelectorAll('.krok,.krok-nr,.krok-stan,[aria-current="step"],.kroki-on').length,
       wk: document.getElementById('wynik-krok').hidden,
       ramki: ids.map((id) => getComputedStyle(document.getElementById(id)).borderTopWidth + '/' + getComputedStyle(document.getElementById(id)).paddingTop),
+      tla: ids.map((id) => getComputedStyle(document.getElementById(id)).backgroundColor),
       pola: [...document.querySelectorAll('#calc input[name=rodzaj],#calc input[name=osoby],#calc input[name=suma]')].filter((i) => { const l = i.nextElementSibling.getBoundingClientRect(); return l.width > 0 && l.height > 0; }).length,
       zaznaczone: document.querySelectorAll('#calc input:checked').length,
     }), KROKI);
     ok(r.krok === 0 && r.wk, 'bez JS: bez klas, numerów, wskazówek i aria-current: ' + JSON.stringify(r));
-    ok(r.ramki.every((x) => x === '0px/0px'), 'bez JS: pola bez ramki i odstępów przewodnika: ' + r.ramki);
+    ok(r.ramki.every((x) => x === '0px/0px') && (!v4 || r.tla.every((x) => x === 'rgba(0, 0, 0, 0)')), 'bez JS: pola bez ramki i odstępów przewodnika: ' + r.ramki + (v4 ? ', tła: ' + r.tla.join(' | ') : ''));
     ok(r.pola === 12 && r.zaznaczone === 0, 'bez JS: 12 pól kroków widocznych, nic nie zaznaczone: ' + JSON.stringify(r));
     await ctx.close();
   }
 
   // ---------- 5. szerokości: pasek ceny, przełącznik, kafle produktów, wiersz stanu w jednej linii, przewijanie w poziomie, axe
-  for (const w of SZER) {
+  for (const w of SZER[W]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 860 } });
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', (e) => errs.push(e.message));
@@ -285,6 +341,7 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     // poniżej 480 px kafle fizycznie większe (weryfikacja, runda 1): tafla przełącznika 4 px, kafel ≥ 47% szerokości kontenera
     if (w < 480) ok(t.ws.every((x) => x >= 0.47 * t.inner) && t.pad <= 4, `${w}: szerokość kafli ≥ 47% kontenera, tafla ≤ 4 px: ${t.ws} / ${t.inner}, ${t.pad}`);
     if (w < 768) ok(Math.abs(t.wSw - t.inner) < 1, `${w}: przełącznik na całą szerokość kontenera: ${t.wSw} / ${t.inner}`);
+    if (v4) ok(Math.abs(t.ws[0] - t.ws[1]) < 1 && Math.abs(t.h[0] - t.h[1]) < 1, `${w}: dwie równe zakładki przełącznika: ${t.ws} × ${t.h}`);
     // kafle produktów
     const k = await p.evaluate(() => {
       // offset* zamiast getBoundingClientRect: wejście kafli (rv-rise, scale .96) nie zawyża odstępów
@@ -300,10 +357,22 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
       const bf = [...document.querySelectorAll('#ubezpieczenia .ledger, #ubezpieczenia .product')].map((e) => getComputedStyle(e).backdropFilter).filter((x) => x && x !== 'none');
       return { n: a.length, minX, minY, rad: st.borderTopLeftRadius, bf: bf.length, ledBf: led.backdropFilter };
     });
-    ok(k.n === 6 && k.rad === '10px' && k.bf === 0, `${w}: 6 kafli, promień 10 px, bez backdrop-filter: ` + JSON.stringify(k));
-    if (w >= 640) ok(k.minX >= 15, `${w}: odstęp kafli w poziomie ≥ 16 px (offset* – liczby całkowite, tolerancja 1 px): ${k.minX}`);
-    ok(k.minY >= 15, `${w}: odstęp kafli w pionie ≥ 16 px (offset* – tolerancja 1 px): ${k.minY}`);
-    // sekcja IV: 8 kart zawodów, pełne wiersze, nowe ikony
+    if (v4) {
+      const c = await p.evaluate(() => {
+        const box = document.querySelector('#ubezpieczenia .ledger').getBoundingClientRect(), a = [...document.querySelectorAll('#ubezpieczenia .product')], r = a.map((e) => e.getBoundingClientRect());
+        return { rogi: [...new Set(a.flatMap((e) => { const s = getComputedStyle(e); return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius]; }))],
+          token: getComputedStyle(document.documentElement).getPropertyValue('--radius-duzy').trim(), odstepy: r.slice(1).map((q, i) => Math.round((q.top - r[i].bottom) * 10) / 10),
+          waskie: r.filter((q) => Math.abs(q.left - box.left) > 1 || Math.abs(q.right - box.right) > 1).length };
+      });
+      ok(k.n === 6 && c.rogi.join() === c.token && parseFloat(c.token) >= 10 && k.bf === 0, `${w}: 6 pozycji, wszystkie rogi z tokena --radius-duzy (≥ 10 px), bez backdrop-filter: ` + JSON.stringify([k, c]));
+      ok(c.waskie === 0, `${w}: pozycje cennika na całą szerokość kontenera: ` + JSON.stringify(c));
+      ok(c.odstepy.length === 5 && Math.min(...c.odstepy) >= 8, `${w}: pozycje cennika nie stykają się (odstęp ≥ 8 px): ${c.odstepy}`);
+    } else {
+      ok(k.n === 6 && k.rad === '10px' && k.bf === 0, `${w}: 6 kafli, promień 10 px, bez backdrop-filter: ` + JSON.stringify(k));
+      if (w >= 640) ok(k.minX >= 15, `${w}: odstęp kafli w poziomie ≥ 16 px (offset* – liczby całkowite, tolerancja 1 px): ${k.minX}`);
+      ok(k.minY >= 15, `${w}: odstęp kafli w pionie ≥ 16 px (offset* – tolerancja 1 px): ${k.minY}`);
+    }
+    // sekcja IV: 8 kart zawodów, pełne wiersze; v3 – nowe ikony, v4 – lista jak cennik, bez ikon, z kwotą z taryfy
     const pr = await p.evaluate(() => {
       const a = [...document.querySelectorAll('#dla-kogo .pros > .pro')], box = document.querySelector('#dla-kogo .pros');
       const x0 = Math.min(...a.map((e) => e.offsetLeft));
@@ -316,14 +385,29 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
         nowe: a.slice(-2).map((e) => e.querySelector('strong').textContent + ':' + e.dataset.rodzaj),
         ikony: [ik('lux-trycholog'), ik('lux-masazysta')] };
     });
-    const kol = w >= 1024 ? 4 : w >= 480 ? 2 : 1;
+    const kol = v4 ? (w > 960 ? 2 : 1) : w >= 1024 ? 4 : w >= 480 ? 2 : 1;
     ok(pr.n === 8 && pr.nowe.join() === 'Trycholog:kosmetyczny,Masażysta:masaz', `${w}: sekcja IV – 8 kart, na końcu Trycholog i Masażysta: ` + JSON.stringify(pr.nowe));
     ok(pr.kol === kol && pr.kol * pr.wier === 8, `${w}: sekcja IV – ${kol} kolumny, pełne wiersze: ${pr.kol} × ${pr.wier}`);
-    ok(pr.poza === 0 && pr.przelew === 0, `${w}: sekcja IV – karty w tafli, tekst bez przelewania: ` + JSON.stringify(pr));
-    ok(pr.ikony.every((i) => i.sym && i.w >= 48 && i.w <= 54), `${w}: sekcja IV – ikony lux-trycholog i lux-masazysta w sprite'cie, 48–54 px: ` + JSON.stringify(pr.ikony));
+    if (v4) {
+      // tło wiersza po najechaniu wychodzi poza kolumnę, więc w liście mieści się tekst, a w oknie – cały wiersz
+      const l = await p.evaluate(() => {
+        const box = document.querySelector('#dla-kogo .pros'), g = box.getBoundingClientRect(), a = [...box.querySelectorAll('.pro')];
+        const zakres = (e) => { const x = document.createRange(); x.selectNodeContents(e); return [...x.getClientRects()].filter((q) => q.width > 0); };
+        return { poza: a.filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || zakres(e).some((q) => q.left < g.left - 1 || q.right > g.right + 1); }).length,
+          obrazy: box.querySelectorAll('svg, img, picture, use').length, linki: a.every((e) => e.getAttribute('href') === '#kalk-rodzaje' && getComputedStyle(e.querySelector('strong')).textDecorationLine === 'underline'),
+          wiersze: a.map((e) => { const c = e.querySelector('.cennik-cena'), q = zakres(c); return [e.dataset.rodzaj, c.textContent.replace(/\s+/g, ' ').trim(), Math.max(...q.map((x) => x.top)) < Math.min(...q.map((x) => x.bottom))]; }) };
+      });
+      ok(l.poza === 0 && pr.przelew === 0, `${w}: sekcja IV – tekst w liście, wiersze w oknie, bez przelewania: ` + JSON.stringify({ poza: l.poza, przelew: pr.przelew }));
+      ok(l.obrazy === 0 && l.linki && l.wiersze.length === 8 && l.wiersze.every(([rodzaj, kwota, jednaLinia]) => kwota === odKwoty(rodzaj) && jednaLinia),
+        `${w}: sekcja IV – bez ikon, podkreślona nazwa i kwota z taryfy w jednym wierszu przy każdym zawodzie: ` + JSON.stringify(l));
+    } else {
+      ok(pr.poza === 0 && pr.przelew === 0, `${w}: sekcja IV – karty w tafli, tekst bez przelewania: ` + JSON.stringify(pr));
+      ok(pr.ikony.every((i) => i.sym && i.w >= 48 && i.w <= 54), `${w}: sekcja IV – ikony lux-trycholog i lux-masazysta w sprite'cie, 48–54 px: ` + JSON.stringify(pr.ikony));
+    }
     // wiersz stanu w jednej linii we wszystkich stanach; pasek ceny z tą samą wskazówką. Tylko kalkulator OC (#calc) – od 19.12.2026
     // przewodnik ma też kalkulator Tax Protect (00 D46 d; zmiana celowa), a jego panel jest wtedy ukryty (zakładka OC); Tax – t_przewodnik_tax.js
-    const linie = async () => p.evaluate(() => [...document.querySelectorAll('#calc .krok-stan')].map((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))));
+    // v4: wiersz ma stałą wysokość i overflow: hidden, więc za długi tekst byłby ucięty, a nie złamany – też błąd
+    const linie = async () => p.evaluate((ciecie) => [...document.querySelectorAll('#calc .krok-stan')].map((e) => (ciecie && e.scrollWidth > e.clientWidth + 1 ? 'ucięty' : Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)))), v4);
     const l0 = await linie();
     const peek0 = await p.evaluate(() => { const a = document.querySelector('#calc .calc-peek'); return { k: a.dataset.krok, vis: getComputedStyle(a).visibility, lab: a.querySelector('span').textContent, txt: a.querySelector('strong').textContent, href: a.getAttribute('href'), cut: a.querySelector('strong').scrollWidth > a.querySelector('strong').clientWidth + 1 }; });
     await klik(p, 'r-kosmetyczny');
@@ -332,7 +416,7 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     const l2 = await linie();
     const peek1 = await p.evaluate(() => { const a = document.querySelector('#calc .calc-peek'); return { k: a.dataset.krok, lab: a.querySelector('span').textContent, txt: a.querySelector('strong').textContent, href: a.getAttribute('href'), cut: a.querySelector('strong').scrollWidth > a.querySelector('strong').clientWidth + 1 }; });
     ok([...l0, ...l1, ...l2].every((n) => n === 1), `${w}: wiersz stanu kroku w jednej linii: ${l0} | ${l1} | ${l2}`);
-    if (w < 1024) {
+    if (w < (v4 ? 1200 : 1024)) {
       // od 21.12.2026 (Q14, zmiana celowa): krok 1 – pytanie o działalność, suma – krok 4 z 4
       ok(peek0.k === '1' && peek0.vis === 'visible' && peek0.lab === `Krok 1 z${NB}4 · Teraz` && peek0.txt === 'Odpowiedz „Tak” albo „Nie”' && peek0.href === '#kalk-dzialalnosc' && !peek0.cut,
         `${w}: pasek ceny – wskazówka kroku 1: ` + JSON.stringify(peek0));
@@ -361,7 +445,7 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
     await ctx.close();
   }
 
-  // ---------- 6. kafle kalkulatora od 1200 px (runda 3 weryfikacji): rodzaje działalności w trzech kolumnach – żaden kafel nie przelewa
+  // ---------- 6. kafle kalkulatora od 1200 px (runda 3 weryfikacji): rodzaje działalności w trzech kolumnach (v4: w dwóch) – żaden kafel nie przelewa
   //     treści (scrollWidth ≤ clientWidth), kwadratowy znacznik pola mieści się w ramce kafla razem z prawym paddingiem; to samo dla
   //     kafli liczby osób i sumy oraz opcji zakresu dodatkowego
   for (const w of [1200, 1280, 1366, 1440, 1920]) {
@@ -380,14 +464,21 @@ const puls = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.an
       const kol = getComputedStyle(document.querySelector('#kalk-rodzaje .opt-grid')).gridTemplateColumns.split(' ').length;
       return { przelew, znacznik, kol };
     });
-    ok(r.kol === 3, `${w}: rodzaje działalności w trzech kolumnach: ${r.kol}`);
+    ok(r.kol === (v4 ? 2 : 3), `${w}: rodzaje działalności w ${v4 ? 'dwóch' : 'trzech'} kolumnach: ${r.kol}`);
     ok(r.przelew.length === 0, `${w}: kafle kalkulatora bez przelewania treści: ${r.przelew.join(', ')}`);
-    ok(r.znacznik.length === 0, `${w}: znacznik pola w ramce kafla: ${r.znacznik.join(', ')}`);
+    if (v4) {
+      // v4: znacznikiem jest samo pole (24 px) po lewej stronie kafla – cały w ramce, przed tekstem, z odstępem ≥ 8 px; tekst w ramce kafla
+      const z = await p.evaluate(() => [...document.querySelectorAll('#kalk-rodzaje .opt--check')].map((o) => {
+        const i = o.querySelector('input').getBoundingClientRect(), l = o.querySelector('label').getBoundingClientRect(), s = o.querySelector('label span').getBoundingClientRect();
+        return { nazwa: o.textContent.trim(), ok: i.width >= 24 && i.height >= 24 && i.left > l.left && i.top > l.top && i.bottom < l.bottom && s.left - i.right >= 8 && s.right < l.right };
+      }));
+      ok(z.length === 6 && z.every((x) => x.ok), `${w}: znacznik pola w ramce kafla, przed tekstem: ` + JSON.stringify(z.filter((x) => !x.ok)));
+    } else ok(r.znacznik.length === 0, `${w}: znacznik pola w ramce kafla: ${r.znacznik.join(', ')}`);
     await ctx.close();
   }
 
   await b.close();
-  console.log(`asercje: ${asercje}`);
+  console.log(`strona ${W}; asercje: ${asercje}`);
   console.log(bledy.length ? 'BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : 'OK');
   process.exit(bledy.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

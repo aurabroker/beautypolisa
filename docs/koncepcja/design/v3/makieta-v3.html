@@ -1575,7 +1575,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
                 <li><a class="mega-item" href="grupowe-ergo.html" aria-labelledby="mp-grupowe-ergo-n" aria-describedby="mp-grupowe-ergo-d mp-grupowe-ergo-c"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-grupowe-ergo"/></svg><span class="mega-text"><span class="mega-name" id="mp-grupowe-ergo-n">Grupowe ERGO dla beauty</span><span class="mega-desc" id="mp-grupowe-ergo-d">Ubezpieczenie na życie dla zespołu (2–&#8288;100&nbsp;osób) albo <span translate="no">ERGO&nbsp;Razem</span> dla Ciebie i&nbsp;rodziny.</span><span class="mega-price" id="mp-grupowe-ergo-c"><span class="mega-cena">Zespół: od 58&nbsp;zł za osobę&nbsp;/&nbsp;mies.</span><span class="mega-cena"><span translate="no">ERGO&nbsp;Razem</span>: od 57&nbsp;zł&nbsp;/&nbsp;mies.</span></span></span></a></li>
                 <li><a class="mega-item" href="opieka-medyczna.html" aria-labelledby="mp-opieka-medyczna-n" aria-describedby="mp-opieka-medyczna-d mp-opieka-medyczna-c"><svg class="lux-icon lux-icon--md" aria-hidden="true"><use href="#lux-opieka-medyczna"/></svg><span class="mega-text"><span class="mega-name" id="mp-opieka-medyczna-n">Opieka medyczna</span><span class="mega-desc" id="mp-opieka-medyczna-d">Abonamenty <span translate="no">ENEL-&#8288;MED</span> lub <span translate="no">LUX&nbsp;MED</span> dla pracowników, partnerów i&nbsp;rodzin.</span><span class="mega-price" id="mp-opieka-medyczna-c"><span class="mega-cena">Cenę przygotuje doradca</span></span></span></a></li>
               </ul>
-              <div class="mega-foot"><a class="btn btn-navy" href="#kalkulator">Oblicz składkę OC</a><a class="btn btn-ghost" href="#kalkulator-tax">Oblicz składkę Tax Protect</a></div>
+              <div class="mega-foot"><a class="btn btn-navy" href="#kalkulator" data-calc="oc">Oblicz składkę OC</a><a class="btn btn-ghost" href="#kalkulator-tax">Oblicz składkę Tax Protect</a></div>
             </div>
           </li>
           <!-- /gen:menu-produkty -->
@@ -1591,7 +1591,7 @@ a.bp-termin.bp-termin:focus-visible{outline:2px solid currentColor;outline-offse
         <summary><span class="menu-label">Menu</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></summary>
         <nav class="menu-panel" aria-label="Menu główne">
           <!-- gen:menu-mobilne -->
-          <a class="btn btn-navy mm-oblicz" href="#kalkulator">Oblicz składkę OC</a>
+          <a class="btn btn-navy mm-oblicz" href="#kalkulator" data-calc="oc">Oblicz składkę OC</a>
           <p class="mm-tytul" id="mm-produkty-t">Ubezpieczenia</p>
           <ul class="mm-produkty" aria-labelledby="mm-produkty-t">
             <li><a href="oc-beauty.html"><svg class="lux-icon lux-icon--sm" aria-hidden="true"><use href="#lux-oc-beauty"/></svg><span class="mm-text"><span class="mm-name">OC dla branży beauty</span><span class="mm-price">od 350&nbsp;zł rocznie</span></span></a></li>
@@ -2435,7 +2435,7 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
      chowa się przy polu formularza / klawiaturze, przy widocznym pasku ceny kalkulatora (.calc-peek), kalkulatorze OC, wyszukiwarkach, formularzu kontaktu,
      karcie końcowej i stopce. Bez JS zostaje ukryty (te same akcje są w treści). -->
 <aside class="pasek-akcji" id="pasek-akcji" aria-label="Szybkie akcje" hidden>
-  <a class="pa-glowny" href="#kalkulator">Oblicz składkę<span class="sr-only"> OC</span></a>
+  <a class="pa-glowny" href="#kalkulator" data-calc="oc">Oblicz składkę<span class="sr-only"> OC</span></a>
   <a class="pa-tel" href="tel:+48504400901"><svg class="pa-ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5 9 3l1.7 4.3-2.2 1.5a11.5 11.5 0 0 0 6.7 6.7l1.5-2.2L21 15l-.5 2.4A2.5 2.5 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2.5 2.5 0 0 1 6.6 3.5Z"/></svg><span class="pa-tel-txt">Zadzwoń<span class="pa-nr"><span class="sr-only">: </span>+48&nbsp;504&nbsp;400&nbsp;901</span></span></a>
 </aside>
 <!-- /gen:pasek-akcji -->
@@ -2657,11 +2657,13 @@ Jeśli wszystkie Twoje zabiegi są na jednej liście, zaznacz tylko rodzaj dzia�
 
   // Rekord zabiegu z polem listy (kalkulator) albo pozycje[].lista (zabiegi-oc-beauty.json). Sam identyfikator i rekord bez niepustej
   // tablicy listy ani pozycje – błąd programisty: bez list zabieg z innej listy dałby po cichu za niską składkę (D50). Pozycja a–h
-  // ma listę „ankieta” – spoza T.regula_kategorii.listy, więc pomijana, nie błąd.
+  // ma listę „ankieta” (pozycje[].lista) albo – w danych kalkulatora (#zabiegi-data) – samą literę w polu ankieta; jest spoza
+  // T.regula_kategorii.listy, więc pomijana, nie błąd.
   function listyZabiegu(z) {
     var pelna = function (t) { return Array.isArray(t) && t.length > 0; };
     if (z && pelna(z.listy)) return z.listy;
     if (z && pelna(z.pozycje)) return z.pozycje.map(function (p) { return p.lista; });
+    if (z && typeof z.ankieta === 'string' && z.ankieta) return ['ankieta'];
     throw new TypeError('Zabieg bez list (listy albo pozycje[].lista): ' + (z && z.id ? z.id : z));
   }
 

@@ -1,0 +1,96 @@
+/* Hallmark · shape: Aksamit i cennik, jeden granatowy materiał przez całą stronę i pieniądze podane jak w cenniku salonu · genre: editorial · theme: custom „Aksamit i cennik” · job: buy · copy: verbatim · idea: "granatowy aksamit łóżka zabiegowego jest materiałem strony, a ubezpieczenie podaje się jak zabieg: nazwa, cienka linia, cena po prawej" · vibe: "dostojnie, granat, światło, dobry druk" · paper: oklch(97.6% 0.006 267) · accent: oklch(55.66% 0.2183 10.6) · display: Poltawski Nowy · body: Poppins · hero: Poster, zdjęcie do dołu pierwszego ekranu, tekst wprost na ścianie · nav: jasny pasek nad zdjęciem, logo z podpisem, menu jako cennik · footer: jasna nota z logo i pełną informacją o agencie · imagery: trzy zdjęcia marki · signature: linia od nazwy do ceny · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, sam plakat mógłby reklamować salon, więc cena OC stoi w nim dużą cyfrą, a wiersz cennika prowadzi od menu po listę zawodów */
+/* Hallmark · waive 39b · 56 px mają pole wyszukiwarki i dwuwierszowa podpowiedź w miejscu przycisku wyniku, przyciski 52 px · pole „Zabieg” stoi w jednym szeregu z polami wyboru kalkulatora, które kierunek ustala na co najmniej 56 px */
+/* Hallmark · waive 49b · nazwy produktów i odnośniki w zdaniach, bez przycisków · przy 320 px pełne nazwy ubezpieczenia i zatwierdzone zdania nie mieszczą się w jednym wierszu, a tekstu nie skracamy */
+/* Hallmark · waive 79 · pod przyciskami leży zdjęcie do dołu okna, nie puste tło · tekst stoi w połowie wysokości plakatu: nad „Ochrona” i pod przyciskami jest po ok. 170 px tej samej ściany salonu */
+
+/* ---------- kroje (OFL, pliki własne): Półtawski Nowy (zmienny), Poppins 400 i 500 ---------- */
+@font-face { font-family: "Poltawski Nowy"; src: url(fonty/poltawski-nowy-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Poltawski Nowy"; src: url(fonty/poltawski-nowy-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Poppins"; src: url(fonty/poppins-latin-ext-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Poppins"; src: url(fonty/poppins-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Poppins"; src: url(fonty/poppins-latin-ext-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Poppins"; src: url(fonty/poppins-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* kroje zastępcze o tych samych metrykach: podmiana fontu nie przesuwa układu */
+@font-face { font-family: "Poltawski zastepczy"; src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"); size-adjust: 112.4%; ascent-override: 89%; descent-override: 26.7%; line-gap-override: 0%; }
+@font-face { font-family: "Poppins zastepczy"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); size-adjust: 112%; ascent-override: 94%; descent-override: 31.3%; line-gap-override: 0%; }
+
+:root {
+  /* ---------- barwy stałe: granat i serce z logo, reszta to ten sam granat jaśniej i ciemniej ---------- */
+  --color-granat: oklch(36.16% 0.0811 266.8);     /* #2A3B68, granat logo: przyciski, karta OC, wybrane pole */
+  --color-granat-2: oklch(41% 0.085 266.8);       /* granat po najechaniu, gdy leży na aksamicie */
+  --color-aksamit: oklch(24.2% 0.062 267.6);      /* tylko tło kalkulatora i Strefy Klienta */
+  --color-serce: oklch(55.66% 0.2183 10.6);       /* #D30C54: numer bieżącego kroku, fokus na jasnym */
+  --color-serce-tekst: oklch(49.5% 0.195 10.6);   /* to samo serce na tekst: „Teraz: …”, błędy pól */
+  --color-wall: oklch(80.6% 0.024 57);            /* ściana ze zdjęcia, pod tekstem hero */
+  --color-atrament: oklch(24.2% 0.062 267.6);     /* cztery barwy tekstu i linii na jasnym; w stylach używaj ról niżej */
+  --color-atrament-2: oklch(37% 0.045 267);
+  --color-szary: oklch(48% 0.035 267);
+  --color-linia: oklch(83% 0.02 267);
+  --color-linia-cennika: oklch(70% 0.035 267);
+  --color-dotyk: oklch(36.16% 0.0811 266.8 / 0.14);
+
+  /* ---------- role: na jasnym (domyślnie); .na-granacie i .na-jasnym w 10-podstawa.css odwracają je w całości ---------- */
+  --color-paper: oklch(97.6% 0.006 267);          /* grunt strony */
+  --color-paper-2: oklch(94.4% 0.012 267);        /* grunt o ton ciemniejszy: jasne karty, #dzien-w-salonie, bieżący krok */
+  --color-paper-3: oklch(90.5% 0.017 267);        /* najechanie na jasnym, krawędzie jasnych kart */
+  --color-sheet: oklch(98.8% 0.004 267);          /* arkusz: kalkulator, formularz, menu, pola */
+  --color-heading: var(--color-granat);           /* nagłówki, nazwy, kwoty */
+  --color-ink: var(--color-atrament);             /* tekst ciągły */
+  --color-ink-2: var(--color-atrament-2);         /* opisy, wstępy, objaśnienia */
+  --color-muted: var(--color-szary);              /* dopiski; ramki pól i kółek (≥ 3:1) */
+  --color-rule: var(--color-linia);               /* linie działowe */
+  --color-line: var(--color-linia-cennika);       /* linia cennika od nazwy do ceny */
+  --color-focus: var(--color-serce);
+  --color-accent: var(--color-serce);
+  --color-accent-ink: oklch(97.6% 0.006 267);
+  --color-on-granat: oklch(97.6% 0.006 267);      /* tekst na granacie i aksamicie */
+  --color-on-granat-2: oklch(87% 0.024 267);      /* opisy na granacie i aksamicie */
+  --color-rule-granat: oklch(48% 0.07 267);       /* linie na granacie i aksamicie */
+  --color-line-granat: oklch(62% 0.06 267);       /* linia cennika na granacie i aksamicie */
+  --btn-bg: var(--color-granat); --btn-bg-2: var(--color-aksamit); --btn-ink: var(--color-on-granat);
+  --btn-cichy: var(--color-granat); --btn-cichy-bg-2: var(--color-granat); --btn-cichy-ink-2: var(--color-on-granat);
+  --shadow-menu: 0 24px 48px -20px oklch(24.2% 0.062 267.6 / 0.42);   /* jedyny cień: panel menu nad stroną */
+
+  /* ---------- kroje ---------- */
+  --font-display: "Poltawski Nowy", "Poltawski zastepczy", Georgia, serif;
+  --font-body: "Poppins", "Poppins zastepczy", ui-sans-serif, system-ui, sans-serif;
+
+  /* ---------- skala pisma ---------- */
+  --text-xs: 0.875rem;                                  /* 14: najmniejszy, dopiski robocze i podpis logo */
+  --text-sm: 0.9375rem;                                 /* 15: dopiski, partner, jednostki, nota prawna */
+  --text-md: 1rem;                                      /* 16: tekst ciągły, pola, przyciski */
+  --text-lg: 1.125rem;                                  /* 18: tekst ciągły tam, gdzie jest go mało */
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.3125rem);     /* wstęp sekcji: 18–21 */
+  --text-item: clamp(1.25rem, 0.45vw + 1.1rem, 1.5rem);       /* nazwa w wierszu cennika: 20–24 */
+  --text-title: clamp(1.4375rem, 0.6vw + 1.25rem, 1.75rem);   /* h3, pytania kalkulatora: 23–28 */
+  --text-name: clamp(1.625rem, 1.3vw + 1.05rem, 2.25rem);     /* nazwa ubezpieczenia, zakładka: 26–36 */
+  --text-figure: clamp(1.75rem, 1vw + 1.45rem, 2.5rem);       /* kwota w wierszu i w hero: 28–40 */
+  --text-section: clamp(2.25rem, 2.9vw + 1.25rem, 4rem);      /* h2: 36 przy 390, 57 przy 1280, 62 przy 1440 */
+  --text-price: clamp(2.5rem, 6.1vw, 5.75rem);               /* jedyna największa kwota w sekcji: 40–92, zawsze mniejsza od h1 */
+  --text-poster: clamp(3.5rem, 6.65vw, 6rem);                 /* h1: 85 przy 1280, 96 od 1440 */
+
+  --lh-tekst: 1.55;                                     /* interlinia tekstu ciągłego; na telefonie 1.5, bo wiersze są krótkie */
+
+  /* ---------- odstępy ---------- */
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --section-gap: 112px;        /* góra i dół każdej .section */
+  --head-gap: 48px;         /* od nagłówka sekcji do treści */
+  --container: 1440px; --gutter: 64px; --gap-columns: 24px;
+  --header-h: 80px;
+
+  /* ---------- kształt, ruch, warstwy ---------- */
+  --radius-duzy: 28px;         /* karty, arkusze, zakładki */
+  --radius-maly: 14px;         /* przyciski, pola, wiersze po najechaniu */
+  --radius-fokus: 4px;
+  --control: 52px;             /* wysokość przycisku i pola */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-nav: 300; --z-skip: 500;
+}
+@media (max-width: 60rem) {
+  :root { --gutter: 40px; --section-gap: var(--space-3xl); --head-gap: var(--space-xl); --radius-duzy: 24px; --text-poster: clamp(2.5rem, 12.6vw, 4.5rem); }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 20px; --gap-columns: 16px; --section-gap: 72px; --head-gap: 28px; --header-h: 72px; --radius-duzy: 20px; --lh-tekst: 1.5; }
+}

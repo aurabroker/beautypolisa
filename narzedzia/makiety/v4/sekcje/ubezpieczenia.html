@@ -1,0 +1,81 @@
+  <!-- Sześć pozycji cennika. Nazwa (h3 > a.product-link) prowadzi do strony ubezpieczenia, a jej ::after kryje całą pozycję; akcja
+       (.product-actions) leży nad tą warstwą i jest osobnym celem: „Oblicz składkę” → kalkulator (data-calc), „Kup online u Colonnade” →
+       strona ubezpieczyciela (nowa karta), „Zapytaj doradcę” → #kontakt (data-produkt ustawia temat formularza).
+       Kwoty OC pochodzą z taryfy (gen:oc-…). Kwoty pozostałych pięciu są przepisane z v3 (tam też bez data-gen): przy zmianie popraw oba pliki. -->
+  <section class="section" id="ubezpieczenia" aria-labelledby="prod-title">
+    <div class="container">
+      <header class="section-head section-head--dwie">
+        <h2 id="prod-title">Sześć ubezpieczeń. Jeden doradca.</h2>
+        <p class="lead">Każde ubezpieczenie ma własnego partnera i&nbsp;własne warunki, a&nbsp;Ty&nbsp;– jednego doradcę w&nbsp;Aura&nbsp;Expert.</p>
+      </header>
+      <div class="ledger">
+
+        <article class="product product--oc na-granacie" id="oc-beauty">
+          <div class="product-linia">
+            <h3><a class="product-link" href="oc-beauty.html">OC dla branży beauty</a></h3>
+            <p class="product-price"><span>od <b>{{gen:oc-od-kwota}}&nbsp;zł</b> rocznie</span></p>
+          </div>
+          <p class="tag" translate="no">ERGO&nbsp;Hestia</p>
+          <p class="product-opis">OC za szkody wyrządzone klientom podczas zabiegów, także przy tatuażu. Taryfa programu dla gabinetów i&nbsp;wariant bez działalności gospodarczej.</p>
+          <dl class="oc-warianty">
+            <div class="cennik-wiersz"><dt class="cennik-nazwa">OC gabinetu</dt><dd class="cennik-cena"><span>{{cena:oc-gabinet-od}} rocznie</span></dd></div>
+            <div class="cennik-wiersz"><dt class="cennik-nazwa">Bez działalności gospodarczej</dt><dd class="cennik-cena"><span><b>{{gen:oc-od-kwota}}&nbsp;zł</b> rocznie</span></dd></div>
+            <div class="oc-sumy"><dt>Sumy gwarancyjne gabinetu</dt>{{gen:oc-sumy-gabinet}}</div>
+          </dl>
+          <div class="product-actions"><a class="btn btn-navy" href="#kalkulator" data-calc="oc">Oblicz składkę<span class="sr-only"> OC</span></a></div>
+        </article>
+
+        <article class="product" id="tax-protect">
+          <div class="product-linia">
+            <h3><a class="product-link" href="tax-protect.html" translate="no">Tax Protect</a></h3>
+            <p class="product-price"><span>od <b>1&nbsp;532&nbsp;zł</b> rocznie</span></p>
+          </div>
+          <p class="tag" translate="no">Colonnade</p>
+          <p class="product-opis">Ochrona karnoskarbowa dla właściciela i&nbsp;podatkowa dla salonu&nbsp;– jeden pełny spór podatkowy w&nbsp;roku.</p>
+          <div class="product-actions"><a class="btn btn-ghost" href="#kalkulator-tax" data-calc="tax">Oblicz składkę<span class="sr-only"> Tax Protect</span></a></div>
+        </article>
+
+        <article class="product" id="utrata-dochodu">
+          <div class="product-linia">
+            <h3><a class="product-link" href="utrata-dochodu.html">Utrata dochodu</a></h3>
+            <p class="product-price product-price--text">Składkę wylicza ubezpieczyciel po&nbsp;ocenie ryzyka</p>
+          </div>
+          <p class="tag">Oferta indywidualna</p>
+          <p class="product-opis">Prywatne L4: miesięczne świadczenie, gdy choroba lub wypadek wyłączą Cię z&nbsp;pracy&nbsp;– przy działalności, B2B i&nbsp;na etacie.</p>
+          <div class="product-actions"><a class="link-lux" href="#kontakt" data-produkt="utrata-dochodu">Zapytaj doradcę<span class="sr-only"> o&nbsp;ubezpieczenie utraty dochodu</span></a></div>
+        </article>
+
+        <article class="product" id="nnw-dzieci">
+          <div class="product-linia">
+            <h3><a class="product-link" href="nnw-dzieci.html">NNW dla dzieci</a></h3>
+            <p class="product-price"><span>od <b>40&nbsp;zł</b> rocznie za&nbsp;osobę</span></p>
+          </div>
+          <p class="tag" translate="no">Colonnade</p>
+          <p class="product-opis">Ochrona dziecka od następstw nieszczęśliwych wypadków&nbsp;– przez całą dobę, na całym świecie.</p>
+          <div class="product-actions"><a class="btn btn-ghost" href="https://bit.ly/szkolneNNW2026" target="_blank" rel="noopener">Kup online u&nbsp;Colonnade<span class="sr-only"> – NNW dla dzieci, strona ubezpieczyciela otworzy się w&nbsp;nowej karcie</span></a></div>
+        </article>
+
+        <article class="product" id="grupowe-ergo">
+          <div class="product-linia">
+            <h3><a class="product-link" href="grupowe-ergo.html">Grupowe ERGO dla beauty</a></h3>
+            <p class="product-price"><span>od <b>58&nbsp;zł</b> za osobę&nbsp;/&nbsp;mies.</span></p>
+          </div>
+          <p class="tag" translate="no">ERGO&nbsp;Hestia</p>
+          <p class="product-opis">Ubezpieczenie na życie dla zespołu (2–&#8288;100&nbsp;osób) albo ERGO&nbsp;Razem dla Ciebie i&nbsp;rodziny.</p>
+          <p class="product-druga"><span>ERGO&nbsp;Razem:</span> <span>od <b>57&nbsp;zł</b>&nbsp;/&nbsp;mies.</span></p>
+          <div class="product-actions"><a class="link-lux" href="#kontakt" data-produkt="grupowe-ergo">Zapytaj doradcę<span class="sr-only"> o&nbsp;grupowe ERGO</span></a></div>
+        </article>
+
+        <article class="product" id="opieka-medyczna">
+          <div class="product-linia">
+            <h3><a class="product-link" href="opieka-medyczna.html">Opieka medyczna</a></h3>
+            <p class="product-price product-price--text">Cenę przygotuje doradca</p>
+          </div>
+          <p class="tag" translate="no">ENEL-MED, LUX&nbsp;MED</p>
+          <p class="product-opis">Abonamenty ENEL-MED lub LUX&nbsp;MED dla pracowników, partnerów i&nbsp;rodzin&nbsp;– zakres zależy od sieci i&nbsp;pakietu.</p>
+          <div class="product-actions"><a class="link-lux" href="#kontakt" data-produkt="opieka-medyczna">Zapytaj doradcę<span class="sr-only"> o&nbsp;opiekę medyczną</span></a></div>
+        </article>
+
+      </div>
+    </div>
+  </section>

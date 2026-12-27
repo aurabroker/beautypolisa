@@ -1,0 +1,62 @@
+<!-- Kalkulator OC i Tax Protect: jasny arkusz z pytaniami na aksamicie, wynik obok wprost na aksamicie.
+     Pola, identyfikatory i teksty z v3 (dyrektywy), skrypty v3 bez zmian; formularze złożone z kawałków,
+     żeby arkusz miał klasę .na-jasnym, a wynik został na ciemnym tle. -->
+<section class="section na-granacie" id="kalkulator" aria-labelledby="calc-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="calc-title">Sprawdź składkę w&nbsp;dwie minuty</h2>
+      <p class="lead"><a class="bp-termin" href="slownik.html#haslo-odpowiedzialnosc-cywilna" data-termin="odpowiedzialnosc-cywilna">OC</a> dla branży beauty albo Tax Protect: wybierz warianty, a&nbsp;składkę roczną zobaczysz od razu. Kwoty wynikają z&nbsp;taryf programów.</p>
+    </div>
+
+    <!-- przed skryptem ukryty: oba kalkulatory stoją wtedy jeden pod drugim, każdy z własnym nagłówkiem -->
+    {{id:calc-switch}}
+
+    <div class="calc-panel" id="kalkulator-oc">
+      <h3 class="calc-panel-title">OC dla branży beauty</h3>
+      <form class="calc" id="calc" aria-labelledby="calc-title" aria-describedby="calc-note" novalidate>
+        <div class="calc-form na-jasnym">
+          {{id:kalk-dzialalnosc}}
+          {{id:kalk-rodzaje}}
+          {{id:zab-search}}
+          {{id:kalk-osoby}}
+          {{id:kalk-sumy}}
+          {{id:kalk-zakres}}
+          <a class="calc-peek" href="#wynik" tabindex="-1" aria-hidden="true" data-state="empty"><span>Składka roczna</span><strong id="calc-peek-cena">Odpowiedz, czy prowadzisz działalność gospodarczą.</strong></a>
+        </div>
+        {{id:wynik}}
+        {{id:calc-status}}
+      </form>
+      {{id:taryfa-tabela}}
+    </div>
+
+    <div class="calc-panel" id="kalkulator-tax">
+      <h3 class="calc-panel-title" id="tax-title">Tax Protect</h3>
+      <form class="calc calc--tax" id="calc-tax" aria-labelledby="tax-title" aria-describedby="tax-note" novalidate>
+        <div class="calc-form na-jasnym">
+          {{id:tax-przychody}}
+          {{id:tax-suma}}
+          {{id:tax-spory}}
+          <a class="calc-peek" href="#tax-wynik" tabindex="-1" aria-hidden="true" data-state="empty"><span>Tax Protect rocznie</span><strong id="tax-peek-cena">Zaznacz przychody firmy.</strong></a>
+        </div>
+        {{id:tax-wynik}}
+        {{id:tax-status}}
+      </form>
+      {{id:taryfa-tax}}
+    </div>
+
+    <!-- poza panelami, bo otwiera się także z pytań i odpowiedzi; treść klauzuli dosłownie z v3 -->
+    <dialog class="klauzula na-jasnym" id="klauzula-dialog" aria-labelledby="klauzula-naglowek">
+      <div class="klauzula-head">
+        <h2 id="klauzula-naglowek">Klauzula ochrony prawnej</h2>
+        <button type="button" class="klauzula-close" data-close>Zamknij</button>
+      </div>
+      <div class="klauzula-body" role="region" tabindex="0" aria-label="Treść klauzuli ochrony prawnej">
+        {{blok:klauzula}}
+      </div>
+      <div class="klauzula-foot">
+        <p>Dopłata za klauzulę: 92&nbsp;zł rocznie. Limit:&nbsp;<span data-gen="op-limit">100&nbsp;000&nbsp;zł</span>. Pełny zakres i&nbsp;wyłączenia&nbsp;– warunki ubezpieczenia programu.</p>
+        <a class="link-lux" href="oc-beauty.html#ochrona-prawna">Klauzula na stronie OC</a>
+      </div>
+    </dialog>
+  </div>
+</section>

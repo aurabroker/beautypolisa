@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
 
 const REPO = path.resolve(__dirname, '../../../..');
 const V3 = path.join(REPO, 'docs/koncepcja/design/v3/');
-const PAGE = 'file://' + V3 + 'makieta-v3.html';
+const PAGE = 'file://' + (process.env.MAKIETA ? path.resolve(process.env.MAKIETA) : V3 + 'makieta-v3.html');
 const AXE = require.resolve('axe-core/axe.min.js');
 const NB = '\u00a0';
 const KROKI = ['tax-przychody', 'tax-suma', 'tax-spory'];
@@ -308,6 +308,28 @@ const lead = (p) => p.evaluate(() => {
     s = await stan(p);
     ok(await p.evaluate(() => document.getElementById('tab-tax').getAttribute('aria-selected') === 'true'), 'data-calc="tax": zakładka Tax Protect');
     ok(!kwota(s.cena) && !kwota(s.peek.txt) && s.peek.k === '1', 'data-calc="tax": bez kwoty przed odpowiedziami: ' + JSON.stringify(s.peek));
+    await ctx.close();
+  }
+
+  // ---------- 4b. otwarta zakładka Tax Protect: każdy odnośnik „Oblicz składkę OC” do kalkulatora (menu, szuflada, pasek akcji, treść) otwiera OC
+  {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const p = await ctx.newPage();
+    await p.goto(PAGE);
+    await p.waitForTimeout(300);
+    const r = await p.evaluate(() => {
+      const tab = (i) => document.getElementById(i).getAttribute('aria-selected') === 'true';
+      const linki = [...document.querySelectorAll('a[href="#kalkulator"]')].filter((a) => /^Oblicz składkę OC$/.test(a.textContent.replace(/\s+/g, ' ').trim()));
+      return linki.map((a) => {
+        document.getElementById('tab-tax').click();
+        const przed = tab('tab-tax');
+        a.click();
+        return [(a.closest('.mega') ? 'menu' : a.closest('details.menu') ? 'szuflada' : a.closest('#pasek-akcji') ? 'pasek' : 'treść'), przed, tab('tab-oc')];
+      });
+    });
+    const miejsca = r.map((x) => x[0]);
+    ok(['menu', 'szuflada', 'pasek', 'treść'].every((m) => miejsca.includes(m)), 'odnośniki „Oblicz składkę OC”: menu, szuflada, pasek akcji i treść: ' + miejsca);
+    ok(r.every((x) => x[1] && x[2]), '„Oblicz składkę OC” przy otwartej zakładce Tax Protect otwiera OC: ' + JSON.stringify(r));
     await ctx.close();
   }
 

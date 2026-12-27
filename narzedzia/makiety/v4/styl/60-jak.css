@@ -1,0 +1,35 @@
+/* ========== Jak to działa: trzy kroki w jednym ciągu ==========
+   Kolumna środkowego kroku jest dwa razy szersza, bo ma dwa razy więcej tekstu; fakty pod spodem stoją na tej samej siatce. */
+.step-head { display: flex; align-items: last baseline; column-gap: var(--space-md); }
+.step-head h3 { padding-bottom: 0.1em; }
+.numeral { color: var(--color-heading); font: 500 var(--text-price)/0.9 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+.step p { margin-top: var(--space-md); color: var(--color-ink-2); }
+
+.feats { display: grid; gap: var(--space-lg) var(--gap-columns); margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+.feat strong { color: var(--color-heading); }
+.feat p { margin-top: var(--space-2xs); color: var(--color-ink-2); }
+
+@media (min-width: 75.01rem) {
+  .steps { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+  .step { grid-column: span 3; }
+  .step:nth-child(2) { grid-column: span 6; }
+}
+@media (max-width: 75rem) {
+  .step + .step { margin-top: var(--space-xl); }
+  .numeral { min-width: 0.6em; }   /* nazwy kroków jedna pod drugą */
+}
+@media (min-width: 60.01rem) and (max-width: 75rem) {   /* numer i nazwa po lewej, opis po prawej */
+  .step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-columns); align-items: baseline; }
+  .step p { margin-top: 0; }
+}
+@media (min-width: 40.01rem) {
+  .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 75.01rem) {
+  .feats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .step + .step { margin-top: var(--space-lg); }
+  .step p { margin-top: var(--space-xs); }
+  .feats { row-gap: var(--space-md); margin-top: var(--space-lg); }
+}

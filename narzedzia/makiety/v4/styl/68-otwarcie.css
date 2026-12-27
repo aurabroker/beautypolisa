@@ -1,0 +1,32 @@
+/* ========== Na otwarcie: dwa ogłoszenia wprost na papierze, szkolenia jako mały cennik na arkuszu ========== */
+.promo-head h2 { max-width: 20em; }
+.promo-dla { color: var(--color-muted); font-size: var(--text-sm); }
+.promo h3 + .promo-dla { margin-top: var(--space-2xs); }
+.promo-dla + p { margin-top: var(--space-md); }
+.promo-grid { display: grid; gap: var(--space-xl) var(--gap-columns); }
+.promo-grid li { display: flex; flex-direction: column; align-items: start; }
+.promo-grid .link-lux { margin-top: auto; padding-top: var(--space-xs); }
+.promo-foot { margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); color: var(--color-ink-2); font-size: var(--text-sm); }
+
+.promo-szkolenia { padding: var(--space-xl) clamp(var(--space-lg), 2.6vw, var(--space-xl)); border-radius: var(--radius-duzy); background: var(--color-paper-2); }
+.promo-price { display: grid; gap: var(--space-sm); margin-block: var(--space-lg); }
+.promo-price b { font-size: var(--text-name); }
+@container (max-width: 24rem) {   /* miarą jest .cennik-wiersz: oba wiersze łamią się razem, a nie tylko dłuższy */
+  .promo-price .cennik-cena { flex-basis: 100%; }
+}
+
+@media (min-width: 60.01rem) {
+  .promo-head { grid-column: 1 / -1; }
+  .promo-praca { grid-column: 1 / 8; }
+  .promo-szkolenia { grid-column: 8 / 13; }
+}
+@media (min-width: 40.01rem) {
+  .promo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 60rem) {
+  .promo-szkolenia { margin-top: var(--space-xl); }
+}
+@media (max-width: 40rem) {
+  .promo-grid { row-gap: var(--space-lg); }
+  .promo-szkolenia { margin-top: var(--space-lg); padding: var(--space-lg); }
+}

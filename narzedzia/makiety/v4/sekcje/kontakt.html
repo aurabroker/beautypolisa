@@ -1,0 +1,18 @@
+  <!-- Kontakt: zdjęcie na całą szerokość, nagłówek na ścianie, formularz (id:lead z v3, ze zgodą i informacją RODO) na jasnym arkuszu.
+       Produkcja: POST /api/leads, Turnstile i pułapka extraInfo; składkę liczy serwer z taryfy, nigdy z przeglądarki.
+       Pola kalkulatora idą do zgłoszenia dopiero po przycisku w kalkulatorze (#kontakt-wynik z data-produkt). -->
+  <section class="section kontakt" id="kontakt" aria-labelledby="cta-title">
+    <div class="container kontakt-uklad">
+      <header class="kontakt-tekst">
+        <h2 id="cta-title">Porozmawiajmy o&nbsp;ochronie Twojego salonu</h2>
+        <p class="lead">Zostaw imię i&nbsp;e-mail, a&nbsp;jeśli wolisz rozmowę&nbsp;– także numer telefonu. Doradca odpowie i&nbsp;pomoże dobrać zakres do Twoich zabiegów.</p>
+        <a class="link-lux" href="#kalkulator" data-calc="oc">Najpierw oblicz składkę OC</a>
+        <p class="office-note mock-note">[Telefon i&nbsp;e-mail biura Aura&nbsp;Expert&nbsp;– do uzupełnienia przed publikacją.]</p>
+      </header>
+      <div class="kontakt-arkusz na-jasnym">
+{{id:lead}}
+{{id:lead-status}}
+      </div>
+    </div>
+    <div class="kontakt-foto"><img src="img/cta-martwa-natura.webp" srcset="img/cta-martwa-natura-1024.webp 1024w, img/cta-martwa-natura.webp 2048w" sizes="(min-width: 60.01rem) 100vw, 175vw" width="2048" height="1152" alt="" loading="lazy" decoding="async"></div>
+  </section>

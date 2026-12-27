@@ -12,6 +12,9 @@
 //      fokus na „Tak”), po „Tak” – rodzaj działalności, potem liczba osób;
 //   4. formularz kontaktu: stan wysyłania (disabled, aria-busy, „Wysyłanie…”), błąd sieci (?symulacja=blad-wysylki: dane zostają,
 //      role=alert z następnym krokiem), podziękowanie po sukcesie; długi tekst bez spacji nie rozpycha strony (320 px).
+// Strona v4 (docs/koncepcja/design/v4/index.html przez MAKIETA=…; rozpoznanie – wersja(), po tokenie w :root): części 1–5 bez zmian, w hero (0)
+//   ta sama treść w układzie v4 – zdanie z kwotą bez kropki, jedyna kwota „od 400 zł rocznie” (.hero-kwota), bez nadtytułu; wariant bez
+//   działalności i zakres sum gwarancyjnych gabinetu stoją na karcie OC (#oc-beauty .oc-warianty). Tax Protect (1b) jest nadal stroną v3.
 // Uruchom: node narzedzia/makiety/kontrola/strony/t_glowna_stan.js (kod 1 przy błędzie). Bez zrzutów.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -19,11 +22,25 @@ const path = require('path');
 // MAKIETA=<ścieżka> – inna kopia strony głównej (np. test mutacyjny); domyślnie makieta z repozytorium
 const URL = 'file://' + (process.env.MAKIETA ? path.resolve(process.env.MAKIETA) : path.resolve(__dirname, '../../../../docs/koncepcja/design/v3/makieta-v3.html'));
 const NB = ' ';
+// wersja strony głównej: po tokenie barwy w :root (v4 „Aksamit i cennik” – --color-aksamit, v3 – --color-gold), nigdy po nazwie pliku;
+// strona bez żadnego z nich to błąd testu, nie domysł
+async function wersja(b, adres) {
+  const p = await b.newPage();
+  await p.goto(adres, { waitUntil: 'load' });
+  const w = await p.evaluate(() => {
+    const ma = (token) => getComputedStyle(document.documentElement).getPropertyValue(token).trim() !== '';
+    return ma('--color-aksamit') ? 'v4' : ma('--color-gold') ? 'v3' : null;
+  });
+  await p.close();
+  if (!w) throw new Error('nieznana wersja strony głównej – w :root nie ma ani --color-aksamit (v4), ani --color-gold (v3): ' + adres);
+  return w;
+}
 const bledy = []; let asercje = 0;
 const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
 
 (async () => {
   const b = await chromium.launch();
+  const W = await wersja(b, URL), v4 = W === 'v4';
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
@@ -33,17 +50,24 @@ const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
   const odGab = Math.min(...T.kategorie.flatMap((k) => Object.values(k.skladka))), odOc = T.bez_dzialalnosci.skladka;
   const sumy = `${Math.min(...T.sumy) / 1000}${NB}000–${Math.max(...T.sumy) / 1000}${NB}000${NB}zł`;
   await p.goto(URL, { waitUntil: 'load' });
-  const h = await p.evaluate(() => {
-    const e = document.querySelector('main .scene--hero');
-    return { h1: e.querySelector('h1').textContent, eyebrow: e.querySelector('.eyebrow').textContent, lead: e.querySelector('.lead').textContent, tekst: e.innerText,
-      liczby: [...e.querySelectorAll('.figures > div')].map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent]),
+  const h = await p.evaluate((v4) => {
+    const e = document.querySelector('main .scene--hero'), t = (s) => { const x = e.querySelector(s); return x && x.textContent; };
+    return { h1: t('h1'), eyebrow: t('.eyebrow'), lead: t(v4 ? '.hero-lead' : '.lead'), tekst: e.innerText, kwota: t('.hero-kwota'),
+      liczby: [...(v4 ? document.querySelectorAll('#oc-beauty .oc-warianty > div') : e.querySelectorAll('.figures > div'))].map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent]),
       kafel: document.querySelector('#oc-beauty .product-price').textContent, tab: document.getElementById('tab-oc').textContent };
-  });
-  ok(h.lead.replace(/\u00a0/g, ' ') === `OC gabinetu w programie z ERGO Hestią od ${odGab} zł rocznie.`, '0. lead hero – OC gabinetu z taryfy: ' + h.lead);
-  ok(h.liczby.length === 3 && h.liczby[0][1] === `od ${odGab}${NB}zł` && h.liczby[1][1] === sumy && /gabinetu/.test(h.liczby[0][0]) && /gabinetu/.test(h.liczby[1][0]), '0. liczby hero – OC gabinetu: ' + JSON.stringify(h.liczby));
+  }, v4);
+  const zw = (x) => String(x).replace(/\s+/g, ' ').trim(), H1 = 'Ochrona szyta na miarę Twojego salonu';
+  ok(h.lead.replace(/\u00a0/g, ' ') === `OC gabinetu w programie z ERGO Hestią od ${odGab} zł rocznie${v4 ? '' : '.'}`, '0. lead hero – OC gabinetu z taryfy: ' + h.lead);
+  if (v4) {
+    const karta = [['OC gabinetu', `od ${odGab} zł rocznie`], ['Bez działalności gospodarczej', `${odOc} zł rocznie`], ['Sumy gwarancyjne gabinetu', zw(sumy)]];
+    const kwotyHero = (h.tekst.match(/\d[\d\s]*zł/g) || []).map(zw);
+    ok(zw(h.kwota) === `od ${odGab} zł rocznie` && kwotyHero.join() === `${odGab} zł` && JSON.stringify(h.liczby.map((x) => x.map(zw))) === JSON.stringify(karta),
+      '0. jedyna kwota hero – OC gabinetu; warianty i sumy na karcie OC: ' + JSON.stringify([h.kwota, kwotyHero, h.liczby]));
+  } else ok(h.liczby.length === 3 && h.liczby[0][1] === `od ${odGab}${NB}zł` && h.liczby[1][1] === sumy && /gabinetu/.test(h.liczby[0][0]) && /gabinetu/.test(h.liczby[1][0]), '0. liczby hero – OC gabinetu: ' + JSON.stringify(h.liczby));
   ok(odGab === 400 && odOc === 350 && !new RegExp('\\b' + odOc + '\\b').test(h.tekst), '0. hero bez najniższej składki OC (wariant bez działalności): ' + h.tekst);
   ok(!/stał/i.test(h.tekst), '0. hero bez „stałej” taryfy / składki (warunek o ankiecie – przy kalkulatorze i w FAQ): ' + h.tekst);
-  ok(h.h1 === 'Ochrona szyta na miarę Twojego salonu' && /^OC dla salonów beauty/.test(h.eyebrow), '0. hero mówi do salonów (eyebrow, H1): ' + h.eyebrow + ' / ' + h.h1);
+  // v4: H1 z twardą spacją, bez nadtytułu – H1 jest pierwszym tekstem hero
+  ok(v4 ? zw(h.h1) === H1 && h.eyebrow === null && zw(h.tekst).startsWith(H1) : h.h1 === H1 && /^OC dla salonów beauty/.test(h.eyebrow), '0. hero mówi do salonów (eyebrow, H1): ' + h.eyebrow + ' / ' + h.h1);
   ok(h.kafel.includes(String(odOc)) && h.tab.includes(`od ${odOc}${NB}zł`), '0. najniższa składka OC na kaflu produktu i w przełączniku kalkulatora: ' + h.kafel + ' / ' + h.tab);
 
   // 1. pola przywrócone bez change (jak przeglądarka po powrocie bez bfcache) → pageshow
@@ -149,7 +173,7 @@ const ok = (w, opis) => { asercje++; if (!w) bledy.push(opis); };
   ok(errs.length === 0, 'błędy JS: ' + errs.join('; '));
 
   await b.close();
-  console.log(`asercje: ${asercje}`);
+  console.log(`strona ${W}; asercje: ${asercje}`);
   console.log(bledy.length ? 'BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : 'OK');
   process.exit(bledy.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -758,6 +758,10 @@ let q14 = 0;
       [w.stan, w.poza.map((z) => z.id)], ['poza_wariantem', [PP.id]]);
     const zakres = O.zakresBezDzialalnosci([ZT, PP, MI, zab('Toksyna botulinowa')], T);
     q('zakresBezDzialalnosci', [zakres.listy, zakres.listyNieobjete, zakres.poza.map((z) => z.id)], [['lista-1', 'lista-2'], ['lista-3'], [PP.id]]);
+    // rekord a–h w postaci z danych kalkulatora (#zabiegi-data: litera w polu ankieta, bez pola listy) – pomijany, nie błąd
+    const Zk = { id: 'g4-02', slug: 'toksyna-botulinowa', nazwa: 'Toksyna botulinowa', ankieta: 'h' };
+    q('zakresBezDzialalnosci: rekord a–h z danych kalkulatora', O.zakresBezDzialalnosci([ZT, PP, Zk], T).poza.map((z) => z.id), [PP.id]);
+    q('zabiegiZInnejListy: rekord a–h z danych kalkulatora', O.zabiegiZInnejListy(['kosmetyczny'], [Zk], T), []);
     q('zakresBezDzialalnosci bez zabiegów', O.zakresBezDzialalnosci(undefined, T), { listy: ['lista-1', 'lista-2'], listyNieobjete: ['lista-3'], poza: [] });
   }
 

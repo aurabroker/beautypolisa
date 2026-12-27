@@ -49,6 +49,11 @@
 //     przy więcej niż 8 osobach); 6–8 i 1–5 osób → kwota, bez noty; wariant bez działalności → bez noty, opis wyniku bez wyceny przez doradcę;
 //     FAQ; bez JS. Nota także przed wyborem sumy (poprawka po weryfikacji). W przypadkach fixture
 //     nota i jej treść przy każdej wycenie indywidualnej. Sam scenariusz: SCENARIUSZ=osobyIAnkieta (z MAKIETA=… – testy mutacyjne).
+//   * strona v4 (docs/koncepcja/design/v4/index.html przez MAKIETA=…; rozpoznanie – wersja(), po tokenie w :root): te same asercje o działaniu,
+//     kwotach, tekstach i dostępności. Inne jest tylko miejsce i wygląd: zakres sum gwarancyjnych stoi na karcie OC (#oc-beauty .oc-sumy), nie
+//     w hero; w jednym wierszu i w swoich ramach mają się mieścić kwota hero, wiersze cennika na karcie OC i kwoty w polach sum; dopisek
+//     o osobach ma ≥ 14 px (v3: 12 px). Strony OC i Tax Protect nadal są w v3, więc przy v4 test bierze je z docs/koncepcja/design/v3.
+//     Kontrast liczy barwy odczytane z canvas (także oklch), po nałożeniu półprzezroczystych teł.
 // Uruchom: node narzedzia/makiety/kontrola/oc/t_kalkulator.js   (kod wyjścia 1 przy błędzie; wymaga npm install w narzedzia/makiety)
 'use strict';
 const fs = require('fs');
@@ -136,6 +141,21 @@ function kafelkiOczekiwane(c) {
   }
   return out;
 }
+
+// wersja strony głównej: po tokenie barwy w :root (v4 „Aksamit i cennik” – --color-aksamit, v3 – --color-gold), nigdy po nazwie pliku;
+// strona bez żadnego z nich to błąd testu, nie domysł
+async function wersja(b, adres) {
+  const p = await b.newPage();
+  await p.goto(adres, { waitUntil: 'load' });
+  const w = await p.evaluate(() => {
+    const ma = (token) => getComputedStyle(document.documentElement).getPropertyValue(token).trim() !== '';
+    return ma('--color-aksamit') ? 'v4' : ma('--color-gold') ? 'v3' : null;
+  });
+  await p.close();
+  if (!w) throw new Error('nieznana wersja strony głównej – w :root nie ma ani --color-aksamit (v4), ani --color-gold (v3): ' + adres);
+  return w;
+}
+let V4 = false;   // ustawiane raz, przed scenariuszami
 
 const bledy = [];
 let asercje = 0;
@@ -670,8 +690,11 @@ async function startowy(b) {
 const pelna = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + NB + 'zł';
 async function sumyPelnaKwota(b) {
   const sumy = T.sumy.map(pelna), zakres = (od) => pelna(od).replace(NB + 'zł', '') + '–' + pelna(Math.max(...T.sumy));
-  const KATALOG = PAGE.replace(/[^/]*$/, '');
-  // układ: kwoty podzielone między wiersze, treść liczb hero poza rzędem, sumy poza kafelkiem, przewijanie strony
+  // strony OC i Tax Protect: przy v3 obok badanej strony, przy v4 z katalogu v3 (tam prowadzą jej odnośniki)
+  const KATALOG = V4 ? 'file://' + path.join(REPO, 'docs/koncepcja/design/v3') + '/' : PAGE.replace(/[^/]*$/, '');
+  // zakres sum gwarancyjnych gabinetu: v3 – druga liczba hero, v4 – karta OC w sekcji ubezpieczeń
+  const ZAKRES = V4 ? { opis: 'karta OC', dd: '#oc-beauty .oc-sumy dd', nr: 0 } : { opis: 'hero', dd: '.scene--hero .figures dd', nr: 1 };
+  // układ: kwoty podzielone między wiersze, treść liczb hero (v4: wierszy cennika na karcie OC) poza rzędem, sumy poza kafelkiem, przewijanie strony
   const uklad = (p) => p.evaluate(() => {
     const wiersze = (n, a, z) => { const g = document.createRange(); g.setStart(n, a); g.setEnd(n, z); return new Set([...g.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size; };
     const pod = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -681,9 +704,13 @@ async function sumyPelnaKwota(b) {
       for (let m; (m = rx.exec(n.data));) if (wiersze(n, m.index, m.index + m[0].length) > 1) pod.push(m[0]);
     }
     const prawy = (e) => { const g = document.createRange(); g.selectNodeContents(e); return Math.max(...[...g.getClientRects()].map((r) => r.right)); };
-    document.querySelectorAll('.figures').forEach((f) => f.querySelectorAll('dt, dd').forEach((e) => { if (prawy(e) > f.getBoundingClientRect().right + 1) pod.push('poza rzędem: ' + e.textContent); }));
-    document.querySelectorAll('.figures dd[data-gen^="oc-sumy"]').forEach((e) => { if (wiersze(e.firstChild, 0, e.firstChild.length) > 1) pod.push('zakres w dwóch wierszach: ' + e.textContent); });
-    document.querySelectorAll('#kalk-sumy .opt label').forEach((l) => { if (prawy(l.querySelector('.opt-suma')) > l.getBoundingClientRect().right) pod.push('poza kafelkiem: ' + l.textContent); });
+    // .figures – liczby hero w v3 i na stronach produktów, .oc-warianty – cennik na karcie OC w v4; strona bez jednych i drugich to błąd
+    const rzedy = document.querySelectorAll('.figures, #oc-beauty .oc-warianty');
+    if (!rzedy.length) pod.push('brak rzędu liczb (.figures albo .oc-warianty)');
+    rzedy.forEach((f) => f.querySelectorAll('dt, dd').forEach((e) => { if (prawy(e) > f.getBoundingClientRect().right + 1) pod.push('poza rzędem: ' + e.textContent); }));
+    document.querySelectorAll(':is(.figures, .oc-warianty) dd[data-gen^="oc-sumy"]').forEach((e) => { if (wiersze(e.firstChild, 0, e.firstChild.length) > 1) pod.push('zakres w dwóch wierszach: ' + e.textContent); });
+    document.querySelectorAll('.hero-kwota').forEach((e) => { const g = document.createRange(); g.selectNodeContents(e); if (new Set([...g.getClientRects()].map((r) => Math.round(r.bottom))).size > 1 || prawy(e) > document.documentElement.clientWidth) pod.push('kwota hero nie w jednym wierszu: ' + e.textContent); });
+    document.querySelectorAll('#kalk-sumy .opt label').forEach((l) => l.querySelectorAll('.opt-suma, .opt-kwota').forEach((e) => { if (prawy(e) > l.getBoundingClientRect().right) pod.push('poza kafelkiem: ' + l.textContent); }));
     return { pod, przewijanie: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
   for (const w of [320, 360, 390, 768, 1280]) {
@@ -692,18 +719,18 @@ async function sumyPelnaKwota(b) {
     await p.evaluate(() => document.fonts.ready);
     for (const id of ['r-kosmetologiczny', 'o-6-8', 's-200000']) await p.evaluate((i) => document.getElementById(i).click(), id);
     await p.evaluate(() => { document.getElementById('taryfa-tabela').open = true; });
-    const r = await p.evaluate(() => {
+    const r = await p.evaluate(({ zakres, v4 }) => {
       const t = (s) => [...document.querySelectorAll(s)].map((e) => e.textContent);
       return {
         kafelki: t('#kalk-sumy .opt-suma'), naglowki: t('#taryfa-tabela thead th').slice(1), wariant: t('#taryfa-tabela .tariff-bd td')[0],
-        hero: t('.scene--hero .figures dd')[1], polisa: t('.member-card dd')[1], opis: document.getElementById('cena-opis').textContent,
-        skrot: ['#kalkulator-oc', '#taryfa-tabela', '.scene--hero', '.member-card'].filter((s) => /tys\./.test(document.querySelector(s).textContent)),
+        zakres: t(zakres.dd)[zakres.nr], polisa: t('.member-card dd')[1], opis: document.getElementById('cena-opis').textContent,
+        skrot: ['#kalkulator-oc', '#taryfa-tabela', '.scene--hero', '.member-card', ...(v4 ? ['#oc-beauty'] : [])].filter((s) => /tys\./.test(document.querySelector(s).textContent)),
       };
-    });
+    }, { zakres: ZAKRES, v4: V4 });
     rowne(`Q9 ${w} px: kafelki sum pełną kwotą`, r.kafelki, sumy);
     rowne(`Q9 ${w} px: nagłówki tabeli taryfy pełną kwotą`, r.naglowki, sumy);
     rowne(`Q9 ${w} px: wariant bez działalności – suma pełną kwotą`, r.wariant, pelna(T.bez_dzialalnosci.suma));
-    rowne(`Q9 ${w} px: hero – zakres sum OC gabinetu`, r.hero, zakres(Math.min(...T.sumy)));
+    rowne(`Q9 ${w} px: ${ZAKRES.opis} – zakres sum OC gabinetu`, r.zakres, zakres(Math.min(...T.sumy)));
     rowne(`Q9 ${w} px: przykładowa polisa Strefy – suma pełną kwotą`, r.polisa, pelna(200000));
     rowne(`Q9 ${w} px: opis wyniku – suma pełną kwotą`, sp(r.opis).includes('suma 200 000 zł: 790 zł'), true);
     rowne(`Q9 ${w} px: bez skrótu „tys.” przy sumach OC`, r.skrot, []);
@@ -741,18 +768,21 @@ async function osobyIAnkieta(b) {
     await p.goto(PAGE, { waitUntil: 'load' });
     await p.evaluate(() => document.fonts.ready);
     const klik = async (id) => { await p.evaluate((i) => document.getElementById(i).click(), id); await p.waitForTimeout(40); };
-    // Q10: dopisek widoczny, jeden raz, między pytaniem a odpowiedziami, czytelny (12 px, kontrast 4,5:1) i w opisie grupy
-    const d = await p.evaluate((tekst) => {
+    // Q10: dopisek widoczny, jeden raz, między pytaniem a odpowiedziami, czytelny (v3: 12 px, v4: 14 px; kontrast 4,5:1) i w opisie grupy
+    const d = await p.evaluate(({ tekst, minPx }) => {
       const f = document.getElementById('kalk-osoby'), e = document.getElementById('osoby-podpowiedz'), sp = (s) => s.replace(/\s+/g, ' ').trim();
       const cz = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), ile = [];
       for (let n; (n = cz.nextNode());) if (!/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName) && sp(n.data).includes(tekst)) ile.push(n.parentElement.id);
-      const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
-      let tlo = e; while (tlo && /rgba?\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(tlo).backgroundColor)) tlo = tlo.parentElement;
-      const [a, z] = [lum(getComputedStyle(e).color), lum(tlo ? getComputedStyle(tlo).backgroundColor : 'rgb(255,255,255)')].sort((x, y) => y - x);
+      // barwa, którą widać: tła przodków nałożone od korzenia, na nich tekst – z canvas, więc niezależnie od zapisu w CSS (rgb(), rgba(), oklch())
+      const plotno = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+      const barwa = (warstwy) => { for (const c of ['#fff', ...warstwy]) { plotno.fillStyle = c; plotno.fillRect(0, 0, 1, 1); } return [...plotno.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lum = (c) => { const v = c.map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      const tla = []; for (let x = e; x; x = x.parentElement) tla.unshift(getComputedStyle(x).backgroundColor);
+      const [a, z] = [lum(barwa([...tla, getComputedStyle(e).color])), lum(barwa(tla))].sort((x, y) => y - x);
       const r = e.getBoundingClientRect(), l = f.querySelector('legend').getBoundingClientRect(), o = f.querySelector('.opt-grid').getBoundingClientRect();
       return { tekst: sp(e.textContent), ile, wGrupie: f.contains(e), opis: (f.getAttribute('aria-describedby') || '').split(' ').map((i) => (document.getElementById(i) ? i : 'brak: ' + i)),
-        widoczny: r.width > 0 && r.height > 0, miejsce: r.top >= l.bottom - 1 && r.bottom <= o.top + 1, px: parseFloat(getComputedStyle(e).fontSize) >= 12, kontrast: (a + 0.05) / (z + 0.05) >= 4.5 };
-    }, PODPOWIEDZ_OSOB);
+        widoczny: r.width > 0 && r.height > 0, miejsce: r.top >= l.bottom - 1 && r.bottom <= o.top + 1, px: parseFloat(getComputedStyle(e).fontSize) >= minPx, kontrast: (a + 0.05) / (z + 0.05) >= 4.5 };
+    }, { tekst: PODPOWIEDZ_OSOB, minPx: V4 ? 14 : 12 });
     rowne(`${t}: dopisek o osobach – treść, raz na stronie, w grupie pytania`, [d.tekst, d.ile, d.wGrupie], [PODPOWIEDZ_OSOB, ['osoby-podpowiedz'], true]);
     rowne(`${t}: dopisek widoczny pod pytaniem, przed odpowiedziami, czytelny`, [d.widoczny, d.miejsce, d.px, d.kontrast], [true, true, true, true]);
     rowne(`${t}: dopisek w opisie grupy (aria-describedby) razem ze stanem kroku`, d.opis, ['krok-stan-3', 'osoby-podpowiedz']);
@@ -828,12 +858,13 @@ async function osobyIAnkieta(b) {
 
 (async () => {
   const b = await chromium.launch();
+  V4 = (await wersja(b, PAGE)) === 'v4';
   let crm = 0, portal = 0;
   // SCENARIUSZ=osobyIAnkieta – sam scenariusz Q10/Q11 (testy mutacyjne na kopii strony: MAKIETA=…)
   if (process.env.SCENARIUSZ) {
     await { osobyIAnkieta, zabiegZInnejListy, poPrzycisku, startowy, sumyPelnaKwota }[process.env.SCENARIUSZ](b);
     await b.close();
-    console.log(`scenariusz ${process.env.SCENARIUSZ}; asercje: ${asercje}` + (bledy.length ? '\nBŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : '\nOK'));
+    console.log(`scenariusz ${process.env.SCENARIUSZ}; strona ${V4 ? 'v4' : 'v3'}; asercje: ${asercje}` + (bledy.length ? '\nBŁĘDY (' + bledy.length + '):\n' + bledy.join('\n') : '\nOK'));
     process.exit(bledy.length ? 1 : 0);
   }
   for (const c of F.przypadki) {
@@ -856,7 +887,7 @@ async function osobyIAnkieta(b) {
   await osobyIAnkieta(b);
   await b.close();
   const wszystkie = F.przypadki.length, crmMax = F.przypadki.filter((c) => !c.tylko_portal).length;
-  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); D50 – zabieg z innej listy (kwota, przyczyna, link, lead); zmiany po przycisku; sumy pełną kwotą – 5 szerokości (Q9); osoby i ankieta przy wycenie indywidualnej – 5 szerokości (Q10, Q11); asercje: ${asercje}`);
+  console.log(`przypadki fixture: ${crm}/${crmMax} porównywalnych z CRM + ${portal}/${wszystkie - crmMax} stanów interfejsu portalu (tylko_portal); z odpowiedzią „Tak” (Q14): ${tak}/${wszystkie}; „Dla kogo”: ${DLA_KOGO.length} profili + 2 profile razem + D45 (kosmetolog + stylistka paznokci) + trycholog i masażysta (osobno i razem); D50 – zabieg z innej listy (kwota, przyczyna, link, lead); zmiany po przycisku; sumy pełną kwotą – 5 szerokości (Q9); osoby i ankieta przy wycenie indywidualnej – 5 szerokości (Q10, Q11); strona ${V4 ? 'v4' : 'v3'}; asercje: ${asercje}`);
   if (bledy.length) {
     console.log('BŁĘDY (' + bledy.length + '):\n' + bledy.join('\n'));
     process.exit(1);

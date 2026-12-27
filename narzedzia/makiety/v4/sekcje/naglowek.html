@@ -1,0 +1,42 @@
+<!-- Nagłówek: jasny pasek nad zdjęciem. Menu „Ubezpieczenia” (gen:menu-produkty) i menu telefonu (gen:menu-mobilne) wstawia generator;
+     skrypt zamienia link .nav-produkty-btn na przycisk, steruje #menu-produkty, details.menu i stanami data-compact / data-hidden. -->
+<header class="site-header" data-tone="light">
+  <div class="container header-bar">
+    <a class="brand" href="/" aria-label="BeautyPolisa – strona główna">
+      <img src="img/logo-beautypolisa-320.png" alt="BeautyPolisa" width="320" height="48" translate="no">
+      <small>created by Aura&nbsp;Expert</small>
+    </a>
+    <nav class="main-nav" aria-label="Menu główne">
+      <ul>
+{{blok:menu-produkty}}
+          <li><a href="#kalkulator">Kalkulator</a></li>
+          <li><a href="#dla-kogo">Dla kogo</a></li>
+          <li><a href="#faq">Pytania</a></li>
+      </ul>
+    </nav>
+    <a class="client-link" href="strefa/logowanie.html">Strefa Klienta</a>
+    <div class="header-cta"><a class="btn btn-ghost" href="#kontakt">Zapytaj doradcę</a></div>
+    <details class="menu">
+      <summary><span class="menu-label">Menu</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></summary>
+      <nav class="menu-panel" aria-label="Menu główne">
+{{blok:menu-mobilne}}
+        <div class="mm-reszta">
+          <ul>
+            <li><a href="#kalkulator">Kalkulator</a></li>
+            <li><a href="#dla-kogo">Dla kogo</a></li>
+            <li><a href="#jak-to-dziala">Jak to działa</a></li>
+            <li><a href="#faq">Pytania</a></li>
+          </ul>
+          <ul>
+            <li><a href="strefa/logowanie.html">Strefa Klienta</a></li>
+            <li><a href="strefa/dam-prace.html">Dam&nbsp;pracę</a></li>
+            <li><a href="strefa/logowanie.html#s-rs-email">Szukam pracy</a></li>
+            <li><a href="strefa/szkolenia.html">Szkolenia</a></li>
+            <li><a href="slownik.html">Słownik pojęć</a></li>
+          </ul>
+        </div>
+        <a class="btn btn-ghost mm-doradca" href="#kontakt">Zapytaj doradcę</a>
+      </nav>
+    </details>
+  </div>
+</header>

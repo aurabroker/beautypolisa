@@ -338,6 +338,36 @@ const nowa = async (b, opt = {}) => {
     await ctx.close();
   }
 
+  // ---------- 2b. pozycje a–h w wyszukiwarce na ścieżce „Nie”: ta sama lista wyników co na „Tak”, wybór zaznacza pozycję i daje wycenę
+  //            indywidualną (dawniej „toksyna”, „nici”, „hifu” i „kwas” kończyły się błędem skryptu – rekord a–h bez pola listy)
+  {
+    const { ctx, p } = await nowa(b, { w: 390, h: 844 });
+    const FRAZY = ['toksyna', 'nici', 'hifu', 'kwas'];
+    const wyniki = async (id) => {
+      await klik(p, id);
+      const w = {};
+      for (const f of FRAZY) w[f] = await szukaj(p, f);
+      return w;
+    };
+    const tak = await wyniki('d-tak'), nie = await wyniki('d-nie');
+    for (const f of FRAZY) {
+      ok(tak[f].some((o) => /^zab-opt-g4-/.test(o.id)), `dane testu: „${f}” na „Tak” pokazuje pozycję a–h: ` + pokaz(tak[f]));
+      rowne(`„Nie”, „${f}”: te same wyniki co na „Tak”`, nie[f].map((o) => o.id), tak[f].map((o) => o.id));
+    }
+    ok(p._errs.length === 0, '2b: wyszukiwanie pozycji a–h bez błędów JS: ' + p._errs.join('; '));
+    const t = await szukaj(p, 'toksyna');
+    ok(t.length === 1 && t[0].badge.join() === `Ankieta, poz.${NB}h)`, '„Nie”, „toksyna”: jedna pozycja z plakietką ankiety, bez „poza wariantem”: ' + pokaz(t));
+    if (t.length) {
+      await wybierz(p);
+      const s = await stan(p);
+      ok(await p.evaluate(() => document.getElementById('ankieta').checked && document.getElementById('g4-02').checked), '„Nie”, wybór toksyny: zaznaczone pole ankiety i pozycja h)');
+      rowne('„Nie”, wybór toksyny: wycena indywidualna', [s.cena, s.stanW], ['Składka do indywidualnej wyceny', 'individual']);
+      await bezKwotyIStalej(p, 'Q6: „Nie” + toksyna z wyszukiwarki');
+    }
+    ok(p._errs.length === 0, '2b: błędy JS: ' + p._errs.join('; '));
+    await ctx.close();
+  }
+
   // ---------- 3. przewodnik: brak odpowiedzi, cofnięcie ścieżki gabinetu, „Tak”, „Nie” – jedno ogłoszenie na zmianę
   {
     const { ctx, p } = await nowa(b);
