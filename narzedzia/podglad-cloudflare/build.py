@@ -11,6 +11,8 @@ publiczne pliku nie linkują – asercja niżej); całego katalogu (25 plików, 
 „Rozmiar paczki”. --bez-pdf: paczka bez PDF-ów.
 Propozycja nowego wyglądu strony głównej (design/v4/index.html) jest w paczce jako v4.html, obok obecnej (index.html = v3); kroje
 z design/v4/fonty/ → fonty/, wspólne zdjęcia i podstrony – z v3.
+Trzy kierunki wyglądu (design/kierunki/, 29.12.2026): kierunki/index.html (zestawienie) i kierunki/a|b|c/ z własnymi zdjęciami
+i krojami; odnośniki do Strefy (../../v3/…) prowadzą do makiet z paczki.
 Na końcu raport: złe ścieżki (repozytorium, makieta-v3.html), linki względne do plików, których nie ma w paczce, i strony
 z odnośnikiem do pliku ankiety – dokładnie STRONY_Z_WZOREM (inaczej kod 1, także gdy karta zniknie); plik ankiety w paczce to kopia
 do publikacji bez pola autora i bez XMP (narzedzia/makiety/pdf_bez_autora.py; sha256 = wpis w snippets/dokumenty-produktowe.json)."""
@@ -22,6 +24,7 @@ import pdf_bez_autora
 STRONY_Z_WZOREM = ['strefa/dam-prace.html', 'strefa/panel.html', 'strefa/szkolenia.html']
 V3 = REPO / 'docs/koncepcja/design/v3'
 V4 = REPO / 'docs/koncepcja/design/v4'
+KIERUNKI = REPO / 'docs/koncepcja/design/kierunki'
 OUT = pathlib.Path(__file__).resolve().parent / 'public'
 Z_PDF = '--bez-pdf' not in sys.argv
 if OUT.exists(): shutil.rmtree(OUT)
@@ -67,6 +70,14 @@ s = re.sub(r'href="/"', 'href="v4.html"', s.replace('../v3/', ''))
 (OUT / 'v4.html').write_text(finish(s, ''), encoding='utf-8')
 (OUT / 'fonty').mkdir()
 for p in sorted((V4 / 'fonty').iterdir()): shutil.copy(p, OUT / 'fonty' / p.name)   # .woff2 i teksty licencji OFL
+# trzy kierunki wyglądu (propozycje, 29.12.2026): cały katalog bez zmian, tylko adresy ../../v3/ → pliki podglądu i noindex
+for p in sorted(x for x in KIERUNKI.rglob('*') if x.is_file()):
+    cel = OUT / 'kierunki' / p.relative_to(KIERUNKI)
+    cel.parent.mkdir(parents=True, exist_ok=True)
+    if p.suffix != '.html': shutil.copy(p, cel); continue
+    s = p.read_text(encoding='utf-8').replace('../../v3/makieta-v3.html', '../../index.html').replace('../../v3/', '../../')
+    s = s.replace('../v3/makieta-v3.html', '../index.html').replace('../v4/index.html', '../v4.html')
+    cel.write_text(finish(s, '../../'), encoding='utf-8')
 for f in sorted((V3 / 'strefa').glob('*.html')):
     s = f.read_text(encoding='utf-8').replace('../../../../../BeautyPolisa_logo_podstawowe_poziome.png', '../logo.png')
     s = s.replace('../makieta-v3.html', '../index.html')
@@ -87,10 +98,14 @@ if Z_PDF:   # tylko PDF-y, do których prowadzą strony
                 (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(V3 / rel, OUT / rel)
 (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
-bad = [(p.name, m) for p in OUT.rglob('*.html') for m in re.findall(r'(?:src|href)="([^"]*(?:\.\./\.\./|makieta-v3)[^"]*)"', p.read_text(encoding='utf-8'))]
+# kierunki/a|b|c leżą dwa poziomy niżej, więc ../../ jest tam poprawne – cele sprawdza lista „brak” niżej
+bad = [(p.name, m) for p in OUT.rglob('*.html') if p.relative_to(OUT).parts[0] != 'kierunki' for m in re.findall(r'(?:src|href)="([^"]*(?:\.\./\.\./|makieta-v3)[^"]*)"', p.read_text(encoding='utf-8'))]
 bad += [('v4.html', m) for m in re.findall(r'[^\s"\'(]*\.\./v3/[^\s"\')]*', (OUT / 'v4.html').read_text(encoding='utf-8'))]
 bad += [('v4.html', u) for u in re.findall(r'url\(["\']?([^"\')]+)', (OUT / 'v4.html').read_text(encoding='utf-8'))
         if not re.match(r'(?:data:|#)', u) and not (OUT / u).exists()]
+bad += [(str(p.relative_to(OUT)), u) for p in (OUT / 'kierunki').rglob('*.html')
+        for u in re.findall(r'url\(["\']?([^"\')]+)|[^\s"\'(]*(\.\./v[34]/[^\s"\')]*)', p.read_text(encoding='utf-8'))
+        for u in [''.join(u)] if u.startswith('../v') or (not re.match(r'(?:data:|#|[a-z]+:)', u) and not (p.parent / u).exists())]
 print('złe ścieżki:', bad[:5])
 brak = sorted({(str(p.relative_to(OUT)), str(t.relative_to(OUT.resolve()))) for p in OUT.rglob('*.html') for t in wzgledne(p) if not t.exists()})
 print('linki do plików spoza paczki (w podglądzie: 404 „Nie ma takiej strony”):', brak)

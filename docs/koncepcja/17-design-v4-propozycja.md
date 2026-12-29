@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Wersja | 1.0 (**do decyzji zleceniodawcy**) |
+| Wersja | 1.0 (**nieprzyjęta** – 29.12.2026 zleceniodawca: „twoje poprawki ograniczyły się do zmiany czcionki i lekkiej zmiany układu”; nowe kierunki w dokumencie `18`) |
 | Data | 27 grudnia 2026 |
 | Zlecenie | Zleceniodawca, 26.12.2026: „użyj hallmark do rewizji designu. wgraj wszystkie skills do nowego designu” |
 | Zakres | Tylko strona główna. Podstrony, Strefa Klienta i `DESIGN.md` zostają w v3, dopóki zleceniodawca nie zaakceptuje kierunku |

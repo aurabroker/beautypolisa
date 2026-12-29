@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Trzy propozycje strony głównej BeautyPolisa</title>
+<style>
+@font-face{font-family:Commissioner;src:url(c/fonty/commissioner-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+100-17F,U+218-21B}
+@font-face{font-family:Commissioner;src:url(c/fonty/commissioner-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0-FF,U+2000-206F,U+20AC}
+:root{--tlo:#fff;--tekst:#141C33;--cichy:#4a5570;--granat:#2A3B68;--linia:#d9dfec;--kroj:Commissioner,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--tlo);color:var(--tekst);font:400 1.0625rem/1.55 var(--kroj)}
+main{max-width:1640px;margin:0 auto;padding:clamp(2rem,5vw,4.5rem) clamp(1rem,4vw,4rem)}
+h1{font-size:clamp(1.9rem,3.4vw,3rem);line-height:1.12;font-weight:650;margin:0 0 .6rem;max-width:22ch;text-wrap:balance}
+.wstep{max-width:62ch;margin:0 0 clamp(2rem,4vw,3.5rem);color:var(--cichy)}
+.trzy{display:grid;gap:clamp(2.5rem,3vw,3rem) clamp(1.25rem,2.4vw,2.5rem);grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.trzy{grid-template-columns:minmax(0,1fr)}}
+article{display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:1rem;align-content:start}
+.ekran{display:block;border-radius:14px;overflow:hidden;outline:1px solid var(--linia)}
+.ekran img{display:block;width:100%;height:auto}
+h2{font-size:1.6rem;line-height:1.2;font-weight:650;margin:.4rem 0 0}
+p{margin:0;max-width:60ch}
+.plus{color:var(--cichy)}
+.guzik{justify-self:start;display:inline-flex;align-items:center;min-height:48px;padding:.6rem 1.4rem;border-radius:999px;background:var(--granat);color:#fff;font-weight:600;text-decoration:none}
+.guzik:hover{background:var(--tekst)}
+:focus-visible{outline:3px solid #D30C54;outline-offset:3px}
+.zamiast{margin-top:clamp(3rem,6vw,5rem)}
+.zamiast h2{font-size:clamp(1.6rem,2.4vw,2.1rem);margin:0 0 .5rem}
+.cztery{display:grid;gap:clamp(2rem,3vw,2.75rem) clamp(1.25rem,2.4vw,2.5rem);grid-template-columns:repeat(2,minmax(0,1fr));margin:clamp(1.5rem,3vw,2.25rem) 0 0;padding:0;list-style:none}
+@media (max-width:700px){.cztery{grid-template-columns:minmax(0,1fr)}}
+.cztery img{display:block;width:100%;height:auto;border-radius:14px}
+.cztery h3{font-size:1.3rem;line-height:1.25;font-weight:650;margin:.9rem 0 .25rem}
+.dalej{max-width:none;margin-top:clamp(2.5rem,5vw,4rem);padding-top:1.5rem;border-top:1px solid var(--linia);color:var(--cichy)}
+.dalej a{color:var(--granat);display:inline-block;padding:.3rem 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Trzy propozycje strony głównej</h1>
+<p class="wstep">Każda ma inny pomysł, ale te same ceny i zasady taryfy. Kalkulatory działają. Formularz kontaktu niczego nie wysyła.</p>
+<div class="trzy">
+<article>
+<a class="ekran" href="a/index.html" tabindex="-1" aria-hidden="true"><img src="podglad/a.webp" width="1440" height="900" alt=""></a>
+<h2>A. Linia ochrony</h2>
+<p>Sześć ubezpieczeń stoi na półce jak linia szklanych flakonów. Kliknij flakon, a kamera podjedzie bliżej i otworzy szklaną kartę z ceną. W&nbsp;kalkulatorze składka pojawia się na flakonie.</p>
+<p class="plus">Najwięcej szkła i&nbsp;glamour. Na pierwszy rzut oka przypomina sklep z&nbsp;perfumami.</p>
+<a class="guzik" href="a/index.html">Otwórz propozycję A</a>
+</article>
+<article>
+<a class="ekran" href="b/index.html" tabindex="-1" aria-hidden="true"><img src="podglad/b.webp" width="1440" height="900" alt=""></a>
+<h2>B. Wzór Twojego salonu</h2>
+<p>Uzupełniasz zdanie o&nbsp;swoim salonie. Z&nbsp;odpowiedzi powstaje wzór jak na banknotach, a&nbsp;w&nbsp;jego środku od razu widać składkę.</p>
+<p class="plus">Najkrótsza droga do ceny, bez zdjęć. Bardziej bankowa niż salonowa.</p>
+<a class="guzik" href="b/index.html">Otwórz propozycję B</a>
+</article>
+<article>
+<a class="ekran" href="c/index.html" tabindex="-1" aria-hidden="true"><img src="podglad/c.webp" width="1440" height="900" alt=""></a>
+<h2>C. Twój fach</h2>
+<p>Strona zaczyna od pytania, czym się zajmujesz. Wybór zawodu ustawia zdjęcia, ceny, zabiegi i&nbsp;kalkulator.</p>
+<p class="plus">Najszybciej mówi „to dla mnie”. Najdłuższa i&nbsp;ciemna, a&nbsp;każdy zawód potrzebuje dobrych zdjęć.</p>
+<a class="guzik" href="c/index.html">Otwórz propozycję C</a>
+</article>
+</div>
+<section class="zamiast">
+<h2>Co może zastąpić flakony w&nbsp;propozycji&nbsp;A</h2>
+<p>Od lewej zawsze: OC, Tax Protect, Utrata dochodu, NNW dla dzieci, Grupowe i&nbsp;Opieka medyczna. To same obrazy, jeszcze bez działającej strony.</p>
+<ul class="cztery">
+<li><img src="zamiast-flakonow/klosze.webp" width="1440" height="810" alt="Szklane klosze, a&nbsp;pod nimi: narzędzia salonu, pióro, klepsydra, miś, filiżanki i&nbsp;stetoskop"><h3>Klosze</h3><p>Szkło chroni to, co dla salonu ważne. Możliwy nagłówek: „Pod ochroną”.</p></li>
+<li><img src="zamiast-flakonow/krysztal.webp" width="1440" height="810" alt="Nożyczki, pióro, klepsydra, bączek, cztery lusterka i&nbsp;serce z&nbsp;ciętego kryształu"><h3>Kryształowe przedmioty</h3><p>Każde ubezpieczenie ma swój przedmiot z&nbsp;kryształu. Nagłówek „Linia ochrony” zostaje.</p></li>
+<li><img src="zamiast-flakonow/klucze.webp" width="1440" height="810" alt="Sześć kluczy z&nbsp;breloczkami z&nbsp;ciętego szkła na mosiężnym drążku"><h3>Klucze</h3><p>Klucze z&nbsp;breloczkami z&nbsp;ciętego szkła, jak w&nbsp;recepcji hotelu. Możliwy nagłówek: „Pod kluczem”.</p></li>
+<li><img src="zamiast-flakonow/klejnoty.webp" width="1440" height="810" alt="Sześć oszlifowanych kamieni w&nbsp;mosiężnych uchwytach na granatowym aksamicie"><h3>Klejnoty</h3><p>Sześć wielkich kamieni, każdy o&nbsp;innym szlifie. Możliwy nagłówek: „Kolekcja ochrony”.</p></li>
+</ul>
+</section>
+<p class="dalej">Dla porównania: <a href="../v3/makieta-v3.html">obecna strona główna</a> i&nbsp;<a href="../v4/index.html">poprzednia propozycja z&nbsp;cennikiem</a>.</p>
+</main>
+</body>
+</html>

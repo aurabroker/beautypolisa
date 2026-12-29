@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeautyPolisa, linia ochrony dla salonów beauty</title>
+<meta name="description" content="Sześć ubezpieczeń dla salonów beauty. OC gabinetu w programie z ERGO Hestią od 400 zł rocznie.">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* Hallmark · shape: szafa z półkami (każda sekcja to półka zakończona szklaną krawędzią) · genre: atmospheric · theme: custom · job: buy · idea: "Sześć ubezpieczeń stoi na półce jak linia sześciu flakonów, a zdjęcie półki jest interfejsem" · vibe: "kampania perfum, chłodne światło, szkło"
+ * paper: oklch(95% 0.02 250) · accent: oklch(34% 0.09 267) · display: Ysabeau Office · body: Ysabeau Office · hero: nazwa linii za zakrętkami flakonów, ceny na krawędzi półki · nav: przezroczysta, po zjeździe z miniaturą półki · footer: jeden akapit prawny i dwie kolumny odnośników · imagery: jedno zdjęcie półki i jego kadry · signature: najazd kamery na flakon i składka wydrukowana na flakonie
+ * axes: light/humanist-sans/cool · posture: Drenched (powierzchnią jest zdjęcie w chłodnym błękicie, granat to atrament i działanie) · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: H, sześć flakonów konkuruje o uwagę; działanie główne ma jedyny pełny granat na ekranie */
+/* Hallmark · waive 39b · trzy krótkie odnośniki stoją w cenniku i w metkach półki · metka jest przyciskiem wyboru flakonu, 88 px mieści nazwę i cenę */
+/* Hallmark · waive 49b · nazwy produktów w metkach na 320 px · nazw ubezpieczeń nie wolno skracać */
+/* Hallmark · waive 59 · każda sekcja jest półką zakończoną szklaną krawędzią · odstęp między półkami rozciąłby szafę, oddech jest wewnątrz sekcji */
+/* Hallmark · waive 83 · jedno zdjęcie półki i jego kadry niosą całą stronę, tekst leży na szkle · zdjęcie jest tu interfejsem i podłożem, nie ozdobą */
+@font-face{font-family:"Ysabeau Office";src:url(fonty/ysabeau-office-latin-ext-wght-normal.woff2) format("woff2");font-weight:1 1000;font-style:normal;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-17F,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+218-21B,U+2C7-2C8,U+1E80-1E85,U+1E9E,U+1EF2-1EF9,U+20A1,U+20A4,U+20BD}
+@font-face{font-family:"Ysabeau Office";src:url(fonty/ysabeau-office-latin-wght-normal.woff2) format("woff2");font-weight:1 1000;font-style:normal;font-display:swap;unicode-range:U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-304,U+308-30A,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2212}
+:root{
+  --color-ink:oklch(25% 0.075 268);
+  --color-ink-2:oklch(35% 0.07 266);
+  --color-granat:oklch(34% 0.09 267);
+  --color-granat-jasny:oklch(41% 0.1 266);
+  --color-noc:oklch(20% 0.05 268);
+  --color-szron:oklch(98.5% 0.007 250);
+  --color-lod:oklch(95% 0.02 250);
+  --color-niebo:oklch(80% 0.07 252);
+  --color-podloga:oklch(73% 0.06 251);
+  --color-mosiadz:oklch(66% 0.075 78);
+  --color-blad:oklch(46% 0.19 12);
+  --color-focus:oklch(34% 0.09 267);
+  --color-focus-noc:oklch(98.5% 0.007 250);
+
+  --font-display:"Ysabeau Office",Optima,Candara,"Gill Sans",sans-serif;
+  --font-body:"Ysabeau Office",Optima,Candara,"Gill Sans",sans-serif;
+
+  --text-xs:1rem;
+  --text-sm:1.0625rem;
+  --text-md:1.1875rem;
+  --text-lg:1.4375rem;
+  --text-xl:1.875rem;
+  --text-2xl:clamp(2.25rem,3.6vw,3.25rem);
+  --text-section:clamp(2.75rem,5vw,4.5rem);
+  --text-cena:clamp(3rem,5.4vw,4.75rem);
+
+  --space-3xs:2px; --space-2xs:4px; --space-xs:8px; --space-sm:12px; --space-md:16px; --space-lg:24px; --space-xl:40px; --space-2xl:64px; --space-3xl:96px; --space-4xl:144px;
+  --radius-s:12px; --radius-m:18px; --radius-l:28px; --radius-pill:999px;
+  --container:1312px; --gutter:64px; --nav:72px; --pierscien:7px;
+
+  --dur-micro:120ms; --dur-short:220ms; --dur-long:420ms; --dur-kamera:1150ms;
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-kamera:cubic-bezier(.62,.02,.16,1);
+  --z-tekst:1; --z-nad:10; --z-nav:300; --z-menu:400;
+
+  /* flakony w pikselach zdjęcia: środki 325 760 1110 1512 1970 2365, podstawa 1100 (w scenie z niebem 1660) */
+  --kolumny:minmax(0,434fr) minmax(0,393fr) minmax(0,376fr) minmax(0,430fr) minmax(0,426fr) minmax(0,365fr);
+}
+@media (max-width:75rem){:root{--gutter:40px}}
+@media (max-width:40rem){:root{--gutter:16px;--nav:60px;--pierscien:4px}}
+@media (min-width:1441px){:root{--container:min(1728px,100vw - 128px)}}
+@media (min-width:1600px){:root{--container:min(1728px,100vw - 192px);--gutter:96px;--nav:80px}html{font-size:112.5%}}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scrollbar-color:var(--color-granat) var(--color-lod);scroll-padding-top:var(--nav);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-lod);color:var(--color-ink);font-family:var(--font-body);font-size:var(--text-md);font-weight:450;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums;caret-color:var(--color-granat)}
+::selection{background:color-mix(in oklab,var(--color-granat) 24%,transparent)}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px;border-radius:var(--radius-s)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
+h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:300;font-synthesis:none;overflow-wrap:break-word;min-width:0;text-wrap:balance}
+p,dl,dd,ol,ul,figure{margin:0;padding:0}
+p{text-wrap:pretty}
+ol,ul{list-style:none}
+img{max-width:100%;height:auto;display:block}
+svg{display:block;flex-shrink:0}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.ukryte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.srodek{width:100%;max-width:calc(var(--container) + 2*var(--gutter));margin-inline:auto;padding-inline:var(--gutter)}
+.sekcja-tytul{font-size:var(--text-section);line-height:1.04;letter-spacing:-.02em;font-weight:300}
+.nw{white-space:nowrap}
+
+/* szkło: matowy środek i przezroczysty, grubszy brzeg; oba czytają zdjęcie pod spodem */
+.szklo{position:relative;isolation:isolate;border-radius:var(--radius-l);--mat:62%}
+.szklo::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:linear-gradient(150deg,color-mix(in oklab,var(--color-szron) calc(var(--mat) + 14%),transparent),color-mix(in oklab,var(--color-szron) var(--mat),transparent));
+  -webkit-backdrop-filter:blur(26px) saturate(1.15);backdrop-filter:blur(26px) saturate(1.15);
+  box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-szron) 72%,transparent),inset 0 2px 1px color-mix(in oklab,var(--color-szron) 90%,transparent),0 40px 70px -34px color-mix(in oklab,var(--color-noc) 62%,transparent),0 3px 10px -4px color-mix(in oklab,var(--color-noc) 30%,transparent)}
+.szklo::after{content:"";position:absolute;inset:calc(-1*var(--pierscien));z-index:-2;border-radius:calc(var(--radius-l) + var(--pierscien));pointer-events:none;
+  background:linear-gradient(140deg,color-mix(in oklab,var(--color-szron) 42%,transparent),color-mix(in oklab,var(--color-szron) 6%,transparent) 45%,color-mix(in oklab,var(--color-szron) 34%,transparent));
+  -webkit-backdrop-filter:blur(2px) brightness(1.1) saturate(1.35);backdrop-filter:blur(2px) brightness(1.1) saturate(1.35);
+  box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-szron) 55%,transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .szklo::before{background:color-mix(in oklab,var(--color-szron) 90%,transparent)}
+  .szklo::after{background:color-mix(in oklab,var(--color-szron) 40%,transparent)}
+}
+
+/* działania */
+.dzialanie{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs);min-height:52px;padding:0 var(--space-lg);border:0;border-radius:var(--radius-pill);background:var(--color-granat);color:var(--color-szron);font-size:var(--text-md);font-weight:600;line-height:1.1;text-decoration:none;white-space:nowrap;transition:background-color var(--dur-micro) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
+.dzialanie:hover{background:var(--color-granat-jasny)}
+.dzialanie:active{transform:translateY(1px)}
+.dzialanie:focus-visible{border-radius:var(--radius-pill)}
+.dzialanie:disabled{opacity:.55;cursor:not-allowed}
+.lacze{display:inline-block;padding-block:var(--space-xs);font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in oklab,currentColor 40%,transparent);transition:text-decoration-color var(--dur-micro) var(--ease-out)}
+.lacze:hover{text-decoration-color:currentColor}
+.dotyk{padding-block:var(--space-sm)}
+.lacze:active{opacity:.75}
+.okragly{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid color-mix(in oklab,var(--color-ink) 45%,transparent);background:transparent;transition:background-color var(--dur-micro) var(--ease-out)}
+.okragly:hover{background:color-mix(in oklab,var(--color-szron) 80%,transparent)}
+.okragly:active{transform:translateY(1px)}
+.okragly:focus-visible{border-radius:50%}
+/* nawigacja */
+.gora{position:fixed;inset:0 0 auto;z-index:var(--z-nav);height:var(--nav)}
+.gora::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:color-mix(in oklab,var(--color-szron) 91%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 -1px 0 color-mix(in oklab,var(--color-szron) 80%,transparent),0 18px 34px -26px color-mix(in oklab,var(--color-noc) 60%,transparent);transition:opacity var(--dur-short) var(--ease-out)}
+.gora[data-zjazd]::before,.gora[data-szklo]::before{opacity:1}
+.gora-srodek{display:flex;align-items:center;gap:var(--space-lg);height:100%}
+.gora .logo{display:block;margin-right:auto;padding-block:var(--space-sm);border-radius:var(--space-2xs)}
+.gora .logo img{width:172px;height:auto}
+.gora-linki{display:flex;align-items:center;gap:var(--space-lg)}
+.gora-linki>a{font-size:var(--text-sm);font-weight:600;text-decoration:none;padding-block:var(--space-sm);white-space:nowrap}
+.gora-linki>a:hover{text-decoration:underline}
+.gora-linki>a:active{opacity:.75}
+.gora-linki .doradca{padding:var(--space-sm) var(--space-lg);border-radius:var(--radius-pill);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-ink) 60%,transparent);transition:background-color var(--dur-micro) var(--ease-out)}
+.gora-linki .doradca:hover{text-decoration:none;background:color-mix(in oklab,var(--color-szron) 70%,transparent)}
+.mini-polka{display:flex;align-items:flex-end;gap:var(--space-2xs);opacity:0;visibility:hidden;transition:opacity var(--dur-short) var(--ease-out),visibility 0s var(--dur-short)}
+.gora[data-zjazd] .mini-polka{opacity:1;visibility:visible;transition:opacity var(--dur-short) var(--ease-out),visibility 0s}
+.mini-polka a{display:grid;place-items:end center;width:48px;height:56px;padding-bottom:var(--space-2xs);border-radius:var(--space-xs);transition:background-color var(--dur-micro) var(--ease-out)}
+.mini-polka a:hover{background:color-mix(in oklab,var(--color-szron) 85%,transparent)}
+.mini-polka a:active{opacity:.8}
+.mini-polka img{width:auto;height:calc(var(--h)*1px)}
+.menu{display:none}
+
+/* półka: wszystkie wysokości liczone od podstawy flakonów. --b to miejsce pod podstawą, --linia to linia pisma nagłówka nad podstawą */
+.polka{position:relative;background:var(--color-niebo)}
+.kadr{position:relative;height:100svh;min-height:600px;overflow:clip;container-type:size;
+  --b:clamp(100px,100cqh - 42.5cqw - var(--nav),13.281cqw);--linia:29.3cqw;
+  --napis:min(17cqw,(100cqh - var(--b) - var(--nav) - 6px - var(--linia))/.72)}
+.scena{position:absolute;isolation:isolate;left:0;width:100%;aspect-ratio:2560/2500;bottom:calc(var(--b) - 32.8125cqw);transform-origin:0 0}
+.js .scena{transition:transform var(--dur-kamera) var(--ease-kamera)}
+.scena>img{position:absolute;left:0;width:100%;max-width:none}
+.scena .tlo{top:0;height:100%}
+.scena .szklo-przod{top:33.6%;height:33.6%}
+.scena h1{position:absolute;left:clamp(2.7cqw,(100cqw - var(--container))/2 - var(--napis)*.085,3.6cqw);bottom:calc(32.8125cqw + var(--linia) - var(--napis)*.1175);font-size:var(--napis);line-height:1;letter-spacing:-.03em;font-weight:270;white-space:nowrap;color:var(--color-ink);transition:opacity 500ms var(--ease-out)}
+.polka[data-wybor] .scena h1{opacity:0;transition-duration:260ms}
+.goracy{position:absolute;top:var(--t);left:var(--l);width:var(--w);height:calc(66.7% - var(--t));padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* nadruk na szkle: krótka nazwa ubezpieczenia jak na flakonie z linii, pełna nazwa i cena stoją na metce */
+.nadruki{position:absolute;inset:0;pointer-events:none;container-type:inline-size}
+.nadruki span{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);font-size:var(--f);line-height:1;letter-spacing:-.01em;font-weight:450;white-space:nowrap;color:var(--color-noc)}
+.nadruki span{transition:opacity 420ms var(--ease-out)}
+.polka[data-wybor] .nadruki span:not([data-jest]){opacity:0}
+.nadruki .jasny{color:var(--color-szron);font-weight:400}
+.nadruki .cokol{padding:.32em 1.1em;background:radial-gradient(closest-side,color-mix(in oklab,var(--color-noc) 62%,transparent) 35%,transparent)}
+/* głębia ostrości: po wyborze wszystko poza flakonem idzie w mgłę; dwie warstwy wymieniają się przy przejściu do sąsiada */
+.scena .mgla{top:0;height:100%;opacity:0;pointer-events:none;transition:opacity 620ms var(--ease-out);-webkit-mask-image:linear-gradient(90deg,var(--color-noc) var(--m1),transparent var(--m2),transparent var(--m3),var(--color-noc) var(--m4));mask-image:linear-gradient(90deg,var(--color-noc) var(--m1),transparent var(--m2),transparent var(--m3),var(--color-noc) var(--m4))}
+.scena .mgla[data-ostra]{opacity:1;transition-delay:180ms}
+
+.tafle{position:absolute;inset:0;pointer-events:none}
+.klatka{position:absolute;inset:0}
+.wstep{position:absolute;left:51.2cqw;top:calc(100cqh - var(--b) - var(--linia) + 26px);width:33.5cqw;display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-lg);align-items:center;pointer-events:auto;transition:opacity 500ms var(--ease-out),visibility 0s}
+.wstep p{flex:1 0 100%;font-size:clamp(1rem,1.6cqw,1.75rem);line-height:1.25;font-weight:450}
+.polka[data-wybor] .wstep{opacity:0;visibility:hidden;transition:opacity 220ms var(--ease-out),visibility 0s 220ms}
+
+.tafla{position:absolute;inset-block:calc(var(--nav) + 8px) 136px;margin-block:auto;height:fit-content;width:min(clamp(560px,41.6cqw,720px),51cqw);padding:var(--space-xl);--mat:52%}
+.klatka[data-strona=prawa] .tafla{left:46.5cqw}
+.klatka[data-strona=lewa] .tafla{right:46.5cqw}
+.tafla h2{font-size:clamp(2.5rem,3.5cqw,3.5rem);line-height:1;letter-spacing:-.02em;padding-right:var(--space-2xl)}
+.tafla h2:focus{outline:none}
+.tafla h2:focus-visible{outline:2px solid var(--color-focus);outline-offset:6px;border-radius:var(--space-2xs)}
+.tafla .cena{margin-top:var(--space-md);font-size:var(--text-lg);line-height:1.15;font-weight:450}
+.tafla .cena b{font-size:var(--text-2xl);font-weight:450;letter-spacing:-.01em}
+.tafla .kto,.rozwin{display:none}
+.tafla .opis{margin-top:var(--space-md);font-size:var(--text-lg);line-height:1.36;max-width:34ch}
+.tafla dl{margin-top:var(--space-lg);display:grid;grid-template-columns:auto 1fr;gap:var(--space-2xs) var(--space-lg);font-size:var(--text-sm);line-height:1.35}
+.tafla dt{font-weight:600}
+.tafla .dol{display:flex;align-items:center;gap:var(--space-xs);margin-top:var(--space-xl)}
+.tafla .dol .dzialanie{margin-right:auto}
+.tafla .zamknij{position:absolute;top:var(--space-lg);right:var(--space-lg);border-color:transparent}
+.js .tafla{visibility:hidden;transition:visibility 0s 240ms}
+.js .tafla::before,.js .tafla::after,.js .tafla>*{opacity:0;transition:opacity 220ms var(--ease-out)}
+.js .klatka[data-otwarta] .tafla{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.js .klatka[data-otwarta] .tafla::before,.js .klatka[data-otwarta] .tafla::after,.js .klatka[data-otwarta] .tafla>*{opacity:1;transition:opacity 560ms var(--ease-out) 420ms}
+
+/* niskie, szerokie okno (laptop z paskami przeglądarki): napis stoi w dolinie za trzecim flakonem i kończy się przed pipetą */
+@media (min-width:900px) and (min-aspect-ratio:15/8){
+  .kadr{min-height:max(560px,calc(33vw + 186px));--linia:25.3cqw;--napis:min(10.4cqw,(100cqh - var(--b) - var(--nav) - 4px - var(--linia))/.72)}
+  .scena h1{left:34.2cqw}
+  .wstep{top:calc(100cqh - var(--b) - var(--linia) + 20px);gap:var(--space-xs) var(--space-lg)}
+  .wstep{width:36cqw}
+  .wstep p{font-size:clamp(1.0625rem,1.3cqw,1.75rem)}
+  .wstep .dzialanie{min-height:48px;padding-inline:var(--space-lg);font-size:1.125rem}
+}
+@media (min-width:900px) and (min-aspect-ratio:5/4){.wstep::before,.wstep::after{display:none}}
+@media (min-width:900px) and (max-width:1160px){.wstep .dzialanie{padding-inline:20px;min-height:48px}}
+@media (min-width:1600px){.wstep .dzialanie{min-height:64px;padding-inline:32px;font-size:1.25rem}}
+@media (min-width:900px) and (max-height:760px){
+  .tafla{inset-block:calc(var(--nav) + 8px) 108px;padding:var(--space-lg) var(--space-xl)}
+  .tafla h2{font-size:clamp(2.25rem,3.2cqw,3rem)}
+  .tafla dl{margin-top:var(--space-md)}
+  .tafla .dol{margin-top:var(--space-lg)}
+}
+
+/* bez skryptu: metka to zwykły odnośnik, a taflę pokazuje :target */
+html:not(.js) .tafla{display:none}
+html:not(.js) .tafla:target{display:block;scroll-margin-top:calc(var(--nav) + 200px);pointer-events:auto}
+html:not(.js) .tafle:has(.tafla:target) .wstep{visibility:hidden}
+html:not(.js) .tafla .okragly,html:not(.js) .mini-polka{display:none}
+
+/* krawędź półki: metki pod flakonami */
+.metki{position:absolute;inset:auto 0 0;z-index:var(--z-nad);display:grid;grid-template-columns:var(--kolumny);padding:0 1.1cqw 0 4.2cqw;min-height:clamp(84px,var(--b) - 72px,108px);border-radius:0;--mat:50%}
+.metki::after{inset:-9px 0 auto;height:9px;border-radius:0;background:linear-gradient(180deg,color-mix(in oklab,var(--color-szron) 88%,transparent),color-mix(in oklab,var(--color-szron) 30%,transparent))}
+.metki::before{box-shadow:inset 0 1px 0 color-mix(in oklab,var(--color-szron) 95%,transparent),0 -22px 34px -26px color-mix(in oklab,var(--color-noc) 60%,transparent)}
+.metki li{display:grid;min-width:0;padding:var(--space-2xs)}
+.metki a{display:grid;align-content:center;justify-items:center;gap:var(--space-2xs);padding:var(--space-sm) var(--space-2xs);border-radius:var(--radius-m);text-align:center;text-decoration:none;transition:background-color var(--dur-short) var(--ease-out)}
+.metki a:hover,.metki a[data-pod]{background:color-mix(in oklab,var(--color-szron) 62%,transparent)}
+.metki a:active{background:color-mix(in oklab,var(--color-szron) 78%,transparent)}
+.metki a[aria-expanded=true]{background:var(--color-szron)}
+.metki .nazwa{font-weight:600;font-size:var(--text-sm);line-height:1.15}
+.metki .cena{font-size:1rem;line-height:1.2;color:var(--color-ink-2);text-wrap:balance}
+.metki img,.metki .krotko{display:none}
+/* od 1440 px zdanie o składce mieści się w dwóch wierszach: metka bierze po 4 px od węższych sąsiadek */
+@media (min-width:900px) and (min-aspect-ratio:5/4){.metki li:nth-child(3){margin-inline:calc(-1*var(--space-2xs))}}
+
+@media (prefers-reduced-motion:no-preference){
+  .scena>*{animation:wejscie 1400ms var(--ease-out) both}
+  .scena h1{animation-name:wejscie-napis}
+  @keyframes wejscie{from{transform:scale(1.035)}to{transform:none}}
+  @keyframes wejscie-napis{from{transform:translateY(5%)}to{transform:none}}
+}
+.scena>img{transform-origin:50% 66.4%}
+
+/* telefon i tablet w pionie: jeden flakon na ekran, półkę przesuwa palec */
+@media (max-width:899px),(max-aspect-ratio:5/4){
+  .gora-linki,.mini-polka{display:none}
+  .menu{display:block}
+  .menu summary{display:flex;align-items:center;min-height:44px;padding-inline:var(--space-md);margin-right:calc(-1*var(--space-md));font-weight:600;cursor:pointer;list-style:none;border-radius:var(--radius-pill)}
+  .menu summary::-webkit-details-marker{display:none}
+  .menu-lista{position:absolute;inset:calc(var(--nav) + 4px) var(--space-sm) auto;display:grid;padding:var(--space-md) var(--space-lg);--mat:86%}
+  .menu-lista a{padding-block:var(--space-sm);font-size:var(--text-lg);font-weight:450;text-decoration:none}
+  .menu:not([open]) .menu-lista{display:none}
+  .menu-lista a+a{border-top:1px solid color-mix(in oklab,var(--color-ink) 16%,transparent)}
+  .gora .logo img{width:148px}
+
+  /* --dol: wysokość karty wstępnej i metek (skrypt podaje dokładną); napis stoi na zatyczce pierwszego flakonu, „y” wpada między dwa następne */
+  .kadr{min-height:520px;--dol:262px;--fs:min(29.5cqw,170px,max(52px,(100cqh - var(--dol) - var(--nav) - 4px - 56cqw)/1.54));--sw:clamp(140cqw,(100cqh - var(--dol) - var(--nav) - 4px - var(--fs)*1.54)*3.18,250cqw);--l0:min(0px,3cqw - var(--sw)*.0235);--b:var(--dol)}
+  .scena{width:var(--sw);left:var(--l0);bottom:calc(var(--b) - var(--sw)*.328125)}
+  .js .scena{transition:none}
+  /* pod zdjęciem odbita mgła: gdy karta urośnie, kamera może się cofnąć i nie odsłania pustego tła */
+  .scena::after{content:"";position:absolute;inset:99.9% 0 auto;height:40%;background:url(foto/polka-mgla.webp) 0 100%/100% auto no-repeat;transform:scaleY(-1)}
+  .scena h1{left:calc(var(--l0)*-1 + 14px);bottom:calc(var(--sw)*.6426 - var(--fs)*.1375);font-size:var(--fs);line-height:.84;letter-spacing:-.035em;font-weight:280}
+  .scena h1 span{display:block}
+  .js .tafle{pointer-events:auto;display:flex;gap:var(--space-md);padding-inline:var(--space-sm);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--space-sm);scrollbar-width:none;overscroll-behavior-x:contain}
+  .tafle::-webkit-scrollbar{display:none}
+  .klatka{display:flex;align-items:flex-end;justify-content:center;padding:0 0 var(--space-3xl)}
+  /* 24 px następnej karty zostaje przy krawędzi: widać, że półka się przesuwa */
+  .js .klatka{position:relative;inset:auto;flex:0 0 calc(100% - 52px);scroll-snap-align:start;scroll-snap-stop:always}
+  .wstep,.polka[data-wybor] .wstep{position:relative;left:auto;top:auto;width:100%;max-width:520px;padding:var(--space-md) var(--space-lg) var(--space-lg);opacity:1;visibility:visible}
+  .wstep p{font-size:1.1875rem}
+  .tafla,.js .klatka[data-otwarta] .tafla{position:relative;inset:auto;right:auto!important;left:auto!important;margin:0;width:100%;max-width:520px;padding:var(--space-md) 20px 20px;visibility:visible;pointer-events:auto;--mat:62%}
+  .js .tafla{visibility:visible}
+  .js .tafla::before,.js .tafla::after,.js .tafla>*{opacity:1!important;transition:none!important}
+  .tafla h2{font-size:min(8cqw,2.75rem);padding-right:0}
+  .tafla .cena{margin-top:var(--space-xs);font-size:1.125rem}
+  .tafla .cena b{font-size:1.875rem}
+  .tafla .kto{display:block;font-size:var(--text-xs);line-height:1.3;color:var(--color-ink-2)}
+  .tafla .opis{margin-top:var(--space-xs);font-size:1.125rem;line-height:1.3;max-width:none}
+  .tafla dl{margin-top:var(--space-sm);grid-template-columns:minmax(0,1fr);gap:0;font-size:var(--text-xs)}
+  .tafla dd+dt{margin-top:var(--space-2xs)}
+  .tafla .dol{margin-top:var(--space-sm);justify-content:space-between}
+  .tafla .dol .dzialanie{margin-right:0;min-height:48px;padding-inline:20px;font-size:1.125rem}
+  .tafla .dol .okragly,.tafla .zamknij{display:none}
+  .js .tafla:not([data-szerzej]) dl{display:none}
+  .tafla[data-szerzej] .kto{display:none}
+  .js .rozwin{display:inline-flex;align-items:center;min-height:48px;padding:0 var(--space-2xs);border:0;background:none;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+  .rozwin:active{opacity:.75}
+  .metki{min-height:76px;grid-template-columns:repeat(6,auto);justify-content:space-between;padding:0 var(--space-xs)}
+  .metki li{padding:var(--space-2xs) 0}
+  .metki a{align-content:end;justify-items:center;gap:var(--space-2xs);min-width:44px;padding:var(--space-xs) var(--space-2xs);border-radius:var(--radius-s)}
+  .metki img{display:block;width:auto;height:calc(var(--h)*.88px)}
+  .metki .krotko{display:block;font-size:.875rem;line-height:1.15;font-weight:600;letter-spacing:-.005em}
+  .metki .nazwa,.metki .cena{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .goracy{display:none}
+}
+@media (max-width:899px) and (max-height:700px){
+  .js .tafla:not([data-szerzej]) .kto{display:none}
+}
+@media (max-width:899px) and (max-height:620px){
+  .js .tafla:not([data-szerzej]) .opis{display:none}
+  .wstep,.polka[data-wybor] .wstep{padding:var(--space-sm) var(--space-md) var(--space-md)}
+  .wstep p{font-size:1.0625rem}
+}
+/* kalkulator: druga półka, kamera przy granatowym flakonie; składka drukuje się na szkle */
+.kalk{scroll-margin-top:calc(-1*var(--nav));position:relative;isolation:isolate;overflow:clip;min-height:100svh;container-type:inline-size;background:var(--color-podloga);--yb:clamp(690px,100svh - 56px,980px)}
+.kalk:focus,.krok-tresc:focus,.tafla:focus,.polka:focus{outline:none}
+.kalk::before,.zawody::before,.dzien::before,.kontakt::before{content:"";position:absolute;inset:0 0 auto;height:120px;z-index:0;pointer-events:none;background:linear-gradient(180deg,color-mix(in oklab,var(--color-noc) 34%,transparent),transparent)}
+.kalk-kadr{position:absolute;inset:0;z-index:-1}
+.kalk-scena{--s:min((var(--yb) - 72px)/805,41cqi/590);--sw:max(100cqi,min((var(--yb) - 72px)*3.18,178cqi));position:absolute;left:0;top:calc(var(--yb) - var(--sw)*.6484);width:var(--sw);aspect-ratio:2560/2500;container-type:inline-size}
+.js .kalk-scena{transition:transform var(--dur-kamera) var(--ease-kamera)}
+.kalk[data-tryb=tax] .kalk-scena{transform:translateX(-16.9%)}
+.kalk-scena img{width:100%;max-width:none;height:100%}
+.kalk-scena .mgla{position:absolute;inset:0;opacity:0;transition:opacity var(--dur-kamera) var(--ease-out)}
+.kalk[data-tryb=oc] .mgla[data-dla=oc],.kalk[data-tryb=tax] .mgla[data-dla=tax]{opacity:1}
+.mgla[data-dla=oc]{-webkit-mask-image:linear-gradient(90deg,transparent 22.6%,var(--color-noc) 25.4%);mask-image:linear-gradient(90deg,transparent 22.6%,var(--color-noc) 25.4%)}
+.mgla[data-dla=tax]{-webkit-mask-image:linear-gradient(90deg,var(--color-noc) 23.2%,transparent 25.6%,transparent 34%,var(--color-noc) 36.6%);mask-image:linear-gradient(90deg,var(--color-noc) 23.2%,transparent 25.6%,transparent 34%,var(--color-noc) 36.6%)}
+.etykieta{position:absolute;transform:translateX(-50%);display:grid;justify-items:center;align-content:center;text-align:center;transition:opacity var(--dur-long) var(--ease-out)}
+.etykieta[data-dla=oc]{left:12.62%;top:47.5%;width:11.4%;height:13.6%;color:var(--color-szron)}
+.etykieta[data-dla=tax]{left:29.75%;top:49%;width:6.5%;padding:.7cqi .2cqi;border-radius:.35cqi;color:var(--color-ink);background:color-mix(in oklab,var(--color-szron) 86%,transparent);box-shadow:0 .3cqi 1cqi -.3cqi color-mix(in oklab,var(--color-noc) 55%,transparent)}
+.e-nazwa{font-size:.72cqi;font-weight:600;line-height:1.2}
+.e-kwota{font-size:2.5cqi;font-weight:300;line-height:1;letter-spacing:-.02em;white-space:nowrap;margin-block:.5cqi .35cqi}
+.e-kwota[data-dluga]{font-size:1.9cqi}
+.e-kwota[data-slowa]{font-size:1.5cqi;white-space:normal;line-height:1.08;font-weight:450}
+.e-dol{max-width:7cqi;font-size:.72cqi;line-height:1.25;font-weight:450;text-wrap:balance}
+[data-dla=tax] .e-kwota,[data-dla=tax] .e-kwota[data-dluga]{font-size:1.24cqi;font-weight:450;margin-block:.35cqi .25cqi}
+[data-dla=tax] .e-kwota[data-slowa]{font-size:.95cqi;font-weight:600}
+[data-dla=tax] .e-nazwa,[data-dla=tax] .e-dol{font-weight:600}
+.etykieta{opacity:0}
+.kalk[data-tryb=oc] .etykieta[data-dla=oc],.kalk[data-tryb=tax] .etykieta[data-dla=tax]{opacity:1}
+
+.kalk-uklad{padding-block:calc(var(--nav) + var(--space-lg)) var(--space-2xl)}
+.kalk-prawa{margin-left:auto;width:56%;max-width:760px}
+.kalk .sekcja-tytul{font-size:clamp(2.5rem,4vw,3.5rem)}
+.wybor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--space-lg) + 2*var(--pierscien));margin-top:var(--space-xl)}
+.wybor button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--space-md);min-height:108px;padding:var(--space-sm) var(--space-lg);border:0;background:none;text-align:left;border-radius:var(--radius-l);--mat:34%}
+.wybor button:hover{--mat:52%}
+.wybor button:active{--mat:62%}
+.wybor button[aria-pressed=true]{--mat:84%}
+.wybor button[aria-pressed=true]::before{box-shadow:inset 0 0 0 2px var(--color-granat),0 30px 50px -30px color-mix(in oklab,var(--color-noc) 62%,transparent)}
+.wybor button:focus-visible{outline-offset:9px;border-radius:var(--radius-l)}
+.wybor img{height:88px;width:auto}
+.wybor button>span{min-width:0}
+.wybor b{display:block;font-size:1.625rem;line-height:1.08;font-weight:450;letter-spacing:-.01em}
+.wybor b+span{display:block;margin-top:var(--space-2xs);font-size:var(--text-sm)}
+.kalk-tafla{margin-top:calc(var(--space-lg) + 2*var(--pierscien));padding:var(--space-sm);--mat:56%}
+
+.krok+.krok{border-top:1px solid color-mix(in oklab,var(--color-ink) 14%,transparent)}
+.krok[data-stan=teraz],.krok[data-stan=teraz]+.krok{border-top-color:transparent}
+.krok h3{font-size:inherit;font-weight:inherit}
+.krok-glowa{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-md);width:100%;min-height:52px;padding:var(--space-sm) var(--space-md);border:0;border-radius:var(--radius-m);background:none;text-align:left;font-size:var(--text-md);line-height:1.2;transition:background-color var(--dur-micro) var(--ease-out)}
+.krok-glowa:hover{background:color-mix(in oklab,var(--color-szron) 55%,transparent)}
+.krok-glowa:active{background:color-mix(in oklab,var(--color-szron) 75%,transparent)}
+.krok-odp{font-weight:600;text-align:right}
+.krok[data-stan=gotowe] .krok-glowa::after{content:"zmień";font-weight:450;text-decoration:underline;text-underline-offset:.2em}
+.krok[data-stan=gotowe] .krok-odp{margin-left:auto}
+.js .krok .krok-tresc{display:none}
+.js .krok[data-stan=teraz] .krok-tresc{display:block}
+.krok[data-stan=teraz]{margin-block:var(--space-2xs);border-radius:calc(var(--radius-l) - 12px);background:var(--color-szron);box-shadow:inset 0 0 0 2px var(--color-granat),0 24px 40px -28px color-mix(in oklab,var(--color-noc) 70%,transparent)}
+.krok[data-stan=teraz] .krok-glowa{padding:var(--space-lg) var(--space-lg) var(--space-2xs);font-size:clamp(1.5rem,2.1vw,1.75rem);font-weight:450;letter-spacing:-.01em;background:none}
+.krok[data-stan=teraz] .krok-odp{display:none}
+.krok-tresc{padding:var(--space-2xs) var(--space-lg) var(--space-lg)}
+.krok-podp{font-size:var(--text-sm);color:var(--color-ink-2);max-width:60ch;line-height:1.35}
+.opcje{display:grid;gap:var(--space-sm);margin-top:var(--space-md)}
+.k2{grid-template-columns:repeat(2,minmax(0,1fr))}.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opcja{position:relative;display:flex;align-items:center;gap:var(--space-sm);min-height:56px;padding:var(--space-xs) var(--space-md);border-radius:var(--radius-s);background:color-mix(in oklab,var(--color-niebo) 24%,var(--color-szron));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-ink) 48%,transparent);font-weight:600;line-height:1.2;cursor:pointer;transition:background-color var(--dur-micro) var(--ease-out)}
+.opcja:hover{background:color-mix(in oklab,var(--color-niebo) 46%,var(--color-szron))}
+.opcja:active{background:color-mix(in oklab,var(--color-niebo) 60%,var(--color-szron))}
+.opcja input{appearance:none;flex:0 0 22px;width:22px;height:22px;margin:0;border-radius:50%;background:var(--color-szron);box-shadow:inset 0 0 0 1.5px var(--color-ink-2);cursor:pointer}
+.opcja input[type=checkbox]{border-radius:var(--space-2xs)}
+.opcja input:focus-visible{outline:none}
+.opcja:has(input:focus-visible){outline:2px solid var(--color-focus);outline-offset:3px}
+.opcja:has(input:checked){background:var(--color-granat);color:var(--color-szron);box-shadow:none}
+.opcja input:checked{box-shadow:inset 0 0 0 7px var(--color-szron);background:var(--color-granat)}
+.opcja input[type=checkbox]:checked{box-shadow:none;background:var(--color-szron) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23243361' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 11.5 3.8 3.8 7.4-8'/%3E%3C/svg%3E") center/contain}
+.opcja-duza{align-items:flex-start;padding-block:var(--space-sm)}
+.opcja-duza b{display:block;font-weight:600}
+.opcja-duza span span{display:block;font-weight:450;font-size:var(--text-sm);line-height:1.3;margin-top:var(--space-3xs)}
+.opcje+.krok-podp{margin-top:var(--space-md)}
+
+.krok-krotko{display:none}
+.krok:not([data-stan=teraz]) .krok-pyt{display:none}
+.krok:not([data-stan=teraz]) .krok-krotko{display:inline}
+.wynik-opis{padding:var(--space-md) var(--space-md) var(--space-2xs);font-size:var(--text-sm);line-height:1.35;max-width:76ch}
+.kalk[data-liczy] .wynik{position:sticky}
+.wynik{bottom:var(--space-sm);z-index:var(--z-nad);display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);min-height:84px;margin-top:var(--space-sm);padding:var(--space-sm) var(--space-md) var(--space-sm) var(--space-lg);border-radius:calc(var(--radius-l) - 12px);background:var(--color-granat);color:var(--color-szron);box-shadow:0 18px 30px -18px color-mix(in oklab,var(--color-noc) 80%,transparent)}
+.wynik-kwota{margin-right:auto;min-width:0}
+.w-flakon,.w-krotko{display:none}
+.wynik-kwota b{display:block;font-size:clamp(1.375rem,2.2vw,1.875rem);line-height:1.08;font-weight:450;letter-spacing:-.01em}
+.wynik-kwota>span{display:block;margin-top:var(--space-2xs);font-size:var(--text-sm);line-height:1.25}
+.wynik-kwota>.w-krotko{display:none}
+.wynik .dzialanie{background:var(--color-szron);color:var(--color-granat)}
+.wynik .dzialanie:hover{background:color-mix(in oklab,var(--color-niebo) 40%,var(--color-szron))}
+.wynik .dzialanie:disabled{background:color-mix(in oklab,var(--color-szron) 26%,var(--color-granat));color:var(--color-szron);cursor:not-allowed;opacity:1}
+.wynik :focus-visible{outline-color:var(--color-focus-noc)}
+
+html:not(.js) :is(.wybor,.kroki,.wynik){display:none}
+.bez-skryptu{padding:var(--space-lg)}
+@media (max-width:1180px) and (min-width:900px){
+  .wybor img{height:72px}
+  .wybor button{padding-inline:var(--space-md);gap:var(--space-sm)}
+  .wybor b{font-size:1.4375rem}
+}
+/* telefon: flakon stoi obok tytułu (kadr odbity w poziomie), a przy odpowiedziach jedzie z użytkownikiem w pasku składki */
+@media (max-width:899px){
+  .kalk{--glowa:clamp(150px,100svh - 566px,220px);--yb:calc(var(--nav) + var(--space-sm) + var(--glowa) - 2px)}
+  .kalk-scena{--sw:max(100cqi,calc(var(--glowa)*3.14));left:auto;right:0}
+  .js .kalk-scena,.kalk-scena{transform:scaleX(-1)}
+  .kalk[data-tryb=tax] .kalk-scena{transform:translateX(17%) scaleX(-1)}
+  .kalk-scena .etykieta{transform:translateX(-50%) scaleX(-1)}
+  .kalk-kadr::after{content:"";position:absolute;inset:var(--yb) 0 0;background:linear-gradient(180deg,transparent,var(--color-lod) 190px)}
+  .kalk-uklad{padding-block:calc(var(--nav) + var(--space-sm)) var(--space-2xl)}
+  .kalk-prawa{width:100%;max-width:none}
+  .kalk .sekcja-tytul{display:grid;align-content:center;min-height:var(--glowa);width:calc(100% - 168px);font-size:min(10.4cqi,3.5rem,calc(var(--glowa)/4.15));line-height:1.02}
+  .wybor{grid-template-columns:minmax(0,1fr);gap:calc(var(--space-md) + 2*var(--pierscien));margin-top:var(--space-lg)}
+  .wybor button{grid-template-columns:52px minmax(0,1fr);min-height:84px;padding:var(--space-xs) var(--space-md);--mat:58%}
+  .wybor img{height:66px;justify-self:center}
+  .wybor button>span{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-xs)}
+  .wybor b{font-size:1.375rem}
+  .wybor b+span{margin:0;text-align:right;line-height:1.15}
+  .kalk-tafla{margin-top:calc(var(--space-md) + 2*var(--pierscien));padding:var(--space-xs);position:relative}
+  .krok-glowa{padding-inline:var(--space-md);min-height:50px}
+  .krok[data-stan=gotowe] .krok-glowa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--space-md);align-items:center}
+  .krok[data-stan=gotowe] .krok-krotko{font-size:var(--text-xs);color:var(--color-ink-2);line-height:1.2}
+  .krok[data-stan=gotowe] .krok-odp{grid-area:2/1;margin:0;text-align:left;line-height:1.25}
+  .krok[data-stan=gotowe] .krok-glowa::after{grid-area:1/2/3/3}
+  .krok[data-stan=teraz] .krok-glowa{padding:var(--space-md) var(--space-md) var(--space-2xs);line-height:1.12}
+  .krok-tresc{padding:var(--space-2xs) var(--space-md) var(--space-md)}
+  .opcje{margin-top:var(--space-sm)}
+  .k3,[data-k=rodzaje] .k2,[data-k=przychod] .k2{grid-template-columns:1fr;gap:var(--space-xs)}
+  .opcja{min-height:48px;padding-inline:var(--space-sm)}
+  .krok-podp{font-size:var(--text-xs)}
+  .wynik-opis{padding:var(--space-sm) var(--space-sm) var(--space-2xs);font-size:var(--text-xs)}
+  /* pasek składki w jednym wierszu, 64 px: flakon z ceną po lewej, jedyne działanie pod kciukiem */
+  .wynik{bottom:var(--space-xs);gap:var(--space-xs);height:64px;min-height:0;margin-top:var(--space-xs);padding:0 var(--space-xs) 0 var(--space-sm);border-radius:calc(var(--radius-l) - var(--space-xs));box-shadow:0 0 0 var(--space-xs) color-mix(in oklab,var(--color-szron) 97%,transparent)}
+  .w-flakon{display:block;width:auto;height:50px;flex-shrink:0;filter:drop-shadow(0 0 7px color-mix(in oklab,var(--color-niebo) 70%,transparent))}
+  .wynik-kwota b{font-size:1.25rem;line-height:1.05;white-space:nowrap}
+  .wynik-kwota b[data-slowa]{font-size:1.0625rem;white-space:normal}
+  .wynik-kwota .w-etyk,.wynik-kwota>.w-dlugo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .wynik-kwota>.w-krotko{display:block;margin-top:1px;font-size:.9375rem;line-height:1.15}
+  .wynik .dzialanie{padding-inline:var(--space-md);min-height:48px;font-size:1rem}
+  .e-nazwa{display:none}
+  .etykieta[data-dla=oc]{width:20%;top:46.4%}
+  .e-kwota{font-size:max(1.125rem,3.35cqi);font-weight:400;margin-block:0}.e-kwota[data-dluga]{font-size:max(1rem,2.75cqi)}.e-kwota[data-slowa]{font-size:2.4cqi}
+  .e-dol{font-size:max(.875rem,1.95cqi);max-width:14cqi;line-height:1.15}
+  .e-kwota[data-slowa]+.e-dol{display:none}
+  .etykieta[data-dla=tax]{width:9.4%;padding:.9cqi 0}
+  [data-dla=tax] .e-kwota,[data-dla=tax] .e-kwota[data-dluga]{font-size:1.95cqi;margin:0}[data-dla=tax] .e-kwota[data-slowa]{font-size:1.6cqi}
+  [data-dla=tax] .e-dol{font-size:1.8cqi}
+}
+@media (max-width:374px){.wynik-kwota b{font-size:1.125rem}.wynik .dzialanie{padding-inline:var(--space-sm)}}
+.szklo.ciemne{color:var(--color-szron)}
+.szklo.ciemne::before{background:linear-gradient(150deg,color-mix(in oklab,var(--color-noc) 50%,transparent),color-mix(in oklab,var(--color-noc) 72%,transparent));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-szron) 26%,transparent),inset 0 2px 1px color-mix(in oklab,var(--color-szron) 36%,transparent),0 40px 70px -34px color-mix(in oklab,var(--color-noc) 80%,transparent)}
+.szklo.ciemne::after{opacity:.5}
+.szklo.ciemne :focus-visible,.strefa :focus-visible,.stopka :focus-visible{outline-color:var(--color-focus-noc)}
+/* krawędź półki kończy każdą sekcję */
+.kalk::after,.zawody::after,.dzien::after,.strefa::after,.kontakt::after{content:"";position:absolute;inset:auto 0 0;height:14px;z-index:var(--z-tekst);pointer-events:none;background:linear-gradient(180deg,color-mix(in oklab,var(--color-szron) 92%,transparent),color-mix(in oklab,var(--color-szron) 40%,transparent) 30%,color-mix(in oklab,var(--color-szron) 62%,transparent));-webkit-backdrop-filter:blur(3px) saturate(1.4);backdrop-filter:blur(3px) saturate(1.4)}
+.tlo{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+
+.strefa .tlo{object-position:9% 0}
+
+/* cennik: jedna taryfa, trzy pojemności tego samego flakonu; jasne światło zamiast szkła na szkle */
+.zawody{position:relative;isolation:isolate;overflow:clip;background:linear-gradient(180deg,var(--color-lod),var(--color-szron) 34%,var(--color-lod) 100%)}
+.zawody::before{opacity:.32}
+.zawody .srodek{padding-block:calc(var(--space-2xl) + var(--space-xs)) var(--space-2xl)}
+.zawody-polka{--odb:clamp(52px,4.6vw,82px);display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr) minmax(0,1.06fr);column-gap:var(--space-xl);position:relative}
+.zawody-glowa{grid-area:1/1/2/3;z-index:var(--z-tekst);align-self:start}
+.zawody .sekcja-tytul{font-size:clamp(2.25rem,4.1vw,4.5rem);max-width:none}
+.zawody-warunek{margin-top:var(--space-md);width:calc((100% - var(--space-xl))*.47);font-size:var(--text-md);line-height:1.35}
+.poj{display:grid;grid-row:1/3;grid-template-rows:subgrid;min-width:0}
+.poj:nth-of-type(1){grid-column:1}.poj:nth-of-type(1) .flakon{margin-top:calc(5vw + 152px)}.poj:nth-of-type(2){grid-column:2}.poj:nth-of-type(3){grid-column:3}
+.flakon{pointer-events:none;position:relative;align-self:end;justify-self:start;--w:calc(var(--wys)*.8447);width:var(--w);margin-left:calc(var(--w)*-.085);margin-bottom:calc(var(--odb) - var(--wys)*.4121);transition:transform var(--dur-long) var(--ease-out)}
+.flakon img{width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,var(--color-noc) calc(70.7% + var(--odb)*.35),transparent min(98%,70.7% + var(--odb)*1.25));mask-image:linear-gradient(180deg,var(--color-noc) calc(70.7% + var(--odb)*.35),transparent min(98%,70.7% + var(--odb)*1.25))}
+.poj:has(a:hover) .flakon,.poj:has(a:focus-visible) .flakon{transform:translateY(-6px)}
+.flakon h3{padding:.5em .7em;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--color-noc) 72%,transparent) 30%,transparent);position:absolute;left:47.8%;top:45%;transform:translate(-50%,-50%);display:grid;justify-items:center;color:var(--color-szron);font-weight:350;font-size:calc(var(--wys)*.12);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.flakon h3 span{font-size:max(1rem,.42em);letter-spacing:0;line-height:1.15}
+.poj ul,.poj .pelna{position:relative;z-index:var(--z-tekst)}
+.poj ul{align-self:start;display:grid;gap:var(--space-3xs);margin-left:calc(-1*var(--space-sm))}
+.poj a{display:block;padding:var(--space-2xs) var(--space-sm) var(--space-xs);border-radius:var(--radius-s);text-decoration:none;transition:background-color var(--dur-micro) var(--ease-out)}
+.poj a:hover{background:color-mix(in oklab,var(--color-niebo) 34%,transparent)}
+.poj a:active{background:color-mix(in oklab,var(--color-niebo) 52%,transparent)}
+.poj a b{font-size:1.4375rem;font-weight:500;line-height:1.2;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in oklab,var(--color-ink) 38%,transparent);text-underline-offset:.2em}
+.poj a:hover b{text-decoration-color:currentColor}
+.poj a span{display:block;font-size:var(--text-sm);line-height:1.3}
+.poj .pelna{padding:var(--space-xs) 0;font-size:var(--text-sm);line-height:1.35;max-width:36ch}
+
+.taryfa{position:relative;z-index:var(--z-tekst);margin-top:var(--space-lg)}
+@media (min-width:900px) and (max-width:1240px){.poj:nth-of-type(1) .flakon{margin-top:calc(5vw + 200px)}}
+.taryfa summary{display:inline-flex;align-items:center;min-height:48px;padding-inline:var(--space-lg);border-radius:var(--radius-pill);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-ink) 60%,transparent);font-weight:600;cursor:pointer;list-style:none;transition:background-color var(--dur-micro) var(--ease-out)}
+.taryfa summary::-webkit-details-marker{display:none}
+.taryfa summary:hover{background:color-mix(in oklab,var(--color-niebo) 34%,transparent)}
+.taryfa summary:active{background:color-mix(in oklab,var(--color-niebo) 52%,transparent)}
+.taryfa summary:focus-visible{border-radius:var(--radius-pill)}
+.taryfa-tresc{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--space-lg) var(--space-xl);align-items:start;margin-top:var(--space-xl)}
+.taryfa-tresc table{width:100%;border-collapse:collapse;line-height:1.3}
+.taryfa-tresc caption{text-align:left;font-size:var(--text-lg);font-weight:450;line-height:1.25;padding-bottom:var(--space-md)}
+.taryfa-tresc th,.taryfa-tresc td{padding:var(--space-sm) 0 var(--space-sm) var(--space-md);text-align:right;font-weight:450;vertical-align:top;white-space:nowrap}
+.taryfa-tresc th:first-child{padding-left:0;text-align:left;white-space:normal}
+.taryfa-tresc thead th{padding-top:0;font-weight:600;border-bottom:1px solid color-mix(in oklab,var(--color-ink) 40%,transparent)}
+.taryfa-tresc tbody tr+tr>*{border-top:1px solid color-mix(in oklab,var(--color-ink) 14%,transparent)}
+.taryfa-tresc table:last-of-type{grid-area:1/2/3/3}
+.na-tel{display:none}
+.taryfa-tresc p{grid-column:1;max-width:72ch;font-size:var(--text-sm);line-height:1.4}
+
+/* dzień: ta sama półka od rana do nocy */
+.dzien{position:relative;isolation:isolate;overflow:clip;container-type:inline-size;background:var(--color-noc);--baza:calc(31.45cqi + 182px);--zak:clamp(56px,5.6cqi,96px)}
+.dzien-tlo{position:absolute;z-index:-1;left:0;width:100%;max-width:none;top:calc(var(--baza) - 64.84cqi)}
+.dzien-glowa{position:absolute;inset:var(--space-2xl) 0 auto;padding-inline:4.2cqi}
+.dzien-glowa .sekcja-tytul{max-width:none}
+/* karta zakrywa tylko podstawę flakonu, godzina otwiera kartę: pora, zdarzenie i ubezpieczenie czyta się razem */
+.dzien ol{display:grid;grid-template-columns:var(--kolumny);column-gap:0;padding:calc(var(--baza) - var(--zak)) 1.1cqi var(--space-2xl) 4.2cqi}
+.dzien li{position:relative;display:grid;padding-inline:var(--space-xs)}
+.dzien time{display:block;font-size:clamp(2.25rem,3.3cqi,3.5rem);line-height:1;font-weight:300;letter-spacing:-.02em;margin-bottom:var(--space-xs)}
+.chwila{display:flex;flex-direction:column;padding:var(--space-md) var(--space-md) var(--space-xs);border-radius:var(--radius-m);--mat:58%}
+.chwila::after{display:none}
+.chwila p{font-size:var(--text-sm);line-height:1.32}
+.chwila .lacze{display:flex;align-items:center;min-height:48px;margin-top:auto;padding:var(--space-xs) 0;font-size:var(--text-sm);line-height:1.2}
+/* pod ostatnią chwilą, na najciemniejszym kawałku podłogi */
+.dzien-dol{position:relative;isolation:isolate;width:fit-content;max-width:15.5rem;margin:calc(var(--space-lg) - var(--space-2xl)) calc(1.1cqi + var(--space-xs)) var(--space-xl) auto;text-align:right;text-wrap:balance;font-size:var(--text-sm);line-height:1.32;color:var(--color-szron)}
+.dzien-dol::before{content:"";position:absolute;z-index:-1;inset:-18px -40px -30px -56px;background:radial-gradient(closest-side,color-mix(in oklab,var(--color-noc) 72%,transparent) 55%,transparent)}
+
+/* strefa klienta: wnętrze granatowego flakonu */
+.strefa{position:relative;isolation:isolate;overflow:clip;background:var(--color-noc);color:var(--color-szron)}
+.strefa .srodek{padding-block:var(--space-3xl)}
+.strefa .sekcja-tytul{font-size:clamp(2.75rem,6.4vw,5.75rem)}
+.strefa-siatka{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--space-xl);margin-top:var(--space-2xl)}
+.strefa h3{font-size:clamp(1.75rem,2.5vw,2.25rem);line-height:1.1;font-weight:450;letter-spacing:-.01em}
+.strefa article{padding:var(--space-xl)}
+.strefa article p{margin-top:var(--space-sm);max-width:46ch}
+.strefa article .lacze{display:flex;align-items:center;width:fit-content;min-height:48px;margin-top:var(--space-2xs)}
+.tablica{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-xl)}
+.tablica>div+div{padding-top:var(--space-xl);border-top:1px solid color-mix(in oklab,var(--color-szron) 30%,transparent)}
+.polisa{display:flex;flex-direction:column;color:var(--color-ink);--mat:74%}
+.polisa dl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 var(--space-lg);margin-top:auto;padding-top:var(--space-2xl)}
+.polisa dl div{padding-block:var(--space-md);border-top:1px solid color-mix(in oklab,var(--color-ink) 30%,transparent)}
+.polisa dt{font-size:var(--text-sm)}
+.polisa dd{font-size:var(--text-lg);font-weight:600;line-height:1.25}
+.polisa .duza{grid-column:1/-1;padding-bottom:0}
+.polisa .duza dd{font-size:var(--text-cena);font-weight:300;letter-spacing:-.03em;line-height:1.05}
+.strefa-dol{margin-top:var(--space-xl);max-width:70ch}
+.strefa .srodek{isolation:isolate}
+.strefa-dol{position:relative}
+.strefa-dol::before{content:"";position:absolute;z-index:-1;inset:-56px -96px -40px;background:radial-gradient(closest-side,color-mix(in oklab,var(--color-noc) 82%,transparent) 45%,transparent)}
+.strefa-dol .lacze{display:flex;align-items:center;width:fit-content;min-height:48px}
+
+/* kontakt: drugi koniec półki */
+.kontakt{position:relative;isolation:isolate;overflow:clip;background:var(--color-niebo);container-type:inline-size}
+.kontakt:focus{outline:none}
+.kontakt-tlo{--w:clamp(1500px,156cqi,2560px);position:absolute;z-index:-1;right:0;bottom:calc(110px - var(--w)*.328);width:var(--w)}
+.kontakt-tlo img{width:100%;max-width:none}
+.kontakt-tlo .mgla{position:absolute;inset:0;height:100%;-webkit-mask-image:linear-gradient(90deg,var(--color-noc) 64%,transparent 69%);mask-image:linear-gradient(90deg,var(--color-noc) 64%,transparent 69%)}
+.kontakt>.srodek{padding-block:var(--space-3xl) var(--space-3xl)}
+.kontakt .sekcja-tytul{max-width:22ch}
+.kontakt-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-lg);width:min(100%,660px);margin-top:var(--space-2xl);padding:var(--space-xl);--mat:60%}
+.pole{grid-column:1/-1;display:grid;gap:var(--space-2xs);align-content:start}
+.pole.pol{grid-column:auto}
+.pole label{font-size:var(--text-sm);font-weight:600}
+.pole input,.pole select{width:100%;min-height:54px;padding:0 var(--space-md);border:0;border-radius:var(--radius-s);background:var(--color-szron);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-ink) 55%,transparent);font-size:var(--text-md);font-weight:450}
+.pole select{appearance:none;padding-right:var(--space-2xl);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23182246' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:20px;background-position:right 16px center}
+.pole input:hover,.pole select:hover{box-shadow:inset 0 0 0 1px var(--color-ink)}
+.pole [aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--color-blad)}
+.blad{font-size:var(--text-sm);font-weight:600;color:var(--color-blad)}
+.kontakt-zgl{grid-column:1/-1;padding:var(--space-md);border-radius:var(--radius-s);background:var(--color-granat);color:var(--color-szron);font-weight:450}
+.kontakt-dol{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-lg);align-items:start}
+.kontakt-rodo{font-size:1rem;line-height:1.35}
+.kontakt-stan{grid-column:1/-1;font-weight:600}
+.kontakt-stan:empty{display:none}
+.kontakt-stan:focus{outline:none}
+
+.stopka{background:var(--color-noc);color:var(--color-szron)}
+.stopka-siatka{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-xl);align-items:start;padding-block:var(--space-2xl)}
+.stopka .logo{padding-block:var(--space-xs)}
+.stopka .logo img{width:200px}
+.stopka ul{display:flex;flex-wrap:wrap;gap:0 var(--space-lg)}
+.stopka a{text-decoration-color:color-mix(in oklab,currentColor 40%,transparent)}
+.stopka a:hover{text-decoration-color:currentColor}
+.stopka a:active{opacity:.75}
+.stopka li a{display:block;padding-block:var(--space-sm);text-decoration:none;line-height:1.2}
+.stopka ul{margin-block:calc(-1*var(--space-sm))}
+.stopka address a{padding-block:var(--space-sm)}
+.stopka li a:hover{text-decoration:underline}
+.stopka address{display:grid;margin-block:calc(-1*var(--space-sm));font-style:normal;font-weight:600}
+.stopka p{grid-column:1/-1;max-width:75ch;font-size:1rem;line-height:1.45}
+
+@media (max-width:1180px) and (min-width:900px){
+  .dzien ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:var(--space-lg)}
+  .dzien{--baza:calc(31.4cqi + 160px);--zak:-20px}
+  .dzien-tlo{-webkit-mask-image:linear-gradient(180deg,var(--color-noc) 72%,transparent 96%);mask-image:linear-gradient(180deg,var(--color-noc) 72%,transparent 96%)}
+  .zawody-polka{column-gap:var(--space-lg)}
+}
+@media (max-width:899px){
+  .zawody .srodek{padding-block:var(--space-2xl)}
+  .zawody-polka{display:block}
+  .zawody .sekcja-tytul{font-size:var(--text-section)}
+  .zawody-warunek{width:auto;font-size:1.125rem}
+  .poj{grid-template:none/minmax(0,min(47cqi,240px)) minmax(0,1fr);align-items:end;column-gap:var(--space-xs);margin-top:var(--space-lg)}
+  .poj+.poj{margin-top:var(--space-sm)}
+  .flakon,.poj:nth-of-type(1) .flakon{--wys:var(--wys-m);justify-self:center;margin-left:0;margin-top:0}
+  .flakon h3{font-size:calc(var(--wys)*.115)}
+  .zawody-polka{--odb:72px}
+  .poj ul{margin:0}
+  .poj>ul,.poj>div:last-child{align-self:end;padding-bottom:calc(var(--odb) + var(--space-xs))}
+  .poj a{padding:var(--space-2xs) 0}
+  .poj a b{font-size:1.25rem}
+  .poj a span,.poj .pelna{font-size:var(--text-xs)}
+  .poj .pelna{padding:var(--space-2xs) 0 0}
+  .taryfa{margin-top:var(--space-md)}
+  .taryfa-tresc{grid-template-columns:minmax(0,1fr);gap:var(--space-xl);margin-top:var(--space-lg)}
+  .taryfa-tresc table:last-of-type{grid-area:auto}
+  /* szafka: każda chwila to osobna półka, światło schodzi od rana do nocy */
+  .dzien{padding-bottom:var(--space-md)}
+  .dzien-tlo{display:none}
+  .dzien-glowa{position:static;padding:var(--space-2xl) var(--gutter) var(--space-xl);background:var(--color-niebo)}
+  .dzien ol{display:block;padding:0}
+  .dzien-dol{max-width:none;margin:var(--space-lg) var(--gutter) var(--space-md);text-align:left}
+  .dzien li{--cx:84px;--h:300px;display:grid;align-content:end;min-height:var(--h);padding:var(--space-md) var(--gutter) 56px 172px;background:url(foto/dzien.webp) no-repeat;background-size:calc(2560px*var(--s)) auto;background-position:calc(var(--cx) - var(--x)*var(--s)*1px) calc(var(--h) - 46px - 1660px*var(--s))}
+  .dzien li:first-child{--h:344px;box-shadow:inset 0 72px 40px -40px var(--color-niebo)}
+  .dzien li:nth-child(n+5){color:var(--color-szron)}
+  .dzien li[data-bok=p]{--cx:calc(100cqi - 76px);padding:var(--space-md) 160px 56px var(--gutter)}
+  .dzien li+li{box-shadow:inset 0 9px 0 -1px color-mix(in oklab,var(--color-szron) 62%,transparent),inset 0 34px 30px -22px color-mix(in oklab,var(--color-noc) 55%,transparent)}
+  .dzien time{font-size:2.5rem}
+  .chwila{padding:var(--space-sm) var(--space-md) 0}
+  .chwila .lacze{min-height:52px;padding-bottom:var(--space-sm)}
+  .strefa .srodek{padding-block:var(--space-2xl) var(--space-3xl)}
+  .strefa-siatka{grid-template-columns:minmax(0,1fr);gap:var(--space-lg);margin-top:var(--space-xl)}
+  .strefa article{padding:var(--space-lg)}
+  .tablica,.tablica>div+div{gap:var(--space-lg);padding-top:var(--space-lg)}
+  .polisa dl{grid-template-columns:minmax(0,1fr);padding-top:var(--space-lg)}
+  .kontakt>.srodek{padding-block:var(--space-2xl) 328px}
+  .kontakt-tlo{--w:1000px;bottom:calc(76px - var(--w)*.328);-webkit-mask-image:linear-gradient(180deg,transparent,var(--color-noc) 34%);mask-image:linear-gradient(180deg,transparent,var(--color-noc) 34%)}
+  .kontakt-form{grid-template-columns:minmax(0,1fr);gap:var(--space-md);margin-top:var(--space-xl);padding:var(--space-lg)}
+  .pole.pol{grid-column:1/-1}
+  .kontakt-dol{grid-template-columns:minmax(0,1fr);gap:var(--space-md)}
+  .stopka-siatka{grid-template-columns:minmax(0,1fr);gap:var(--space-lg)}
+  .stopka ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stopka li a,.stopka address a{padding-block:var(--space-sm);line-height:1.25}
+}
+@media (max-width:640px){
+  .taryfa-tresc :is(table,tbody,tr,td,caption){display:block}
+  .taryfa-tresc thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .taryfa-tresc tr{padding-block:var(--space-md)}
+  .taryfa-tresc tbody tr{border-top:1px solid color-mix(in oklab,var(--color-ink) 24%,transparent)}
+  .taryfa-tresc tbody tr+tr>*{border:0}
+  .taryfa-tresc tbody th{display:block;padding:0 0 var(--space-2xs);font-weight:600}
+  .taryfa-tresc td{display:flex;justify-content:space-between;padding:var(--space-2xs) 0}
+  .taryfa-tresc td::before{content:attr(data-l)}
+  .na-tel{display:inline}
+}
+@media (min-width:600px) and (max-width:899px){
+  .dzien ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dzien li,.dzien li:first-child{--h:330px}
+  .dzien li:nth-child(-n+2){box-shadow:inset 0 72px 40px -40px var(--color-niebo)}
+  .dzien li[data-bok=p]{--cx:calc(50cqi - 76px)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:1ms!important;transition-delay:0s!important}
+}
+</style>
+</head>
+<body>
+<header class="gora" id="gora">
+  <div class="srodek gora-srodek">
+    <a class="logo" href="#polka" aria-label="BeautyPolisa, początek strony"><img src="logo.png" width="600" height="90" alt=""></a>
+    <nav class="mini-polka" aria-label="Sześć ubezpieczeń"><a href="#t-oc" data-f="0" title="OC dla branży beauty" aria-label="OC dla branży beauty"><img src="foto/mini-1.webp" width="160" height="244" style="--h:48" alt=""></a><a href="#t-tax" data-f="1" title="Tax Protect" aria-label="Tax Protect"><img src="foto/mini-2.webp" width="59" height="238" style="--h:47" alt=""></a><a href="#t-dochod" data-f="2" title="Utrata dochodu" aria-label="Utrata dochodu"><img src="foto/mini-3.webp" width="99" height="206" style="--h:40" alt=""></a><a href="#t-nnw" data-f="3" title="NNW dla dzieci" aria-label="NNW dla dzieci"><img src="foto/mini-4.webp" width="103" height="127" style="--h:25" alt=""></a><a href="#t-grupowe" data-f="4" title="Grupowe ERGO dla beauty" aria-label="Grupowe ERGO dla beauty"><img src="foto/mini-5.webp" width="116" height="157" style="--h:31" alt=""></a><a href="#t-medyczna" data-f="5" title="Opieka medyczna" aria-label="Opieka medyczna"><img src="foto/mini-6.webp" width="80" height="196" style="--h:39" alt=""></a></nav>
+    <nav class="gora-linki" aria-label="Główna">
+      <a href="#kalkulator">Kalkulator</a>
+      <a href="#strefa">Strefa Klienta</a>
+      <a class="doradca" href="#kontakt">Zapytaj doradcę</a>
+    </nav>
+    <details class="menu" id="menu">
+      <summary>Menu</summary>
+      <nav class="menu-lista szklo" aria-label="Menu">
+        <a href="#kalkulator">Kalkulator składki</a>
+        <a href="#zawody">Ceny dla zawodów</a>
+        <a href="#dzien">Dzień w&nbsp;salonie</a>
+        <a href="#strefa">Strefa Klienta</a>
+        <a href="#kontakt">Zapytaj doradcę</a>
+      </nav>
+    </details>
+  </div>
+</header>
+<main>
+<section class="polka" id="polka" aria-label="Linia ochrony: sześć ubezpieczeń" tabindex="-1">
+  <div class="kadr" id="kadr">
+    <div class="scena" id="scena">
+      <img class="tlo" src="foto/polka-scena.webp" width="2560" height="2500" alt="Sześć szklanych flakonów z mosiężnymi zakrętkami na półce w chłodnym, błękitnym świetle" fetchpriority="high">
+      <h1><span>Linia</span> <span>ochrony</span></h1>
+      <img class="szklo-przod" src="foto/flakony.webp" width="2560" height="840" alt="">
+      <div class="nadruki" aria-hidden="true"><span class="jasny" style="--x:12.62%;--y:53.4%;--f:5.4cqw">OC</span><span style="--x:29.7%;--y:55.6%;--f:2.5cqw">Tax</span><span style="--x:43.36%;--y:60.4%;--f:2.35cqw">Dochód</span><span style="--x:59.06%;--y:60.6%;--f:2.9cqw">NNW</span><span class="jasny cokol" style="--x:76.95%;--y:64.15%;--f:2.05cqw">Grupowe</span><span class="jasny" style="--x:92.38%;--y:63.3%;--f:1.7cqw">Medyczna</span></div>
+      <img class="mgla" src="foto/polka-mgla.webp" width="1024" height="1000" alt=""><img class="mgla" src="foto/polka-mgla.webp" width="1024" height="1000" alt="">
+      <button type="button" class="goracy" tabindex="-1" aria-hidden="true" data-f="0" style="--l:2.34%;--t:34.20%;--w:20.70%"></button><button type="button" class="goracy" tabindex="-1" aria-hidden="true" data-f="1" style="--l:25.98%;--t:35.00%;--w:7.42%"></button><button type="button" class="goracy" tabindex="-1" aria-hidden="true" data-f="2" style="--l:37.11%;--t:39.40%;--w:12.50%"></button><button type="button" class="goracy" tabindex="-1" aria-hidden="true" data-f="3" style="--l:52.54%;--t:50.00%;--w:13.09%"></button><button type="button" class="goracy" tabindex="-1" aria-hidden="true" data-f="4" style="--l:69.53%;--t:45.80%;--w:14.84%"></button><button type="button" class="goracy" tabindex="-1" aria-hidden="true" data-f="5" style="--l:87.30%;--t:40.60%;--w:10.16%"></button>
+    </div>
+    <div class="tafle" id="tafle">
+      <div class="klatka">
+        <div class="wstep szklo">
+          <p>Sześć ubezpieczeń dla salonu beauty, właściciela i&nbsp;zespołu. OC&nbsp;gabinetu od&nbsp;400&nbsp;zł rocznie.</p>
+          <a class="dzialanie" href="#kalkulator" data-licz="oc">Oblicz składkę OC</a>
+        </div>
+      </div>
+      <div class="klatka" data-strona="prawa"><article class="tafla szklo" id="t-oc" aria-labelledby="n-oc" tabindex="-1">
+      <h2 id="n-oc" tabindex="-1">OC dla branży beauty</h2>
+      <p class="cena">od <b>350&nbsp;zł</b> rocznie</p><p class="kto">Ubezpieczyciel: ERGO Hestia</p>
+      <p class="opis">Za szkody wyrządzone klientom podczas zabiegów, także przy tatuażu.</p>
+      <dl id="d-oc"><dt>Ubezpieczyciel</dt><dd>ERGO Hestia</dd><dt>OC gabinetu</dt><dd>od&nbsp;400&nbsp;zł, suma od&nbsp;100&nbsp;000&nbsp;zł</dd><dt>Bez działalności gospodarczej</dt><dd>350&nbsp;zł, suma 50&nbsp;000&nbsp;zł</dd></dl>
+      <div class="dol"><a class="dzialanie" href="#kalkulator" data-licz="oc">Oblicz składkę OC</a><button type="button" class="rozwin" aria-expanded="false" aria-controls="d-oc">Więcej</button><button type="button" class="okragly" data-krok="-1" aria-label="Poprzednie ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button><button type="button" class="okragly" data-krok="1" aria-label="Następne ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></button></div>
+      <button type="button" class="okragly zamknij" data-zamknij aria-label="Wróć do całej półki"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+    </article></div><div class="klatka" data-strona="prawa"><article class="tafla szklo" id="t-tax" aria-labelledby="n-tax" tabindex="-1">
+      <h2 id="n-tax" tabindex="-1">Tax Protect</h2>
+      <p class="cena">od <b>1&nbsp;532&nbsp;zł</b> rocznie</p><p class="kto">Ubezpieczyciel: Colonnade</p>
+      <p class="opis">Ochrona karnoskarbowa dla właściciela i&nbsp;podatkowa dla&nbsp;salonu.</p>
+      <dl id="d-tax"><dt>Ubezpieczyciel</dt><dd>Colonnade</dd><dt>Zakres</dt><dd>jeden pełny spór podatkowy w&nbsp;roku</dd></dl>
+      <div class="dol"><a class="dzialanie" href="#kalkulator" data-licz="tax">Oblicz Tax Protect</a><button type="button" class="rozwin" aria-expanded="false" aria-controls="d-tax">Więcej</button><button type="button" class="okragly" data-krok="-1" aria-label="Poprzednie ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button><button type="button" class="okragly" data-krok="1" aria-label="Następne ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></button></div>
+      <button type="button" class="okragly zamknij" data-zamknij aria-label="Wróć do całej półki"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+    </article></div><div class="klatka" data-strona="prawa"><article class="tafla szklo" id="t-dochod" aria-labelledby="n-dochod" tabindex="-1">
+      <h2 id="n-dochod" tabindex="-1">Utrata dochodu</h2>
+      <p class="cena">Składkę wylicza ubezpieczyciel po&nbsp;ocenie ryzyka</p>
+      <p class="opis">Prywatne L4: miesięczne świadczenie, gdy choroba lub wypadek wyłączą Cię z&nbsp;pracy.</p>
+      <dl id="d-dochod"><dt>Oferta</dt><dd>indywidualna</dd><dt>Dla kogo</dt><dd>przy działalności, B2B i&nbsp;na etacie</dd></dl>
+      <div class="dol"><a class="dzialanie" href="#kontakt" data-temat="Utrata dochodu">Zapytaj doradcę</a><button type="button" class="rozwin" aria-expanded="false" aria-controls="d-dochod">Więcej</button><button type="button" class="okragly" data-krok="-1" aria-label="Poprzednie ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button><button type="button" class="okragly" data-krok="1" aria-label="Następne ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></button></div>
+      <button type="button" class="okragly zamknij" data-zamknij aria-label="Wróć do całej półki"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+    </article></div><div class="klatka" data-strona="lewa"><article class="tafla szklo" id="t-nnw" aria-labelledby="n-nnw" tabindex="-1">
+      <h2 id="n-nnw" tabindex="-1">NNW dla dzieci</h2>
+      <p class="cena">od <b>40&nbsp;zł</b> rocznie za osobę</p><p class="kto">Ubezpieczyciel: Colonnade</p>
+      <p class="opis">Ochrona dziecka od następstw nieszczęśliwych wypadków.</p>
+      <dl id="d-nnw"><dt>Ubezpieczyciel</dt><dd>Colonnade</dd><dt>Zakres</dt><dd>przez całą dobę i&nbsp;na całym świecie</dd></dl>
+      <div class="dol"><a class="dzialanie" href="https://bit.ly/szkolneNNW2026" target="_blank" rel="noopener">Kup online u&nbsp;Colonnade<span class="ukryte"> (otworzy się nowa karta)</span></a><button type="button" class="rozwin" aria-expanded="false" aria-controls="d-nnw">Więcej</button><button type="button" class="okragly" data-krok="-1" aria-label="Poprzednie ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button><button type="button" class="okragly" data-krok="1" aria-label="Następne ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></button></div>
+      <button type="button" class="okragly zamknij" data-zamknij aria-label="Wróć do całej półki"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+    </article></div><div class="klatka" data-strona="lewa"><article class="tafla szklo" id="t-grupowe" aria-labelledby="n-grupowe" tabindex="-1">
+      <h2 id="n-grupowe" tabindex="-1">Grupowe ERGO dla beauty</h2>
+      <p class="cena">od <b>58&nbsp;zł</b> miesięcznie za osobę</p><p class="kto">Ubezpieczyciel: ERGO Hestia</p>
+      <p class="opis">Ubezpieczenie na życie dla zespołu od&nbsp;2 do&nbsp;100&nbsp;osób.</p>
+      <dl id="d-grupowe"><dt>Ubezpieczyciel</dt><dd>ERGO Hestia</dd><dt>Dla Ciebie i&nbsp;rodziny</dt><dd>ERGO Razem od&nbsp;57&nbsp;zł miesięcznie</dd></dl>
+      <div class="dol"><a class="dzialanie" href="#kontakt" data-temat="Grupowe ERGO dla beauty">Zapytaj doradcę</a><button type="button" class="rozwin" aria-expanded="false" aria-controls="d-grupowe">Więcej</button><button type="button" class="okragly" data-krok="-1" aria-label="Poprzednie ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button><button type="button" class="okragly" data-krok="1" aria-label="Następne ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></button></div>
+      <button type="button" class="okragly zamknij" data-zamknij aria-label="Wróć do całej półki"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+    </article></div><div class="klatka" data-strona="lewa"><article class="tafla szklo" id="t-medyczna" aria-labelledby="n-medyczna" tabindex="-1">
+      <h2 id="n-medyczna" tabindex="-1">Opieka medyczna</h2>
+      <p class="cena">Cenę przygotuje doradca</p>
+      <p class="opis">Abonamenty dla pracowników, partnerów i&nbsp;rodzin.</p>
+      <dl id="d-medyczna"><dt>Sieci</dt><dd>ENEL-MED i&nbsp;LUX MED</dd><dt>Zakres</dt><dd>zależy od&nbsp;sieci i&nbsp;pakietu</dd></dl>
+      <div class="dol"><a class="dzialanie" href="#kontakt" data-temat="Opieka medyczna">Zapytaj doradcę</a><button type="button" class="rozwin" aria-expanded="false" aria-controls="d-medyczna">Więcej</button><button type="button" class="okragly" data-krok="-1" aria-label="Poprzednie ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button><button type="button" class="okragly" data-krok="1" aria-label="Następne ubezpieczenie"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></button></div>
+      <button type="button" class="okragly zamknij" data-zamknij aria-label="Wróć do całej półki"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+    </article></div>
+    </div>
+    <ol class="metki szklo" id="metki"><li><a href="#t-oc" data-f="0"><img src="foto/mini-1.webp" width="160" height="244" style="--h:48" alt=""><span class="krotko" aria-hidden="true">OC</span><span class="nazwa">OC dla branży beauty</span> <span class="cena">od 350 zł rocznie</span></a></li><li><a href="#t-tax" data-f="1"><img src="foto/mini-2.webp" width="59" height="238" style="--h:47" alt=""><span class="krotko" aria-hidden="true">Tax</span><span class="nazwa">Tax Protect</span> <span class="cena">od 1 532 zł rocznie</span></a></li><li><a href="#t-dochod" data-f="2"><img src="foto/mini-3.webp" width="99" height="206" style="--h:40" alt=""><span class="krotko" aria-hidden="true">Dochód</span><span class="nazwa">Utrata dochodu</span> <span class="cena">Składkę wylicza ubezpieczyciel po&nbsp;ocenie ryzyka</span></a></li><li><a href="#t-nnw" data-f="3"><img src="foto/mini-4.webp" width="103" height="127" style="--h:25" alt=""><span class="krotko" aria-hidden="true">NNW</span><span class="nazwa">NNW dla dzieci</span> <span class="cena">od 40 zł rocznie za osobę</span></a></li><li><a href="#t-grupowe" data-f="4"><img src="foto/mini-5.webp" width="116" height="157" style="--h:31" alt=""><span class="krotko" aria-hidden="true">Grupowe</span><span class="nazwa">Grupowe ERGO dla beauty</span> <span class="cena">od 58 zł miesięcznie za osobę</span></a></li><li><a href="#t-medyczna" data-f="5"><img src="foto/mini-6.webp" width="80" height="196" style="--h:39" alt=""><span class="krotko" aria-hidden="true">Medyczna</span><span class="nazwa">Opieka medyczna</span> <span class="cena">Cenę przygotuje doradca</span></a></li></ol>
+  </div>
+</section>
+<section class="kalk" id="kalkulator" aria-labelledby="kalk-t" data-tryb="oc" tabindex="-1">
+  <div class="kalk-kadr" aria-hidden="true">
+    <div class="kalk-scena" id="kalk-scena">
+      <img src="foto/polka-scena.webp" width="2560" height="2500" alt="" loading="lazy">
+      <img class="mgla" data-dla="oc" src="foto/polka-mgla.webp" width="1024" height="1000" alt="" loading="lazy">
+      <img class="mgla" data-dla="tax" src="foto/polka-mgla.webp" width="1024" height="1000" alt="" loading="lazy">
+      <div class="etykieta" data-dla="oc"><span class="e-nazwa">OC dla branży beauty</span><span class="e-kwota" id="e-oc">od&nbsp;350&nbsp;zł</span><span class="e-dol" id="e-oc-dol">rocznie</span></div>
+      <div class="etykieta" data-dla="tax"><span class="e-nazwa">Tax Protect</span><span class="e-kwota" id="e-tax">od&nbsp;1&nbsp;532&nbsp;zł</span><span class="e-dol" id="e-tax-dol">rocznie</span></div>
+    </div>
+  </div>
+  <div class="srodek kalk-uklad">
+    <div class="kalk-prawa">
+      <h2 class="sekcja-tytul" id="kalk-t">Sprawdź składkę w&nbsp;dwie minuty</h2>
+      <div class="wybor" role="group" aria-label="Które ubezpieczenie liczymy?">
+        <button type="button" class="szklo" data-tryb="oc" aria-pressed="true"><img src="foto/mini-1.webp" width="160" height="244" alt=""><span><b>OC dla branży beauty</b><span>od&nbsp;350&nbsp;zł <span class="nw">rocznie</span></span></span></button>
+        <button type="button" class="szklo" data-tryb="tax" aria-pressed="false"><img src="foto/mini-2.webp" width="59" height="238" alt=""><span><b>Tax Protect</b><span>od&nbsp;1&nbsp;532&nbsp;zł <span class="nw">rocznie</span></span></span></button>
+      </div>
+      <div class="kalk-tafla szklo">
+        <form class="kroki" id="kroki-oc" data-dla="oc" novalidate><section class="krok" data-k="dz"><h3><button type="button" class="krok-glowa" id="g-dz" aria-controls="p-dz"><span class="krok-pyt">Prowadzisz działalność gospodarczą?</span><span class="krok-krotko">Działalność gospodarcza</span><span class="krok-odp"></span></button></h3>
+    <div class="krok-tresc" id="p-dz" role="group" aria-labelledby="g-dz" tabindex="-1"><div class="opcje k2"><label class="opcja"><input type="radio" name="dz" value="tak"><span>Tak</span></label><label class="opcja"><input type="radio" name="dz" value="nie"><span>Nie</span></label></div></div></section><section class="krok" data-k="rodzaje"><h3><button type="button" class="krok-glowa" id="g-rodzaje" aria-controls="p-rodzaje"><span class="krok-pyt">Jaką działalność prowadzisz?</span><span class="krok-krotko">Rodzaj działalności</span><span class="krok-odp"></span></button></h3>
+    <div class="krok-tresc" id="p-rodzaje" role="group" aria-labelledby="g-rodzaje" tabindex="-1"><p class="krok-podp">Możesz zaznaczyć kilka.</p><div class="opcje k2"><label class="opcja"><input type="checkbox" name="rodzaje" value="kosmetyczny"><span>Gabinet kosmetyczny</span></label><label class="opcja"><input type="checkbox" name="rodzaje" value="fryzjerski"><span>Salon fryzjerski</span></label><label class="opcja"><input type="checkbox" name="rodzaje" value="kosmetologiczny"><span>Gabinet kosmetologiczny</span></label><label class="opcja"><input type="checkbox" name="rodzaje" value="podologiczny"><span>Gabinet podologiczny</span></label><label class="opcja"><input type="checkbox" name="rodzaje" value="masaz"><span>Salon masażu</span></label><label class="opcja"><input type="checkbox" name="rodzaje" value="tatuaz"><span>Salon tatuażu</span></label></div><p class="krok-podp">Jeśli choć jednego Twojego zabiegu nie ma na liście zaznaczonego rodzaju, obowiązuje taryfa pełna.</p></div></section><section class="krok" data-k="osoby"><h3><button type="button" class="krok-glowa" id="g-osoby" aria-controls="p-osoby"><span class="krok-pyt">Ile osób wykonuje zabiegi, łącznie z Tobą?</span><span class="krok-krotko">Osoby wykonujące zabiegi</span><span class="krok-odp"></span></button></h3>
+    <div class="krok-tresc" id="p-osoby" role="group" aria-labelledby="g-osoby" tabindex="-1"><p class="krok-podp">Nie licz recepcji ani osób sprzątających.</p><div class="opcje k3"><label class="opcja"><input type="radio" name="osoby" value="1-5"><span>do&nbsp;5&nbsp;osób</span></label><label class="opcja"><input type="radio" name="osoby" value="6-8"><span class="nw">6–8&nbsp;osób</span></label><label class="opcja"><input type="radio" name="osoby" value="9+"><span>więcej niż 8</span></label></div></div></section><section class="krok" data-k="suma"><h3><button type="button" class="krok-glowa" id="g-suma" aria-controls="p-suma"><span class="krok-pyt">Suma gwarancyjna</span><span class="krok-krotko">Suma gwarancyjna</span><span class="krok-odp"></span></button></h3>
+    <div class="krok-tresc" id="p-suma" role="group" aria-labelledby="g-suma" tabindex="-1"><div class="opcje k3"><label class="opcja"><input type="radio" name="suma" value="100000"><span>100 000 zł</span></label><label class="opcja"><input type="radio" name="suma" value="200000"><span>200 000 zł</span></label><label class="opcja"><input type="radio" name="suma" value="300000"><span>300 000 zł</span></label></div></div></section><section class="krok" data-k="zakres"><h3><button type="button" class="krok-glowa" id="g-zakres" aria-controls="p-zakres"><span class="krok-pyt">Zakres dodatkowy</span><span class="krok-krotko">Zakres dodatkowy</span><span class="krok-odp"></span></button></h3>
+    <div class="krok-tresc" id="p-zakres" role="group" aria-labelledby="g-zakres" tabindex="-1"><div class="opcje k1"><label class="opcja opcja-duza"><input type="checkbox" name="klauzula" value="1"><span><b>Klauzula ochrony prawnej, +92 zł rocznie</b><span>Koszty obrony prawnej, np. w sporze z klientem, do 100 000 zł.</span></span></label><label class="opcja opcja-duza"><input type="checkbox" name="ankieta" value="1"><span><b>Wykonuję zabiegi wymagające ankiety ERGO Hestii</b><span>Np. toksyna botulinowa, wypełniacze, nici PDO, HIFU. Składkę ustala wtedy ubezpieczyciel.</span></span></label></div></div></section></form>
+        <form class="kroki" id="kroki-tax" data-dla="tax" novalidate hidden><section class="krok" data-k="przychod"><h3><button type="button" class="krok-glowa" id="g-przychod" aria-controls="p-przychod"><span class="krok-pyt">Przychody firmy</span><span class="krok-krotko">Przychody firmy</span><span class="krok-odp"></span></button></h3>
+    <div class="krok-tresc" id="p-przychod" role="group" aria-labelledby="g-przychod" tabindex="-1"><p class="krok-podp">Za ostatni zamknięty rok obrotowy.</p><div class="opcje k2"><label class="opcja"><input type="radio" name="przychod" value="250"><span>do 250 000 zł</span></label><label class="opcja"><input type="radio" name="przychod" value="500"><span>do 500 000 zł</span></label><label class="opcja"><input type="radio" name="przychod" value="1000"><span>do 1 000 000 zł</span></label><label class="opcja"><input type="radio" name="przychod" value="3000"><span>do 3 000 000 zł</span></label><label class="opcja"><input type="radio" name="przychod" value="wiecej"><span>powyżej 3 000 000 zł</span></label></div></div></section><section class="krok" data-k="sumat"><h3><button type="button" class="krok-glowa" id="g-sumat" aria-controls="p-sumat"><span class="krok-pyt">Suma ubezpieczenia</span><span class="krok-krotko">Suma ubezpieczenia</span><span class="krok-odp"></span></button></h3>
+    <div class="krok-tresc" id="p-sumat" role="group" aria-labelledby="g-sumat" tabindex="-1"><div class="opcje k2"><label class="opcja"><input type="radio" name="sumat" value="50"><span>50 000 zł</span></label><label class="opcja"><input type="radio" name="sumat" value="100"><span>100 000 zł</span></label></div></div></section><section class="krok" data-k="spory"><h3><button type="button" class="krok-glowa" id="g-spory" aria-controls="p-spory"><span class="krok-pyt">Ile sporów w roku chcesz ubezpieczyć?</span><span class="krok-krotko">Spory w roku</span><span class="krok-odp"></span></button></h3>
+    <div class="krok-tresc" id="p-spory" role="group" aria-labelledby="g-spory" tabindex="-1"><p class="krok-podp">Taryfa obejmuje jeden pełny spór podatkowy w roku.</p><div class="opcje k2"><label class="opcja"><input type="radio" name="spory" value="1"><span>1 spór</span></label><label class="opcja"><input type="radio" name="spory" value="2"><span>2–4 spory</span></label></div></div></section></form>
+        <noscript><p class="bez-skryptu">Kalkulator działa po włączeniu JavaScriptu w&nbsp;przeglądarce. Wszystkie składki znajdziesz w&nbsp;taryfie poniżej.</p></noscript>
+        <div class="wynik" id="wynik">
+          <img class="w-flakon" id="w-flakon" src="foto/mini-1.webp" width="160" height="244" alt="">
+          <p class="wynik-kwota" role="status" aria-live="polite"><b id="w-b"><span class="w-etyk">Składka roczna </span><span id="w-kwota">od&nbsp;350&nbsp;zł</span></b><span class="w-dlugo" id="w-dol">Odpowiedz, czy prowadzisz działalność gospodarczą.</span><span class="w-krotko" id="w-krotko" aria-hidden="true">rocznie</span></p>
+          <button type="button" class="dzialanie" id="w-dalej" disabled>Dalej</button>
+          <a class="dzialanie" id="w-dzialanie" href="#kontakt" hidden>Poproś o&nbsp;polisę</a>
+        </div>
+        <p class="wynik-opis" id="w-opis" hidden></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="zawody" id="zawody" aria-labelledby="zawody-t">
+  <div class="srodek">
+    <div class="zawody-polka">
+      <div class="zawody-glowa"><h2 class="sekcja-tytul" id="zawody-t">Ile kosztuje OC w&nbsp;Twoim zawodzie</h2>
+      <p class="zawody-warunek">Składka roczna OC gabinetu, w&nbsp;którym zabiegi wykonuje do&nbsp;5&nbsp;osób, przy sumie gwarancyjnej 100&nbsp;000&nbsp;zł. Wybierz zawód, a&nbsp;kalkulator zaznaczy rodzaj działalności.</p></div>
+      <section class="poj" style="--wys:clamp(200px,17.4vw,312px);--wys-m:236px" aria-labelledby="c-400"><div class="flakon"><img src="foto/oc-solo.webp" width="680" height="1160" alt="" loading="lazy"><h3 id="c-400"><span>od </span>400&nbsp;zł</h3></div><ul><li><a href="#kalkulator" data-rodzaj="fryzjerski"><b>Fryzjer i&nbsp;barber</b><span>Koloryzacja, dekoloryzacja, przedłużanie włosów</span></a></li><li><a href="#kalkulator" data-rodzaj="kosmetyczny"><b>Stylistka paznokci</b><span>Manicure, pedicure kosmetyczny</span></a></li><li><a href="#kalkulator" data-rodzaj="kosmetyczny"><b>Trycholog</b><span>Kosmetyczny zabieg trychologiczny, USG&nbsp;włosa</span></a></li><li><a href="#kalkulator" data-rodzaj="masaz"><b>Masażysta</b><span>Masaż manualny ciała, masaż kobido</span></a></li></ul></section>
+      <section class="poj" style="--wys:clamp(280px,24.3vw,437px);--wys-m:262px" aria-labelledby="c-650"><div class="flakon"><img src="foto/oc-solo.webp" width="680" height="1160" alt="" loading="lazy"><h3 id="c-650"><span>od </span>650&nbsp;zł</h3></div><ul><li><a href="#kalkulator" data-rodzaj="kosmetologiczny"><b>Kosmetolog</b><span>Mezoterapia igłowa, peelingi chemiczne</span></a></li><li><a href="#kalkulator" data-rodzaj="kosmetologiczny"><b>Linergistka</b><span>Makijaż permanentny, microblading</span></a></li><li><a href="#kalkulator" data-rodzaj="tatuaz"><b>Tatuażysta</b><span>Tatuaż</span></a></li></ul></section>
+      <section class="poj" style="--wys:clamp(370px,32.2vw,580px);--wys-m:290px" aria-labelledby="c-850"><div class="flakon"><img src="foto/oc-solo.webp" width="680" height="1160" alt="" loading="lazy"><h3 id="c-850"><span>od </span>850&nbsp;zł</h3></div><div><ul><li><a href="#kalkulator" data-rodzaj="podologiczny"><b>Podolog</b><span>Pedicure podologiczny, ozonoterapia</span></a></li></ul><p class="pelna">Taryfa pełna. Obowiązuje też, gdy choć jednego Twojego zabiegu nie ma na liście zaznaczonego rodzaju.</p></div></section>
+    </div>
+      <details class="taryfa">
+        <summary>Cała taryfa OC i&nbsp;Tax Protect</summary>
+        <div class="taryfa-tresc"><table role="table"><caption>Składka roczna OC gabinetu, w&nbsp;którym zabiegi wykonuje do&nbsp;5&nbsp;osób</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Rodzaj działalności</th><th scope="col" role="columnheader">100 000 zł</th><th scope="col" role="columnheader">200 000 zł</th><th scope="col" role="columnheader">300 000 zł</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Gabinet kosmetyczny, salon fryzjerski, salon masażu</th><td role="cell" data-l="suma 100 000 zł">400 zł</td><td role="cell" data-l="suma 200 000 zł">500 zł</td><td role="cell" data-l="suma 300 000 zł">650 zł</td></tr><tr role="row"><th scope="row" role="rowheader">Gabinet kosmetologiczny, salon tatuażu</th><td role="cell" data-l="suma 100 000 zł">650 zł</td><td role="cell" data-l="suma 200 000 zł">790 zł</td><td role="cell" data-l="suma 300 000 zł">950 zł</td></tr><tr role="row"><th scope="row" role="rowheader">Gabinet podologiczny, rodzaje z obu grup razem albo zabieg spoza listy zaznaczonego rodzaju</th><td role="cell" data-l="suma 100 000 zł">850 zł</td><td role="cell" data-l="suma 200 000 zł">980 zł</td><td role="cell" data-l="suma 300 000 zł">1 250 zł</td></tr></tbody></table><p><span class="nw">6–8&nbsp;osób</span>: składka wyższa o 25%, klauzula ochrony prawnej +92 zł bez tej dopłaty. Więcej niż 8 osób albo zabiegi wymagające ankiety: składkę ustala ERGO Hestia na podstawie ankiety. Bez działalności gospodarczej: 350 zł, suma gwarancyjna 50 000 zł, z klauzulą 442 zł.</p><table role="table"><caption>Tax Protect, składka roczna za jeden spór w&nbsp;roku</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Przychody firmy</th><th scope="col" role="columnheader">50 000 zł</th><th scope="col" role="columnheader">100 000 zł</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader"><span class="na-tel">przychody </span>do 250 000 zł</th><td role="cell" data-l="suma 50 000 zł">1 532 zł</td><td role="cell" data-l="suma 100 000 zł">2 501 zł</td></tr><tr role="row"><th scope="row" role="rowheader"><span class="na-tel">przychody </span>do 500 000 zł</th><td role="cell" data-l="suma 50 000 zł">1 612 zł</td><td role="cell" data-l="suma 100 000 zł">2 581 zł</td></tr><tr role="row"><th scope="row" role="rowheader"><span class="na-tel">przychody </span>do 1 000 000 zł</th><td role="cell" data-l="suma 50 000 zł">1 732 zł</td><td role="cell" data-l="suma 100 000 zł">2 701 zł</td></tr><tr role="row"><th scope="row" role="rowheader"><span class="na-tel">przychody </span>do 3 000 000 zł</th><td role="cell" data-l="suma 50 000 zł">1 932 zł</td><td role="cell" data-l="suma 100 000 zł">2 901 zł</td></tr></tbody></table></div>
+      </details>
+  </div>
+</section>
+<section class="dzien" id="dzien" aria-labelledby="dzien-t">
+  <img class="dzien-tlo" src="foto/dzien.webp" width="2560" height="2500" alt="" loading="lazy">
+  <div class="dzien-glowa"><h2 class="sekcja-tytul" id="dzien-t">Jeden dzień w&nbsp;salonie, sześć chwil</h2></div>
+  <ol><li data-bok="l" style="--x:325;--wys:805;--s:0.28"><div class="chwila szklo"><time datetime="09:40">9:40</time><p>Dzień po zabiegu klientka dzwoni: skóra wciąż jest podrażniona, pyta o odszkodowanie.</p><a class="lacze" href="#t-oc" data-f="0">OC dla branży beauty</a></div></li><li data-bok="l" style="--x:760;--wys:785;--s:0.28"><div class="chwila szklo"><time datetime="11:15">11:15</time><p>W skrzynce czeka zawiadomienie o zamiarze wszczęcia kontroli podatkowej.</p><a class="lacze" href="#t-tax" data-f="1">Tax Protect</a></div></li><li data-bok="p" style="--x:1110;--wys:675;--s:0.32"><div class="chwila szklo"><time datetime="13:30">13:30</time><p>Właścicielka skręca nadgarstek i przez kilka tygodni nie może przyjmować klientek.</p><a class="lacze" href="#t-dochod" data-f="2">Utrata dochodu</a></div></li><li data-bok="l" style="--x:1512;--wys:410;--s:0.48"><div class="chwila szklo"><time datetime="15:05">15:05</time><p>Dzwoni szkoła: syn przewrócił się na lekcji wychowania fizycznego.</p><a class="lacze" href="#t-nnw" data-f="3">NNW dla dzieci</a></div></li><li data-bok="p" style="--x:1970;--wys:515;--s:0.42"><div class="chwila szklo ciemne"><time datetime="17:20">17:20</time><p>Najlepsza stylistka pyta, jakie benefity salon daje zespołowi.</p><a class="lacze" href="#t-grupowe" data-f="4">Grupowe ERGO dla&nbsp;beauty</a></div></li><li data-bok="p" style="--x:2365;--wys:645;--s:0.385"><div class="chwila szklo ciemne"><time datetime="20:00">20:00</time><p>Po zamknięciu plecy po całym dniu przy fotelu dają o sobie znać.</p><a class="lacze" href="#t-medyczna" data-f="5">Opieka medyczna</a></div></li></ol>
+  <p class="dzien-dol">Zakres i&nbsp;wyłączenia określają warunki ubezpieczenia.</p>
+</section>
+<section class="strefa" id="strefa" aria-labelledby="strefa-t">
+  <img class="tlo" src="foto/krysztal.webp" width="3200" height="1965" alt="">
+  <div class="srodek">
+    <h2 class="sekcja-tytul" id="strefa-t">Polisa otwiera Strefę Klienta</h2>
+    <div class="strefa-siatka">
+      <article class="polisa szklo">
+        <h3>Polisy i&nbsp;dokumenty</h3>
+        <p>Polisy zawarte przez BeautyPolisa w&nbsp;jednym miejscu, razem z&nbsp;OWU. Wygasłe zostają w&nbsp;archiwum.</p>
+        <a class="lacze" href="../../v3/strefa/logowanie.html">Zaloguj się do&nbsp;Strefy Klienta</a>
+        <dl>
+          <div><dt>Salon Przykładowy, polisa OC</dt><dd>BP/2026/000123 (przykład)</dd></div>
+          <div><dt>Suma gwarancyjna</dt><dd>200&nbsp;000&nbsp;zł</dd></div>
+          <div class="duza"><dt>Składka roczna z&nbsp;klauzulą ochrony prawnej</dt><dd>882,00&nbsp;zł</dd></div>
+        </dl>
+      </article>
+      <article class="tablica szklo ciemne">
+        <div><h3>„Dam pracę” i&nbsp;„Szukam pracy”</h3>
+        <p>Ogłoszenia salonów i&nbsp;osób z&nbsp;branży beauty. To&nbsp;wyłącznie tablica ogłoszeń: kontaktujecie się bezpośrednio, nikt nie poleca ani nie&nbsp;dobiera kandydatów.</p>
+        <a class="lacze" href="../../v3/strefa/dam-prace.html">Zobacz ogłoszenia o&nbsp;pracę</a></div>
+        <div><h3>Szkolenia</h3>
+        <p>Katalog szkoleń, które publikują salony i&nbsp;firmy szkoleniowe.</p>
+        <a class="lacze" href="../../v3/strefa/szkolenia.html">Zobacz katalog szkoleń</a></div>
+      </article>
+    </div>
+    <p class="strefa-dol">Konto klienta z&nbsp;polisą aktywuje Aura Expert po zawarciu ubezpieczenia, zaproszenie przychodzi <span class="nw">e-mailem</span>. Oferty pracy przeczytasz bez konta, a&nbsp;żeby dodać ogłoszenie, zakładasz konto samodzielnie i&nbsp;potwierdzasz numer telefonu kodem&nbsp;SMS. <a class="lacze" href="#kontakt" data-temat="Strefa Klienta">Zapytaj o&nbsp;dostęp do&nbsp;Strefy Klienta</a></p>
+  </div>
+</section>
+<section class="kontakt" id="kontakt" aria-labelledby="kontakt-t" tabindex="-1">
+  <div class="kontakt-tlo" aria-hidden="true"><img src="foto/polka-scena.webp" width="2560" height="2500" alt="" loading="lazy"><img class="mgla" src="foto/polka-mgla.webp" width="1024" height="1000" alt="" loading="lazy"></div>
+  <div class="srodek">
+    <h2 class="sekcja-tytul" id="kontakt-t">Porozmawiajmy o&nbsp;ochronie Twojego salonu</h2>
+    <form class="kontakt-form szklo" id="form" novalidate data-endpoint="">
+      <p class="kontakt-zgl" id="f-zgl" hidden></p><input type="hidden" name="pozycja_taryfy" id="f-pozycja">
+      <div class="pole"><label for="f-temat">Czego dotyczy rozmowa?</label>
+        <select id="f-temat" name="temat" required aria-describedby="b-temat"><option value="">Wybierz temat</option><option>OC dla branży beauty</option><option>Tax Protect</option><option>Utrata dochodu</option><option>NNW dla dzieci</option><option>Grupowe ERGO dla beauty</option><option>Opieka medyczna</option><option>Strefa Klienta</option></select><p class="blad" id="b-temat" hidden>Wybierz temat rozmowy.</p></div>
+      <div class="pole"><label for="f-imie">Imię i&nbsp;nazwisko</label>
+        <input id="f-imie" name="imie" autocomplete="name" required aria-describedby="b-imie"><p class="blad" id="b-imie" hidden>Wpisz imię i&nbsp;nazwisko.</p></div>
+      <div class="pole pol"><label for="f-mail">E-mail</label>
+        <input id="f-mail" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="b-mail"><p class="blad" id="b-mail" hidden>Wpisz adres e-mail, np. salon@domena.pl.</p></div>
+      <div class="pole pol"><label for="f-tel">Telefon (opcjonalnie)</label>
+        <input id="f-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel"></div>
+      <div class="kontakt-dol"><button class="dzialanie" type="submit">Wyślij zapytanie</button>
+      <p class="kontakt-rodo">Administratorem danych jest Aura Expert sp.&nbsp;z&nbsp;o.o. Przetwarzamy je, aby odpowiedzieć na zapytanie (art.&nbsp;6 ust.&nbsp;1 lit.&nbsp;b RODO). Inspektor ochrony danych: <a class="dotyk" href="mailto:iod@auraexpert.pl">iod@auraexpert.pl</a></p></div>
+      <p class="kontakt-stan" id="f-stan" role="status" tabindex="-1"></p>
+    </form>
+  </div>
+</section>
+</main>
+<footer class="stopka">
+  <div class="srodek stopka-siatka">
+    <a class="logo" href="#polka" aria-label="BeautyPolisa, początek strony"><img src="logo-jasne.png" width="600" height="90" alt=""></a>
+    <nav aria-label="Ubezpieczenia"><ul><li><a href="#t-oc" data-f="0">OC dla branży beauty</a></li><li><a href="#t-tax" data-f="1">Tax Protect</a></li><li><a href="#t-dochod" data-f="2">Utrata dochodu</a></li><li><a href="#t-nnw" data-f="3">NNW dla dzieci</a></li><li><a href="#t-grupowe" data-f="4">Grupowe ERGO dla beauty</a></li><li><a href="#t-medyczna" data-f="5">Opieka medyczna</a></li></ul></nav>
+    <address><a href="tel:+48504400901">+48&nbsp;504&nbsp;400&nbsp;901</a><a href="mailto:zarzad@auraexpert.pl">zarzad@auraexpert.pl</a></address>
+    <p>Program OC dla branży beauty działa z&nbsp;ERGO Hestią we współpracy z&nbsp;Fundacją Beauty Razem. Prowadzi go Aura Expert sp.&nbsp;z&nbsp;o.o. z&nbsp;siedzibą w&nbsp;Warszawie, ul.&nbsp;Bolkowska 2A lok.&nbsp;28, KRS 0000599840, NIP 5242793544, REGON 363673048, kapitał zakładowy 5&nbsp;000&nbsp;zł. Agent ubezpieczeniowy wpisany do&nbsp;Rejestru Pośredników Ubezpieczeniowych pod numerem 11229690/A, wpis sprawdzisz na <a class="dotyk" href="https://rpu.knf.gov.pl" rel="noopener" target="_blank">rpu.knf.gov.pl<span class="ukryte"> (otworzy się nowa karta)</span></a>. Informacje na&nbsp;stronie nie stanowią oferty w&nbsp;rozumieniu art.&nbsp;66 Kodeksu cywilnego. Zakres ochrony określają ogólne warunki ubezpieczenia.</p>
+  </div>
+</footer>
+
+<script>
+(function (root, fabryka) {
+  var api = fabryka();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.OcSkladka = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var NB = ' ', WJ = '\u2060';
+
+  function kategoria(rodzaje, T, zabiegi) {
+    if (!rodzaje.length) return null;
+    var R = T && T.regula_kategorii;
+    if (!R) throw new TypeError('Brak T.regula_kategorii (snippets/taryfa-oc-beauty.json)');
+    if (zabiegi && zabiegiZInnejListy(rodzaje, zabiegi, T).length) return 'pelny';
+    var ma = function (grupa) {
+      return grupa.some(function (x) { return rodzaje.indexOf(x) >= 0; });
+    };
+    if (ma(R.zawsze_pelna) || (ma(R.lista_1) && ma(R.lista_2))) return 'pelny';
+    if (ma(R.lista_2)) return 'kosmetologiczny';
+    return 'kosmetyczny_fryzjerski';
+  }
+
+  function zabiegiZInnejListy(rodzaje, zabiegi, T) {
+    if (!rodzaje.length) return [];
+    var L = listyT(T), R = T.regula_kategorii;
+    var nazwy = L.map(function (l) { return l.lista; });
+    var zazn = L.filter(function (l) {
+      return R[l.grupa].some(function (r) { return rodzaje.indexOf(r) >= 0; });
+    }).map(function (l) { return l.lista; });
+    return (zabiegi || []).filter(function (z) {
+      var zl = listyZabiegu(z).filter(function (x) { return nazwy.indexOf(x) >= 0; });
+      return zl.length > 0 && !zl.some(function (x) { return zazn.indexOf(x) >= 0; });
+    });
+  }
+
+  function klucze(lista) {
+    return lista.map(function (x) { return x.klucz; });
+  }
+
+  function kategoriaT(T, k) {
+    for (var i = 0; i < T.kategorie.length; i++) if (T.kategorie[i].klucz === k) return T.kategorie[i];
+    throw new TypeError('Nieznana kategoria: ' + k);
+  }
+
+  function pusta(v) {
+    return v === null || v === undefined || v === '';
+  }
+
+  function grupuj(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+  }
+
+  function formatKwota(kwota) {
+    var gr = Math.round(kwota * 100);
+    var zl = Math.floor(gr / 100), reszta = gr % 100;
+    return grupuj(zl) + ',' + (reszta < 10 ? '0' : '') + reszta + NB + 'zł';
+  }
+
+  function formatKwotaCalkowita(kwota) {
+    return grupuj(kwota) + NB + 'zł';
+  }
+
+  function formatSuma(suma) {
+    return grupuj(suma) + NB + 'zł';
+  }
+
+  function formatSumaCrm(suma) {
+    return Math.round(suma).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' zł';
+  }
+
+  function skladkaOc(odp, T) {
+    if (wariantOc(odp) === 'bez_dzialalnosci') return skladkaBezDzialalnosci(odp, T);
+    var rodzaje = odp.rodzaje || [];
+    var dozwolone = klucze(T.rodzaje_gabinetu);
+    rodzaje.forEach(function (r) {
+      if (dozwolone.indexOf(r) < 0) throw new TypeError('Nieznany rodzaj działalności: ' + r);
+    });
+    var osoby = pusta(odp.osoby) ? null : odp.osoby;
+    if (osoby !== null && klucze(T.liczba_osob).indexOf(osoby) < 0) throw new TypeError('Nieznana liczba osób: ' + osoby);
+    var suma = pusta(odp.suma) ? null : Number(odp.suma);
+    if (suma !== null && T.sumy.indexOf(suma) < 0) throw new TypeError('Nieznana suma gwarancyjna: ' + odp.suma);
+    var ochronaPrawna = odp.ochronaPrawna === true;
+    var ankieta = odp.zabiegiAnkieta || [];
+
+    if (ankieta.length) {
+      return { stan: 'indywidualna', powodKlucz: 'ankieta', powod: T.powody_wyceny_indywidualnej.ankieta, kategoria: null, nazwa: null };
+    }
+    var k = kategoria(rodzaje, T, odp.zabiegi);
+    if (!k) return { stan: 'brak', pole: 'rodzaje', komunikat: T.komunikaty_brakow.rodzaje };
+    var kat = kategoriaT(T, k);
+    var zInnej = k === kategoria(rodzaje, T) ? [] : zabiegiZInnejListy(rodzaje, odp.zabiegi, T);
+    if (!osoby) return { stan: 'brak', pole: 'osoby', komunikat: T.komunikaty_brakow.osoby, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
+    if (osoby === '9+') {
+      return { stan: 'indywidualna', powodKlucz: 'osoby', powod: T.powody_wyceny_indywidualnej.osoby, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
+    }
+    if (suma === null) return { stan: 'brak', pole: 'suma', komunikat: T.komunikaty_brakow.suma, kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej };
+
+    var baza = kat.skladka[String(suma)];
+    var zDoplata = osoby === '6-8' ? baza * (1 + T.doplata_6_8_osob) : baza;
+    var kwota = Math.round((zDoplata + (ochronaPrawna ? T.ochrona_prawna.skladka : 0)) * 100) / 100;
+
+    var crm = [kat.nazwa + ', suma ' + formatSumaCrm(suma) + ': ' + baza + ' zł'];
+    var portal = [kat.nazwa + ', suma ' + formatSuma(suma) + ': ' + formatKwotaCalkowita(baza)];
+    if (osoby === '6-8') {
+      crm.push('+25% (6–8 osób)');
+      portal.push('+' + Math.round(T.doplata_6_8_osob * 100) + '% (6–' + WJ + '8' + NB + 'osób)');
+    }
+    if (ochronaPrawna) {
+      crm.push('+' + T.ochrona_prawna.skladka + ' zł ochrona prawna');
+      portal.push('+' + T.ochrona_prawna.skladka + NB + 'zł ochrona prawna');
+    }
+    return {
+      stan: 'kwota', kategoria: k, nazwa: kat.nazwa, zabiegiZInnejListy: zInnej, suma: suma, baza: baza, kwota: kwota,
+      opis: portal.join(', '), opisCrm: crm.join(', ')
+    };
+  }
+
+
+  var JEDNOLITEROWE = /(^|[\s(„])([aiouwzAIOUWZ]) /g;
+  function twarde(s) {
+    return s.replace(JEDNOLITEROWE, '$1$2' + NB).replace(JEDNOLITEROWE, '$1$2' + NB);
+  }
+
+  function listyT(T) {
+    var R = T && T.regula_kategorii;
+    if (!R || !R.listy) throw new TypeError('Brak T.regula_kategorii.listy (snippets/taryfa-oc-beauty.json)');
+    return R.listy;
+  }
+
+  function listyZabiegu(z) {
+    var pelna = function (t) { return Array.isArray(t) && t.length > 0; };
+    if (z && pelna(z.listy)) return z.listy;
+    if (z && pelna(z.pozycje)) return z.pozycje.map(function (p) { return p.lista; });
+    if (z && typeof z.ankieta === 'string' && z.ankieta) return ['ankieta'];
+    throw new TypeError('Zabieg bez list (listy albo pozycje[].lista): ' + (z && z.id ? z.id : z));
+  }
+
+  function listyWymagane(zabiegi, T) {
+    var L = listyT(T).map(function (l) { return l.lista; });
+    var zest = [];
+    (zabiegi || []).forEach(function (z) {
+      var zl = listyZabiegu(z).filter(function (x) { return L.indexOf(x) >= 0; });
+      if (zl.length) zest.push(zl);
+    });
+    if (!zest.length) return { stan: 'brak', opcje: [], wymagane: [], liczba: 0 };
+    var opcje = [];
+    for (var k = 1; k <= L.length && !opcje.length; k++) {
+      for (var m = 1; m < (1 << L.length); m++) {
+        var S = L.filter(function (_, i) { return m & (1 << i); });
+        if (S.length !== k) continue;
+        var obejmuje = zest.every(function (zl) { return zl.some(function (x) { return S.indexOf(x) >= 0; }); });
+        if (obejmuje) opcje.push(S);
+      }
+    }
+    var wymagane = opcje[0].filter(function (x) {
+      return opcje.every(function (S) { return S.indexOf(x) >= 0; });
+    });
+    var stan = opcje[0].length > 1 ? 'kilka' : opcje.length > 1 ? 'dowolna' : 'jedna';
+    return { stan: stan, opcje: opcje, wymagane: stan === 'dowolna' ? [] : wymagane, liczba: zest.length };
+  }
+
+  function podpowiedzList(odp, T) {
+    var ankieta = (odp.zabiegiAnkieta || []).length > 0 || odp.ankietaBezPozycji === true;
+    if (wariantOc(odp) === 'bez_dzialalnosci') {
+      return { stan: 'brak', wariant: null, lista: null, opcje: [], wymagane: [], zaznaczone: [], brakujace: [],
+        ankieta: ankieta, indywidualna: ankieta ? 'ankieta' : null, kategoria: null, kategoriaZasady: null, tekst: '' };
+    }
+    var R = T.regula_kategorii, LI = listyT(T);
+    var rodzaje = odp.rodzaje || [], zabiegi = odp.zabiegi || [];
+    var indywidualna = ankieta ? 'ankieta' : odp.osoby === '9+' ? 'osoby' : null;
+    var w = listyWymagane(zabiegi, T);
+    var out = {
+      stan: w.stan, wariant: null, lista: w.stan === 'jedna' ? w.wymagane[0] : null,
+      opcje: w.stan === 'dowolna' ? w.opcje.map(function (S) { return S[0]; }) : [],
+      wymagane: w.wymagane.slice(), zaznaczone: [], brakujace: [], ankieta: ankieta, indywidualna: indywidualna,
+      kategoria: indywidualna || !rodzaje.length ? null : kategoria(rodzaje, T, zabiegi), kategoriaZasady: null, tekst: ''
+    };
+    if (w.stan === 'brak') return out;
+    var ma = function (grupa) { return grupa.some(function (r) { return rodzaje.indexOf(r) >= 0; }); };
+    var lista = function (k) { for (var i = 0; i < LI.length; i++) if (LI[i].lista === k) return LI[i]; };
+    var nazwaKat = function (k) { return kategoriaT(T, k).nazwa; };
+    var katListy = function (k) { return kategoria(R[lista(k).grupa], T); };
+    var PELNA = kategoria(R.zawsze_pelna, T);
+    out.zaznaczone = LI.filter(function (l) { return ma(R[l.grupa]); }).map(function (l) { return l.lista; });
+    var zazn = out.zaznaczone;
+    var zaznaczona = function (k) { return zazn.indexOf(k) >= 0; };
+
+    var nr = function (k) { return 'nr' + NB + lista(k).numer; };
+    var nrListy = function (ks) {
+      var n = ks.map(function (k) { return String(lista(k).numer); });
+      return 'nr' + NB + (n.length > 1 ? n.slice(0, -1).join(', ') + ' i' + NB + n[n.length - 1] : n[0]);
+    };
+    var wyliczenie = function (t, spojnik) { return t.length > 1 ? t.slice(0, -1).join(', ') + ' ' + spojnik + ' ' + t[t.length - 1] : t[0]; };
+    var nazwyRodzajow = function (warunek) {
+      return T.rodzaje_gabinetu.filter(warunek).map(function (r) { return r.nazwa.charAt(0).toLowerCase() + r.nazwa.slice(1); });
+    };
+    var rodzajeListy = function (k, tylkoZaznaczone) {
+      return wyliczenie(nazwyRodzajow(function (r) {
+        return R[lista(k).grupa].indexOf(r.klucz) >= 0 && (!tylkoZaznaczone || rodzaje.indexOf(r.klucz) >= 0);
+      }), 'lub');
+    };
+    var odznacz = function (k) {
+      return 'odznacz ' + wyliczenie(nazwyRodzajow(function (r) {
+        return rodzaje.indexOf(r.klucz) >= 0 && (!k || R[lista(k).grupa].indexOf(r.klucz) < 0);
+      }), 'i');
+    };
+    var taryfy = function (k) { return (k === PELNA ? 'taryfy pełnej' : 'taryfy') + ' „' + nazwaKat(k) + '”'; };
+    var wszystkie = w.liczba === 1 ? 'Wybrany zabieg jest' : 'Wszystkie wybrane zabiegi są';
+    var obuList = function (ks) { return ks.length === 2 && LI.length === 2 ? 'obu list' : 'list ' + nrListy(ks); };
+    var zListy = function (ks) { return (ks.length > 1 ? 'list ' : 'listy ') + nrListy(ks); };
+    var INDYWIDUALNIE = indywidualna === 'osoby' ? 'Gdy zabiegi wykonuje więcej niż 8' + NB + 'osób, składkę ustala ERGO' + NB + 'Hestia na podstawie ankiety.'
+      : 'Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.';
+    var wiecPelna = function () {
+      return ', a' + NB + (rodzaje.length > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + zListy(zazn)
+        + ', więc składka jest z' + NB + taryfy(out.kategoria) + '.';
+    };
+    var wystarczyLista = function (k) {
+      return ' Jeśli wszystkie Twoje zabiegi są na liście ' + nr(k) + ', ' + (out.kategoriaZasady === out.kategoria
+        ? 'wystarczy ' + rodzajeListy(k, true) + NB + '– taryfa będzie ta sama.'
+        : odznacz(k) + NB + '– wystarczy ' + rodzajeListy(k, true) + ', a' + NB + 'składka będzie z' + NB + taryfy(out.kategoriaZasady) + '.');
+    };
+    var t;
+
+    if (w.stan === 'jedna') {
+      var X = out.lista, nX = R[lista(X).grupa].filter(function (r) { return rodzaje.indexOf(r) >= 0; }).length;
+      var naX = wszystkie + ' na liście ' + nr(X);
+      out.kategoriaZasady = katListy(X);
+      out.wariant = !zazn.length ? 'bez_rodzaju' : !zaznaczona(X) ? 'inna_lista' : zazn.length > 1 ? 'obie_listy' : 'zgodny';
+      out.brakujace = zaznaczona(X) ? [] : [X];
+      if (indywidualna) t = naX + NB + '– rodzaj działalności z' + NB + 'tej listy: ' + rodzajeListy(X) + '. ' + INDYWIDUALNIE;
+      else if (out.wariant === 'bez_rodzaju') {
+        t = naX + '. Zaznacz rodzaj działalności z' + NB + 'tej listy (' + rodzajeListy(X) + ')' + NB + '– składka będzie z' + NB + taryfy(out.kategoriaZasady) + '.';
+      } else if (out.wariant === 'zgodny') {
+        t = naX + NB + '– ' + (nX > 1 ? 'zaznaczone rodzaje działalności są' : 'zaznaczony rodzaj działalności jest') + ' z' + NB + 'tej listy, składka z' + NB + taryfy(out.kategoriaZasady) + '.';
+      } else if (out.wariant === 'obie_listy') t = naX + wiecPelna() + wystarczyLista(X);
+      else {
+        t = naX + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na liście ' + nr(X) + ', zaznacz rodzaj z' + NB + 'tej listy (' + rodzajeListy(X) + ') i' + NB
+          + odznacz() + NB + '– ' + (out.kategoriaZasady === out.kategoria ? 'taryfa będzie ta sama' : 'składka będzie z' + NB + taryfy(out.kategoriaZasady)) + '.';
+      }
+    } else if (w.stan === 'dowolna') {
+      var opc = out.opcje, wOp = opc.filter(zaznaczona);
+      var naO = wszystkie + ' na ' + (opc.length === 2 && LI.length === 2 ? 'obu listach' : 'listach ' + nrListy(opc));
+      var wystarczy = naO + NB + '– wystarczy rodzaj działalności z' + NB + 'jednej z' + NB + 'nich.';
+      out.wariant = !zazn.length ? 'bez_rodzaju' : !wOp.length ? 'inna_lista' : zazn.length > 1 ? 'obie_listy' : 'zgodny';
+      out.brakujace = wOp.length ? [] : opc.slice();
+      if (wOp.length === 1) out.kategoriaZasady = katListy(wOp[0]);
+      if (indywidualna) t = wystarczy + ' ' + INDYWIDUALNIE;
+      else if (out.wariant === 'zgodny') {
+        var nO = R[lista(wOp[0]).grupa].filter(function (r) { return rodzaje.indexOf(r) >= 0; }).length;
+        t = naO + NB + '– ' + (nO > 1 ? 'zaznaczone rodzaje działalności' : 'zaznaczony rodzaj działalności') + ' z' + NB + 'listy ' + nr(wOp[0])
+          + (nO > 1 ? ' wystarczą' : ' wystarczy') + ', składka z' + NB + taryfy(out.kategoriaZasady) + '.';
+      } else if (out.wariant === 'obie_listy' && wOp.length === 1) t = naO + wiecPelna() + wystarczyLista(wOp[0]);
+      else if (out.wariant === 'obie_listy') {
+        t = naO + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na jednej z' + NB + 'tych list, zostaw zaznaczony rodzaj z' + NB + 'tej listy ('
+          + wOp.map(function (k) { return rodzajeListy(k, true); }).join(' albo ') + ') i' + NB + 'odznacz pozostałe' + NB + '– składka będzie z' + NB + 'jej taryfy.';
+      } else if (out.wariant === 'inna_lista') {
+        t = naO + wiecPelna() + ' Jeśli wszystkie Twoje zabiegi są na jednej z' + NB + 'tych list, zaznacz rodzaj z' + NB + 'listy '
+          + opc.map(function (k) { return nr(k) + ' (' + rodzajeListy(k) + ')'; }).join(' albo ') + ' i' + NB + odznacz() + NB + '– składka będzie z' + NB + 'jej taryfy.';
+      } else t = wystarczy;
+    } else {
+      var OP = w.opcje, W = out.wymagane;
+      var alt = LI.map(function (l) { return l.lista; }).filter(function (k) {
+        return W.indexOf(k) < 0 && OP.some(function (S) { return S.indexOf(k) >= 0; });
+      });
+      var cel = OP[0];
+      OP.forEach(function (S) { if (S.filter(zaznaczona).length > cel.filter(zaznaczona).length) cel = S; });
+      var brak = cel.filter(function (k) { return !zaznaczona(k); });
+      var celOp = OP.filter(function (S) { return S.filter(zaznaczona).length === cel.filter(zaznaczona).length; });
+      var brakJednej = brak.length === 1 && celOp.length > 1 && celOp.every(function (S) { return S.filter(function (k) { return !zaznaczona(k); }).length === 1; })
+        ? celOp.map(function (S) { return S.filter(function (k) { return !zaznaczona(k); })[0]; }) : null;
+      var wylacznie = OP.length === 1 && W.length > 1 && W.every(function (k) {
+        return zabiegi.some(function (z) { var zl = listyZabiegu(z); return zl.length === 1 && zl[0] === k; });
+      });
+      var czesc = wylacznie
+        ? 'Część wybranych zabiegów jest tylko na liście ' + W.map(function (k, i) {
+          return (!i ? '' : (i === W.length - 1 ? ', a' + NB : ', ') + 'część' + NB + '– tylko na liście ') + nr(k);
+        }).join('')
+        : 'Wybrane zabiegi są na różnych listach';
+      var zestaw = OP.length === 1 ? obuList(W)
+        : W.length ? zListy(W) + ' i' + NB + 'z' + NB + 'jednej z' + NB + 'list ' + nrListy(alt)
+          : 'dwóch list (' + OP.map(nrListy).join(' albo ') + ')';
+      out.kategoriaZasady = PELNA;
+      out.brakujace = brakJednej || brak;
+      out.wariant = !zazn.length ? 'bez_rodzaju' : brak.length ? 'brak_listy' : 'zgodny';
+      if (indywidualna) t = czesc + '. Rodzaje działalności zaznacz z' + NB + zestaw + '. ' + INDYWIDUALNIE;
+      else if (out.wariant === 'bez_rodzaju') {
+        t = czesc + '. Zaznacz rodzaj działalności' + NB + '– składka będzie z' + NB + taryfy(PELNA) + '.';
+      } else {
+        t = czesc + ', więc składka jest z' + NB + taryfy(PELNA) + '.';
+      }
+    }
+    out.tekst = twarde(t);
+    return out;
+  }
+
+
+  var DZIALALNOSC = ['tak', 'nie'];
+  function wariantOc(odp) {
+    var d = odp ? odp.dzialalnosc : null;
+    if (pusta(d)) return 'gabinet';
+    if (DZIALALNOSC.indexOf(d) < 0) throw new TypeError('Nieznana odpowiedź o działalności gospodarczej: ' + d);
+    return d === 'nie' ? 'bez_dzialalnosci' : 'gabinet';
+  }
+
+  function bezDzialalnosciT(T) {
+    var B = T && T.bez_dzialalnosci;
+    if (!B) throw new TypeError('Brak T.bez_dzialalnosci (snippets/taryfa-oc-beauty.json)');
+    if (!T[B.ochrona_prawna]) throw new TypeError('T.bez_dzialalnosci.ochrona_prawna wskazuje nieistniejącą sekcję: ' + B.ochrona_prawna);
+    return B;
+  }
+
+  function zakresBezDzialalnosci(zabiegi, T) {
+    var B = bezDzialalnosciT(T);
+    var L = listyT(T).map(function (l) { return l.lista; });
+    var poza = (zabiegi || []).filter(function (z) {
+      var zl = listyZabiegu(z).filter(function (x) { return L.indexOf(x) >= 0; });
+      return zl.length > 0 && !zl.some(function (x) { return B.listy.indexOf(x) >= 0; });
+    });
+    return { listy: B.listy.slice(), listyNieobjete: B.listy_nieobjete.slice(), poza: poza };
+  }
+
+  function skladkaBezDzialalnosci(odp, T) {
+    var B = bezDzialalnosciT(T), OP = T[B.ochrona_prawna];
+    var zakres = zakresBezDzialalnosci(odp.zabiegi, T);
+    var w = function (o) {
+      var out = { stan: o.stan, wariantOc: B.klucz, kategoria: null, nazwa: B.nazwa, suma: B.suma, listy: zakres.listy };
+      for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) out[k] = o[k];
+      return out;
+    };
+    if (zakres.poza.length) return w({ stan: 'poza_wariantem', listyNieobjete: zakres.listyNieobjete, poza: zakres.poza });
+    if ((odp.zabiegiAnkieta || []).length) {
+      return w({ stan: 'indywidualna', powodKlucz: 'ankieta', powod: T.powody_wyceny_indywidualnej.ankieta });
+    }
+    var dop = odp.ochronaPrawna === true ? OP.skladka : 0;
+    var kwota = Math.round((B.skladka + dop) * 100) / 100;
+    var crm = [B.nazwa + ', suma ' + formatSumaCrm(B.suma) + ': ' + B.skladka + ' zł'];
+    var portal = [B.nazwa + ', suma ' + formatSuma(B.suma) + ': ' + formatKwotaCalkowita(B.skladka)];
+    if (dop) {
+      crm.push('+' + OP.skladka + ' zł ochrona prawna');
+      portal.push('+' + OP.skladka + NB + 'zł ochrona prawna');
+    }
+    return w({ stan: 'kwota', baza: B.skladka, kwota: kwota, ochronaPrawna: dop, opis: portal.join(', '), opisCrm: crm.join(', ') });
+  }
+
+  return {
+    kategoria: kategoria,
+    zabiegiZInnejListy: zabiegiZInnejListy,
+    skladkaOc: skladkaOc,
+    listyWymagane: listyWymagane,
+    podpowiedzList: podpowiedzList,
+    wariantOc: wariantOc,
+    zakresBezDzialalnosci: zakresBezDzialalnosci,
+    formatKwota: formatKwota,
+    formatKwotaCalkowita: formatKwotaCalkowita,
+    formatSuma: formatSuma
+  };
+});
+</script>
+<script>
+const TARYFA={"program":"WA50/003353/24/A","sumy":[100000,200000,300000],"kategorie":[{"klucz":"kosmetyczny_fryzjerski","nazwa":"Gabinety kosmetyczne i fryzjerskie","skladka":{"100000":400,"200000":500,"300000":650}},{"klucz":"kosmetologiczny","nazwa":"Gabinety kosmetologiczne","skladka":{"100000":650,"200000":790,"300000":950}},{"klucz":"pelny","nazwa":"Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne","skladka":{"100000":850,"200000":980,"300000":1250}}],"regula_kategorii":{"lista_1":["kosmetyczny","fryzjerski","masaz"],"lista_2":["kosmetologiczny","tatuaz"],"zawsze_pelna":["podologiczny"],"listy":[{"lista":"lista-1","numer":1,"grupa":"lista_1"},{"lista":"lista-2","numer":2,"grupa":"lista_2"},{"lista":"lista-3","numer":3,"grupa":"zawsze_pelna"}]},"doplata_6_8_osob":0.25,"ochrona_prawna":{"skladka":92,"limit":100000},"rodzaje_gabinetu":[{"klucz":"kosmetyczny","nazwa":"Gabinet kosmetyczny"},{"klucz":"fryzjerski","nazwa":"Salon fryzjerski"},{"klucz":"kosmetologiczny","nazwa":"Gabinet kosmetologiczny"},{"klucz":"podologiczny","nazwa":"Gabinet podologiczny"},{"klucz":"masaz","nazwa":"Salon masażu"},{"klucz":"tatuaz","nazwa":"Salon tatuażu"}],"liczba_osob":[{"klucz":"1-5","nazwa":"do 5 osób"},{"klucz":"6-8","nazwa":"6–8 osób"},{"klucz":"9+","nazwa":"więcej niż 8 osób"}],"pytania":{"rodzaje":"Jaką działalność prowadzisz?","rodzaje_podpowiedz":"możesz zaznaczyć kilka","osoby":"Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?","osoby_podpowiedz":"Nie licz recepcji ani osób sprzątających."},"powody_wyceny_indywidualnej":{"ankieta":"zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela","osoby":"zabiegi wykonuje więcej niż 8 osób"},"komunikaty_brakow":{"rodzaje":"Zaznacz rodzaj działalności.","osoby":"Podaj liczbę osób wykonujących zabiegi.","suma":"Wybierz sumę gwarancyjną, żeby zobaczyć składkę.","ankieta_bez_pozycji":"Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję)."},"bez_dzialalnosci":{"klucz":"bez_dzialalnosci","nazwa":"Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej","skladka":350,"suma":50000,"osoby":1,"doplata_6_8_osob":false,"listy":["lista-1","lista-2"],"listy_nieobjete":["lista-3"],"ankieta":"indywidualna","ochrona_prawna":"ochrona_prawna","w_crm":false}};
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const spokoj = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---------- półka: kamera i tafle ---------- */
+  // flakony w pikselach zdjęcia: x środka, góra, szerokość; podstawa w scenie = 1660
+  const F = [{ x: 325, g: 295, w: 530 }, { x: 760, g: 315, w: 190 }, { x: 1110, g: 425, w: 320 }, { x: 1512, g: 690, w: 335 }, { x: 1970, g: 585, w: 380 }, { x: 2365, g: 455, w: 260 }];
+  const polka = $('#polka'), kadr = $('#kadr'), scena = $('#scena'), tafle = $('#tafle'), gora = $('#gora');
+  const klatki = $$('.klatka', tafle), metki = $$('#metki a');
+  const pion = matchMedia('(max-width: 899px), (max-aspect-ratio: 5/4)');
+  const mgly = $$('.mgla', scena);
+  // granice ostrości w pikselach zdjęcia: lewy brzeg mgły (pełna, zero), prawy (zero, pełna)
+  const OSTRE = [[-40, -20, 598, 655], [600, 660, 862, 930], [860, 945, 1276, 1335], [1280, 1340, 1688, 1760], [1690, 1772, 2168, 2228], [2166, 2230, 2580, 2600]];
+  // telefon: ile pikseli zdjęcia od podstawy może wejść za kartę, zanim zasłoni nadruk
+  const POD = [240, 230, 105, 105, 20, 34];
+  let wybor = -1, kamery = [], poz = [], warstwa = 0;
+  const pasek = () => gora.toggleAttribute('data-szklo', wybor >= 0 || scrollY > 24);
+  addEventListener('scroll', pasek, { passive: true });
+
+  function ulozenie() {
+    if (pion.matches) { const w0 = klatki[0].firstElementChild; kadr.style.setProperty('--dol', `${kadr.clientHeight - w0.offsetTop - klatki[0].offsetTop + 10}px`); }
+    else kadr.style.removeProperty('--dol');
+    const W = kadr.clientWidth, H = kadr.clientHeight, L = scena.offsetLeft, T = scena.offsetTop, s0 = scena.offsetWidth / 2560, N = gora.offsetHeight;
+    const kam = (x, X, Y, s) => {
+      let tx = X - s * x; tx = Math.min(0, Math.max(W - 2560 * s, tx));
+      let ty = Y - s * 1660; ty = Math.min(0, Math.max(H - (pion.matches ? 3400 : 2500) * s, ty));
+      return { x: tx - L, y: ty - T, k: s / s0 };
+    };
+    kamery = [{ x: 0, y: 0, k: 1 }];
+    const max = tafle.scrollWidth - tafle.clientWidth;
+    poz = klatki.map((k) => Math.min(max, Math.max(0, k.offsetLeft - 12)));
+    F.forEach((f, i) => {
+      const wys = 1100 - f.g;
+      if (pion.matches) {
+        const wolne = klatki[i + 1].firstElementChild.offsetTop - N - 14;
+        const s = Math.max(W / 2560, Math.min(Math.max(wolne / (wys - POD[i]), Math.min(wolne + 48, wolne / (1 - POD[i] / wys)) / wys), (wolne + 48) / wys, W * .84 / f.w, 1.1));
+        kamery.push(kam(f.x, W / 2, N + 14 + wolne + Math.min(48, POD[i] * s), s));
+      } else {
+        const y = H - Math.max(122, $('#metki').offsetHeight + 54), s = Math.max(W / 2560, Math.min((y - N - 20) / wys, W * .4 / f.w, 1.25 * Math.max(1, W / 1440)));
+        kamery.push(kam(f.x, W * (i < 3 ? .265 : .745), y, s));
+      }
+    });
+  }
+  const ustaw = (c) => { scena.style.transform = `translate3d(${c.x.toFixed(2)}px,${c.y.toFixed(2)}px,0) scale(${c.k.toFixed(5)})`; };
+  function zaznacz(i) {
+    wybor = i;
+    if (i < 0) delete polka.dataset.wybor; else polka.dataset.wybor = i;
+    pasek();
+    klatki.forEach((k, n) => { k.toggleAttribute('data-otwarta', n === i + 1); if (n && n !== i + 1 && !pion.matches) szerzej(k.firstElementChild, false); });
+    $$('.nadruki span', scena).forEach((m, n) => m.toggleAttribute('data-jest', n === i));
+    metki.forEach((m, n) => m.setAttribute('aria-expanded', n === i));
+    // przeniesienie ostrości: nowa warstwa mgły ma okno na wybrany flakon, stara gaśnie
+    mgly[warstwa].removeAttribute('data-ostra');
+    if (i >= 0) {
+      warstwa = 1 - warstwa; const m = mgly[warstwa]; OSTRE[i].forEach((v, n) => m.style.setProperty(`--m${n + 1}`, `${(v / 25.6).toFixed(2)}%`)); m.setAttribute('data-ostra', '');
+    }
+  }
+  const fokusuj = (el, n = 0) => { el.focus({ preventScroll: true }); if (document.activeElement !== el && n < 12) requestAnimationFrame(() => fokusuj(el, n + 1)); };
+  function szerzej(t, tak) {
+    t.toggleAttribute('data-szerzej', tak); const b = $('.rozwin', t); b.setAttribute('aria-expanded', tak); b.textContent = tak ? 'Mniej' : 'Więcej';
+  }
+  $$('.rozwin', tafle).forEach((b) => b.addEventListener('click', () => {
+    const t = b.closest('.tafla'); szerzej(t, !t.hasAttribute('data-szerzej'));
+    // karta urosła lub zmalała: kamera cofa się albo podjeżdża, żeby flakon z nadrukiem został nad kartą
+    if (!spokoj.matches) { scena.style.transition = 'transform 460ms var(--ease-out)'; setTimeout(() => { scena.style.transition = ''; }, 480); }
+    ulozenie(); zaPalcem();
+  }));
+  function pokaz(i, fokus) {
+    if (pion.matches) tafle.scrollTo({ left: poz[i + 1], behavior: spokoj.matches ? 'auto' : 'smooth' });
+    else { zaznacz(i); ustaw(kamery[i + 1]); }
+    if (fokus && i >= 0) fokusuj($('h2', klatki[i + 1]));
+  }
+  let czeka = false;
+  function zaPalcem() {
+    czeka = false; if (!pion.matches) return;
+    const x = tafle.scrollLeft; let a = 0; while (a < 5 && x >= poz[a + 1]) a++;
+    const f = Math.min(1, Math.max(0, (x - poz[a]) / Math.max(1, poz[a + 1] - poz[a]))), t = a + f, A = kamery[a], B = kamery[a + 1];
+    ustaw({ x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, k: A.k + (B.k - A.k) * f });
+    const n = Math.round(t) - 1; if (n !== wybor) zaznacz(n);
+    if (Math.abs(t - Math.round(t)) < .02) { // po zatrzymaniu zwija szczegóły na kartach, które zjechały z ekranu
+      const o = $$('.tafla[data-szerzej]', tafle).filter((k) => k !== klatki[n + 1].firstElementChild); if (o.length) { o.forEach((k) => szerzej(k, false)); ulozenie(); }
+    }
+  }
+  tafle.addEventListener('scroll', () => { if (!czeka) { czeka = true; requestAnimationFrame(zaPalcem); } }, { passive: true });
+  function przelicz() { ulozenie(); if (pion.matches) zaPalcem(); else { tafle.scrollLeft = 0; ustaw(kamery[wybor + 1]); } }
+  addEventListener('resize', przelicz); przelicz(); document.fonts?.ready.then(przelicz);
+
+  metki.forEach((m, i) => {
+    m.setAttribute('role', 'button'); m.setAttribute('aria-controls', klatki[i + 1].firstElementChild.id); m.setAttribute('aria-expanded', 'false');
+    // Enter lub spacja (detail 0) przenoszą fokus na tytuł karty, Escape oddaje go tej samej metce
+    m.addEventListener('click', (e) => { e.preventDefault(); const zamyka = !pion.matches && wybor === i; pokaz(zamyka ? -1 : i, !zamyka && e.detail === 0); });
+    m.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); m.click(); } });
+  });
+  $$('.goracy').forEach((g) => {
+    const i = +g.dataset.f;
+    g.addEventListener('click', () => pokaz(wybor === i ? -1 : i));
+    g.addEventListener('pointerenter', () => metki[i].setAttribute('data-pod', '')); g.addEventListener('pointerleave', () => metki[i].removeAttribute('data-pod'));
+  });
+  $$('[data-krok]', tafle).forEach((b) => b.addEventListener('click', () => {
+    const n = (wybor + +b.dataset.krok + 6) % 6; pokaz(n); $(`[data-krok="${b.dataset.krok}"]`, klatki[n + 1])?.focus({ preventScroll: true });
+  }));
+  $$('[data-zamknij]', tafle).forEach((b) => b.addEventListener('click', () => { const i = wybor; pokaz(-1); metki[Math.max(0, i)].focus({ preventScroll: true }); }));
+  polka.addEventListener('keydown', (e) => {
+    if (e.target.closest('input,select,textarea')) return;
+    const wKarcie = tafle.contains(document.activeElement);
+    if (e.key === 'Escape' && wybor >= 0) { const i = wybor; pokaz(-1); metki[i].focus({ preventScroll: true }); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault(); const n = wybor < 0 ? (e.key === 'ArrowRight' ? 0 : 5) : (wybor + (e.key === 'ArrowRight' ? 1 : 5)) % 6;
+      pokaz(n, wKarcie); if (!wKarcie) metki[n].focus({ preventScroll: true });
+    }
+  });
+  // przesunięcie palcem na szerokim ekranie dotykowym
+  let px = null;
+  kadr.addEventListener('pointerdown', (e) => { px = e.pointerType === 'touch' && !pion.matches ? e.clientX : null; });
+  kadr.addEventListener('pointerup', (e) => { if (px === null) return; const d = e.clientX - px; px = null; if (Math.abs(d) > 60) pokaz(Math.max(0, Math.min(5, wybor + (d < 0 ? 1 : -1)))); });
+  // odnośniki z reszty strony do flakonu na półce
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-f]'); if (!a || a.closest('#metki')) return;
+    e.preventDefault(); polka.scrollIntoView({ behavior: spokoj.matches ? 'auto' : 'smooth' }); pokaz(+a.dataset.f); polka.focus({ preventScroll: true });
+  });
+  new IntersectionObserver(([w]) => gora.toggleAttribute('data-zjazd', !w.isIntersecting), { rootMargin: '-120px 0px 0px' }).observe(kadr);
+  const menu = $('#menu');
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) menu.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; $('summary', menu).focus(); } });
+  document.addEventListener('pointerdown', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  /* ---------- kalkulator ---------- */
+  const kalk = $('#kalkulator'), NB = '\u00a0', fO = $('#kroki-oc'), fT = $('#kroki-tax');
+  const TAX = { 250: [1532, 2501], 500: [1612, 2581], 1000: [1732, 2701], 3000: [1932, 2901] };
+  const zl = (n) => Number.isInteger(n) ? OcSkladka.formatKwotaCalkowita(n) : OcSkladka.formatKwota(n);
+  let tryb = 'oc', otwarty = { oc: 'dz', tax: 'przychod' }, mysz = 0, zgloszenie = '', pozycja = '';
+  const w = (f, n) => $(`[name=${n}]:checked`, f)?.value ?? '', ww = (f, n) => $$(`[name=${n}]:checked`, f).map((x) => x.value);
+  const tekst = (f, n) => $$(`[name=${n}]:checked`, f).map((x) => x.nextElementSibling.textContent).join(', ');
+  const kroki = (t) => t === 'tax' ? ['przychod', 'sumat', 'spory'] : w(fO, 'dz') === 'nie' ? ['dz', 'zakres'] : ['dz', 'rodzaje', 'osoby', 'suma', 'zakres'];
+
+  const male = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+
+  function policzOc() {
+    const dz = w(fO, 'dz'), rodzaje = ww(fO, 'rodzaje'), osoby = w(fO, 'osoby'), suma = w(fO, 'suma'), op = !!w(fO, 'klauzula'), an = w(fO, 'ankieta') ? ['a-h'] : [];
+    const r = OcSkladka.skladkaOc({ dzialalnosc: dz, rodzaje, osoby, suma, ochronaPrawna: op, zabiegiAnkieta: an }, TARYFA);
+    const min = (rr, oo, ss) => OcSkladka.skladkaOc({ dzialalnosc: 'tak', rodzaje: rr.length ? rr : ['kosmetyczny'], osoby: oo || '1-5', suma: ss || '100000', ochronaPrawna: op }, TARYFA);
+    if (!dz && !an.length) return { od: 350, opis: 'Odpowiedz, czy prowadzisz działalność gospodarczą.', dol: 'rocznie' };
+    if (r.stan === 'kwota') {
+      const s = dz === 'nie' ? 50000 : +suma;
+      return { kwota: r.kwota, opis: dz === 'nie' ? `${r.opis}. Zabiegi z list nr 1 i 2, bez podologii.` : `Pozycja taryfy „${r.nazwa}”${r.opis.slice(r.nazwa.length)}.`, dol: `rocznie, suma ${zl(s)}`, pasek: `Suma gwarancyjna ${zl(s)}`, cta: 'Poproś o polisę', crm: r.opisCrm,
+        // podsumowanie słowami użytkownika; pozycja taryfy idzie osobno, w danych dla doradcy
+        zgl: `OC, ${dz === 'nie' ? 'bez działalności gospodarczej' : `${rodzaje.map((k) => male($(`[name=rodzaje][value=${k}]`, fO).nextElementSibling.textContent)).join(', ')}, ${tekst(fO, 'osoby')}`}, suma gwarancyjna ${zl(s)}${op ? ', z klauzulą ochrony prawnej (92 zł)' : ''}. ${op ? 'Razem' : 'Składka'} ${zl(r.kwota)} rocznie` };
+    }
+    // więcej niż 8 osób to wycena na podstawie ankiety także wtedy, gdy rodzaj działalności nie jest jeszcze wybrany
+    if (r.stan === 'indywidualna' || (dz === 'tak' && osoby === '9+')) {
+      // osobisty link z ankietą dotyczy OC gabinetu; w wariancie bez działalności wniosek prowadzi doradca
+      const opis = r.powodKlucz !== 'ankieta' ? 'Zabiegi wykonuje więcej niż 8 osób, więc składkę ustala ERGO Hestia. Ankietę wypełnisz pod osobistym linkiem od doradcy.'
+        : dz === 'tak' ? 'Te zabiegi podlegają ocenie ubezpieczyciela, więc składkę ustala ERGO Hestia. Ankietę wypełnisz pod osobistym linkiem od doradcy.'
+        : 'Te zabiegi podlegają ocenie ubezpieczyciela, więc składkę ustala ERGO Hestia na podstawie ankiety. Doradca skontaktuje się z Tobą i poprowadzi wniosek.';
+      return { slowa: 'Wycena indywidualna', dol: 'na podstawie ankiety ERGO Hestii', pasek: 'Na podstawie ankiety ERGO Hestii', opis, cta: 'Poproś o ankietę', crm: 'OC, wycena indywidualna (ankieta)', zgl: 'OC, wycena na podstawie ankiety ERGO Hestii' };
+    }
+    const m = min(rodzaje, osoby, suma);
+    const brak = { rodzaje: 'Zaznacz rodzaj działalności.', osoby: 'Podaj liczbę osób wykonujących zabiegi.', suma: 'Wybierz sumę gwarancyjną.' }[r.pole];
+    return { od: m.kwota, opis: brak, dol: 'rocznie' };
+  }
+  function policzTax() {
+    const p = w(fT, 'przychod'), s = w(fT, 'sumat'), n = w(fT, 'spory');
+    if (p === 'wiecej' || n === '2') return { slowa: 'Wycena indywidualna', dol: 'Colonnade', pasek: 'Zapytaj doradcę', opis: n === '2' ? 'Taryfa obejmuje jeden spór w roku. Przy 2–4 sporach obowiązuje wycena indywidualna, zapytaj doradcę.' : 'Przy przychodach powyżej 3 000 000 zł obowiązuje wycena indywidualna, zapytaj doradcę.', cta: 'Poproś o wycenę', crm: 'Tax Protect, wycena indywidualna', zgl: 'Tax Protect, wycena indywidualna' };
+    const kw = p ? TAX[p][s === '100' ? 1 : 0] : s === '100' ? 2501 : 1532;
+    if (p && s && n) return { kwota: kw, opis: `Przychody ${tekst(fT, 'przychod')}, suma ${tekst(fT, 'sumat')}, jeden pełny spór w roku. Zakres zgodnie z OWU.`, dol: `rocznie, suma ${tekst(fT, 'sumat')}`, pasek: `Suma ubezpieczenia ${tekst(fT, 'sumat')}`, cta: 'Poproś o polisę', crm: `Tax Protect, przychody ${tekst(fT, 'przychod')}, suma ${tekst(fT, 'sumat')}: ${zl(kw)}`, zgl: `Tax Protect, przychody ${tekst(fT, 'przychod')}, suma ubezpieczenia ${tekst(fT, 'sumat')}. Składka ${zl(kw)} rocznie` };
+    return { od: kw, dol: 'rocznie', opis: !p ? 'Zaznacz przychody firmy.' : !s ? 'Wybierz sumę ubezpieczenia.' : 'Wybierz liczbę sporów w roku.' };
+  }
+  const odpowiedz = (k) => ({
+    zakres: () => [w(fO, 'klauzula') && 'z klauzulą', w(fO, 'ankieta') && 'z ankietą'].filter(Boolean).join(', '),
+  }[k] || (() => tekst($(`[data-k=${k}]`, kalk), k)))();
+  const twarde = (s) => s.replace(/(^|[\s(])([aiouwzAIOUWZ]) /g, '$1$2' + NB).replace(/(\d) (?=\d{3}\b|zł|osób)/g, '$1' + NB);
+
+  function rysuj() {
+    kalk.dataset.tryb = tryb;
+    $$('.wybor button', kalk).forEach((b) => b.setAttribute('aria-pressed', b.dataset.tryb === tryb));
+    fO.hidden = tryb !== 'oc'; fT.hidden = tryb !== 'tax';
+    for (const t of ['oc', 'tax']) {
+      const f = t === 'oc' ? fO : fT, lista = kroki(t); if (!lista.includes(otwarty[t]) && otwarty[t]) otwarty[t] = lista[lista.length - 1];
+      $$('.krok', f).forEach((k) => {
+        const n = k.dataset.k, jest = lista.includes(n), o = jest ? odpowiedz(n) : ''; k.hidden = !jest;
+        k.dataset.stan = n === otwarty[t] ? 'teraz' : o ? 'gotowe' : 'potem';
+        $('.krok-odp', k).textContent = o; $('.krok-glowa', k).setAttribute('aria-expanded', n === otwarty[t]);
+      });
+      const r = t === 'oc' ? policzOc() : policzTax(), e = $(`#e-${t}`), kw = r.slowa || (r.od ? `od${NB}${zl(r.od)}` : zl(r.kwota));
+      e.textContent = kw; e.toggleAttribute('data-slowa', !!r.slowa); e.toggleAttribute('data-dluga', !r.slowa && kw.length > 8);
+      $(`#e-${t}-dol`).textContent = twarde(r.dol || '');
+      if (t === tryb) {
+        $('#w-kwota').textContent = kw; $('#w-b').toggleAttribute('data-slowa', !!r.slowa); $('.w-etyk', kalk).hidden = !!r.slowa;
+        $('#w-dol').textContent = twarde(r.od ? r.opis : r.pasek); $('#w-krotko').textContent = r.slowa ? '' : 'rocznie'; $('#w-krotko').hidden = !!r.slowa;
+        $('#w-opis').hidden = !!r.od; $('#w-opis').textContent = r.od ? '' : twarde(r.opis);
+        const fl = $('#w-flakon'), nr = t === 'oc' ? 1 : 2; if (!fl.src.endsWith(`mini-${nr}.webp`)) { fl.src = `foto/mini-${nr}.webp`; fl.width = nr === 1 ? 160 : 59; fl.height = nr === 1 ? 244 : 238; }
+        const a = $('#w-dzialanie'), d = $('#w-dalej'); a.hidden = !r.cta; a.textContent = twarde(r.cta || ''); zgloszenie = r.zgl || ''; pozycja = r.crm || '';
+        d.hidden = !!r.cta; d.disabled = !odpowiedz(otwarty[t]) && otwarty[t] !== 'zakres';
+      }
+    }
+  }
+  /* bieżący krok zawsze w całości między nawigacją a paskiem składki; wyższy od okna staje tuż pod nawigacją */
+  function doKroku(odGory) {
+    const k = $('.krok[data-stan=teraz]', tryb === 'oc' ? fO : fT), g = k.getBoundingClientRect(), p = $('#wynik');
+    const gora0 = gora.offsetHeight + 10, dol0 = innerHeight - p.offsetHeight - parseFloat(getComputedStyle(p).bottom || 0) - 14;
+    // odGory: wejście do kalkulatora z innej części strony zaczyna od początku sekcji
+    const baza = odGory ? kalk.getBoundingClientRect().top : 0, top = g.top - baza, bot = g.bottom - baza;
+    let d = 0;
+    if (g.height > dol0 - gora0) d = top - gora0; else if (bot > dol0) d = bot - dol0; else if (top < gora0) d = top - gora0;
+    if (odGory && d <= 0) d = 0;
+    // niskie okno: zamiast uciętego tytułu wybór OC lub Tax staje równo pod nawigacją
+    else if (odGory) d = Math.max(d, $('.wybor', kalk).getBoundingClientRect().top - baza - gora0 - 6);
+    // nic nie zostaje przecięte krawędzią nawigacji: tytuł, wybór albo gotowy krok chowa się w całości, jeśli bieżący krok ma na to miejsce
+    if (d > 0) for (const el of [$('.sekcja-tytul', kalk), $('.wybor', kalk), ...$$('.krok:not([hidden])', k.closest('form'))]) {
+      if (el === k) break;
+      const e = el.getBoundingClientRect(), dolE = e.bottom - baza - d + (el.matches('.wybor') ? 8 : el.matches('.krok') ? 0 : 14);
+      if (e.top - baza - d < gora0 - 10 && dolE > gora0 - 10 && top - d - (dolE - gora0 + 10) > gora0 - 6) d += dolE - gora0 + 10;
+    }
+    if (Math.abs(baza + d) > 1) scrollBy({ top: baza + d, behavior: spokoj.matches ? 'auto' : 'smooth' });
+  }
+  function otworz(t, k, fokus) { otwarty[t] = k; rysuj(); doKroku(); if (fokus) fokusuj($(`#p-${k}`)); }
+  function dalej(t) {
+    const l = kroki(t), i = l.indexOf(otwarty[t]), n = l.slice(i + 1).find((k) => !odpowiedz(k)) || l.find((k) => k !== 'zakres' && !odpowiedz(k)) || l[i + 1];
+    if (n && n !== otwarty[t]) otworz(t, n, true);
+  }
+  kalk.addEventListener('pointerdown', () => { mysz = Date.now(); });
+  kalk.addEventListener('change', (e) => {
+    rysuj(); if (e.target.type === 'radio' && Date.now() - mysz < 900) setTimeout(() => dalej(tryb), 260);
+  });
+  kalk.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.matches('.wybor button')) { tryb = b.dataset.tryb; rysuj(); }
+    else if (b.matches('.krok-glowa')) otworz(tryb, b.closest('.krok').dataset.k);
+    else if (b.id === 'w-dalej') dalej(tryb);
+  });
+  // klawiatura: strzałki wybierają odpowiedź, Enter przechodzi dalej
+  kalk.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.krok input') && odpowiedz(otwarty[tryb])) { e.preventDefault(); dalej(tryb); } });
+  for (const f of [fO, fT]) f.addEventListener('submit', (e) => e.preventDefault());
+  // wynik trzyma się dołu okna dopiero wtedy, gdy początek kroków jest naprawdę na ekranie
+  new IntersectionObserver(([x]) => kalk.toggleAttribute('data-liczy', x.isIntersecting), { rootMargin: '0px 0px -200px 0px' }).observe($('.kalk-tafla'));
+  document.addEventListener('click', (e) => { const a = e.target.closest('[data-licz]'); if (!a) return; e.preventDefault(); tryb = a.dataset.licz; rysuj(); wejdz(); });
+  function wejdz() { history.replaceState(null, '', '#kalkulator'); kalk.focus({ preventScroll: true }); doKroku(true); }
+  rysuj();
+
+  /* ---------- zawody -> kalkulator ---------- */
+  $$('[data-rodzaj]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    tryb = 'oc'; $('[name=dz][value=tak]', fO).checked = true;
+    $$('[name=rodzaje]', fO).forEach((c) => { c.checked = c.value === a.dataset.rodzaj; });
+    otwarty.oc = w(fO, 'osoby') ? 'zakres' : 'osoby'; rysuj(); wejdz();
+  }));
+
+  /* ---------- kontakt ---------- */
+  const form = $('#form'), temat = $('#f-temat'), stan = $('#f-stan');
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href="#kontakt"]'); if (!a) return;
+    const zK = a.id === 'w-dzialanie';
+    if (a.dataset.temat) temat.value = a.dataset.temat; else if (zK) temat.value = tryb === 'oc' ? 'OC dla branży beauty' : 'Tax Protect';
+    if (temat.value) blad(temat, false);
+    if (zK || a.dataset.temat) { const z = $('#f-zgl'); z.hidden = !zK; z.textContent = zK ? twarde(`Dołączymy do zapytania: ${zgloszenie}.`) : ''; $('#f-pozycja').value = zK ? pozycja : ''; }
+  });
+  function blad(p, zly) { p.setAttribute('aria-invalid', zly); $(`#${p.getAttribute('aria-describedby')}`).hidden = !zly; }
+  const zle = (p) => !p.value.trim() || !p.checkValidity();
+  $$('[required]', form).forEach((p) => p.addEventListener('input', () => { if (p.getAttribute('aria-invalid') === 'true') blad(p, zle(p)); }));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); const b = $$('[required]', form).filter((p) => { const z = zle(p); blad(p, z); return z; });
+    if (b.length) { stan.textContent = ''; b[0].focus(); return; }
+    // data-endpoint jest pusty: formularz sprawdza pola, ale niczego nie wysyła i tak mówi
+    stan.textContent = `Zapytanie nie zostało wysłane. Napisz na zarzad@auraexpert.pl albo zadzwoń: +48${NB}504${NB}400${NB}901.`; stan.focus();
+  });
+
+})();
+</script>
+</body>
+</html>

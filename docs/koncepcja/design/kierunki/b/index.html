@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BeautyPolisa: OC dla salonu beauty policzone jednym zdaniem</title>
+<meta name="description" content="Dokończ zdanie o swoim salonie i od razu zobacz składkę OC w programie z ERGO Hestią. Do tego Tax Protect, utrata dochodu, NNW dla dzieci, grupowe ERGO i opieka medyczna.">
+<meta name="theme-color" content="#FAFBFE">
+<style>
+/* Hallmark · v2.0.0 · theme: custom · idea: "każda odpowiedź w zdaniu zmienia wzór giloszowy i składkę salonu" · vibe: "drukarnia papierów wartościowych XXI wieku" · paper: oklch(98.8% .006 255) · accent: #D30C54 (serce z logo) · display: Noto Serif Display (szerokość 62,5) · body: Noto Serif (szerokość 87,5) · nav: logo, cztery odsyłacze, wynik i rozmowa · footer: kolofon · hero: zdanie-kalkulator obok żywej rozety ze składką w sercu · posture: restrained · axes: light/condensed-hairline-serif/chromatic-pink · job: policzyć składkę OC */
+/* Hallmark · waive 39b · pola zdania są wyższe niż zwykły przycisk · pole jest słowem w zdaniu złożonym stopniem 60–70px, więc jego wysokość to wysokość wiersza razem ze światłem na ogonki liter */
+/* Hallmark · waive 72 · 8px po bokach pola · światło pola jest w em (.14em) i trzyma rytm zdania; tekst i tak ma kontrast 10:1 */
+/* Hallmark · dismissed 29 · szkło (pasek, arkusz odpowiedzi, karta polisy) to życzenie klienta; pod spodem zawsze jest wzór, który szkło rozmywa */
+/* Hallmark · dismissed 49 · przyciski-kafle (zawody, wiersze legendy) i pole w zdaniu mają zawijać tekst */
+/* Hallmark · dismissed 58 · liczba słów na stronie obejmuje kalkulator, taryfę w zwijanej tabeli, formularz i dane spółki wymagane prawem */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: E, w pierwszej wersji wzór wchodził pod tekst i urywał się na krawędzi; teraz rozeta mieści się w swoim polu, a składka w jej sercu */
+/* Jedna rodzina w dwóch odmianach optycznych, jak w druku wartościowym: wielkie pismo z włosowymi kreskami grubości linii wzoru i spokojna odmiana tekstowa, czytelna też w mikrodruku. Pliki przycięte do szerokości i grubości z tej strony, licencja OFL 1.1 obok nich. */
+@font-face{font-family:"Noto Serif Display";src:url(fonty/noto-serif-display-latin.woff2) format("woff2");font-weight:200 500;font-display:swap;unicode-range:U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Noto Serif Display";src:url(fonty/noto-serif-display-latin-ext.woff2) format("woff2");font-weight:200 500;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-17F,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+218-21B}
+@font-face{font-family:"Noto Serif";src:url(fonty/noto-serif-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Noto Serif";src:url(fonty/noto-serif-latin-ext.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+100-130,U+132-151,U+154-17F,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+218-21B}
+:root{
+  --color-paper:oklch(98.8% .006 255);
+  --color-paper-2:oklch(96.2% .015 255);
+  --color-paper-3:oklch(93.4% .026 255);
+  --color-rule:oklch(86% .035 258);
+  --color-muted:oklch(47% .055 264);
+  --color-ink:#1B2A55;
+  --color-atrament:#2A3B68;
+  --color-ink-2:#3763BE;
+  --color-ink-3:#5B8FE0;
+  --color-ink-4:#A9C8F6;
+  --color-morski:#1C7F99;
+  --color-stal:#6E88B8;
+  --color-tlo-stal:oklch(92.6% .026 262);
+  --color-tlo-blekit:oklch(94.4% .034 248);
+  --color-tlo-morski:oklch(94.8% .026 208);
+  --color-noc:#141F42;
+  --color-noc-2:#1E2C58;
+  --color-noc-ink:oklch(97% .012 255);
+  --color-noc-muted:oklch(84% .045 258);
+  --color-accent:#D30C54;
+  --color-accent-hover:#B30846;
+  --color-accent-ink:oklch(99% .004 0);
+  --color-accent-jasny:#FF5C8D;
+  --color-focus:#2F5FD0;
+  --color-focus-noc:#BFD6FB;
+  --color-szklo:oklch(99% .006 255 / .76);
+  --color-szklo-noc:oklch(from #141F42 l c h / .8);
+  --color-szklo-pelne:oklch(98.6% .008 255);
+  --color-szklo-brzeg:oklch(100% 0 0 / .9);
+  --color-cien:oklch(32% .07 266 / .16);
+  --font-display:"Noto Serif Display","Didot","Bodoni 72",ui-serif,serif;
+  --font-body:"Noto Serif","Georgia",ui-serif,serif;
+  --waga-wielka:270;--waga-srednia:350;--waga-mocna:580;
+  --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:96px;--space-4xl:144px;
+  --text-zdanie:clamp(2.2rem,min(4.45vw,(100svh - 384px)/7.2),5.3rem);
+  --kol:calc(var(--text-zdanie)*8.35);
+  --pole-max:calc(var(--kol) - .4em);
+  --text-section:clamp(2.75rem,5.4vw,5.2rem);
+  --text-title:clamp(1.85rem,2.6vw,2.45rem);
+  --text-lead:clamp(1.0625rem,1.35vw,1.25rem);
+  --text-body:1.0625rem;
+  --text-small:.9375rem;
+  --radius-pole:.13em;--radius-md:16px;--radius-lg:28px;--radius-pill:999px;
+  --ease-out:cubic-bezier(.16,1,.3,1);--ease-in-out:cubic-bezier(.65,0,.35,1);
+  --dur-micro:120ms;--dur-short:220ms;--dur-long:420ms;
+  --z-raised:10;--z-sticky:200;--z-nav:300;--z-modal:400;
+  --fala:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10' fill='none'%3E%3Cpath d='M-1.50,4.47 0.00,5.00 1.50,5.53 3.00,6.05 4.50,6.54 6.00,7.00 7.50,7.40 9.00,7.75 10.50,8.03 12.00,8.23 13.50,8.36 15.00,8.40 16.50,8.36 18.00,8.23 19.50,8.03 21.00,7.75 22.50,7.40 24.00,7.00 25.50,6.54 27.00,6.05 28.50,5.53 30.00,5.00 31.50,4.47 33.00,3.95 34.50,3.46 36.00,3.00 37.50,2.60 39.00,2.25 40.50,1.97 42.00,1.77 43.50,1.64 45.00,1.60 46.50,1.64 48.00,1.77 49.50,1.97 51.00,2.25 52.50,2.60 54.00,3.00 55.50,3.46 57.00,3.95 58.50,4.47 60.00,5.00 61.50,5.53' stroke='%233763BE' stroke-width='0.75'/%3E%3Cpath d='M-1.50,8.17 0.00,7.94 1.50,7.64 3.00,7.28 4.50,6.85 6.00,6.38 7.50,5.88 9.00,5.36 10.50,4.82 12.00,4.29 13.50,3.78 15.00,3.30 16.50,2.86 18.00,2.47 19.50,2.15 21.00,1.89 22.50,1.72 24.00,1.62 25.50,1.60 27.00,1.67 28.50,1.83 30.00,2.06 31.50,2.36 33.00,2.72 34.50,3.15 36.00,3.62 37.50,4.12 39.00,4.64 40.50,5.18 42.00,5.71 43.50,6.22 45.00,6.70 46.50,7.14 48.00,7.53 49.50,7.85 51.00,8.11 52.50,8.28 54.00,8.38 55.50,8.40 57.00,8.33 58.50,8.17 60.00,7.94 61.50,7.64' stroke='%235B8FE0' stroke-width='0.75'/%3E%3Cpath d='M-1.50,2.36 0.00,2.06 1.50,1.83 3.00,1.67 4.50,1.60 6.00,1.62 7.50,1.72 9.00,1.89 10.50,2.15 12.00,2.47 13.50,2.86 15.00,3.30 16.50,3.78 18.00,4.29 19.50,4.82 21.00,5.36 22.50,5.88 24.00,6.38 25.50,6.85 27.00,7.28 28.50,7.64 30.00,7.94 31.50,8.17 33.00,8.33 34.50,8.40 36.00,8.38 37.50,8.28 39.00,8.11 40.50,7.85 42.00,7.53 43.50,7.14 45.00,6.70 46.50,6.22 48.00,5.71 49.50,5.18 51.00,4.64 52.50,4.12 54.00,3.62 55.50,3.15 57.00,2.72 58.50,2.36 60.00,2.06 61.50,1.83' stroke='%23D30C54' stroke-width='0.85'/%3E%3C/svg%3E");
+  --strzalka:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232A3B68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7l6 6 6-6'/%3E%3C/svg%3E");
+  --szer:min(1360px,100% - 2*clamp(20px,5vw,80px));
+  --nav:76px;
+  --otwarcie-gora:max(var(--nav) + 14px,(100svh - 292px - 7.2*var(--text-zdanie))/2 + 38px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;scrollbar-color:var(--color-ink-3) var(--color-paper-2);-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--nav) + 16px)}
+body{margin:0;overflow-x:clip;background:var(--color-paper);color:var(--color-ink);font:400 var(--text-body)/1.55 var(--font-body);font-synthesis:none;font-variant-numeric:lining-nums;text-wrap:pretty;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+img,canvas{display:block;max-width:100%}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:var(--color-ink-3)}
+a:hover{text-decoration-color:var(--color-accent)}
+::selection{background:var(--color-atrament);color:var(--color-noc-ink)}
+input,select{caret-color:var(--color-accent)}
+:focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.w{width:var(--szer);margin-inline:auto}
+h2{font-family:var(--font-display);font-weight:var(--waga-wielka);font-size:var(--text-section);line-height:1.06;letter-spacing:-.014em;text-wrap:balance;overflow-wrap:break-word;min-width:0}
+h3{font-family:var(--font-display);font-weight:var(--waga-srednia);font-size:var(--text-title);line-height:1.12;letter-spacing:-.006em;overflow-wrap:break-word;min-width:0}
+.lead{font-size:var(--text-lead);line-height:1.5;color:var(--color-muted);max-width:48ch}
+.drobne{font-size:var(--text-small);line-height:1.5;color:var(--color-muted);max-width:62ch}
+
+.guzik{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:var(--space-xs) var(--space-lg);border-radius:var(--radius-pill);background:var(--color-atrament);color:var(--color-noc-ink);font-weight:var(--waga-mocna);font-size:1rem;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background-color var(--dur-micro) var(--ease-out)}
+.guzik:hover{background:var(--color-ink)}
+.guzik:active{background:var(--color-noc)}
+.guzik:disabled{background:var(--color-paper-3);color:var(--color-muted);cursor:not-allowed}
+.guzik.glowny{background:var(--color-accent);color:var(--color-accent-ink)}
+.guzik.glowny:hover{background:var(--color-accent-hover)}
+.guzik.cichy{background:transparent;color:var(--color-ink);box-shadow:inset 0 0 0 1.5px var(--color-atrament)}
+.guzik.cichy:hover{background:var(--color-paper-3)}
+
+/* pasek */
+.pasek{position:sticky;top:0;z-index:var(--z-nav);height:var(--nav);margin-bottom:calc(-1*var(--nav));transition:background-color var(--dur-short) var(--ease-out)}
+.pasek.szklo{background:var(--color-szklo-pelne)}
+@supports (backdrop-filter:blur(1px)){.pasek.szklo{background:var(--color-szklo);backdrop-filter:blur(18px) saturate(1.5)}}
+.pasek .w{height:100%;display:flex;align-items:center;gap:var(--space-lg)}
+.znak{position:relative;display:block;flex:none;border-radius:var(--space-2xs)}
+.znak::before{content:"";position:absolute;inset:-9px -6px}
+.znak img{width:187px;height:28px}
+.pasek nav{display:flex;gap:var(--space-lg);margin-left:var(--space-lg);margin-right:auto}
+.pasek nav a,.wynik-pasek{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:var(--waga-mocna);font-size:1rem;white-space:nowrap}
+.pasek nav a:hover{text-decoration:underline;text-decoration-color:var(--color-accent)}
+.pasek .guzik{min-height:46px;font-size:.9375rem;background:var(--color-paper)}
+.pasek .guzik:hover{background:var(--color-paper-3)}
+.wynik-pasek{padding-inline:var(--space-md);border-radius:var(--radius-pill);background:var(--color-paper-3);font-variant-numeric:lining-nums tabular-nums}
+.wynik-pasek span{white-space:pre}
+.menu-guzik{display:none}
+.znak .jasne{display:none}
+.pasek.noc{color:var(--color-noc-ink);background:var(--color-noc)}
+@supports (backdrop-filter:blur(1px)){.pasek.noc{background:var(--color-szklo-noc)}}
+.pasek.noc .znak img{display:none}
+.pasek.noc .znak .jasne{display:block}
+.pasek.noc .guzik,.pasek.noc .wynik-pasek{background:transparent;color:var(--color-noc-ink);box-shadow:inset 0 0 0 1.5px var(--color-ink-4)}
+.pasek.noc .guzik:hover,.pasek.noc .wynik-pasek:hover{background:var(--color-noc-2)}
+.pasek.noc :focus-visible{outline-color:var(--color-focus-noc)}
+
+/* scena z gilosszem: jedna na całe zdanie i dopiski */
+.kalk{position:relative}
+.scena{position:sticky;top:var(--nav);height:calc(100svh - var(--nav));margin-bottom:calc(var(--nav) - 100svh);overflow-x:clip;pointer-events:none}
+.scena-w{position:absolute;inset:calc(-1*var(--nav)) 0 0}
+.scena canvas{position:absolute;inset:0;width:100%;height:100%}
+.serce{position:absolute;left:0;top:0;width:calc(var(--r)*var(--ot,.34)*1.84);transform:translate(var(--cx),var(--cy)) translate(-50%,-50%);text-align:center;display:grid;gap:var(--space-2xs);justify-items:center}
+.serce-nad{font-size:1rem;line-height:1.25;color:var(--color-muted);font-weight:var(--waga-mocna)}
+.serce-kwota{display:block;font-family:var(--font-display);font-weight:var(--waga-wielka);letter-spacing:-.018em;line-height:.98;white-space:nowrap;font-size:calc(var(--r)*var(--skala,.31));font-variant-numeric:lining-nums tabular-nums;color:var(--color-ink)}
+.serce-kwota .od{font-size:.4em;letter-spacing:0;font-weight:380;margin-right:.12em}
+.serce-kwota .gr{font-size:.4em;letter-spacing:0;font-weight:380;margin-left:.04em}
+.serce-kwota.slowa{font-size:calc(var(--r)*var(--ot,.34)*.38);white-space:normal;letter-spacing:-.01em;line-height:1.04}
+.serce-pod{font-size:1rem;line-height:1.3;color:var(--color-muted);max-width:13em}
+.podglad .serce-kwota{color:var(--color-ink-2)}
+
+.kalk-tekst{position:relative;z-index:var(--z-raised)}
+.otwarcie{min-height:100svh;padding-top:var(--otwarcie-gora);padding-bottom:var(--space-lg);display:flex;flex-direction:column;align-items:flex-start}
+.wybor{position:relative;z-index:1;display:inline-flex;gap:var(--space-2xs);padding:var(--space-2xs);border-radius:22px;background:var(--color-paper-3)}
+.wybor label{position:relative;display:grid;align-content:center;min-height:68px;padding:var(--space-xs) var(--space-lg);border-radius:18px;cursor:pointer;line-height:1.2}
+.wybor b{font-weight:var(--waga-mocna);font-size:1.1875rem;letter-spacing:-.003em}
+.wybor span{font-size:var(--text-small);color:var(--color-muted)}
+.wybor input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.wybor label:hover{background:var(--color-paper-2)}
+.wybor label:has(:checked){background:var(--color-atrament);color:var(--color-noc-ink)}
+.wybor label:has(:checked) span{color:var(--color-noc-muted)}
+.wybor label:has(:focus-visible){outline:3px solid var(--color-focus);outline-offset:2px}
+h1{width:var(--kol);max-width:100%;margin-top:clamp(var(--space-md),3svh,var(--space-xl));font-weight:var(--waga-mocna);font-size:clamp(1.1875rem,1.55vw,1.4375rem);line-height:1.3;letter-spacing:-.004em;color:var(--color-ink);overflow-wrap:break-word;min-width:0}
+.wstep{margin-top:var(--space-3xs);line-height:1.4;color:var(--color-muted)}
+.zdanie{margin-top:clamp(var(--space-xs),1.6svh,var(--space-md));width:var(--kol);max-width:100%;font-family:var(--font-display);font-weight:var(--waga-wielka);font-size:var(--text-zdanie);line-height:1.2;letter-spacing:-.012em;color:var(--color-ink);text-wrap:wrap;transform-origin:0 0}
+.zdanie.dlugie{font-size:calc(var(--text-zdanie)*.88);width:var(--kol)}
+.zdanie p{transition:color var(--dur-short) var(--ease-out)}
+.zn{display:block}
+.pole{position:relative;display:inline-block;max-width:100%;vertical-align:baseline;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit}
+.pole::before{content:"";position:absolute;inset:-2px 0}
+.tt{position:relative;padding:.02em 0 .085em;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:var(--color-ink);background:var(--fala) repeat-x 0 100%/auto .11em;transition:color var(--dur-micro) var(--ease-out)}
+/* pole do wypełnienia: tło krótsze niż wiersz, żeby nie zasłaniało ogonków z wiersza wyżej */
+:is(.pole.puste,.pole.teraz,.pole:hover,.pole[aria-expanded=true]) .tt{display:inline-block;max-width:var(--pole-max);margin:0 0 -.1em;padding:.02em .12em .1em;background:var(--color-paper-3);clip-path:inset(.13em 0 0 round var(--radius-pole))}
+.pole.puste .tt{white-space:nowrap;color:var(--color-muted)}
+:is(.pole.teraz,.pole[aria-expanded=true]) .tt{background:var(--color-atrament);color:var(--color-noc-ink)}
+.pole.teraz:hover .tt{background:var(--color-ink)}
+/* kropka pojawia się dopiero po odpowiedzi */
+.pole i{font-style:normal}
+.pole.puste i{visibility:hidden}
+.dalej{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-sm) var(--space-lg);width:var(--kol);max-width:100%;margin-top:clamp(var(--space-md),3svh,var(--space-xl))}
+.dalej .obok{flex:1 1 14em;font-size:var(--text-small);line-height:1.45;max-width:34ch;color:var(--color-muted)}
+.dalej .obok.wazne{color:var(--color-ink)}
+.obok button{white-space:nowrap;font-weight:var(--waga-mocna);color:var(--color-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:var(--color-ink-3)}
+.obok button:hover{text-decoration-color:var(--color-accent)}
+/* żywy wzór w pasku: na telefonie pod nawigacją i w arkuszu odpowiedzi */
+.wynik-zywy{display:none}
+.wynik-zywy p{display:grid;gap:var(--space-3xs);min-width:0}
+.wynik-zywy strong{font-family:var(--font-display);font-weight:var(--waga-srednia);font-size:2.5rem;line-height:1;letter-spacing:-.012em;font-variant-numeric:lining-nums tabular-nums}
+.wynik-zywy strong.slowa{font-size:1.75rem;letter-spacing:-.006em}
+.wynik-zywy span{font-size:var(--text-small);line-height:1.3;color:var(--color-muted)}
+
+/* szklany arkusz z odpowiedziami */
+.arkusz{position:absolute;z-index:var(--z-modal);width:max(var(--kol),500px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-sm) var(--space-md);align-items:start;padding:var(--space-md);border-radius:var(--radius-lg);background:var(--color-szklo-pelne);box-shadow:0 24px 64px -16px var(--color-cien),0 0 0 1px var(--color-szklo-brzeg),0 0 0 2px var(--color-cien);font-size:var(--text-body);letter-spacing:0}
+@supports (backdrop-filter:blur(1px)){.arkusz{background:var(--color-szklo);backdrop-filter:blur(26px) saturate(1.7)}}
+.arkusz h2{font-size:1.625rem;font-weight:400;letter-spacing:-.004em;line-height:1.12}
+.arkusz .uwaga{margin-top:var(--space-3xs);font-size:var(--text-small);line-height:1.35;color:var(--color-muted)}
+.opcje{grid-column:1/-1;display:grid;gap:var(--space-xs)}
+.opcje.dwie{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opcja{display:flex;align-items:center;gap:var(--space-xs);width:100%;min-height:52px;padding:var(--space-3xs) var(--space-sm) var(--space-3xs) var(--space-2xs);border-radius:var(--radius-md);background:var(--color-paper);box-shadow:inset 0 0 0 1px var(--color-rule);line-height:1.15;transition:background-color var(--dur-micro) var(--ease-out),box-shadow var(--dur-micro) var(--ease-out)}
+.opcja canvas{flex:none;width:46px;height:46px}
+.opcja span{display:grid;gap:var(--space-3xs);min-width:0}
+.opcja b{font-weight:var(--waga-mocna);font-size:1rem}
+.opcja i{font-style:normal;color:var(--color-muted);font-size:var(--text-small);font-variant-numeric:lining-nums tabular-nums}
+@media (min-width:1000px){.opcje.trzy{grid-template-columns:repeat(3,minmax(0,1fr))}.trzy .opcja{flex-direction:column;justify-content:flex-start;text-align:center;gap:var(--space-2xs);padding:var(--space-xs) var(--space-xs) var(--space-sm)}.trzy .opcja canvas{width:96px;height:96px}}
+.opcja:hover{background:var(--color-paper-3)}
+.opcja[aria-checked=true]{background:var(--color-paper-3);box-shadow:inset 0 0 0 2px var(--color-atrament)}
+.opcja.szeroka{grid-column:1/-1}
+.arkusz-stopka{grid-column:2;grid-row:1;display:flex;align-items:center;gap:var(--space-sm)}
+.arkusz-stopka .guzik{min-height:46px}
+.arkusz-stopka .zamknij{min-height:44px;padding-inline:var(--space-xs);font-weight:var(--waga-mocna);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+.zaslona{position:fixed;inset:0;z-index:var(--z-modal);background:oklch(from var(--color-noc) l c h / .28);opacity:0;transition:opacity var(--dur-short) var(--ease-out)}
+.zaslona.widoczna{opacity:1}
+@media (min-width:1000px){
+  .otwarcie :is(.wybor,.zdanie,h1,.wstep,.dalej){transition:transform var(--dur-long) var(--ease-out),opacity var(--dur-short) var(--ease-out)}
+  .pyta .wybor{transform:translateY(var(--dyw))}
+  .pyta .zdanie{transform:translateY(var(--dyz)) scale(var(--sk))}
+  .pyta :is(h1,.wstep,.dalej){opacity:0;pointer-events:none}
+  .pyta .zdanie p:not(.biezace),.pyta .zdanie p:not(.biezace) .tt{color:var(--color-muted)}
+  .pyta .zdanie p:not(.biezace) .teraz .tt{background:var(--color-paper-3)}
+}
+
+/* dopiski: polisa rośnie */
+.ustep{max-width:min(640px,var(--kol));min-height:100svh;padding-block:var(--space-3xl);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.dopiski{display:grid;gap:var(--space-xl);margin-top:var(--space-xl)}
+.dopisek{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--space-md);row-gap:var(--space-xs);cursor:pointer;border-radius:var(--radius-md)}
+.dopisek input{position:absolute;opacity:0;width:44px;height:44px;margin:0;cursor:pointer}
+.kratka{width:44px;height:44px;border-radius:12px;background:var(--color-paper);box-shadow:inset 0 0 0 1.5px var(--color-atrament);display:grid;place-items:center;transition:background-color var(--dur-short) var(--ease-out)}
+.kratka svg{width:26px;height:26px;stroke:var(--color-noc-ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+@media (hover:hover){.dopisek:hover .kratka{background:var(--color-paper-3)}}
+.dopisek input:checked+.kratka,.dopisek:hover input:checked+.kratka{background:var(--color-atrament)}
+.dopisek input:checked+.kratka svg{opacity:1}
+.dopisek input:focus-visible+.kratka{outline:3px solid var(--color-focus);outline-offset:3px}
+.dopisek b{font-family:var(--font-display);font-weight:var(--waga-srednia);font-size:clamp(2rem,3.2vw,2.95rem);line-height:1.1;letter-spacing:-.01em;align-self:center}
+.dopisek p,.pozycje{grid-column:2}
+.dopisek p{color:var(--color-muted);max-width:46ch}
+.pozycje{display:flex;flex-wrap:wrap;gap:var(--space-xs);margin:var(--space-md) 0 0 60px}
+.pozycje button{min-height:44px;padding:var(--space-2xs) var(--space-md);border-radius:var(--radius-pill);background:var(--color-paper);box-shadow:inset 0 0 0 1px var(--color-rule);font-size:var(--text-small);line-height:1.25}
+.pozycje button:hover{background:var(--color-paper-3)}
+.pozycje button[aria-pressed=true]{background:var(--color-atrament);color:var(--color-noc-ink);box-shadow:none}
+.taryfa{width:100%;border-collapse:collapse;margin-top:var(--space-lg);font-variant-numeric:lining-nums tabular-nums}
+.taryfa th,.taryfa td{padding:var(--space-sm) var(--space-xs);text-align:right;font-weight:400;border-bottom:1px solid var(--color-rule)}
+.taryfa th:first-child{text-align:left;padding-left:0}
+.taryfa thead th{color:var(--color-muted);font-size:var(--text-small)}
+.taryfa td{font-size:1.125rem}
+.taryfa tbody td.tu{padding-right:var(--space-xs);background:var(--color-atrament);color:var(--color-noc-ink);font-weight:var(--waga-mocna)}
+
+.czytanie{width:100%;margin-top:var(--space-lg)}
+.czytanie li+li{border-top:1px solid var(--color-rule)}
+.czytanie button{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:0 var(--space-md);align-items:baseline;width:100%;min-height:60px;padding:var(--space-sm) var(--space-xs);line-height:1.3;border-radius:var(--space-xs)}
+.czytanie b{font-family:var(--font-display);font-weight:var(--waga-srednia);font-size:1.9rem;line-height:1.1;letter-spacing:-.005em}
+.czytanie button:hover,.czytanie button[aria-pressed=true]{background:var(--color-paper-3)}
+.podsumowanie{margin-top:var(--space-lg);display:grid;gap:var(--space-md);justify-items:start}
+details{width:100%;margin-top:var(--space-md)}
+details:not([open])>:not(summary){display:none}
+summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:var(--waga-mocna);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:var(--color-ink-3)}
+summary::-webkit-details-marker{display:none}
+.dolny{display:none}
+
+/* zawody */
+.zawody{position:relative;padding-block:var(--space-4xl) var(--space-3xl);background:var(--color-paper)}
+.naglowek{display:grid;gap:var(--space-md);max-width:900px}
+.wzornik{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2xl) var(--space-lg);margin-top:var(--space-2xl)}
+.zawod{display:grid;justify-items:center;text-align:center;width:100%;height:100%;align-content:start;border-radius:var(--radius-lg);padding-bottom:var(--space-sm)}
+.zawod canvas{width:100%;aspect-ratio:1;height:auto}
+.zawod b{margin-top:var(--space-sm);font-family:var(--font-display);font-weight:var(--waga-srednia);font-size:clamp(1.8rem,2.5vw,2.375rem);line-height:1.08;letter-spacing:-.006em}
+.zawod strong{margin-top:var(--space-2xs);font-weight:var(--waga-mocna);font-size:1.0625rem}
+.zawod small{margin-top:var(--space-2xs);font-size:var(--text-small);line-height:1.4;color:var(--color-muted);max-width:24ch}
+.zawod:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em;text-decoration-color:var(--color-accent)}
+.zawod[aria-pressed=true]{background:var(--color-paper-3)}
+.pod-siatka{margin-top:var(--space-xl)}
+
+/* sześć ubezpieczeń: wzór ma swoje pole, tekst swoje */
+.ubezpieczenia{padding-block:var(--space-3xl) var(--space-4xl)}
+.kafle{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--space-lg);margin-top:var(--space-2xl)}
+.kafel{position:relative;overflow:clip;isolation:isolate;min-height:580px;border-radius:var(--radius-lg);background:var(--color-paper-2);display:flex;flex-direction:column;scroll-margin-top:var(--space-md)}
+.kafel:nth-child(4n+1),.kafel:nth-child(4n){grid-column:span 7}
+.kafel:nth-child(4n+2),.kafel:nth-child(4n+3){grid-column:span 5}
+.ryt{position:relative;flex:1 1 250px;min-height:0}
+.ryt canvas{position:absolute;inset:0;width:100%;height:100%}
+.tekst{position:relative;padding:var(--space-md) clamp(20px,2.4vw,36px) clamp(20px,2.4vw,36px)}
+.kafel h3{font-size:clamp(2.35rem,3.65vw,3.4rem);line-height:1.03;letter-spacing:-.012em}
+.kafel .cena{margin-top:var(--space-sm);font-size:1.1875rem;font-weight:var(--waga-mocna);line-height:1.3}
+.kafel .opis{margin-top:var(--space-xs);max-width:40ch}
+.kafel .kto{color:var(--color-muted)}
+.kafel .dzialanie{margin-top:var(--space-md)}
+.kafel a:not(.guzik){display:inline-flex;align-items:center;min-height:44px;font-weight:var(--waga-mocna)}
+.k-oc,.k-grupa{color:var(--color-noc-ink)}
+.k-oc{background:var(--color-noc)}
+.k-grupa{background:var(--color-atrament)}
+:is(.k-oc,.k-grupa) .kto{color:var(--color-noc-muted)}
+:is(.k-oc,.k-grupa) a:not(.guzik){text-decoration-color:var(--color-accent-jasny)}
+:is(.k-oc,.k-grupa) :focus-visible{outline-color:var(--color-focus-noc)}
+.k-oc .guzik{background:var(--color-noc-ink);color:var(--color-ink)}
+.k-oc .guzik:hover{background:var(--color-ink-4)}
+.k-tax{background:var(--color-tlo-stal)}
+.k-utrata{background:var(--color-paper);box-shadow:inset 0 0 0 1px var(--color-rule)}
+.k-nnw{background:var(--color-tlo-blekit)}
+.k-opieka{background:var(--color-tlo-morski)}
+.k-oc .ryt{flex-basis:380px}
+.k-oc .ryt canvas{height:calc(100% + 40px);mask-image:linear-gradient(to top,transparent,var(--color-noc) 46%)}
+.k-utrata .ryt canvas,.k-opieka .ryt canvas{mask-image:linear-gradient(to top,transparent,var(--color-noc) 24%)}
+.k-grupa .ryt canvas{mask-image:linear-gradient(to top,transparent,var(--color-noc) 12%)}
+@media (min-width:1000px){.k-nnw{flex-direction:row;align-items:flex-end}.k-nnw .ryt{order:2;align-self:stretch;flex:1 1 54%}.k-nnw .tekst{flex:1 1 46%;padding-right:0}}
+
+/* dzień */
+.dzien{position:relative;isolation:isolate;background:var(--color-noc);color:var(--color-noc-ink);padding-block:clamp(72px,9vw,136px) var(--space-3xl);overflow:clip}
+.rycina{position:absolute;z-index:-1;right:0;top:0;width:min(62%,1080px);height:clamp(520px,50vw,760px)}
+.rycina canvas{width:100%;height:100%;mask-image:linear-gradient(to right,transparent,var(--color-noc) 42%),linear-gradient(to top,transparent,var(--color-noc) 40%);mask-composite:intersect}
+.dzien .naglowek{max-width:min(44%,620px);min-height:clamp(300px,33vw,500px);align-content:start}
+.dzien h2{font-size:clamp(2.75rem,5.7vw,5.7rem);line-height:1.03}
+.dzien,.k-oc,.k-grupa{--waga-wielka:310;--waga-srednia:380}
+.dzien :focus-visible{outline-color:var(--color-focus-noc)}
+.dzien .lead{color:var(--color-noc-muted);max-width:52ch}
+.os{position:relative;height:620px;margin-top:var(--space-lg)}
+.os canvas{position:absolute;left:-400px;top:0;width:calc(100% + 800px);max-width:none;height:100%}
+.chwile{position:absolute;inset:0}
+.chwila{position:absolute;left:calc(var(--u)*100%);width:min(286px,26%);display:grid;gap:var(--space-2xs)}
+.chwila:nth-child(odd){bottom:calc(50% + 84px)}
+.chwila:nth-child(even){top:calc(50% + 84px)}
+.chwila:last-child{width:auto;right:0}
+.chwila time{font-family:var(--font-display);font-weight:var(--waga-wielka);font-size:clamp(3.3rem,5vw,4.8rem);line-height:.95;letter-spacing:-.015em;font-variant-numeric:lining-nums tabular-nums}
+.chwila p{line-height:1.4;max-width:28ch}
+.chwila a{display:inline-flex;align-items:center;min-height:44px;font-weight:var(--waga-mocna);text-decoration-color:var(--color-accent-jasny)}
+
+/* strefa */
+.strefa{padding-block:var(--space-4xl)}
+.strefa .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,6vw,112px);align-items:center}
+.karta-pole{position:relative;aspect-ratio:1/1.04}
+.karta-pole canvas{position:absolute;inset:-6%;width:112%;height:112%;max-width:none}
+.karta{position:absolute;left:12%;right:12%;top:50%;transform:translateY(-50%);padding:clamp(20px,2.6vw,36px);border-radius:var(--radius-lg);background:var(--color-szklo-pelne);box-shadow:0 30px 70px -24px var(--color-cien),0 0 0 1px var(--color-szklo-brzeg)}
+@supports (backdrop-filter:blur(1px)){.karta{background:var(--color-szklo);backdrop-filter:blur(14px) saturate(1.6)}}
+.karta h3{font-size:2.2rem}
+.karta dl{margin-top:var(--space-md)}
+.karta dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-md);padding-block:var(--space-sm);border-top:1px solid var(--color-rule)}
+.karta dt{color:var(--color-muted);white-space:nowrap}
+.karta dd{text-align:right;font-weight:var(--waga-mocna);font-variant-numeric:lining-nums tabular-nums}
+.karta p{font-size:var(--text-small);color:var(--color-muted)}
+.uslugi{display:grid;gap:var(--space-xl);margin-top:var(--space-xl)}
+.uslugi p{margin-top:var(--space-2xs);max-width:46ch}
+.uslugi .linki{display:flex;flex-wrap:wrap;gap:0 var(--space-lg)}
+.uslugi a{display:inline-flex;align-items:center;min-height:44px;font-weight:var(--waga-mocna)}
+
+/* kontakt */
+.kontakt{position:relative;background:var(--color-paper-2);padding-block:var(--space-4xl);overflow:clip;isolation:isolate}
+.podpis{position:absolute;left:calc(50% + min(7vw,104px));top:50%;width:min(840px,62vw);aspect-ratio:1;transform:translateY(-50%);z-index:-1}
+.podpis canvas{width:100%;height:100%;max-width:none}
+.podpis p{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:27%;display:grid;gap:var(--space-xs);text-align:center;color:var(--color-muted);font-size:var(--text-small);line-height:1.4}
+.podpis b{font-family:var(--font-display);font-weight:var(--waga-srednia);font-size:clamp(1.75rem,2.7vw,2.6rem);line-height:1.06;letter-spacing:-.01em;color:var(--color-ink);overflow-wrap:anywhere}
+.kontakt form{margin-top:var(--space-xl);max-width:min(660px,48vw)}
+.list{display:grid;gap:var(--space-xs);font-family:var(--font-display);font-weight:var(--waga-srednia);font-size:clamp(1.8rem,2.75vw,2.5rem);line-height:1.42;letter-spacing:-.006em}
+.list p{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.28em}
+.list .we{flex:1 1 8em;min-width:0;margin-right:-.24em}
+.list .we:last-child{margin-right:.27em}
+.list input,.list select{appearance:none;width:100%;height:1.6em;padding:0 .32em;border:0;border-radius:var(--radius-pole);background:var(--color-paper);box-shadow:inset 0 0 0 1.5px var(--color-muted);line-height:1.2;letter-spacing:-.004em;color:var(--color-ink)}
+.list select{padding-right:1.1em;background-image:var(--strzalka);background-repeat:no-repeat;background-position:right .3em center;background-size:.52em}
+.list ::placeholder{color:var(--color-muted);opacity:1}
+.list input:hover,.list select:hover{background-color:var(--color-szklo-pelne)}
+.list input:focus-visible,.list select:focus-visible{outline:3px solid var(--color-focus);outline-offset:0}
+.list [aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--color-accent)}
+.gotowe{max-width:36ch;margin-top:var(--space-md);padding:var(--space-md) var(--space-lg);border-radius:var(--radius-md);background:var(--color-atrament);color:var(--color-noc-ink);font-size:1.125rem;line-height:1.45}
+.gotowe a{font-weight:var(--waga-mocna);white-space:nowrap;text-decoration-color:var(--color-accent-jasny)}
+.gotowe:focus-visible{outline-offset:4px}
+.gotowy .wyslij{display:none}
+.bledy{min-height:1lh;margin-top:var(--space-sm);font-weight:var(--waga-mocna);color:var(--color-accent-hover)}
+.wyslij{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-md) var(--space-lg);margin-top:var(--space-sm)}
+.kontakt .drobne{margin-top:var(--space-lg);max-width:66ch}
+
+/* kolofon */
+.kolofon{background:var(--color-noc);color:var(--color-noc-ink);padding-block:var(--space-2xl) var(--space-xl)}
+.kolofon :focus-visible{outline-color:var(--color-focus-noc)}
+.kolofon .gora{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:var(--space-xl)}
+.kolofon img{width:240px;height:36px}
+.kolofon ul{display:flex;flex-wrap:wrap;gap:0 var(--space-lg)}
+.kolofon li a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.kolofon li a:hover{text-decoration:underline;text-decoration-color:var(--color-accent-jasny)}
+.kolofon p{margin-top:var(--space-lg);font-size:var(--text-small);line-height:1.6;max-width:75ch;color:var(--color-noc-muted)}
+.kolofon p a{position:relative;color:var(--color-noc-ink)}
+.kolofon p a::before{content:"";position:absolute;inset:-10px -4px}
+
+/* telefon i tablet: zdanie na cały ekran, wzór żyje pod spodem */
+@media (max-width:999px){
+  .scena{position:absolute;inset:0 0 auto;height:var(--sh,100svh);margin:0;overflow:clip}
+  .scena-w{inset:0}
+  .scena canvas{mask-image:linear-gradient(to bottom,transparent calc(var(--zd,45%) + 8px),var(--color-noc) calc(var(--zd,45%) + 46px),var(--color-noc) calc(100% - var(--pas,78px) - 44px),transparent calc(100% - var(--pas,78px) + 4px))}
+  :root{--nav:64px;--kol:100%;--waga-wielka:310;--waga-srednia:380;--pole-max:calc(88vw - .3em);--text-zdanie:clamp(1.7rem,min(9.9vw,4.5svh),2.9rem)}
+  .pasek nav,.pasek>.w>.guzik{display:none}
+  .pasek .w{justify-content:space-between;gap:var(--space-sm)}
+  .znak img{width:160px;height:24px}
+  .wynik-pasek span{display:none}
+  .wynik-pasek{margin-left:auto;font-size:1rem;padding-inline:var(--space-sm)}
+  .menu-guzik{display:inline-flex;align-items:center;min-height:44px;padding-inline:var(--space-sm);margin-right:calc(-1*var(--space-sm));font-weight:var(--waga-mocna)}
+  .pasek nav.otwarte{display:grid;position:absolute;inset:100% 0 auto;margin:0;padding:var(--space-sm) clamp(20px,5vw,80px) var(--space-lg);gap:0;background:var(--color-szklo-pelne);box-shadow:0 24px 48px -20px var(--color-cien)}
+  .pasek nav.otwarte a{font-size:1.75rem;font-family:var(--font-display);font-weight:var(--waga-srednia);min-height:56px;border-top:1px solid var(--color-rule)}
+  .pasek nav.otwarte a:first-child{border-top:0}
+  .otwarcie{min-height:var(--sh,100svh);padding-top:calc(var(--nav) + var(--space-xs));padding-bottom:0}
+  .wybor{display:grid;grid-template-columns:1.28fr 1fr;width:100%}
+  .wybor label{min-height:62px;padding:var(--space-2xs) var(--space-xs)}
+  .wybor b{font-size:1.0625rem}
+  h1{margin-top:var(--space-sm);font-size:1.0625rem}
+  .wstep{margin-top:0;font-size:var(--text-small)}
+  .zdanie{margin-top:var(--space-2xs)}
+  .zdanie.dlugie{font-size:calc(var(--text-zdanie)*.94)}
+  .dalej{margin-top:var(--space-xs)}
+  .dalej>.guzik{display:none}
+  .dalej .obok{max-width:none}
+  .dalej .obok.poczatek{display:none}
+  .serce{gap:0}
+  .serce-nad,.serce-pod{font-size:var(--text-small)}
+  .arkusz{position:fixed;inset:auto 0 0;width:100%;max-height:88svh;overflow:auto;overscroll-behavior:contain;grid-template-columns:minmax(0,1fr);border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:var(--space-sm) var(--space-md) 0;background:var(--color-szklo-pelne);transform:translateY(102%);transition:transform var(--dur-long) var(--ease-out)}
+  .arkusz.wysuniety{transform:none}
+  .wynik-zywy{display:flex;align-items:center;gap:var(--space-sm)}
+  .wynik-zywy canvas{flex:none;width:88px;height:88px}
+  .arkusz .wynik-zywy{padding-bottom:var(--space-xs);border-bottom:1px solid var(--color-rule)}
+  .opcja{min-height:56px;padding-block:var(--space-xs)}
+  .opcja b{line-height:1.15}
+  .opcje.dwie .opcja:not(.szeroka) canvas{width:40px;height:40px}
+  .opcje.dwie .opcja:not(.szeroka){padding-right:var(--space-2xs)}
+  .opcje.dwie .opcja:not(.szeroka) b{font-size:.9375rem;letter-spacing:-.008em}
+  .wynik-zywy strong{white-space:nowrap}
+  .opcja.szeroka{padding-block:var(--space-sm)}
+  .arkusz-stopka{position:sticky;bottom:0;grid-column:1;grid-row:auto;justify-content:space-between;gap:var(--space-md);margin-inline:calc(-1*var(--space-md));padding:var(--space-xs) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom));background:var(--color-szklo-pelne)}
+  .arkusz-stopka .guzik{flex:1;min-height:52px}
+  .tasma{position:sticky;top:var(--nav);z-index:var(--z-raised);margin-inline:calc((100% - 100vw)/2);padding:var(--space-2xs) clamp(var(--space-md),5vw,80px);background:var(--color-szklo-pelne);box-shadow:0 1px 0 var(--color-rule)}
+  .tasma canvas{width:104px;height:104px}
+  .ustep{min-height:0;padding-block:var(--space-2xl) var(--space-xl);max-width:none;scroll-margin-top:190px}
+  .ustep:last-of-type{padding-bottom:calc(var(--space-4xl) + 60px)}
+  .pozycje{margin-left:0}
+  .czytanie button{grid-template-columns:6em minmax(0,1fr);gap:0 var(--space-sm)}
+  .czytanie b{font-size:1.65rem}
+  .dolny{position:fixed;z-index:var(--z-sticky);inset:auto 0 0;display:flex;align-items:center;gap:var(--space-md);padding:var(--space-sm) clamp(var(--space-md),5vw,80px) calc(var(--space-sm) + env(safe-area-inset-bottom));background:var(--color-szklo-pelne);transition:transform var(--dur-long) var(--ease-out)}
+  @supports (backdrop-filter:blur(1px)){.dolny{background:var(--color-szklo);backdrop-filter:blur(18px) saturate(1.6)}}
+  .dolny.schowany,.dolny.pod-arkuszem{transform:translateY(110%)}
+  .dolny .guzik{flex:1;min-height:54px;padding-inline:var(--space-sm)}
+  .zawody,.ubezpieczenia,.strefa,.kontakt{padding-block:var(--space-3xl)}
+  .wzornik{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-xl) var(--space-sm);margin-top:var(--space-xl)}
+  .kafle{gap:var(--space-md);margin-top:var(--space-xl)}
+  .kafel:nth-child(n){grid-column:1/-1;min-height:0}
+  .kafel:nth-child(n) .ryt{flex:none;height:250px}
+  .k-oc:nth-child(n) .ryt{height:310px}
+  .rycina{position:relative;width:100%;height:min(92vw,560px)}
+  .rycina canvas{mask-image:linear-gradient(to top,transparent 4%,var(--color-noc) 40%);mask-composite:add}
+  .dzien{padding-top:0}
+  .dzien .naglowek{max-width:none;min-height:0;margin-top:0}
+  .kontakt .w{display:flex;flex-direction:column}
+  .podpis{position:relative;left:auto;top:auto;transform:none;width:100%;aspect-ratio:auto;display:flex;align-items:center;gap:var(--space-md);margin-top:var(--space-lg)}
+  .podpis canvas{flex:none;width:min(46vw,260px);height:min(46vw,260px)}
+  .podpis p{position:static;transform:none;width:auto;flex:1;text-align:left}
+  .podpis b{font-size:1.8rem}
+  .kontakt form{margin-top:var(--space-lg)}
+  .strefa .w{grid-template-columns:minmax(0,1fr)}
+  .strefa{overflow:clip}
+  .karta-pole{aspect-ratio:auto;height:560px;margin-block:calc(-1*var(--space-lg))}
+  .karta-pole canvas{inset:0 -30%;width:160%;height:100%}
+  .karta{left:4%;right:4%}
+  .kontakt form{max-width:none}
+  .list .we:nth-child(n){flex-basis:100%;margin-right:0}
+  .list input,.list select{height:1.8em}
+  .list{gap:var(--space-sm)}
+  .kr{display:none}
+}
+@media (min-width:1000px) and (max-width:1180px){.serce{gap:0;padding-top:var(--space-xs)}.serce-nad,.serce-pod{font-size:.875rem}}
+@media (min-width:600px) and (max-width:999px){:root{--text-zdanie:clamp(2.2rem,min(6.3vw,4.7svh),3.9rem)}.zn{display:inline}.serce{gap:var(--space-2xs)}.arkusz{padding-inline:clamp(var(--space-md),5vw,80px)}.opcje:not(.dwie){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:700px) and (max-width:999px){.kafel:nth-child(n){grid-column:span 6}.wzornik{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1180px){
+  .chwila time{font-size:2.9rem}
+  .chwila p{max-width:44ch}
+  .os{height:1560px;margin-top:var(--space-lg)}
+  .os canvas{left:0;width:100%;max-width:100%;height:calc(100% + var(--space-3xl))}
+  .chwila:nth-child(n){left:112px;right:0;width:auto;max-width:520px;top:calc(var(--u)*100%);bottom:auto;transform:translateY(-1.7rem)}
+}
+@media (max-width:640px){.os{height:1740px}.taryfa th,.taryfa td{padding-inline:var(--space-2xs)}.taryfa th:last-child,.taryfa td:last-child{padding-right:0}.taryfa thead th,.taryfa th{font-size:.9375rem;line-height:1.3}.taryfa td{font-size:1.0625rem}}
+@media (max-width:599px) and (max-height:720px){.wstep{display:none}h1{margin-top:var(--space-xs)}.wybor label{min-height:54px}.zdanie{line-height:1.18}.dalej{margin-top:var(--space-2xs)}}
+@media (max-width:374px){.wybor{grid-template-columns:1.2fr 1fr}.wybor label{padding-inline:var(--space-xs)}.wybor b{font-size:.9375rem;letter-spacing:-.008em}.wybor span{font-size:.9375rem}.pasek .znak img{width:140px;height:21px}.pasek .w{gap:var(--space-xs)}.os{height:2060px}}
+@media (max-width:389px){.wynik-zywy strong.slowa{font-size:1.5rem}.opcje.dwie .opcja:not(.szeroka) canvas{width:32px;height:32px}.opcje.dwie .opcja:not(.szeroka){gap:var(--space-2xs)}.opcje.dwie .opcja:not(.szeroka) b{letter-spacing:-.015em}}
+@media (max-width:340px){.wynik-zywy strong{font-size:2.1rem}.wynik-zywy strong.slowa{font-size:1.35rem}.wynik-zywy canvas,.tasma canvas{width:72px;height:72px}.dalej .obok:not(.wazne){display:none}.opcje.dwie{grid-template-columns:minmax(0,1fr)}.wynik-pasek{display:none}}
+@media (max-width:360px){.taryfa thead th{white-space:normal;word-spacing:0;font-size:.8125rem}.taryfa th{font-size:.875rem}.taryfa td{font-size:.9375rem}}
+@media (min-width:1000px) and (max-width:1380px){.arkusz h2{font-size:1.4375rem}}
+@media (min-width:1000px) and (max-width:1240px){.pasek nav{gap:var(--space-md);margin-left:var(--space-xs)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+</style>
+<noscript><style>#zakres-tax[hidden]{display:flex!important}.wybor,.wstep,.zdanie,.dalej,#zakres-oc,#formularz,.podpis,#kontakt .naglowek .lead,.tasma,.menu-guzik,.scena canvas,.os canvas{display:none!important}
+noscript .lead{margin-top:var(--space-lg)}h1{width:auto;max-width:10em;font-family:var(--font-display);font-weight:var(--waga-wielka);font-size:var(--text-section);line-height:1.1;letter-spacing:-.014em}
+.scena{--r:20rem;--skala:.32}.serce{left:auto;right:12vw;top:42%;width:auto;transform:none}
+.os{height:auto}.chwile{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:var(--space-xl)}.chwila:nth-child(n){position:static;transform:none;width:auto}
+@media (max-width:999px){.serce{left:0;right:0;top:66%}}</style></noscript>
+</head>
+<body>
+<header class="pasek" id="pasek">
+  <div class="w">
+    <a class="znak" href="#start" aria-label="BeautyPolisa, początek strony"><img src="logo.webp" width="880" height="132" alt=""><img class="jasne" src="logo-jasne.webp" width="880" height="132" alt=""></a>
+    <nav id="menu" aria-label="Główna">
+      <a href="#zawody">Zawody</a>
+      <a href="#ubezpieczenia">Ubezpieczenia</a>
+      <a href="#dzien">Dzień w salonie</a>
+      <a href="#strefa">Strefa Klienta</a>
+      <a class="tylko-tel" href="#kontakt" hidden>Zapytaj doradcę</a>
+    </nav>
+    <a class="wynik-pasek" id="wynik-pasek" href="#start" hidden></a>
+    <a class="guzik cichy" href="#kontakt">Zapytaj doradcę</a>
+    <button class="menu-guzik" id="menu-guzik" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<main>
+<div class="kalk" id="start">
+  <div class="scena" id="scena"><div class="scena-w" id="scena-w">
+    <canvas id="gilosz" aria-hidden="true"></canvas>
+    <div class="serce" id="serce">
+      <span class="serce-nad" id="serce-nad">OC gabinetu</span>
+      <span class="serce-kwota" id="serce-kwota"><span class="od">od </span>400<span class="gr"> zł</span></span>
+      <span class="serce-pod" id="serce-pod">rocznie</span>
+    </div>
+  </div></div>
+
+  <div class="kalk-tekst w">
+    <section class="otwarcie" id="otwarcie" aria-label="Oblicz składkę">
+      <fieldset class="wybor" id="wybor">
+        <legend class="sr">Co liczymy?</legend>
+        <label><input type="radio" name="produkt" value="oc" checked><b>OC dla branży beauty</b><span id="cena-oc">od 350 zł rocznie</span></label>
+        <label><input type="radio" name="produkt" value="tax"><b>Tax Protect</b><span>od 1 532 zł rocznie</span></label>
+      </fieldset>
+      <h1>Ochrona szyta na miarę Twojego salonu</h1>
+      <p class="wstep">Każda odpowiedź zmienia Twój wzór i składkę.</p>
+      <div class="zdanie" role="group" aria-label="Twój salon" id="zdanie-oc"><p>Prowadzę <span class="zn"><button class="pole puste" type="button" data-pole="rodzaje"><span class="tt">wybierz działalność</span>&#8288;<i>.</i></button></span></p> <p>Zabiegi wykonuje <span class="zn"><button class="pole puste" type="button" data-pole="osoby"><span class="tt">wybierz liczbę osób</span>&#8288;<i>.</i></button></span></p> <p>Potrzebuję ochrony na <span class="zn"><button class="pole puste" type="button" data-pole="suma"><span class="tt">wybierz sumę</span>&#8288;<i>.</i></button></span></p></div>
+      <div class="zdanie" role="group" aria-label="Twoja praca" id="zdanie-bez" hidden><p>Pracuję <span class="zn"><button class="pole" type="button" data-pole="rodzaje"><span class="tt">bez działalności gospodarczej</span>&#8288;<i>.</i></button></span></p> <p id="bez-suma">Suma gwarancyjna wynosi <span class="zn">50 000 zł.</span></p></div>
+      <div class="zdanie" role="group" aria-label="Twoja firma" id="zdanie-tax" hidden><p>Firma ma przychody <span class="zn"><button class="pole puste" type="button" data-pole="przychod"><span class="tt">wybierz kwotę</span>&#8288;<i>.</i></button></span></p> <p>Ubezpieczam <span class="zn"><button class="pole puste" type="button" data-pole="spory"><span class="tt">wybierz liczbę sporów</span></button></span> na sumę <span class="zn"><button class="pole puste" type="button" data-pole="sumaTax"><span class="tt">wybierz sumę</span>&#8288;<i>.</i></button></span></p></div>
+      <div class="dalej">
+        <button class="guzik" type="button" id="dalej">Wybierz działalność</button>
+        <p class="obok" id="obok"></p>
+      </div>
+      <noscript><p class="lead">Składki OC gabinetu i Tax Protect znajdziesz w tabelach niżej. Możesz też od razu <a href="#kontakt">zapytać doradcę</a>.</p></noscript>
+    </section>
+
+    <div class="tasma wynik-zywy" id="tasma" aria-hidden="true"><canvas></canvas><p><strong></strong><span></span></p></div>
+
+    <section class="ustep" id="zakres-oc">
+      <h2>Dopisz to, co ważne w Twojej pracy</h2>
+      <div class="dopiski">
+        <label class="dopisek"><input type="checkbox" id="prawna"><span class="kratka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Dopisuję klauzulę ochrony prawnej.</b><p><span id="cena-klauzuli">+92 zł rocznie. </span>Zwraca koszty obrony do 100 000 zł.</p></label>
+        <div>
+          <label class="dopisek"><input type="checkbox" id="ankieta"><span class="kratka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Wykonuję zabiegi wymagające ankiety ERGO Hestii.</b><p>Np. toksyna botulinowa, wypełniacze, HIFU. Składkę ustala wtedy indywidualnie ERGO Hestia.</p></label>
+          <div class="pozycje" id="pozycje" role="group" aria-label="Zabiegi wymagające ankiety, pozycje od a do h" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ustep" id="zakres-tax" hidden>
+      <h2>Tax Protect chroni dwie strony</h2>
+      <p class="lead" style="margin-top:var(--space-md)">Ochrona karnoskarbowa dla właściciela i podatkowa dla salonu. Taryfa obejmuje jeden pełny spór podatkowy w roku, zakres zgodnie z OWU.</p>
+      <table class="taryfa" id="taryfa-tax"><caption class="sr">Składka roczna Tax Protect, 1 spór w roku, przychody za ostatni zamknięty rok obrotowy</caption>
+        <thead><tr><th scope="col">Przychody</th><th scope="col">Suma 50 000 zł</th><th scope="col">Suma 100 000 zł</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">do 250 000 zł</th><td>1 532 zł</td><td>2 501 zł</td></tr>
+          <tr><th scope="row">do 500 000 zł</th><td>1 612 zł</td><td>2 581 zł</td></tr>
+          <tr><th scope="row">do 1 000 000 zł</th><td>1 732 zł</td><td>2 701 zł</td></tr>
+          <tr><th scope="row">do 3 000 000 zł</th><td>1 932 zł</td><td>2 901 zł</td></tr>
+        </tbody></table>
+      <p class="drobne" style="margin-top:var(--space-md)">Przychody powyżej 3 000 000 zł albo od 2 do 4 sporów w roku: wycena indywidualna. Ubezpieczyciel: Colonnade.</p>
+    </section>
+
+    <section class="ustep" id="legenda">
+      <h2>Tak czytasz swój wzór</h2>
+      <ul class="czytanie" id="czytanie">
+        <li><button type="button" data-warstwa="falda" aria-pressed="false"><b>Fałda</b><span>rodzaj działalności</span></button></li>
+        <li><button type="button" data-warstwa="splot" aria-pressed="false"><b>Splot</b><span>osoby wykonujące zabiegi</span></button></li>
+        <li><button type="button" data-warstwa="koronka" aria-pressed="false"><b>Koronka</b><span>każde 100 000 zł sumy</span></button></li>
+        <li><button type="button" data-warstwa="obwodka" aria-pressed="false"><b>Obwódka</b><span>klauzula ochrony prawnej</span></button></li>
+      </ul>
+      <div class="podsumowanie">
+        <p id="opis">Składka jest stała, gdy zabiegi wykonuje do&nbsp;8&nbsp;osób i żaden nie wymaga ankiety.</p>
+        <a class="guzik" href="#kontakt" data-polisa>Poproś o polisę</a>
+        <p class="drobne" id="co-dalej">Doradca prześle Ci link do analizy potrzeb i wniosku.</p>
+      </div>
+      <details id="taryfa-oc-d"><summary>Cała taryfa OC gabinetu</summary>
+        <table class="taryfa"><caption class="sr">Składka roczna OC gabinetu, do 5 osób wykonujących zabiegi</caption>
+          <thead><tr><th scope="col">Rodzaj działalności</th><th scope="col">100 000 zł</th><th scope="col">200 000 zł</th><th scope="col">300 000 zł</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">kosmetyczny, fryzjerski, masaż</th><td>400 zł</td><td>500 zł</td><td>650 zł</td></tr>
+            <tr><th scope="row">kosmetologiczny, tatuaż</th><td>650 zł</td><td>790 zł</td><td>950 zł</td></tr>
+            <tr><th scope="row">podologiczny albo obie grupy razem</th><td>850 zł</td><td>980 zł</td><td>1 250 zł</td></tr>
+          </tbody></table>
+        <p class="drobne" style="margin-top:var(--space-sm)">Do 5 osób wykonujących zabiegi. Gdy zabiegi wykonuje od 6 do 8 osób, składka z taryfy jest wyższa o 25%, a powyżej 8 osób ustala ją ERGO Hestia na podstawie ankiety. Jeśli choć jednego Twojego zabiegu nie ma na liście wybranego rodzaju, obowiązuje najwyższy wiersz taryfy. Wariant dla kosmetyczek i kosmetologów bez działalności gospodarczej: 350 zł, suma gwarancyjna 50 000 zł.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="zaslona" id="zaslona" hidden></div>
+  <div class="arkusz" id="arkusz" role="dialog" aria-modal="true" aria-labelledby="arkusz-t" hidden></div>
+  <p class="sr" id="glos" aria-live="polite"></p>
+</div>
+<div class="dolny" id="dolny" hidden><button class="guzik" type="button" id="dolny-dalej">Wybierz działalność</button></div>
+
+<section class="zawody" id="zawody" aria-labelledby="h-zawody">
+  <div class="w">
+    <div class="naglowek"><h2 id="h-zawody">Znajdź wzór swojego zawodu</h2><p class="lead">Jedno kliknięcie wstawi do zdania rodzaj działalności. Składkę poznasz po wybraniu liczby osób i sumy.</p></div>
+    <ul class="wzornik" id="wzornik">
+      <li><button class="zawod" type="button" data-zawod="kosmetolog" data-rodzaj="kosmetologiczny"><canvas aria-hidden="true"></canvas><b>Kosmetolog</b><strong>od 650 zł rocznie</strong><small>mezoterapia igłowa, peelingi chemiczne</small></button></li>
+      <li><button class="zawod" type="button" data-zawod="fryzjer" data-rodzaj="fryzjerski"><canvas aria-hidden="true"></canvas><b>Fryzjer i barber</b><strong>od 400 zł rocznie</strong><small>koloryzacja, przedłużanie włosów</small></button></li>
+      <li><button class="zawod" type="button" data-zawod="podolog" data-rodzaj="podologiczny"><canvas aria-hidden="true"></canvas><b>Podolog</b><strong>od 850 zł rocznie</strong><small>pedicure podologiczny, ozonoterapia</small></button></li>
+      <li><button class="zawod" type="button" data-zawod="linergistka" data-rodzaj="kosmetologiczny"><canvas aria-hidden="true"></canvas><b>Linergistka</b><strong>od 650 zł rocznie</strong><small>makijaż permanentny, microblading</small></button></li>
+      <li><button class="zawod" type="button" data-zawod="paznokcie" data-rodzaj="kosmetyczny"><canvas aria-hidden="true"></canvas><b>Stylistka paznokci</b><strong>od 400 zł rocznie</strong><small>manicure, pedicure kosmetyczny</small></button></li>
+      <li><button class="zawod" type="button" data-zawod="tatuazysta" data-rodzaj="tatuaz"><canvas aria-hidden="true"></canvas><b>Tatuażysta</b><strong>od 650 zł rocznie</strong><small>tatuaż</small></button></li>
+      <li><button class="zawod" type="button" data-zawod="trycholog" data-rodzaj="kosmetyczny"><canvas aria-hidden="true"></canvas><b>Trycholog</b><strong>od 400 zł rocznie</strong><small>zabieg trychologiczny, diagnoza skóry głowy</small></button></li>
+      <li><button class="zawod" type="button" data-zawod="masazysta" data-rodzaj="masaz"><canvas aria-hidden="true"></canvas><b>Masażysta</b><strong>od 400 zł rocznie</strong><small>masaż ciała, masaż kobido</small></button></li>
+    </ul>
+    <p class="drobne pod-siatka">Składka roczna OC gabinetu według taryfy programu: do 5 osób wykonujących zabiegi, suma gwarancyjna 100 000 zł.</p>
+  </div>
+</section>
+
+<section class="ubezpieczenia" id="ubezpieczenia" aria-labelledby="h-ubezp">
+  <div class="w">
+    <div class="naglowek"><h2 id="h-ubezp">Ubezpieczysz zabiegi, firmę, zespół i rodzinę</h2></div>
+    <div class="kafle">
+      <article class="kafel k-oc" id="u-oc" data-kafel="oc"><div class="ryt"><canvas aria-hidden="true"></canvas></div><div class="tekst">
+        <h3>OC dla branży beauty</h3><p class="cena">od 350 zł rocznie</p>
+        <p class="opis">Szkody wyrządzone klientom podczas zabiegów, także przy tatuażu. OC&nbsp;gabinetu od 400 zł.</p><p class="kto">ERGO Hestia</p>
+        <p class="dzialanie"><a class="guzik" href="#start" data-licz="oc">Oblicz składkę OC</a></p></div></article>
+      <article class="kafel k-tax" id="u-tax" data-kafel="tax"><div class="ryt"><canvas aria-hidden="true"></canvas></div><div class="tekst">
+        <h3>Tax Protect</h3><p class="cena">od 1 532 zł rocznie</p>
+        <p class="opis">Ochrona karnoskarbowa dla właściciela i podatkowa dla salonu.</p><p class="kto">Colonnade</p>
+        <p><a href="#start" data-licz="tax">Oblicz składkę Tax Protect</a></p></div></article>
+      <article class="kafel k-utrata" id="u-utrata" data-kafel="utrata"><div class="ryt"><canvas aria-hidden="true"></canvas></div><div class="tekst">
+        <h3>Utrata dochodu</h3><p class="cena">Składkę wylicza ubezpieczyciel po ocenie ryzyka</p>
+        <p class="opis">Miesięczne świadczenie, gdy choroba lub wypadek wyłączą Cię z pracy.</p><p class="kto">Oferta indywidualna</p>
+        <p><a href="#kontakt" data-temat="utrata">Zapytaj o utratę dochodu</a></p></div></article>
+      <article class="kafel k-nnw" id="u-nnw" data-kafel="nnw"><div class="ryt"><canvas aria-hidden="true"></canvas></div><div class="tekst">
+        <h3>NNW dla dzieci</h3><p class="cena">od 40 zł rocznie za osobę</p>
+        <p class="opis">Następstwa nieszczęśliwych wypadków, przez całą dobę i na całym świecie.</p><p class="kto">Colonnade</p>
+        <p><a href="https://bit.ly/szkolneNNW2026" target="_blank" rel="noopener">Kup online u Colonnade</a></p></div></article>
+      <article class="kafel k-grupa" id="u-grupa" data-kafel="grupa"><div class="ryt"><canvas aria-hidden="true"></canvas></div><div class="tekst">
+        <h3>Grupowe ERGO dla beauty</h3><p class="cena">od 58 zł za osobę miesięcznie</p>
+        <p class="opis">Ubezpieczenie na życie dla zespołu od&nbsp;2 do&nbsp;100&nbsp;osób albo ERGO Razem dla Ciebie i rodziny, od 57 zł miesięcznie.</p><p class="kto">ERGO Hestia</p>
+        <p><a href="#kontakt" data-temat="grupa">Zapytaj o grupowe ERGO</a></p></div></article>
+      <article class="kafel k-opieka" id="u-opieka" data-kafel="opieka"><div class="ryt"><canvas aria-hidden="true"></canvas></div><div class="tekst">
+        <h3>Opieka medyczna</h3><p class="cena">Cenę przygotuje doradca</p>
+        <p class="opis">Abonamenty dla pracowników, partnerów i rodzin.</p><p class="kto">ENEL-MED, LUX MED</p>
+        <p><a href="#kontakt" data-temat="opieka">Zapytaj o opiekę medyczną</a></p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="dzien" id="dzien" aria-labelledby="h-dzien">
+  <div class="rycina" aria-hidden="true"><canvas data-rycina="paznokcie"></canvas></div>
+  <div class="w">
+    <div class="naglowek"><h2 id="h-dzien">Większość dni w salonie mija spokojnie</h2><p class="lead">Oto sześć chwil i ochrona, która za każdą z nich stoi. Zakres i wyłączenia określają warunki ubezpieczenia.</p></div>
+    <div class="os" id="os"><canvas aria-hidden="true"></canvas>
+      <ol class="chwile">
+        <li class="chwila" data-min="580"><time datetime="09:40">9:40</time><p>Dzień po zabiegu klientka dzwoni: skóra wciąż podrażniona, pyta o odszkodowanie.</p><a href="#u-oc">OC dla branży beauty</a></li>
+        <li class="chwila" data-min="675"><time datetime="11:15">11:15</time><p>Przychodzi zawiadomienie o zamiarze wszczęcia kontroli podatkowej.</p><a href="#u-tax">Tax Protect</a></li>
+        <li class="chwila" data-min="810"><time datetime="13:30">13:30</time><p>Właścicielka skręca nadgarstek: kilka tygodni bez klientek.</p><a href="#u-utrata">Utrata dochodu</a></li>
+        <li class="chwila" data-min="905"><time datetime="15:05">15:05</time><p>Dzwoni szkoła: syn przewrócił się na lekcji wychowania fizycznego.</p><a href="https://bit.ly/szkolneNNW2026" target="_blank" rel="noopener">NNW dla dzieci online u Colonnade</a></li>
+        <li class="chwila" data-min="1040"><time datetime="17:20">17:20</time><p>Najlepsza stylistka pyta o benefity.</p><a href="#u-grupa">Grupowe ERGO dla beauty</a></li>
+        <li class="chwila" data-min="1200"><time datetime="20:00">20:00</time><p>Po zamknięciu plecy dają o sobie znać.</p><a href="#u-opieka">Opieka medyczna</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="strefa" id="strefa" aria-labelledby="h-strefa">
+  <div class="w">
+    <div class="karta-pole"><canvas id="gilosz-strefa" aria-hidden="true"></canvas>
+      <div class="karta"><h3>Salon Przykładowy</h3><p>Tak wygląda polisa na koncie klienta</p>
+        <dl><div><dt>Polisa OC</dt><dd>BP/2026/000123 (przykład)</dd></div><div><dt>Taryfa</dt><dd>Gabinety kosmetologiczne, z ochroną prawną</dd></div><div><dt>Suma gwarancyjna</dt><dd>200 000 zł</dd></div><div><dt>Składka roczna</dt><dd>882 zł</dd></div></dl></div>
+    </div>
+    <div>
+      <h2 id="h-strefa">Polisa otwiera Strefę Klienta</h2>
+      <div class="uslugi">
+        <div><h3>Polisy i dokumenty</h3><p>Wszystkie polisy zawarte przez BeautyPolisa w jednym miejscu, razem z OWU. Wygasłe zostają w archiwum.</p><p class="linki"><a href="../../v3/strefa/logowanie.html">Zaloguj się do Strefy Klienta</a></p></div>
+        <div><h3>„Dam pracę” i „Szukam pracy”</h3><p>Tablica ogłoszeń branży beauty. Oferty czytasz bez zakładania konta, a z pracodawcą kontaktujesz się bezpośrednio.</p><p class="linki"><a href="../../v3/strefa/dam-prace.html">Zobacz ogłoszenia</a></p></div>
+        <div><h3>Szkolenia</h3><p>Katalog szkoleń dla branży beauty, które publikują salony i firmy szkoleniowe.</p><p class="linki"><a href="../../v3/strefa/szkolenia.html">Zobacz szkolenia</a></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="kontakt" id="kontakt" aria-labelledby="h-kontakt">
+  <div class="w">
+    <div class="naglowek"><h2 id="h-kontakt">Podpisz się, a doradca odpowie</h2><p class="lead" id="kontakt-lead">Z liter Twojego imienia powstaje ostatnia obwódka wzoru.</p></div>
+    <div class="podpis" aria-hidden="true"><canvas id="gilosz-kontakt"></canvas><p id="podpis"><b></b><span></span></p></div>
+    <noscript><p class="lead">Zadzwoń pod numer <a href="tel:+48504400901">+48&nbsp;504&nbsp;400&nbsp;901</a>.</p></noscript>
+    <form id="formularz" data-endpoint="" novalidate>
+      <div class="list">
+        <p>Nazywam się <span class="we we-imie"><input id="f-imie" name="imie" type="text" autocomplete="name" placeholder="imię i nazwisko" aria-label="Imię i nazwisko" required></span><span class="kr">.</span></p>
+        <p>Chodzi o <span class="we we-temat"><select id="f-temat" name="temat" aria-label="Temat zapytania" required><option value="">wybierz temat</option><option value="oc">OC dla branży beauty</option><option value="tax">Tax Protect</option><option value="utrata">utratę dochodu</option><option value="nnw">NNW dla dzieci</option><option value="grupa">grupowe ERGO</option><option value="opieka">opiekę medyczną</option></select></span><span class="kr">.</span></p>
+        <p>Piszcie na <span class="we we-mail"><input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="adres e-mail" aria-label="Adres e-mail" required></span></p>
+        <p>albo dzwońcie pod <span class="we we-tel"><input id="f-tel" name="telefon" type="tel" inputmode="tel" autocomplete="tel" placeholder="telefon (opcjonalnie)" aria-label="Telefon, opcjonalnie"></span><span class="kr">.</span></p>
+      </div>
+      <p class="bledy" id="bledy" role="status"></p>
+      <div class="wyslij"><button class="guzik glowny" type="submit">Wyślij zapytanie</button><p id="z-wynikiem" hidden></p></div>
+      <p class="gotowe" id="gotowe" role="status" tabindex="-1" hidden>Zapytanie gotowe. Zadzwoń i podyktuj je doradcy: <a href="tel:+48504400901">+48 504 400 901</a>.</p>
+      <p class="drobne">Administratorem danych jest Aura Expert sp. z o.o. Dane z formularza przetwarzamy, aby odpowiedzieć na Twoje zapytanie. Inspektor ochrony danych: <a href="mailto:iod@auraexpert.pl">iod@auraexpert.pl</a>.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="kolofon">
+  <div class="w">
+    <div class="gora"><a class="znak" href="#start" aria-label="BeautyPolisa, początek strony"><img src="logo-jasne.webp" width="880" height="132" alt=""></a>
+      <ul><li><a href="#start">Oblicz składkę</a></li><li><a href="#zawody">Zawody</a></li><li><a href="#ubezpieczenia">Ubezpieczenia</a></li><li><a href="#strefa">Strefa Klienta</a></li><li><a href="#kontakt">Kontakt</a></li></ul></div>
+    <p>Program ubezpieczeń dla branży beauty prowadzi Aura Expert sp. z o.o., agent ubezpieczeniowy, ul.&nbsp;Bolkowska&nbsp;2A lok.&nbsp;28, 01-466 Warszawa. Wpis do Rejestru Pośredników Ubezpieczeniowych pod numerem 11229690/A sprawdzisz na <a href="https://rpu.knf.gov.pl" rel="noopener">rpu.knf.gov.pl</a>. Telefon <a href="tel:+48504400901">+48 504 400 901</a>. KRS 0000599840, NIP 5242793544, REGON 363673048, kapitał zakładowy 5 000 zł.</p>
+    <p>Informacje na stronie nie stanowią oferty w rozumieniu art. 66 Kodeksu cywilnego. Zakres ochrony określają ogólne warunki ubezpieczenia.</p>
+  </div>
+</footer>
+<script>
+/* OcSkladka: ta sama funkcja co w portalu (oc-skladka.js), zminifikowana */
+!function(a){var n=function(){"use strict";var a=" ",n="⁠";function e(a,n,e){if(!a.length)return null;var i=n&&n.regula_kategorii;if(!i)throw new TypeError("Brak T.regula_kategorii (snippets/taryfa-oc-beauty.json)");if(e&&t(a,e,n).length)return"pelny";var r=function(n){return n.some(function(n){return a.indexOf(n)>=0})};return r(i.zawsze_pelna)||r(i.lista_1)&&r(i.lista_2)?"pelny":r(i.lista_2)?"kosmetologiczny":"kosmetyczny_fryzjerski"}function t(a,n,e){if(!a.length)return[];var t=k(e),i=e.regula_kategorii,r=t.map(function(a){return a.lista}),o=t.filter(function(n){return i[n.grupa].some(function(n){return a.indexOf(n)>=0})}).map(function(a){return a.lista});return(n||[]).filter(function(a){var n=g(a).filter(function(a){return r.indexOf(a)>=0});return n.length>0&&!n.some(function(a){return o.indexOf(a)>=0})})}function i(a){return a.map(function(a){return a.klucz})}function r(a,n){for(var e=0;e<a.kategorie.length;e++)if(a.kategorie[e].klucz===n)return a.kategorie[e];throw new TypeError("Nieznana kategoria: "+n)}function o(a){return null==a||""===a}function u(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,a)}function l(n){var e=Math.round(100*n),t=e%100;return u(Math.floor(e/100))+","+(t<10?"0":"")+t+a+"zł"}function s(n){return u(n)+a+"zł"}function z(n){return u(n)+a+"zł"}function c(a){return Math.round(a).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")+" zł"}function f(u,l){if("bez_dzialalnosci"===h(u))return _(u,l);var f=u.rodzaje||[],d=i(l.rodzaje_gabinetu);f.forEach(function(a){if(d.indexOf(a)<0)throw new TypeError("Nieznany rodzaj działalności: "+a)});var y=o(u.osoby)?null:u.osoby;if(null!==y&&i(l.liczba_osob).indexOf(y)<0)throw new TypeError("Nieznana liczba osób: "+y);var k=o(u.suma)?null:Number(u.suma);if(null!==k&&l.sumy.indexOf(k)<0)throw new TypeError("Nieznana suma gwarancyjna: "+u.suma);var g=!0===u.ochronaPrawna;if((u.zabiegiAnkieta||[]).length)return{stan:"indywidualna",powodKlucz:"ankieta",powod:l.powody_wyceny_indywidualnej.ankieta,kategoria:null,nazwa:null};var w=e(f,l,u.zabiegi);if(!w)return{stan:"brak",pole:"rodzaje",komunikat:l.komunikaty_brakow.rodzaje};var p=r(l,w),b=w===e(f,l)?[]:t(f,u.zabiegi,l);if(!y)return{stan:"brak",pole:"osoby",komunikat:l.komunikaty_brakow.osoby,kategoria:w,nazwa:p.nazwa,zabiegiZInnejListy:b};if("9+"===y)return{stan:"indywidualna",powodKlucz:"osoby",powod:l.powody_wyceny_indywidualnej.osoby,kategoria:w,nazwa:p.nazwa,zabiegiZInnejListy:b};if(null===k)return{stan:"brak",pole:"suma",komunikat:l.komunikaty_brakow.suma,kategoria:w,nazwa:p.nazwa,zabiegiZInnejListy:b};var j=p.skladka[String(k)],m="6-8"===y?j*(1+l.doplata_6_8_osob):j,v=Math.round(100*(m+(g?l.ochrona_prawna.skladka:0)))/100,O=[p.nazwa+", suma "+c(k)+": "+j+" zł"],x=[p.nazwa+", suma "+z(k)+": "+s(j)];return"6-8"===y&&(O.push("+25% (6–8 osób)"),x.push("+"+Math.round(100*l.doplata_6_8_osob)+"% (6–"+n+"8"+a+"osób)")),g&&(O.push("+"+l.ochrona_prawna.skladka+" zł ochrona prawna"),x.push("+"+l.ochrona_prawna.skladka+a+"zł ochrona prawna")),{stan:"kwota",kategoria:w,nazwa:p.nazwa,zabiegiZInnejListy:b,suma:k,baza:j,kwota:v,opis:x.join(", "),opisCrm:O.join(", ")}}var d=/(^|[\s(„])([aiouwzAIOUWZ]) /g;function y(n){return n.replace(d,"$1$2"+a).replace(d,"$1$2"+a)}function k(a){var n=a&&a.regula_kategorii;if(!n||!n.listy)throw new TypeError("Brak T.regula_kategorii.listy (snippets/taryfa-oc-beauty.json)");return n.listy}function g(a){var n=function(a){return Array.isArray(a)&&a.length>0};if(a&&n(a.listy))return a.listy;if(a&&n(a.pozycje))return a.pozycje.map(function(a){return a.lista});if(a&&"string"==typeof a.ankieta&&a.ankieta)return["ankieta"];throw new TypeError("Zabieg bez list (listy albo pozycje[].lista): "+(a&&a.id?a.id:a))}function w(a,n){var e=k(n).map(function(a){return a.lista}),t=[];if((a||[]).forEach(function(a){var n=g(a).filter(function(a){return e.indexOf(a)>=0});n.length&&t.push(n)}),!t.length)return{stan:"brak",opcje:[],wymagane:[],liczba:0};for(var i=[],r=1;r<=e.length&&!i.length;r++)for(var o=1;o<1<<e.length;o++){var u=e.filter(function(a,n){return o&1<<n});if(u.length===r)t.every(function(a){return a.some(function(a){return u.indexOf(a)>=0})})&&i.push(u)}var l=i[0].filter(function(a){return i.every(function(n){return n.indexOf(a)>=0})}),s=i[0].length>1?"kilka":i.length>1?"dowolna":"jedna";return{stan:s,opcje:i,wymagane:"dowolna"===s?[]:l,liczba:t.length}}function p(n,t){var i=(n.zabiegiAnkieta||[]).length>0||!0===n.ankietaBezPozycji;if("bez_dzialalnosci"===h(n))return{stan:"brak",wariant:null,lista:null,opcje:[],wymagane:[],zaznaczone:[],brakujace:[],ankieta:i,indywidualna:i?"ankieta":null,kategoria:null,kategoriaZasady:null,tekst:""};var o=t.regula_kategorii,u=k(t),l=n.rodzaje||[],s=n.zabiegi||[],z=i?"ankieta":"9+"===n.osoby?"osoby":null,c=w(s,t),f={stan:c.stan,wariant:null,lista:"jedna"===c.stan?c.wymagane[0]:null,opcje:"dowolna"===c.stan?c.opcje.map(function(a){return a[0]}):[],wymagane:c.wymagane.slice(),zaznaczone:[],brakujace:[],ankieta:i,indywidualna:z,kategoria:z||!l.length?null:e(l,t,s),kategoriaZasady:null,tekst:""};if("brak"===c.stan)return f;var d=function(a){return a.some(function(a){return l.indexOf(a)>=0})},p=function(a){for(var n=0;n<u.length;n++)if(u[n].lista===a)return u[n]},b=function(a){return r(t,a).nazwa},j=function(a){return e(o[p(a).grupa],t)},m=e(o.zawsze_pelna,t);f.zaznaczone=u.filter(function(a){return d(o[a.grupa])}).map(function(a){return a.lista});var _,v=f.zaznaczone,O=function(a){return v.indexOf(a)>=0},x=function(n){return"nr"+a+p(n).numer},Z=function(n){var e=n.map(function(a){return String(p(a).numer)});return"nr"+a+(e.length>1?e.slice(0,-1).join(", ")+" i"+a+e[e.length-1]:e[0])},T=function(a,n){return a.length>1?a.slice(0,-1).join(", ")+" "+n+" "+a[a.length-1]:a[0]},E=function(a){return t.rodzaje_gabinetu.filter(a).map(function(a){return a.nazwa.charAt(0).toLowerCase()+a.nazwa.slice(1)})},N=function(a,n){return T(E(function(e){return o[p(a).grupa].indexOf(e.klucz)>=0&&(!n||l.indexOf(e.klucz)>=0)}),"lub")},A=function(a){return"odznacz "+T(E(function(n){return l.indexOf(n.klucz)>=0&&(!a||o[p(a).grupa].indexOf(n.klucz)<0)}),"i")},B=function(a){return(a===m?"taryfy pełnej":"taryfy")+" „"+b(a)+"”"},L=1===c.liczba?"Wybrany zabieg jest":"Wszystkie wybrane zabiegi są",I=function(a){return 2===a.length&&2===u.length?"obu list":"list "+Z(a)},M=function(a){return(a.length>1?"list ":"listy ")+Z(a)},P="osoby"===z?"Gdy zabiegi wykonuje więcej niż 8"+a+"osób, składkę ustala ERGO"+a+"Hestia na podstawie ankiety.":"Przy zabiegach wymagających ankiety składkę ustala indywidualnie ubezpieczyciel.",S=function(){return", a"+a+(l.length>1?"zaznaczone rodzaje działalności są":"zaznaczony rodzaj działalności jest")+" z"+a+M(v)+", więc składka jest z"+a+B(f.kategoria)+"."},C=function(n){return" Jeśli wszystkie Twoje zabiegi są na liście "+x(n)+", "+(f.kategoriaZasady===f.kategoria?"wystarczy "+N(n,!0)+a+"– taryfa będzie ta sama.":A(n)+a+"– wystarczy "+N(n,!0)+", a"+a+"składka będzie z"+a+B(f.kategoriaZasady)+".")};if("jedna"===c.stan){var K=f.lista,W=o[p(K).grupa].filter(function(a){return l.indexOf(a)>=0}).length,J=L+" na liście "+x(K);f.kategoriaZasady=j(K),f.wariant=v.length?O(K)?v.length>1?"obie_listy":"zgodny":"inna_lista":"bez_rodzaju",f.brakujace=O(K)?[]:[K],_=z?J+a+"– rodzaj działalności z"+a+"tej listy: "+N(K)+". "+P:"bez_rodzaju"===f.wariant?J+". Zaznacz rodzaj działalności z"+a+"tej listy ("+N(K)+")"+a+"– składka będzie z"+a+B(f.kategoriaZasady)+".":"zgodny"===f.wariant?J+a+"– "+(W>1?"zaznaczone rodzaje działalności są":"zaznaczony rodzaj działalności jest")+" z"+a+"tej listy, składka z"+a+B(f.kategoriaZasady)+".":"obie_listy"===f.wariant?J+S()+C(K):J+S()+" Jeśli wszystkie Twoje zabiegi są na liście "+x(K)+", zaznacz rodzaj z"+a+"tej listy ("+N(K)+") i"+a+A()+a+"– "+(f.kategoriaZasady===f.kategoria?"taryfa będzie ta sama":"składka będzie z"+a+B(f.kategoriaZasady))+"."}else if("dowolna"===c.stan){var $=f.opcje,G=$.filter(O),R=L+" na "+(2===$.length&&2===u.length?"obu listach":"listach "+Z($)),D=R+a+"– wystarczy rodzaj działalności z"+a+"jednej z"+a+"nich.";if(f.wariant=v.length?G.length?v.length>1?"obie_listy":"zgodny":"inna_lista":"bez_rodzaju",f.brakujace=G.length?[]:$.slice(),1===G.length&&(f.kategoriaZasady=j(G[0])),z)_=D+" "+P;else if("zgodny"===f.wariant){var H=o[p(G[0]).grupa].filter(function(a){return l.indexOf(a)>=0}).length;_=R+a+"– "+(H>1?"zaznaczone rodzaje działalności":"zaznaczony rodzaj działalności")+" z"+a+"listy "+x(G[0])+(H>1?" wystarczą":" wystarczy")+", składka z"+a+B(f.kategoriaZasady)+"."}else _="obie_listy"===f.wariant&&1===G.length?R+S()+C(G[0]):"obie_listy"===f.wariant?R+S()+" Jeśli wszystkie Twoje zabiegi są na jednej z"+a+"tych list, zostaw zaznaczony rodzaj z"+a+"tej listy ("+G.map(function(a){return N(a,!0)}).join(" albo ")+") i"+a+"odznacz pozostałe"+a+"– składka będzie z"+a+"jej taryfy.":"inna_lista"===f.wariant?R+S()+" Jeśli wszystkie Twoje zabiegi są na jednej z"+a+"tych list, zaznacz rodzaj z"+a+"listy "+$.map(function(a){return x(a)+" ("+N(a)+")"}).join(" albo ")+" i"+a+A()+a+"– składka będzie z"+a+"jej taryfy.":D}else{var U=c.opcje,q=f.wymagane,F=u.map(function(a){return a.lista}).filter(function(a){return q.indexOf(a)<0&&U.some(function(n){return n.indexOf(a)>=0})}),Q=U[0];U.forEach(function(a){a.filter(O).length>Q.filter(O).length&&(Q=a)});var V=Q.filter(function(a){return!O(a)}),X=U.filter(function(a){return a.filter(O).length===Q.filter(O).length}),Y=1===V.length&&X.length>1&&X.every(function(a){return 1===a.filter(function(a){return!O(a)}).length})?X.map(function(a){return a.filter(function(a){return!O(a)})[0]}):null,aa=1===U.length&&q.length>1&&q.every(function(a){return s.some(function(n){var e=g(n);return 1===e.length&&e[0]===a})})?"Część wybranych zabiegów jest tylko na liście "+q.map(function(n,e){return(e?(e===q.length-1?", a"+a:", ")+"część"+a+"– tylko na liście ":"")+x(n)}).join(""):"Wybrane zabiegi są na różnych listach",na=1===U.length?I(q):q.length?M(q)+" i"+a+"z"+a+"jednej z"+a+"list "+Z(F):"dwóch list ("+U.map(Z).join(" albo ")+")";f.kategoriaZasady=m,f.brakujace=Y||V,f.wariant=v.length?V.length?"brak_listy":"zgodny":"bez_rodzaju",_=z?aa+". Rodzaje działalności zaznacz z"+a+na+". "+P:"bez_rodzaju"===f.wariant?aa+". Zaznacz rodzaj działalności"+a+"– składka będzie z"+a+B(m)+".":aa+", więc składka jest z"+a+B(m)+"."}return f.tekst=y(_),f}var b=["tak","nie"];function h(a){var n=a?a.dzialalnosc:null;if(o(n))return"gabinet";if(b.indexOf(n)<0)throw new TypeError("Nieznana odpowiedź o działalności gospodarczej: "+n);return"nie"===n?"bez_dzialalnosci":"gabinet"}function j(a){var n=a&&a.bez_dzialalnosci;if(!n)throw new TypeError("Brak T.bez_dzialalnosci (snippets/taryfa-oc-beauty.json)");if(!a[n.ochrona_prawna])throw new TypeError("T.bez_dzialalnosci.ochrona_prawna wskazuje nieistniejącą sekcję: "+n.ochrona_prawna);return n}function m(a,n){var e=j(n),t=k(n).map(function(a){return a.lista}),i=(a||[]).filter(function(a){var n=g(a).filter(function(a){return t.indexOf(a)>=0});return n.length>0&&!n.some(function(a){return e.listy.indexOf(a)>=0})});return{listy:e.listy.slice(),listyNieobjete:e.listy_nieobjete.slice(),poza:i}}function _(n,e){var t=j(e),i=e[t.ochrona_prawna],r=m(n.zabiegi,e),o=function(a){var n={stan:a.stan,wariantOc:t.klucz,kategoria:null,nazwa:t.nazwa,suma:t.suma,listy:r.listy};for(var e in a)Object.prototype.hasOwnProperty.call(a,e)&&(n[e]=a[e]);return n};if(r.poza.length)return o({stan:"poza_wariantem",listyNieobjete:r.listyNieobjete,poza:r.poza});if((n.zabiegiAnkieta||[]).length)return o({stan:"indywidualna",powodKlucz:"ankieta",powod:e.powody_wyceny_indywidualnej.ankieta});var u=!0===n.ochronaPrawna?i.skladka:0,l=Math.round(100*(t.skladka+u))/100,f=[t.nazwa+", suma "+c(t.suma)+": "+t.skladka+" zł"],d=[t.nazwa+", suma "+z(t.suma)+": "+s(t.skladka)];return u&&(f.push("+"+i.skladka+" zł ochrona prawna"),d.push("+"+i.skladka+a+"zł ochrona prawna")),o({stan:"kwota",baza:t.skladka,kwota:l,ochronaPrawna:u,opis:d.join(", "),opisCrm:f.join(", ")})}return{kategoria:e,zabiegiZInnejListy:t,skladkaOc:f,listyWymagane:w,podpowiedzList:p,wariantOc:h,zakresBezDzialalnosci:m,formatKwota:l,formatKwotaCalkowita:s,formatSuma:z}}();"object"==typeof module&&module.exports?module.exports=n:a.OcSkladka=n}("undefined"!=typeof self?self:this);
+
+var TARYFA={"program":"WA50/003353/24/A","sumy":[100000,200000,300000],"kategorie":[{"klucz":"kosmetyczny_fryzjerski","nazwa":"Gabinety kosmetyczne i fryzjerskie","skladka":{"100000":400,"200000":500,"300000":650}},{"klucz":"kosmetologiczny","nazwa":"Gabinety kosmetologiczne","skladka":{"100000":650,"200000":790,"300000":950}},{"klucz":"pelny","nazwa":"Gabinety kosmetyczne, kosmetologiczne, fryzjerskie i podologiczne","skladka":{"100000":850,"200000":980,"300000":1250}}],"regula_kategorii":{"lista_1":["kosmetyczny","fryzjerski","masaz"],"lista_2":["kosmetologiczny","tatuaz"],"zawsze_pelna":["podologiczny"],"listy":[{"lista":"lista-1","numer":1,"grupa":"lista_1"},{"lista":"lista-2","numer":2,"grupa":"lista_2"},{"lista":"lista-3","numer":3,"grupa":"zawsze_pelna"}]},"doplata_6_8_osob":0.25,"ochrona_prawna":{"skladka":92,"limit":100000},"rodzaje_gabinetu":[{"klucz":"kosmetyczny","nazwa":"Gabinet kosmetyczny"},{"klucz":"fryzjerski","nazwa":"Salon fryzjerski"},{"klucz":"kosmetologiczny","nazwa":"Gabinet kosmetologiczny"},{"klucz":"podologiczny","nazwa":"Gabinet podologiczny"},{"klucz":"masaz","nazwa":"Salon masażu"},{"klucz":"tatuaz","nazwa":"Salon tatuażu"}],"liczba_osob":[{"klucz":"1-5","nazwa":"do 5 osób"},{"klucz":"6-8","nazwa":"6–8 osób"},{"klucz":"9+","nazwa":"więcej niż 8 osób"}],"pytania":{"rodzaje":"Jaką działalność prowadzisz?","rodzaje_podpowiedz":"możesz zaznaczyć kilka","osoby":"Ile osób wykonuje zabiegi w gabinecie (łącznie z Tobą)?","osoby_podpowiedz":"Nie licz recepcji ani osób sprzątających."},"powody_wyceny_indywidualnej":{"ankieta":"zabiegi wymagające ankiety podlegają ocenie ubezpieczyciela","osoby":"zabiegi wykonuje więcej niż 8 osób"},"komunikaty_brakow":{"rodzaje":"Zaznacz rodzaj działalności.","osoby":"Podaj liczbę osób wykonujących zabiegi.","suma":"Wybierz sumę gwarancyjną, żeby zobaczyć składkę.","ankieta_bez_pozycji":"Zaznacz zabiegi wymagające ankiety (albo odznacz tę pozycję)."},"bez_dzialalnosci":{"klucz":"bez_dzialalnosci","nazwa":"Wariant ubezpieczenia dla kosmetyczek/kosmetologów nieprowadzących działalności gospodarczej","skladka":350,"suma":50000,"osoby":1,"doplata_6_8_osob":false,"listy":["lista-1","lista-2"],"listy_nieobjete":["lista-3"],"ankieta":"indywidualna","ochrona_prawna":"ochrona_prawna"}};
+/* mapy jasności dwóch zdjęć: z nich powstają ryciny */
+var RYC={"paznokcie": "data:image/webp;base64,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", "fryzjer": "data:image/webp;base64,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"};
+/* Gilosz. Nić j warstwy w: r(t) = R(j) + Σ a·S(p·t + φ(j)) + w·(1 + b·cos(p·t))·cos(m·t + s·j).
+   Suma to fałda jedwabiu (rytm rodzaju działalności), ostatni składnik to splot koronki. */
+var Gilosz=(function(){
+var TAU=Math.PI*2;
+var S={
+ kolo:function(x){return Math.cos(x)},
+ platek:function(x){return 2*Math.abs(Math.cos(x/2))-1.27},
+ ostrze:function(x){return 1.27-2*Math.abs(Math.sin(x/2))},
+ podwojny:function(x){return .74*Math.cos(x)+.4*Math.cos(2*x)},
+ fala:function(x){return Math.cos(x+.7*Math.sin(x))},
+ lagodna:function(x){return Math.cos(x)+.12*Math.cos(3*x)}
+};
+/* stała liczba nici w warstwie: dowolne dwa wzory przechodzą w siebie punkt po punkcie */
+var K=[34,34,34,34,12,12,12,12,12];
+var RAZEM=K.reduce(function(a,b){return a+b},0);
+function ktora(w,j,ks){return w.K>=ks?j:Math.round(j*(w.K-1)/((ks-1)||1))}
+function nic(w,j,ks,N,out,o,faza){
+ var jr=ktora(w,j,ks), F=w.nit(jr), R=F.R, E=F.E, ne=E.length, m=w.m||0, ww=w.w||0, b=w.b||0;
+ var m0=(w.s===undefined?TAU/w.K:w.s)*jr+(w.f2||0)+faza*(w.vm===undefined?1:w.vm), dp=faza*(w.vp===undefined?.6:w.vp);
+ for(var i=0;i<=N;i++){
+  var t=i/N*TAU, r=R, e;
+  for(var k=0;k<ne;k++){e=E[k];r+=e.a*S[e.S](e.p*t+e.f+dp);}
+  if(ww)r+=ww*(1+b*Math.cos(E[0].p*t+E[0].f+dp))*Math.cos(m*t+m0);
+  out[o++]=r*Math.sin(t);out[o++]=-r*Math.cos(t);
+ }
+ return o;
+}
+function policz(W,N,buf,faza){
+ var o=0;for(var l=0;l<K.length;l++)for(var j=0;j<K[l];j++)o=nic(W[l],j,K[l],N,buf,o,faza||0);return buf;
+}
+/* ax,ay,… – rysowanie bufora na kanwie; pomija nici, które w układzie docelowym się pokrywają */
+function rysuj(ctx,cx,cy,R,W,N,buf,opt){
+ var o=0,skok=(N+1)*2;ctx.lineJoin='round';
+ for(var l=0;l<K.length;l++){var w=W[l],prev=-1;
+  if(w.al<=.01){o+=K[l]*skok;continue}
+  ctx.strokeStyle=w.kol;ctx.lineWidth=w.lw*(opt&&opt.lw||1);ctx.globalAlpha=w.al*(opt&&opt.al||1);
+  ctx.setLineDash(w.kreski||[]);
+  for(var j=0;j<K[l];j++){var jr=ktora(w,j,K[l]);
+   if(jr===prev||(opt&&opt.co>1&&l<4&&j%opt.co)){o+=skok;continue}prev=jr;ctx.beginPath();
+   for(var i=0;i<=N;i++,o+=2){var x=cx+R*buf[o],y=cy+R*buf[o+1];if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
+   ctx.stroke();}
+ }
+ ctx.setLineDash([]);ctx.globalAlpha=1;
+}
+return {S:S,K:K,nic:nic,ktora:ktora,RAZEM:RAZEM,policz:policz,rysuj:rysuj,TAU:TAU,rozmiar:function(N){return RAZEM*(N+1)*2}};
+})();
+var CSSV=getComputedStyle(document.documentElement);
+function kol(n){return CSSV.getPropertyValue('--color-'+n).trim()}
+var KOL={gra:kol('ink'),atr:kol('atrament'),nie:kol('ink-2'),blk:kol('ink-3'),mgl:kol('ink-4'),ser:kol('accent'),noc:kol('noc'),jas:kol('accent-jasny'),mor:kol('morski'),bia:kol('noc-ink'),sta:kol('stal')};
+var TA=Math.PI*2,R0=.37;
+/* Charakter wzoru: p – liczba płatków, S – kształt obwiedni, a – głębokość fałdy (przy sercu, na krawędzi),
+   z – skręt nici wzdłuż promienia (w obrotach płatka), r – promień otworu, f – cztery farby nici, op – opis dla czytającego. */
+var TYP={
+ kosmetyczny:{p:5,S:'platek',a:[.034,.15],r:.40,z:function(x){return .5*x},f:['nie','blk','ser','blk'],op:'pięć okrągłych płatków'},
+ fryzjerski:{p:9,S:'fala',a:[.018,.05],z:function(x){return 3.4*Math.pow(x,1.25)},f:['gra','nie','gra','blk'],op:'długie pasma skręcone w'+'\u00a0'+'jedną stronę'},
+ kosmetologiczny:{p:6,S:'podwojny',a:[.03,.10],z:function(x){return .42*Math.sin(TA*x*1.1)},f:['atr','blk','nie','blk'],op:'sześć podwójnych fal'},
+ podologiczny:{p:7,S:'kolo',a:[.05,.055],r:.45,z:function(x){return .55*Math.sin(TA*x*1.5)},f:['mor','blk','mor','nie'],op:'siedem fal tam i'+'\u00a0'+'z'+'\u00a0'+'powrotem'},
+ masaz:{p:4,S:'lagodna',a:[.03,.12],z:function(x){return .9*x},f:['mor','mgl','blk','mgl'],op:'cztery szerokie fale'},
+ tatuaz:{p:8,S:'ostrze',a:[.04,.10],z:function(x){return .5*Math.sin(TA*x*.75)},f:['gra','atr','gra','nie'],op:'osiem ostrzy'},
+ cisza:{p:12,S:'kolo',a:[.012,.036],z:function(x){return 1.05*x},f:['atr','blk','nie','blk'],op:'spokojna'},
+ /* odmiany zawodów, które dzielą rodzaj działalności */
+ linergistka:{p:3,S:'lagodna',a:[.012,.16],r:.40,z:function(x){return .75*x*x},f:['atr','ser','nie','blk'],op:'trzy miękkie łuki'},
+ trycholog:{p:12,S:'platek',a:[.02,.075],r:.42,z:function(x){return .6*Math.sin(Math.PI*x)},f:['atr','mgl','nie','sta'],op:'dwanaście drobnych płatków'}
+};
+var MAXS={kolo:1,platek:.73,ostrze:1.27,podwojny:1.14,fala:1,lagodna:1.12};
+var OS={'1-5':5,'6-8':8,'9+':12};
+function warstwyWzoru(T,n,k,prawna,otwarty){
+ var W=[],l,i,nt=T.length,sk=nt>1?1.25/nt:1,Rz=n?.80+.055*n:.92,ile=136,r0=T.reduce(function(s,X){return s+(X.r||R0)},0)/nt;
+ function fald(x){return {R:r0+(Rz-r0)*x,E:T.map(function(X){return {p:X.p,S:X.S,a:sk*(X.a[0]+(X.a[1]-X.a[0])*x),f:TA*X.z(x)}})}}
+ function suma(i){return T.reduce(function(s,X){return s+sk*X.a[i]*MAXS[X.S]},0)}
+ // połączone działalności dzielą się farbami: co druga nić ma farby drugiego rodzaju
+ for(l=0;l<4;l++)(function(l){W[l]={grupa:'falda',K:34,w:0,m:60,kol:KOL[T[l%nt].f[l]],al:(otwarty&&l%2?0:[.74,.82,.78,.82][l])*(T[l%nt].f[l]==='ser'?.6:1),lw:.55,nit:function(j){return fald((4*j+l+.5)/ile)}}})(l);
+ function koronka(g,x,dR,w,kn,m,kl,al,lw){return {grupa:g,K:kn,w:w,m:m,b:.35,kol:kl,lw:lw||.65,al:al,nit:function(){var F=fald(x);F.R+=dR;return F}}}
+ W[4]=koronka('splot',.03,0,k?.02:0,k||1,48,KOL.ser,.95,k?.65:1);
+ for(i=0;i<3;i++){var on=n>i,x=n>=1?(i+1)/n:1;W[5+i]=koronka('koronka',Math.min(1,x),0,on?.019:0,on?(k||3):1,72+12*i,i+1<n?KOL.nie:KOL.atr,on?.9:0,.55);}
+ W[8]=koronka('obwodka',1,.055,prawna?.014:0,prawna?6:1,120,KOL.ser,prawna?.95:0);
+ W.Rz=Rz;W.skraj=fald(1);W.skraj.R+=prawna?.10:.055;
+ W.miejsce={koronka:fald(1),obwodka:fald(1)};W.miejsce.obwodka.R+=.055; // tu wejdzie warstwa, której jeszcze nie ma
+ for(var t=0,mi=9;t<360;t++){var F0=fald(0),y=F0.R;F0.E.forEach(function(e){y+=e.a*Gilosz.S[e.S](e.p*t/360*TA+e.f)});mi=Math.min(mi,y)}W.min=mi-(k?.03:.006); // najwęższe miejsce otworu
+ // obrys: najdalszy punkt nici pod każdym kątem, wygładzony. Mikrodruk idzie po nim, więc nie wchodzi na linie
+ W.faldy=[fald];
+ W.obrys=function(faza){
+  var n=720,o=new Float32Array(n),p=new Float32Array(n),i,j,m,x,d=.03,G=[];
+  W.faldy.forEach(function(f){for(x=.4;x<1.01;x+=.03)G.push([f(Math.min(1,x)),.002])});
+  for(m=5;m<9;m++)if(W[m].al>.02)G.push([W[m].nit(0),W[m].w*(1+W[m].b)]);
+  G.forEach(function(q){var F=q[0];for(i=0;i<n;i++){x=F.R+q[1];for(j=0;j<F.E.length;j++){var e=F.E[j];x+=e.a*Gilosz.S[e.S](e.p*i/n*TA+e.f+.6*faza)}if(x>o[i])o[i]=x}});
+  for(m=0;m<2;m++){for(i=0;i<n;i++){x=0;for(j=-9;j<=9;j++)x+=o[(i+j+n)%n];p[i]=x/19}for(i=0;i<n;i++)o[i]=Math.max(o[i],p[i])}
+  for(i=0;i<n;i++){x=0;for(j=-7;j<=7;j++)x+=o[(i+j+n)%n];p[i]=Math.max(x/15+d,o[i]+.018)}
+  return p};
+ W.ext=Math.max.apply(null,W.obrys(0))+.018;W.otw=r0+suma(0)+(k?.028:.008);
+ return W;
+}
+function wzorOC(o){
+ var bez=false,T=(o.odmiana&&TYP[o.odmiana]?[o.odmiana]:o.rodzaje||[]).map(function(r){return TYP[r]});
+ var n=o.suma?o.suma/100000:0,k=o.osoby?OS[o.osoby]:0;
+ if(o.bez){T=[TYP.cisza];n=0;k=1;bez=true}
+ if(!T.length)T=[TYP.cisza];
+ var W=warstwyWzoru(T,n,k,o.prawna,o.ankieta||(!o.bez&&o.osoby==='9+'));
+ if(bez){W[4].w=.011;W[4].m=84;W[4].lw=.9} // jedna osoba, jedna cienka nić
+ return W;
+}
+/* Tax Protect: dwa przeciwne skręty – właściciel i salon; liczba fal rośnie z przychodami */
+function wzorTax(o){
+ var i=o.przychod===undefined||o.przychod===null?-1:o.przychod,p=i<0?16:10+2*i,z=i<0?.5:1.25;
+ function X(s){return {p:p,S:'kolo',a:[.016,.05],z:function(x){return s*z*x},f:['atr','sta','nie','blk']}}
+ var n=o.sumaTax?(o.sumaTax/50000)+.5:0,k=o.spory?(o.spory==='1'?5:9):0,otw=o.spory==='2-4'||i===4;
+ var A=warstwyWzoru([X(1)],n,k,0,false),B=warstwyWzoru([X(-1)],n,k,0,false);
+ A[1]=B[1];A[3]=B[3];A.faldy.push(B.faldy[0]);A.ext=Math.max.apply(null,A.obrys(0))+.018;A.min=Math.min(A.min,B.min);for(var j=1;j<4;j+=2)A[j].al=otw?.2:A[j].al;
+ for(j=5;j<8;j++){if(A[j].al&&j-4>Math.round(n-.5))A[j].al=0;}
+ return A;
+}
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var NB='\u00a0',bezRuchu=matchMedia('(prefers-reduced-motion:reduce)').matches,tel=matchMedia('(max-width:999px)'),tablet=matchMedia('(min-width:600px) and (max-width:999px)');
+var RODZ={};TARYFA.rodzaje_gabinetu.forEach(function(r){RODZ[r.klucz]=r.nazwa.charAt(0).toLowerCase()+r.nazwa.slice(1)});
+var ANK=['Wypełniacze na bazie kwasu hialuronowego','Lipoliza iniekcyjna','Fibryna, osocze bogatopłytkowe, wypełniacze autologiczne','HIFU','Plasma','Lasery ablacyjne i'+NB+'frakcyjno-ablacyjne','Nici PDO, PLLA i'+NB+'PLA/CL','Toksyna botulinowa'];
+var TAX={progi:['do 250'+NB+'000'+NB+'zł','do 500'+NB+'000'+NB+'zł','do 1'+NB+'000'+NB+'000'+NB+'zł','do 3'+NB+'000'+NB+'000'+NB+'zł','powyżej 3'+NB+'000'+NB+'000'+NB+'zł'],50000:[1532,1612,1732,1932],100000:[2501,2581,2701,2901]};
+
+/* ---------- stan ---------- */
+var stan={produkt:'oc',rodzaje:[],odmiana:null,bez:false,osoby:null,suma:null,prawna:false,ankieta:false,pozycje:[],przychod:null,sumaTax:null,spory:null};
+var podglad=null;
+function kopia(z){var o={};for(var k in stan)o[k]=stan[k];for(k in z||{})o[k]=z[k];return o}
+/* wariant bez działalności jest dla kosmetyczek i kosmetologów; przy innych rodzajach odsyłamy do doradcy, bez kwoty */
+function innyZawod(s){return s.rodzaje.some(function(r){return r!=='kosmetyczny'&&r!=='kosmetologiczny'})}
+function licz(s){
+ if(s.produkt==='tax'){
+  if(s.przychod===4||s.spory==='2-4')return {stan:'indywidualna',tax:1};
+  if(s.przychod!==null&&s.sumaTax&&s.spory)return {stan:'kwota',kwota:TAX[s.sumaTax][s.przychod]};
+  var od=TAX[s.sumaTax||50000][s.przychod||0];return {stan:'brak',od:od,pole:s.przychod===null?'przychod':!s.spory?'spory':'sumaTax'};
+ }
+ if(s.bez&&innyZawod(s))return {stan:'doradca'};
+ var wej={dzialalnosc:s.bez?'nie':'tak',rodzaje:s.rodzaje,osoby:s.osoby,suma:s.suma,ochronaPrawna:s.prawna,zabiegiAnkieta:s.ankieta?(s.pozycje.length?s.pozycje:['bez-pozycji']):[]};
+ var w=OcSkladka.skladkaOc(wej,TARYFA);
+ if(w.stan==='brak'){
+  // „od” wynika z tego, co już wybrano; bez rodzaju działalności to najniższy wiersz taryfy, a powyżej 8 osób kwoty nie ma
+  var min=OcSkladka.skladkaOc({dzialalnosc:'tak',rodzaje:s.rodzaje.length?s.rodzaje:['kosmetyczny'],osoby:s.osoby||'1-5',suma:s.suma||100000,ochronaPrawna:s.prawna,zabiegiAnkieta:[]},TARYFA);
+  if(min.stan==='indywidualna')return min;
+  w.od=min.kwota;
+ }
+ return w;
+}
+function brakuje(s){
+ if(s.produkt==='tax')return s.przychod===null?'przychod':!s.spory?'spory':!s.sumaTax?'sumaTax':null;
+ if(s.bez)return null;
+ return !s.rodzaje.length?'rodzaje':!s.osoby?'osoby':!s.suma?'suma':null;
+}
+function tys(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,NB)}
+/* „742 zł”, a grosze tylko wtedy, gdy daje je taryfa (dopłata 25% dla 6–8 osób): „812,50 zł” */
+function zlote(n){var gr=Math.round(n*100),re=gr%100;return tys(Math.floor(gr/100))+(re?','+(re<10?'0':'')+re:'')}
+function kwota(n){return zlote(n)+NB+'zł'}
+function tekstRodzajow(r){
+ if(!r.length)return 'wybierz działalność';
+ if(r.length===1)return RODZ[r[0]].replace(' ',NB);
+ if(r.length===2)return RODZ[r[0]].replace(' ',NB)+' i'+NB+RODZ[r[1]].replace(' ',NB);
+ return r.length+NB+(r.length<5?'rodzaje':'rodzajów')+' działalności';
+}
+
+/* ---------- silnik sceny ---------- */
+var scena=$('#scena'),scW=$('#scena-w'),kan=$('#gilosz'),ctx=kan.getContext('2d');
+var dpr=1,SW=0,SH=0,faza=0,v=0;
+/* G: gdzie i jak duży jest wzór teraz; z Ga do Gb przechodzi razem z przemianą */
+var G={R:0,cx:0,cy:0},Ga=G,Gb=G,cx=0,cy=0,R=0;
+var NR=[260,1000],NS=[760,1800]; // punkty na nić: w ruchu i w spoczynku (jedwab, koronka)
+var KS=Gilosz.K;
+function rozm(N){var s=0;for(var l=0;l<KS.length;l++)s+=KS[l]*((l<4?N[0]:N[1])+1)*2;return s}
+function policz(W,N,buf,f){var o=0;for(var l=0;l<KS.length;l++){var n=l<4?N[0]:N[1],kr=(n+1)*2,pr=-1;for(var j=0;j<KS[l];j++){var jr=Gilosz.ktora(W[l],j,KS[l]);if(jr===pr){buf.copyWithin(o,o-kr,o);o+=kr}else o=Gilosz.nic(W[l],j,KS[l],n,buf,o,f);pr=jr}}}
+var zB=new Float32Array(rozm(NR)),bB=new Float32Array(rozm(NR)),dB=new Float32Array(rozm(NR)),sB=null;
+var W0=null,W1=null,mix=1,start=0,czas=1150,raf=0,widac=true,skok=0,wTle=false;
+function lagodnie(u){return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2}
+function ustawG(u){var K=['R','cx','cy'],o={};K.forEach(function(k){o[k]=Ga[k]+(Gb[k]-Ga[k])*u});G=o;R=o.R;cx=o.cx;cy=o.cy;scena.style.setProperty('--cx',cx.toFixed(1)+'px');scena.style.setProperty('--cy',cy.toFixed(1)+'px');scena.style.setProperty('--r',R.toFixed(1)+'px')}
+function kolo(){var o=0;for(var l=0;l<KS.length;l++){var n=l<4?NR[0]:NR[1];for(var j=0;j<KS[l];j++)for(var i=0;i<=n;i++){var t=i/n*TA;zB[o++]=R0*Math.sin(t);zB[o++]=-R0*Math.cos(t)}}}
+function rysujB(buf,N,W,mm){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,SW,SH);nici(ctx,buf,N,W,mm,cx,cy,R,dpr,1);miejsce();
+}
+function hex(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
+function miks(a,b,u){if(a===b)return a;a=hex(a);b=hex(b);u=lagodnie(u);return 'rgb('+a.map(function(c,i){return Math.round(c+(b[i]-c)*u)}).join(',')+')'}
+/* co: rysuj co którą nić fałdy (małe paski z żywym wzorem biorą co trzecią) */
+function nici(x,buf,N,W,mm,cx,cy,R,d,co){
+ var o=0;x.lineJoin='round';
+ for(var l=0;l<KS.length;l++){
+  var w=W[l],n=l<4?N[0]:N[1],krok=(n+1)*2,al=w.al,p=W0&&mm<1?W0[l].al:al;al=p+(al-p)*mm;
+  if(akcent&&w.grupa!==akcent)al*=.13;
+  if(al<=.012){o+=KS[l]*krok;continue}
+  x.strokeStyle=W0&&mm<1?miks(W0[l].kol,w.kol,mm):w.kol;x.globalAlpha=al;x.lineWidth=w.lw*(d<1.5?1.12:1)*(akcent===w.grupa?1.25:1)*(co>1?1.05:1);
+  var prev=-1;
+  for(var j=0;j<KS[l];j++){
+   var jr=Gilosz.ktora(w,j,KS[l]);if((mm>=1&&jr===prev)||(co>1&&(l<4?j%co!==l%co:j%2))){o+=krok;continue}prev=jr;
+   x.beginPath();
+   for(var i=0;i<=n;i++,o+=2){var X=cx+R*buf[o],Y=cy+R*buf[o+1];if(i)x.lineTo(X,Y);else x.moveTo(X,Y)}
+   x.stroke();
+  }
+ }
+ x.globalAlpha=1;
+}
+/* przerywana linia pokazuje, gdzie wejdzie warstwa, której wzór jeszcze nie ma */
+function miejsce(){
+ var F=akcent&&W1&&W1.miejsce&&W1.miejsce[akcent];if(!F||W1.some(function(w){return w.grupa===akcent&&w.al>.02}))return;
+ ctx.save();ctx.strokeStyle=akcent==='obwodka'?KOL.ser:KOL.atr;ctx.lineWidth=1.5;ctx.setLineDash([7,6]);ctx.beginPath();
+ for(var i=0;i<=720;i++){var t=i/720*TA,r=F.R;F.E.forEach(function(e){r+=e.a*Gilosz.S[e.S](e.p*t+e.f+.6*faza)});var x=cx+R*r*Math.sin(t),y=cy-R*r*Math.cos(t);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}
+ ctx.stroke();ctx.restore();
+}
+/* paski z żywym wzorem: w arkuszu i pod nawigacją na telefonie */
+function paski(buf,N,W,mm){
+ if(!tel.matches)return;
+ $$('.wynik-zywy canvas').forEach(function(c){var s=c.clientWidth;if(!s)return;var d=Math.min(3,window.devicePixelRatio||1);
+  if(c.width!==Math.round(s*d))c.width=c.height=Math.round(s*d);var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,s,s);nici(x,buf,N,W,mm,s/2,s/2,(s/2-1)*(R/Rout),d,3)});
+}
+var mikroTxt='';
+/* mikrodruk: odpowiedzi z kalkulatora powtórzone dookoła wzoru */
+function mikrodruk(al){
+ if(!mikroTxt||al<=0||akcent)return;
+ var F=W1.obrys(faza),n=720,P=[],dl=0,i;
+ for(i=0;i<=n;i++){var t=i/n*TA,r=F[i%n],x=cx+R*r*Math.sin(t),y=cy-R*r*Math.cos(t);if(i)dl+=Math.hypot(x-P[i-1][0],y-P[i-1][1]);P.push([x,y,dl])}
+ ctx.save();ctx.font='580 '+(tel.matches?6.5:Math.max(7,Math.min(8.5,R*.0215)))+'px "Noto Serif", serif';ctx.fillStyle=KOL.atr;ctx.globalAlpha=al*.9;ctx.textBaseline='middle';
+ var jeden=0;for(i=0;i<mikroTxt.length;i++)jeden+=ctx.measureText(mikroTxt[i]).width;
+ var ile=Math.max(1,Math.floor(dl/jeden)),odst=(dl-ile*jeden)/(ile*mikroTxt.length),s=0,k=1;
+ for(var a=0;a<ile;a++)for(i=0;i<mikroTxt.length;i++){
+  var z=mikroTxt[i],sz=ctx.measureText(z).width;while(k<n&&P[k][2]<s+sz/2)k++;
+  var A=P[k-1],B=P[k],u=(s+sz/2-A[2])/((B[2]-A[2])||1);
+  ctx.save();ctx.translate(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u);ctx.rotate(Math.atan2(B[1]-A[1],B[0]-A[0]));ctx.fillText(z,-sz/2,0);ctx.restore();s+=sz+odst;
+ }
+ ctx.restore();
+}
+var akcent=null,ostatni=0,ciszaOd=0;
+function klatka(t){
+ raf=0;if(!W1)return;
+ var dt=Math.min(.05,(t-(ostatni||t))/1000);ostatni=t;
+ if(skok){faza+=skok;skok=0}
+ faza+=v*dt;v*=Math.exp(-dt/1.1);if(Math.abs(v)<.05)v=0;
+ if(mix<1){mix=Math.min(1,(t-start)/czas);ustawG(lagodnie(Math.min(1,mix*1.15)))}
+ var rusza=mix<1||v!==0;
+ if(rusza&&!bezRuchu){
+  policz(W1,NR,dB,faza);
+  if(mix<1){
+   var o=0;for(var l=0;l<KS.length;l++){var n=l<4?NR[0]:NR[1],u=lagodnie(Math.max(0,Math.min(1,mix*1.45-l*.05)));
+    for(var e=o+KS[l]*(n+1)*2;o<e;o++)bB[o]=zB[o]+(dB[o]-zB[o])*u;}
+  }
+  var b=mix<1?bB:dB;if(!wTle)rysujB(b,NR,W1,mix);paski(b,NR,W1,mix);
+  ciszaOd=0;zaplanuj();
+ }else{
+  if(!ciszaOd){ciszaOd=t;if(tel.matches){policz(W1,NR,dB,faza);paski(dB,NR,W1,1)}if(!wTle){sB=sB||new Float32Array(rozm(NS));policz(W1,NS,sB,faza)}}
+  var a=bezRuchu?1:Math.min(1,(t-ciszaOd)/500);
+  if(!wTle){rysujB(sB||(policz(W1,NS,sB=new Float32Array(rozm(NS)),faza),sB),NS,W1,1);mikrodruk(a)}
+  if(a<1&&!wTle)zaplanuj();else ostatni=0;
+ }
+}
+function zaplanuj(){if(!raf&&widac)raf=requestAnimationFrame(klatka)}
+function ustawWzor(W,ped){
+ if(W1){ if(mix<1)zB.set(bB);else policz(W1,NR,zB,faza); }else kolo();
+ W0=W1||W;W1=W;ostatni=0;Ga=G;Gb=polozenie(W);
+ mix=bezRuchu?1:0;if(bezRuchu)ustawG(1);start=performance.now();czas=ped===undefined?1150:ped;v=Math.max(v,.55);ciszaOd=0;zaplanuj();
+}
+/* Miejsce wzoru liczymy z tego, gdzie kończy się zdanie: tekst nigdy nie leży ani na liniach, ani na składce. */
+var Rout=1,otwarcie=$('#otwarcie'),MARG=32;
+function dolZdania(){var k=$('#start').getBoundingClientRect().top,d=0;$$('.zdanie,.obok',otwarcie).forEach(function(e){var b=e.getBoundingClientRect();if(b.height)d=Math.max(d,b.bottom-k)});return d}
+function polozenie(W){
+ var g={},st=$('#start');
+ if(!tel.matches){
+  var L=otwarcie.getBoundingClientRect().left+$('h1').offsetWidth+MARG,P=SW-MARG,T=$('#pasek').offsetHeight+10,B=SH-20;
+  Rout=Math.min((P-L)/2,(B-T)/2,520);g.cx=Math.min((L+P)/2,L+Rout+48);g.cy=(T+B)/2;
+ }else{
+  var d=dolZdania(),pas=dolny.offsetHeight||78,H=innerHeight;
+  if(tablet.matches){Rout=Math.max(200,Math.min((H-pas-20-d-24)/2,SW/2-MARG));g.cy=Math.max(d+24+Rout,(d+H-pas)/2);H=Math.max(H,g.cy+Rout+20+pas)}
+  else{Rout=SW*.62;var r=Rout/W.ext,miejsca=H-pas-14-d-20;r=Math.max(Math.min(r,miejsca/(2*W.otw)),78/(W.otw-.03),SW*.56/W.ext);Rout=r*W.ext;g.cy=d+20+W.otw*r;H=Math.max(H,g.cy+W.otw*r+14+pas)}
+  g.cx=SW/2;st.style.setProperty('--sh',Math.round(H)+'px');st.style.setProperty('--zd',Math.round(d)+'px');st.style.setProperty('--pas',Math.round(pas)+'px');
+  if(Math.round(H)!==SH)plotno();
+ }
+ g.R=Rout/W.ext;return g;
+}
+function plotno(){SW=scW.clientWidth;SH=scW.clientHeight;dpr=Math.min(2,window.devicePixelRatio||1);var w=Math.round(SW*dpr),h=Math.round(SH*dpr);if(kan.width!==w)kan.width=w;if(kan.height!==h)kan.height=h}
+function uklad(){
+ if(!tel.matches)$('#start').style.removeProperty('--sh');
+ plotno();if(W1){Ga=Gb=polozenie(W1);ustawG(1)}
+ ciszaOd=0;zaplanuj();
+}
+
+/* ---------- widok ---------- */
+var elKw=$('#serce-kwota'),elNad=$('#serce-nad'),elPod=$('#serce-pod'),pokazana=400,twR=0;
+function kwotaHtml(n,od){
+ var k=zlote(n).split(',');
+ return (od?'<span class="od">od'+NB+'</span>':'')+k[0]+'<span class="gr">'+(k[1]?','+k[1]:'')+NB+'zł</span>';
+}
+/* Kwota mieści się w najwęższym miejscu otworu (narożniki cyfr leżą na okręgu wpisanym w otwór), więc żaden płatek jej nie dotknie, także gdy wzór się obraca. */
+var proba=elKw.cloneNode(false),otwor=.34;proba.removeAttribute('id');proba.style.cssText='position:absolute;left:0;top:0;visibility:hidden;font-size:100px';proba.setAttribute('aria-hidden','true');scW.append(proba);
+function pokazKwote(n,od){
+ proba.innerHTML=kwotaHtml(n,od);
+ var szer=proba.offsetWidth/100||2.6,skala=Math.min(.36,otwor/Math.sqrt(szer*szer*.277+.135));elKw.style.setProperty('--skala',skala.toFixed(4));proba.textContent='';elKw.classList.remove('slowa');
+ cancelAnimationFrame(twR);var a=pokazana,t0=performance.now();pokazana=n;
+ if(bezRuchu||a===n||document.hidden){elKw.innerHTML=kwotaHtml(n,od);return}
+ (function f(t){var u=Math.min(1,(t-t0)/650);u=1-Math.pow(1-u,3);if(u<1){elKw.innerHTML=kwotaHtml(Math.round(a+(n-a)*u),od);twR=requestAnimationFrame(f)}else elKw.innerHTML=kwotaHtml(n,od)})(t0);
+}
+var CO={rodzaje:'Wybierz działalność',osoby:'Wybierz liczbę osób',suma:'Wybierz sumę gwarancyjną',przychod:'Wybierz przychody',spory:'Wybierz liczbę sporów',sumaTax:'Wybierz sumę'};
+var RESZTA={osoby:'jeszcze liczba osób i'+NB+'suma',suma:'jeszcze suma gwarancyjna',spory:'jeszcze liczba sporów i'+NB+'suma',sumaTax:'jeszcze suma'};
+function serce(s){
+ var w=licz(s),m=tel.matches,pr=s.produkt==='tax'?'Tax Protect':s.bez?'Bez działalności':'OC gabinetu';otwor=wzor(s).min;scena.style.setProperty('--ot',otwor.toFixed(3));
+ if(w.stan==='kwota'){elNad.textContent='Składka roczna';pokazKwote(w.kwota,false);elPod.textContent=s.produkt==='tax'?'Colonnade':s.bez?'bez działalności, ERGO'+NB+'Hestia':'OC gabinetu, ERGO'+NB+'Hestia'}
+ else if(w.stan!=='brak'){cancelAnimationFrame(twR);var dor=w.stan==='doradca';elNad.textContent='';elKw.classList.add('slowa');elKw.textContent=dor?'Zapytaj doradcę':'Wycena indywidualna';elPod.textContent=dor?'o'+NB+'wariant bez działalności':w.tax?'Colonnade':'na podstawie ankiety ERGO'+NB+'Hestii'}
+ else{elNad.textContent=s.produkt==='tax'?'Tax Protect':'OC gabinetu';pokazKwote(w.od,true);var b=brakuje(s);elPod.textContent=RESZTA[b]||'rocznie'}
+ if(m){elNad.textContent=s.bez&&w.stan==='kwota'?'Składka OC':pr;elPod.textContent=w.stan==='indywidualna'||w.stan==='doradca'?'':'rocznie'} // na telefonie otwór ma około 150 px: trzy krótkie wiersze
+ if(s===stan)$$('.wynik-zywy').forEach(function(p){pasekTekst(p,w)});
+ return w;
+}
+function pasekTekst(p,w){
+ var t=w.stan==='kwota'?kwota(w.kwota):w.stan==='indywidualna'?'Wycena indywidualna':w.stan==='doradca'?'Zapytaj doradcę':'od'+NB+kwota(w.od),b=brakuje(stan),k=stan.produkt==='tax'?'Tax Protect':'OC gabinetu';
+ $('strong',p).textContent=t;$('strong',p).classList.toggle('slowa',w.stan==='indywidualna'||w.stan==='doradca');
+ $('span',p).textContent=w.stan==='doradca'?'o'+NB+'wariant bez działalności':w.stan==='kwota'?(stan.bez?'OC bez działalności, rocznie':k+', rocznie'):w.stan==='indywidualna'?(w.tax?'Tax Protect, Colonnade':'na podstawie ankiety ERGO'+NB+'Hestii'):(RESZTA[b]||k+', rocznie');
+}
+function wzor(s){return s.produkt==='tax'?wzorTax(s):wzorOC(s)}
+function opisDruku(s){
+ var t=[];
+ if(s.produkt==='tax'){t.push('Tax Protect');if(s.przychod!==null)t.push('przychody '+TAX.progi[s.przychod]);if(s.spory)t.push(s.spory==='1'?'1 spór w roku':'2–4 spory w roku');if(s.sumaTax)t.push('suma '+tys(s.sumaTax)+' zł')}
+ else{t.push('OC dla branży beauty');if(s.bez){t.push('bez działalności gospodarczej');if(!innyZawod(s))t.push('suma gwarancyjna 50 000 zł')}else{s.rodzaje.forEach(function(r){t.push(RODZ[r])});if(s.osoby)t.push({'1-5':'do 5 osób','6-8':'6–8 osób','9+':'więcej niż 8 osób'}[s.osoby]);if(s.suma)t.push('suma gwarancyjna '+tys(s.suma)+' zł')}if(s.prawna)t.push('klauzula ochrony prawnej');if(s.ankieta)t.push('ankieta ERGO Hestii')}
+ if(t.length<2&&!s.ankieta&&!s.prawna)t=s.produkt==='tax'?['Tax Protect','wzór Twojej firmy']:['wzór Twojego salonu'];
+ return t.join('  ')+'  ';
+}
+function opisKrotki(){var p=stan.produkt==='tax'?['przychod','spory','sumaTax']:stan.bez?['rodzaje']:['rodzaje','osoby','suma'];p=p.map(wartosc).filter(Boolean);return p.length?p.join(', ')+(stan.produkt==='oc'&&stan.prawna?', ochrona prawna':''):''}
+var polaEl=$$('.pole'),dalej=$('#dalej'),dDalej=$('#dolny-dalej'),obok=$('#obok'),dolny=$('#dolny'),kompletBylo=false;
+var NAZWY={linergistka:'linergistka',trycholog:'trycholog'};
+var OSOBY={'1-5':'do'+NB+'5'+NB+'osób','6-8':'6–8'+NB+'osób','9+':'więcej niż 8'+NB+'osób'};
+function wartosc(p){
+ switch(p){
+  case 'rodzaje':return stan.bez?'bez działalności gospodarczej':stan.rodzaje.length?tekstRodzajow(stan.rodzaje):null;
+  case 'osoby':return stan.osoby&&OSOBY[stan.osoby];
+  case 'suma':return stan.suma&&tys(stan.suma)+NB+'zł';
+  case 'przychod':return stan.przychod===null?null:TAX.progi[stan.przychod];
+  case 'spory':return stan.spory&&(stan.spory==='1'?'1'+NB+'spór w'+NB+'roku':'2–4'+NB+'spory w'+NB+'roku');
+  case 'sumaTax':return stan.sumaTax&&tys(stan.sumaTax)+NB+'zł';
+ }
+}
+var PUSTE={rodzaje:'wybierz działalność',osoby:'wybierz liczbę osób',suma:'wybierz sumę',przychod:'wybierz kwotę',spory:'wybierz liczbę sporów',sumaTax:'wybierz sumę'};
+function odswiez(){
+ var tax=stan.produkt==='tax',b=brakuje(stan),w=serce(stan),komplet=!b,ind=w.stan==='indywidualna',dor=w.stan==='doradca',inaczej={indywidualna:'wycena z'+NB+'ankiety',doradca:'zapytaj doradcę'};
+ $('#zdanie-oc').hidden=tax||stan.bez;$('#zdanie-bez').hidden=tax||!stan.bez;$('#zdanie-tax').hidden=!tax;
+ $('#bez-suma').hidden=dor;$('#cena-klauzuli').hidden=ind||dor;
+ $('#cena-oc').textContent=inaczej[licz(kopia({produkt:'oc'})).stan]||'od'+NB+'350'+NB+'zł rocznie';
+ $('#zakres-oc').hidden=tax;$('#zakres-tax').hidden=!tax;$('#taryfa-oc-d').hidden=tax;
+ polaEl.forEach(function(p){var k=p.dataset.pole,t=wartosc(k);$('.tt',p).textContent=t||PUSTE[k];p.classList.toggle('puste',!t);p.classList.toggle('teraz',!t&&k===b);if(!t&&k===b)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current')});
+ $('#zdanie-oc').classList.toggle('dlugie',stan.rodzaje.length===2);
+ var prosba=dor?'Zapytaj doradcę':(ind?'Poproś o'+NB+'wycenę':'Poproś o'+NB+'polisę')+(tax?' Tax Protect':''),kon=komplet?prosba:CO[b];
+ [dalej,dDalej].forEach(function(g){g.textContent=kon;g.classList.toggle('glowny',komplet)});
+ var dop='',PRAWNA='<button type="button" data-idz="zakres-oc">'+(stan.prawna?'Zobacz, co mówi Twój wzór':'Dopisz ochronę prawną')+'</button>';
+ if(tax)dop=ind?'To wycena indywidualna. Doradca skontaktuje się z'+NB+'Tobą i'+NB+'poprowadzi wniosek.':komplet?'Jeden pełny spór podatkowy w'+NB+'roku, zakres zgodnie z'+NB+'OWU.':b==='przychod'?'Przychody za ostatni zamknięty rok obrotowy.':'';
+ else if(dor)dop='Wariant bez działalności gospodarczej jest dla kosmetyczek i'+NB+'kosmetologów. Przy innym zawodzie zapytaj doradcę.';
+ else if(stan.bez)dop='Wariant nie obejmuje zabiegów podologicznych. '+PRAWNA;
+ else if(ind&&(komplet||!stan.rodzaje.length))dop='Składkę ustala ERGO'+NB+'Hestia na podstawie ankiety. '+(komplet?PRAWNA:'');
+ else if(komplet)dop=PRAWNA;
+ else if(!stan.rodzaje.length)dop='Kosmetyczki i'+NB+'kosmetolodzy bez'+NB+'działalności gospodarczej mają <button type="button" data-bez>wariant za'+NB+'350'+NB+'zł rocznie</button>.';
+ obok.innerHTML=dop;obok.hidden=!dop;obok.classList.toggle('poczatek',dop.indexOf('data-bez')>0);obok.classList.toggle('wazne',(stan.bez&&!tax)||(tax&&ind));
+ // dolny pasek i wynik w nagłówku
+ var kr=w.stan==='kwota'?kwota(w.kwota):w.stan==='indywidualna'?'wycena':'';
+ dolnyKr=kr;
+ var wp=$('#wynik-pasek');wp.textContent=w.stan==='indywidualna'?'wycena indywidualna':kr;wp.prepend(el('span','',tax?'Tax Protect ':'OC '));wp.hidden=!(kr&&poza);
+ // legenda
+ var L={
+  falda:tax?(stan.przychod===null?'przychody firmy':['dziesięć','dwanaście','czternaście','szesnaście','osiemnaście'][stan.przychod]+' fal: przychody '+TAX.progi[stan.przychod]):stan.bez?'spokojna: wariant bez działalności gospodarczej':stan.rodzaje.length?(stan.rodzaje.length>1?'połączony rytm i'+NB+'wspólne farby':TYP[stan.odmiana||stan.rodzaje[0]].op)+': '+(stan.odmiana?NAZWY[stan.odmiana]+', ':'')+tekstRodzajow(stan.rodzaje):'rodzaj działalności',
+  splot:tax?(stan.spory?(stan.spory==='1'?'pięć nici: 1 spór w'+NB+'roku':'gęsty: 2–4 spory w'+NB+'roku'):'liczba sporów w'+NB+'roku'):stan.bez?'jedna nić: wariant dla jednej osoby':stan.osoby?{'1-5':'pięć nici: do'+NB+'5'+NB+'osób','6-8':'osiem nici: 6–8'+NB+'osób','9+':'dwanaście nici: więcej niż 8'+NB+'osób'}[stan.osoby]:'osoby wykonujące zabiegi',
+  koronka:tax?(stan.sumaTax?(stan.sumaTax===50000?'jedna: 50'+NB+'000'+NB+'zł':'dwie: 100'+NB+'000'+NB+'zł'):'każde 50'+NB+'000'+NB+'zł sumy'):stan.bez&&!dor?'pojawia się od 100'+NB+'000'+NB+'zł, tu suma to 50'+NB+'000'+NB+'zł':stan.suma&&!dor?['','jedna','dwie','trzy'][stan.suma/100000]+', bo suma to '+tys(stan.suma)+NB+'zł':'każde 100'+NB+'000'+NB+'zł sumy',
+  obwodka:stan.prawna?'czerwona: klauzula ochrony prawnej':stan.rodzaje.length||stan.bez?'jeszcze jej nie ma; dopisze ją klauzula ochrony prawnej':'klauzula ochrony prawnej'};
+ $$('#czytanie button').forEach(function(x){var k=x.dataset.warstwa;x.parentNode.hidden=tax&&k==='obwodka';$('span',x).textContent=L[k]});
+ $('#opis').textContent=dor?'Wariant bez działalności gospodarczej jest dla kosmetyczek i'+NB+'kosmetologów. Przy innym zawodzie zapytaj doradcę.':w.stan==='kwota'?(tax?'Stała taryfa Tax Protect: '+tys(w.kwota)+NB+'zł rocznie za jeden spór w'+NB+'roku.':w.opis.replace(/kosmetyczek\/kosmetologów/,'kosmetyczek i kosmetologów').replace(/ i /g,' i'+NB)+'.')
+  :w.stan==='indywidualna'?(tax?'Przy przychodach powyżej 3'+NB+'000'+NB+'000'+NB+'zł albo 2–4'+NB+'sporach w'+NB+'roku obowiązuje wycena indywidualna.':stan.ankieta?'Zabiegi z'+NB+'ankiety ocenia ERGO'+NB+'Hestia, dlatego wzór ma teraz co drugą nić. Resztę dopisze wycena.':'Gdy zabiegi wykonuje więcej niż 8'+NB+'osób, składkę ustala ERGO'+NB+'Hestia na podstawie ankiety.')
+  :tax?'Składka roczna wynika ze stałej taryfy Tax Protect.':'Składka jest stała, gdy zabiegi wykonuje do 8'+NB+'osób i'+NB+'żaden nie wymaga ankiety.';
+ $('#co-dalej').textContent=dor?'Doradca skontaktuje się z'+NB+'Tobą.':tax||stan.bez?'Doradca skontaktuje się z'+NB+'Tobą i'+NB+'poprowadzi wniosek.':w.stan==='indywidualna'?'Doradca prześle Ci link do ankiety, analizy potrzeb i'+NB+'wniosku.':'Doradca prześle Ci link do analizy potrzeb i'+NB+'wniosku.';
+ $$('[data-polisa]').forEach(function(a){a.textContent=prosba;a.classList.toggle('glowny',komplet)});
+ $$('#taryfa-tax tbody tr').forEach(function(tr,i){$$('td',tr).forEach(function(td,k){td.classList.toggle('tu',tax&&stan.przychod===i&&stan.sumaTax===[50000,100000][k])})});
+ $$('.zawod').forEach(function(z){z.setAttribute('aria-pressed',String(stan.zawod===z.dataset.zawod))});
+ $('#pozycje').hidden=!stan.ankieta;$('#ankieta').checked=stan.ankieta;$('#prawna').checked=stan.prawna;
+ var zw=$('#z-wynikiem');zw.hidden=!kr;zw.textContent=kr?'Doradca dostanie też wynik: '+(tax?'Tax Protect, ':'OC, ')+(w.stan==='indywidualna'?'wycena indywidualna':kr+' rocznie')+'.':'';
+ var tm=$('#f-temat');if(kr&&!tm.dataset.reka)tm.value=stan.produkt;
+ mikroTxt=opisDruku(stan);
+ $('#glos').textContent=w.stan==='kwota'?'Składka roczna '+kwota(w.kwota):ind?'Wycena indywidualna':dor?'Zapytaj doradcę o'+NB+'wariant bez działalności':'';
+ if(kontaktObraz){kontaktObraz.brudny();podpisz()}
+}
+var dolnyKr='',poHero=false,poza=false,kontaktObraz=null;
+function zmien(z){for(var k in z)stan[k]=z[k];podglad=null;scena.classList.remove('podglad');odswiez();ustawWzor(wzor(stan))}
+function podejrzyj(z){if(tel.matches||!z){if(podglad){podglad=null;scena.classList.remove('podglad');serce(stan);ustawWzor(wzor(stan),700)}return}
+ podglad=kopia(z);scena.classList.add('podglad');serce(podglad);ustawWzor(wzor(podglad),700)}
+
+/* ---------- arkusz z odpowiedziami ---------- */
+var arkusz=$('#arkusz'),zaslona=$('#zaslona'),otwarte=null,odKogo=null,przedY=null,doY=0;
+function mini(c,W){W=W.map(function(w,l){if(l<4)return w;var q={};for(var k in w)q[k]=w[k];q.w=w.w*(l===4?1.9:1.3);q.m=Math.round(w.m*.6);return q});var d=Math.min(2,window.devicePixelRatio||1),s=112;c.width=c.height=s*d;var x=c.getContext('2d');x.scale(d,d);var N=300,b=new Float32Array(Gilosz.rozmiar(N));
+ // miniatura rysuje co trzecią nić, żeby fałda była czytelna
+ Gilosz.policz(W,N,b,0);var o=0,sk=(N+1)*2;for(var l=0;l<KS.length;l++)for(var j=0;j<KS[l];j++){var w=W[l];if(w.al>.02&&(l>3?j<w.K:j%4===l%4)){x.strokeStyle=w.kol;x.globalAlpha=w.al;x.lineWidth=l>3?.7:.8;x.beginPath();for(var i=0;i<=N;i++){var p=o+i*2;x[i?'lineTo':'moveTo'](s/2+s*.47*b[p],s/2+s*.47*b[p+1])}x.stroke()}o+=sk}}
+function skrot(s){var w=licz(s);return w.stan==='kwota'?kwota(w.kwota):w.stan==='indywidualna'?'wycena indywidualna':'od'+NB+kwota(w.od)}
+/* dopisek przy „Nie prowadzę działalności gospodarczej” */
+function dopisekBez(){
+ var dla='dla kosmetyczek i'+NB+'kosmetologów',w=licz(kopia({bez:true}));
+ if(w.stan==='doradca')return 'wariant '+dla+', zapytaj doradcę';
+ if(w.stan==='indywidualna')return dla+', wycena indywidualna';
+ return stan.osoby==='9+'&&!stan.bez?'wariant dla jednej osoby: kosmetyczki albo kosmetologa':dla+', '+kwota(w.kwota)+' rocznie';
+}
+var DEF={
+ rodzaje:{t:'Jaką działalność prowadzisz?',u:'Zaznacz wszystkie, które prowadzisz.',wiele:1,uk:'dwie',
+  o:function(){return TARYFA.rodzaje_gabinetu.map(function(r){var byly=stan.bez?[]:stan.rodzaje,on=byly.indexOf(r.klucz)>=0;return {n:r.nazwa,on:on,wz:wzorOC({rodzaje:[r.klucz]}),
+    z:function(){var l=on?byly.filter(function(x){return x!==r.klucz}):TARYFA.rodzaje_gabinetu.map(function(q){return q.klucz}).filter(function(q){return q===r.klucz||byly.indexOf(q)>=0});return {rodzaje:l,bez:false,odmiana:null,zawod:null}}}})
+   .concat([{n:'Nie prowadzę działalności gospodarczej',r:dopisekBez(),szer:1,on:stan.bez,wz:wzorOC({bez:1}),z:function(){return {bez:!stan.bez,odmiana:null,zawod:null}}}])}},
+ osoby:{t:'Ile osób wykonuje zabiegi, łącznie z'+NB+'Tobą?',u:'Bez recepcji i'+NB+'osób sprzątających.',uk:'trzy',
+  o:function(){return ['1-5','6-8','9+'].map(function(k){return {n:OSOBY[k],r:stan.ankieta?'wycena indywidualna':{'1-5':'składka z'+NB+'taryfy','6-8':'taryfa wyższa o'+NB+'25%','9+':'wycena na podstawie ankiety'}[k],on:stan.osoby===k,wz:wzorOC({rodzaje:stan.rodzaje,odmiana:stan.odmiana,osoby:k}),z:function(){return {osoby:k}}}})}},
+ suma:{t:'Na jaką sumę gwarancyjną?',u:'Składki według taryfy programu.',uk:'trzy',
+  o:function(){return TARYFA.sumy.map(function(k){return {n:tys(k)+NB+'zł',r:skrot(kopia({suma:k})),on:stan.suma===k,wz:wzorOC({rodzaje:stan.rodzaje,odmiana:stan.odmiana,osoby:stan.osoby,suma:k}),z:function(){return {suma:k}}}})}},
+ przychod:{t:'Jakie są przychody firmy?',u:'Za ostatni zamknięty rok obrotowy.',uk:'dwie',
+  o:function(){return TAX.progi.map(function(n,i){return {n:n,szer:i===4,r:skrot(kopia({przychod:i})),on:stan.przychod===i,wz:wzorTax({przychod:i}),z:function(){return {przychod:i}}}})}},
+ spory:{t:'Ile sporów w'+NB+'roku chcesz ubezpieczyć?',u:'Taryfa obejmuje jeden pełny spór podatkowy w'+NB+'roku.',uk:'dwie',
+  o:function(){return [['1','1'+NB+'spór',stan.przychod===4?'wycena indywidualna':'składka z'+NB+'taryfy'],['2-4','2–4'+NB+'spory','wycena indywidualna']].map(function(k){return {n:k[1],r:k[2],on:stan.spory===k[0],wz:wzorTax({przychod:stan.przychod,spory:k[0]}),z:function(){return {spory:k[0]}}}})}},
+ sumaTax:{t:'Na jaką sumę ubezpieczenia?',u:'Składki według stałej taryfy Tax Protect.',uk:'dwie',
+  o:function(){return [50000,100000].map(function(k){return {n:tys(k)+NB+'zł',r:skrot(kopia({sumaTax:k})),on:stan.sumaTax===k,wz:wzorTax({przychod:stan.przychod,spory:stan.spory,sumaTax:k}),z:function(){return {sumaTax:k}}}})}}
+};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+var zbudowane=0,przerwa=0;
+function budujOpcje(D,box,fok){
+ box.textContent='';zbudowane=performance.now();
+ D.o().forEach(function(o,i){
+  var b=el('button','opcja'+(o.szer?' szeroka':''));b.type='button';b.setAttribute('role',D.wiele?'checkbox':'radio');b.setAttribute('aria-checked',String(!!o.on));
+  var c=el('canvas');c.setAttribute('aria-hidden','true');mini(c,o.wz);var et=el('span');et.append(el('b','',o.n));if(o.r)et.append(el('i','',o.r));b.append(c,et);
+  b.addEventListener('pointermove',function(e){ // podgląd dopiero po ruchu myszy: samo podstawienie nowej odpowiedzi pod kursor niczego nie liczy
+   if(e.pointerType==='mouse'&&!podglad&&Math.abs(e.movementX)+Math.abs(e.movementY)>0&&performance.now()-zbudowane>250)podejrzyj(o.z())});
+  b.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')podejrzyj(null)});
+  b.addEventListener('click',function(){var z=o.z();zmien(z);
+   if(D.wiele&&!z.bez){budujOpcje(D,box,i);stopka(D);if(!tel.matches)ustawPytanie()}else nastepny()});
+  box.append(b);if(fok===i)b.focus({preventScroll:true});
+ });
+}
+function stopka(D){var g=$('.arkusz-stopka .guzik',arkusz);if(g){var br=brakuje(stan);g.textContent=br&&br!=='rodzaje'?'Dalej':'Gotowe';g.disabled=!stan.rodzaje.length&&!stan.bez}}
+/* Po ostatniej odpowiedzi fokus trafia na główny przycisk. Na telefonie arkusz zjeżdża, żeby przemianę wzoru było widać w całości. */
+function nastepny(){
+ var b=brakuje(stan);clearTimeout(przerwa);
+ if(!b){zamknij();(tel.matches?dDalej:dalej).focus({preventScroll:true});return}
+ if(!tel.matches||bezRuchu){otworz(b);return}
+ arkusz.classList.remove('wysuniety');zaslona.classList.remove('widoczna');przerwa=setTimeout(function(){otworz(b)},1150);
+}
+function otworz(p){
+ clearTimeout(przerwa);
+ var D=DEF[p],btn=polaEl.filter(function(x){return x.dataset.pole===p&&x.offsetParent!==null})[0];if(!btn)return;
+ if(scrollY>4)scrollTo({top:0,behavior:tel.matches||bezRuchu||scrollY>innerHeight?'instant':'smooth'});
+ podejrzyj(null);otwarte=p;odKogo=btn;polaEl.forEach(function(x){x.setAttribute('aria-expanded',String(x===btn))});
+ $$('.zdanie p',otwarcie).forEach(function(x){x.classList.toggle('biezace',x.contains(btn))});
+ arkusz.textContent='';
+ var wy=el('div','wynik-zywy');wy.append(el('canvas'),el('p'));wy.lastChild.append(el('strong'),el('span'));wy.firstChild.setAttribute('aria-hidden','true');arkusz.append(wy);pasekTekst(wy,licz(stan));
+ var ty=el('div','arkusz-tytul'),t=el('h2','',D.t);t.id='arkusz-t';ty.append(t);if(D.u)ty.append(el('p','uwaga',D.u));arkusz.append(ty);
+ var box=el('div','opcje '+(D.uk||''));box.setAttribute('role',D.wiele?'group':'radiogroup');box.setAttribute('aria-labelledby','arkusz-t');arkusz.append(box);
+ arkusz.hidden=false;zaslona.hidden=!tel.matches;
+ var s=el('div','arkusz-stopka'),z=el('button','zamknij','Zamknij');z.type='button';z.addEventListener('click',function(){zamknij(true)});s.append(z);
+ if(D.wiele){var g=el('button','guzik','Gotowe');g.type='button';g.addEventListener('click',nastepny);s.append(g)}arkusz.append(s);
+ budujOpcje(D,box);stopka(D);
+ if(tel.matches){
+  arkusz.style.left=arkusz.style.top=arkusz.style.maxHeight='';document.documentElement.style.overflow='hidden';dolny.classList.add('pod-arkuszem');
+  arkusz.getBoundingClientRect(); // najpierw położenie wyjściowe, potem wysunięcie
+  arkusz.classList.add('wysuniety');zaslona.classList.add('widoczna');ciszaOd=0;zaplanuj();
+ }else ustawPytanie();
+ var f=$('[aria-checked=true]',arkusz)||$('.opcja',arkusz);f.focus({preventScroll:true});
+}
+/* Komputer: zdanie podjeżdża pod przełącznik i trochę maleje, a odpowiedzi stoją zawsze w tym samym miejscu pod nim.
+   Strona się nie przewija i nic nie jest zasłonięte. */
+function ustawPytanie(){
+ var wyb=$('#wybor'),Z=$$('.zdanie',otwarcie).filter(function(x){return !x.hidden})[0],nav=pasek.offsetHeight,fs=parseFloat(getComputedStyle($('#zdanie-tax')).fontSize);
+ var gora=nav+14,dyw=gora-wyb.offsetTop,od=gora+wyb.offsetHeight+12,zdH=Math.max(6.3*1.22*fs,Z.offsetHeight+.3*fs),miejsca=innerHeight-16-330-12-od,sk=Math.max(.56,Math.min(.88,miejsca/zdH)),top=od+zdH*sk+12;
+ otwarcie.style.setProperty('--dyw',dyw+'px');otwarcie.style.setProperty('--dyz',(od-Z.offsetTop)+'px');otwarcie.style.setProperty('--sk',sk.toFixed(3));otwarcie.classList.add('pyta');
+ arkusz.style.left=otwarcie.getBoundingClientRect().left+'px';arkusz.style.top=Math.round(top)+'px';arkusz.style.maxHeight=Math.max(240,innerHeight-top-12)+'px';
+}
+function zamknij(wroc){
+ clearTimeout(przerwa);podejrzyj(null);var byl=otwarte;otwarte=null;otwarcie.classList.remove('pyta');document.documentElement.style.overflow='';polaEl.forEach(function(x){x.setAttribute('aria-expanded','false')});
+ arkusz.classList.remove('wysuniety');zaslona.classList.remove('widoczna');zaslona.hidden=true;dolny.classList.remove('pod-arkuszem');
+ if(tel.matches&&!bezRuchu&&byl)przerwa=setTimeout(function(){if(!otwarte)arkusz.hidden=true},320);else arkusz.hidden=true;
+ if(wroc&&odKogo)odKogo.focus({preventScroll:true});
+}
+polaEl.forEach(function(p){p.setAttribute('aria-haspopup','dialog');p.setAttribute('aria-expanded','false');p.addEventListener('click',function(e){e.stopPropagation();if(otwarte===p.dataset.pole)zamknij(true);else otworz(p.dataset.pole)})});
+zaslona.addEventListener('click',function(){zamknij(true)});
+document.addEventListener('pointerdown',function(e){if(otwarte&&!arkusz.contains(e.target)&&!e.target.closest('.pole,#dalej,#dolny'))zamknij()});
+document.addEventListener('keydown',function(e){
+ if(!otwarte)return;
+ if(e.key==='Escape'){zamknij(true);return}
+ var F=$$('button:not(:disabled)',arkusz),i=F.indexOf(document.activeElement);
+ if(e.key==='Tab'){e.preventDefault();F[(i+(e.shiftKey?-1:1)+F.length)%F.length].focus()}
+ else if(/^Arrow(Down|Right|Up|Left)$/.test(e.key)){var O=$$('.opcja',arkusz),k=O.indexOf(document.activeElement);if(k>=0){e.preventDefault();O[(k+(/Down|Right/.test(e.key)?1:-1)+O.length)%O.length].focus()}}
+});
+function idz(id){var e=document.getElementById(id);e.scrollIntoView({behavior:bezRuchu?'auto':'smooth',block:'start'})}
+function dalejKlik(){var b=brakuje(stan);if(b)otworz(b);else{$('#f-temat').value=stan.produkt;idz('kontakt')}}
+dalej.addEventListener('click',dalejKlik);dDalej.addEventListener('click',dalejKlik);
+obok.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.idz)idz(stan.prawna?'legenda':t.dataset.idz);if(t.hasAttribute('data-bez')){zmien({bez:true,odmiana:null,zawod:null});(tel.matches?dDalej:dalej).focus({preventScroll:true})}});
+$$('#wybor input').forEach(function(r){r.addEventListener('change',function(){zamknij();zmien({produkt:r.value})})});
+$('#prawna').addEventListener('change',function(e){zmien({prawna:e.target.checked})});
+$('#ankieta').addEventListener('change',function(e){zmien({ankieta:e.target.checked,pozycje:[]});$$('#pozycje button').forEach(function(b){b.setAttribute('aria-pressed','false')})});
+ANK.forEach(function(n,i){var b=el('button','',n);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){var k='poz-'+i,j=stan.pozycje.indexOf(k);if(j<0)stan.pozycje.push(k);else stan.pozycje.splice(j,1);b.setAttribute('aria-pressed',String(j<0));odswiez()});$('#pozycje').append(b)});
+$$('#czytanie button').forEach(function(b){
+ function na(){akcent=b.dataset.warstwa;ciszaOd=ciszaOd||0;zaplanuj()}function od(){akcent=($('#czytanie [aria-pressed=true]')||{dataset:{}}).dataset.warstwa||null;zaplanuj()}
+ b.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')na()});b.addEventListener('pointerleave',od);
+ b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')==='true';$$('#czytanie button').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed',String(!on));od()});
+});
+
+/* ---------- obrazy poza sceną: rysowane raz, ożywają pod kursorem ---------- */
+function Obraz(c,f,op){
+ var o=this,x=c.getContext('2d'),W=0,H=0,d=1,fz=0,vv=0,id=0,ost=0,blisko=false,brud=true;
+ function rys(){x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.lineJoin='round';x.globalAlpha=1;f(x,W,H,fz,vv!==0);x.globalAlpha=1;brud=false}
+ function kl(t){id=0;var dt=Math.min(.05,(t-(ost||t))/1000);ost=t;fz+=vv*dt;vv*=Math.exp(-dt/1.1);if(vv<.03)vv=0;rys();if(vv)id=requestAnimationFrame(kl);else ost=0}
+ o.brudny=function(){brud=true;if(blisko&&!id)id=requestAnimationFrame(kl)};
+ o.pchnij=function(s){if(bezRuchu)return;vv=Math.max(vv,s||1.1);if(blisko&&!id)id=requestAnimationFrame(kl)};
+ function miara(){W=c.clientWidth;H=c.clientHeight;d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(W*d);c.height=Math.round(H*d);o.brudny()}
+ new ResizeObserver(miara).observe(c);
+ new IntersectionObserver(function(e){blisko=e[0].isIntersecting;if(blisko&&brud)o.brudny()},{rootMargin:'500px 0px'}).observe(c);
+ var cel=op&&op.cel||c;cel.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')o.pchnij()});cel.addEventListener('focusin',function(){o.pchnij()});
+}
+function L(x,n,N,f){for(var j=0;j<n;j++){x.beginPath();for(var i=0;i<=N;i++){var p=f(j,i/N);if(i)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1])}x.stroke()}}
+function st(x,k,a,w){x.strokeStyle=k;x.globalAlpha=a;x.lineWidth=(w||.6)*((window.devicePixelRatio||1)<1.5?1.1:1)}
+function rozeta(w,udzial){return function(x,W,H,f,ruch){
+ var N=ruch?[300,W<400?760:1000]:[560,W<400?1100:1700],b=new Float32Array(rozm(N)),wz=typeof w==='function'?w():w,o=0,s=Math.min(W,H)*.5*udzial/wz.ext,rz=W<240;
+ policz(wz,N,b,f);
+ for(var l=0;l<KS.length;l++){var q=wz[l],n=l<4?N[0]:N[1],kr=(n+1)*2,pr=-1;if(q.al<=.012){o+=KS[l]*kr;continue}
+  st(x,q.kol,q.al,q.lw);
+  for(var j=0;j<KS[l];j++,o+=kr){var jr=Gilosz.ktora(q,j,KS[l]);if(jr===pr||(rz&&l<4&&j%2===l%2))continue;pr=jr;x.beginPath();for(var i=0;i<=n;i++){var X=W/2+s*b[o+2*i],Y=H/2+s*b[o+2*i+1];if(i)x.lineTo(X,Y);else x.moveTo(X,Y)}x.stroke()}
+ }}}
+
+$$('.zawod').forEach(function(z){
+ var k=z.dataset.zawod,o={rodzaje:[z.dataset.rodzaj],odmiana:TYP[k]?k:null,osoby:'1-5',suma:100000};
+ new Obraz($('canvas',z),rozeta(wzorOC(o),.99),{cel:z});
+ z.addEventListener('click',function(){$('#wybor input[value=oc]').checked=true;zmien({produkt:'oc',bez:false,rodzaje:[z.dataset.rodzaj],odmiana:TYP[k]?k:null,zawod:k});scrollTo({top:0,behavior:bezRuchu?'auto':'smooth'});dalej.focus({preventScroll:true})});
+});
+
+/* Sześć ubezpieczeń: każde ma własny ruch linii i własną parę farb. Wzór ma swoje pole, tekst swoje. */
+var KAF={
+ // dwie rozety o przeciwnych skrętach: właściciel i salon; granat i stal
+ tax:function(x,W,H,f){var R=Math.min(H*.46,W*.30),A=[W*.5-R*.58,H*.47],B=[W*.5+R*.58,H*.53];
+  [[B,[KOL.sta,KOL.atr],-1],[A,[KOL.gra,KOL.sta],1]].forEach(function(q){for(var l=0;l<2;l++){st(x,q[1][l],.85,.6);(function(l){L(x,26,820,function(j,u){var z=(2*j+l)/52,t=u*TA,r=.50+.46*z+.045*Math.cos(16*t+q[2]*z*TA*1.1+q[2]*f)*(1.1-.5*Math.cos(TA*z));return[q[0][0]+R*r*Math.sin(t),q[0][1]-R*r*Math.cos(t)]})})(l)}})},
+ // dochód opada, a czerwona nić trzyma poziom: przewaga czerwieni
+ utrata:function(x,W,H,f){var Y=H*.40;
+  [KOL.ser,KOL.atr,KOL.ser].forEach(function(k,l){st(x,k,l===1?.6:.72,.6);L(x,22,480,function(j,u){var a=(3*j+l)/65-.5,d=Math.exp(-Math.pow((u-.56)/.15,2));
+   return[u*W*1.04-W*.02,Y+d*H*.36*(1+.25*a)+H*.62*a*(1-.74*d)*(.70+.30*Math.cos(TA*u*2.2+f*.6))+H*.04*Math.sin(TA*u*3+a*5+f)]})});
+  st(x,KOL.ser,1,1.15);L(x,6,1100,function(j,u){var o=Math.exp(-Math.pow((u-.56)/.24,4));return[u*W*1.04-W*.02,Y+H*.05*Math.cos(TA*u*28+j*TA/6+f)*(.14+.86*o)]})},
+ // rówieśnicy w kręgu: pętla obok pętli
+ nnw:function(x,W,H,f){var cx=W*.52,cy=H*.5,R=Math.min(H*.455,W*.47)/1.30;
+  [KOL.nie,KOL.blk].forEach(function(k,l){st(x,k,.85,.55);L(x,13,1500,function(j,u){var q=(2*j+l)/26,t=u*TA,d=.03+.62*q,r=1-.20*q,a=.30*q+f*.15;return[cx+R*(r*Math.cos(t+a)+d*Math.cos(15*t-f+a)*.62),cy+R*(r*Math.sin(t+a)-d*Math.sin(15*t-f+a)*.62)]})});
+  st(x,KOL.ser,1,1.1);L(x,3,1500,function(j,u){var t=u*TA+j*TA/48;return[cx+R*(1.0*Math.cos(t+f*.15)+.07*Math.cos(15*t-f)),cy+R*(1.0*Math.sin(t+f*.15)-.07*Math.sin(15*t-f))]})},
+ // zespół: pasma, które trzymają się w węzłach
+ grupa:function(x,W,H,f){for(var r=-1;r<8;r++)(function(r){st(x,r%2?KOL.mgl:KOL.bia,r%2?.75:.62,.55);var kr=Math.max(2,W/190);
+   L(x,13,460,function(j,u){var z=j/6-1,c=Math.cos(TA*u*kr/2+(r&1?Math.PI/2:0)+f*.4);return[u*W*1.04-W*.02,H*(.03+r*.135)+H*.128*z*(c*c*.93+.07)+H*.014*Math.sin(TA*u*1.5+r+f*.5)]})})(r);
+  st(x,KOL.jas,1,1);var kq=Math.max(2,W/190);L(x,4,900,function(j,u){return[u*W*1.04-W*.02,H*.435+H*.014*Math.sin(TA*u*1.5+3+f*.5)+(1.2+H*.016*Math.pow(Math.abs(Math.sin(TA*u*kq/2+Math.PI/2+f*.4)),14))*Math.cos(u*W*.22+j*TA/4+f)]})},
+ // puls rozchodzi się kręgami
+ opieka:function(x,W,H,f){var cx=W*.5,cy=H*.60,R=Math.max(W*.62,H);
+  function pl(a){a=((a+Math.PI)%TA+TA)%TA-Math.PI;return Math.exp(-Math.pow(a/.085,2))-.55*Math.exp(-Math.pow((a-.17)/.08,2))-.32*Math.exp(-Math.pow((a+.17)/.085,2))}
+  [KOL.mor,KOL.mor,KOL.nie].forEach(function(k,l){st(x,k,l===2?.6:.8,.6);L(x,22,760,function(j,u){var q=(3*j+l)/66,t=u*TA,b=t-.55-1.5*q-f*.3,r=.05+.95*q+(.03+.10*q)*(pl(b)+pl(b-TA/3)+pl(b-2*TA/3));return[cx+R*r*Math.sin(t),cy-R*r*Math.cos(t)]})})}
+};
+$$('.kafel').forEach(function(k){if(KAF[k.dataset.kafel])new Obraz($('canvas',k),KAF[k.dataset.kafel],{cel:k})});
+
+/* ---------- rycina: dłonie przy pracy zapisane tymi samymi pierścieniami. Jasność zdjęcia steruje grubością linii, jak w miedziorycie na banknocie ---------- */
+function Rycina(c,z,o){
+ var im=new Image(),D=null,W=0,H=0,d=1,blisko=false,raf=0,j=0,ile=0,iw=0,ih=0,sk=1,ox=0,oy=0,x=c.getContext('2d');
+ im.onload=function(){iw=im.naturalWidth;ih=im.naturalHeight;var t=document.createElement('canvas');t.width=iw;t.height=ih;var q=t.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0);D=q.getImageData(0,0,iw,ih).data;od()};im.src=z;
+ function od(){cancelAnimationFrame(raf);W=c.clientWidth;H=c.clientHeight;if(!D||!W||!blisko)return;d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(W*d);c.height=Math.round(H*d);x.setTransform(d,0,0,d,0,0);
+  sk=Math.max(W/iw,H/ih)*(o.zoom||1);ox=(W-iw*sk)*o.px;oy=(H-ih*sk)*o.py;j=1;krokR=o.krok*(W<520?.86:1);ile=Math.ceil(Math.hypot(Math.max(o.cx,1-o.cx)*W,Math.max(o.cy,1-o.cy)*H)/krokR*1.12);
+  if(bezRuchu){while(j<ile)pas(j++)}else raf=requestAnimationFrame(druk)}
+ var krokR=4;
+ function druk(){var t0=performance.now();for(var n=0;n<7&&j<ile&&performance.now()-t0<14;n++)pas(j++);if(j<ile)raf=requestAnimationFrame(druk)}
+ function lum(X,Y){var u=(X-ox)/sk,v=(Y-oy)/sk;if(u<0||v<0||u>=iw-1||v>=ih-1)return 0;var a=u|0,b=v|0,f=u-a,g=v-b,p=(b*iw+a)*4,w=iw*4;return ((D[p]*(1-f)+D[p+4]*f)*(1-g)+(D[p+w]*(1-f)+D[p+w+4]*f)*g)/255}
+ function pas(j){
+  var r0=j*krokR,N=Math.max(160,Math.round(r0*TA/1.5)),cx=W*o.cx,cy=H*o.cy,P=[],Q=[];
+  x.fillStyle=j%11===5?KOL.jas:j%2?KOL.bia:KOL.mgl;
+  function zamknij(){if(P.length>4){x.beginPath();x.moveTo(P[0],P[1]);for(var i=2;i<P.length;i+=2)x.lineTo(P[i],P[i+1]);for(i=Q.length-2;i>=0;i-=2)x.lineTo(Q[i],Q[i+1]);x.fill()}P=[];Q=[]}
+  for(var i=0;i<=N;i++){
+   var a=i/N*TA,f=r0+(5+r0*.045)*(.74*Math.cos(6*a+r0*.006)+.4*Math.cos(12*a+r0*.012)),s=Math.sin(a),k=-Math.cos(a),X=cx+f*s,Y=cy+f*k;
+   if(X<-4||Y<-4||X>W+4||Y>H+4){zamknij();continue}
+   var l=Math.max(0,(lum(X,Y)-.05)/.95),w=krokR*(.075+.80*Math.pow(l,1.12))/2;P.push(X+s*w,Y+k*w);Q.push(X-s*w,Y-k*w);
+  }
+  zamknij();
+ }
+ new ResizeObserver(function(){if(Math.abs(c.clientWidth-W)>1||Math.abs(c.clientHeight-H)>1)od()}).observe(c);
+ new IntersectionObserver(function(e){var b=blisko;blisko=e[0].isIntersecting;if(blisko&&!b&&!j)od()},{rootMargin:bezRuchu?'1200px 0px':'-60px 0px'}).observe(c);
+}
+new Rycina($('[data-rycina]'),RYC.paznokcie,{cx:.60,cy:.40,px:.5,py:.45,krok:4.3});
+new Rycina($('.k-oc canvas'),RYC.fryzjer,{cx:.40,cy:.52,px:.5,py:.42,krok:3.6});
+
+/* ---------- dzień: wstęga skręca się dokładnie o tych godzinach ---------- */
+var os=$('#os'),chw=$$('.chwila'),D0=545,D1=1330,pion=matchMedia('(max-width:1180px)');
+var UU=chw.map(function(c){return (c.dataset.min-D0)/(D1-D0)});
+chw.forEach(function(c,i){c.style.setProperty('--u',UU[i].toFixed(4))});
+function faz(u){var P=[-.5].concat(UU,[1.35]),i=0;while(i<P.length-2&&u>P[i+1])i++;var s=(u-P[i])/(P[i+1]-P[i]);s=s*s*(3-2*s)*.55+s*.45;return i+s}
+new Obraz($('canvas',os),function(x,W,H,f){
+ var pi=pion.matches,X0=pi?0:400,D=pi?H-96:W-800,sr=pi?46:H/2,am=pi?38:74,k0=pi?0:-400/D,k1=pi?H/D:1+400/D;
+ function pt(u,q){return pi?[sr+q,u*D]:[X0+u*D,sr+q]}
+ // jedwab: dwie rodziny nici skręcają się w przeciwne strony, a w każdej z sześciu chwil schodzą się w węzeł
+ function ob(u){return Math.pow(Math.abs(Math.cos(Math.PI*(faz(u)-.5))),.86)*(u<UU[0]||u>UU[5]?.55:1)}
+ [[KOL.blk,1],[KOL.mgl,-1]].forEach(function(z){st(x,z[0],.72,.55);L(x,30,pi?900:1500,function(j,w){var u=k0+(k1-k0)*w;return pt(u,am*(.035+.965*ob(u))*Math.cos(j*TA/30+z[1]*(faz(u)*Math.PI*1.2+f*.7)))})});
+ st(x,KOL.bia,.5,.5);L(x,9,900,function(j,w){var u=k0+(k1-k0)*w;return pt(u,am*(j/4-1)*(.03+.8*ob(u)))});
+ // czerwona nić zawiązuje się przy każdej z chwil
+ st(x,KOL.jas,1,.95);L(x,4,pi?2600:3600,function(j,w){var u=k0+(k1-k0)*w,s=0;UU.forEach(function(e){s+=Math.exp(-Math.pow((u-e)*D/(pi?20:26),2))});return pt(u,((pi?1.2:1.6)+(pi?13:20)*s)*Math.cos(u*D*.16+j*TA/4+f))});
+},{cel:os});
+
+(function(){var w=wzorOC({rodzaje:['kosmetologiczny'],osoby:'1-5',suma:200000,prawna:true}),duzy=rozeta(w,.98),maly=rozeta(w,.98);new Obraz($('#gilosz-strefa'),function(x,W,H,f,r){(tel.matches?maly:duzy)(x,W,H,f,r)})})();
+
+/* ---------- kontakt: podpis domyka wzór ---------- */
+var imie=$('#f-imie');
+function wzorPodpisu(){
+ var A=wzor(stan),W=A.slice(),n=imie.value.trim().toLowerCase().replace(/\s+/g,''),E=A.skraj.E,R=A.Rz+(stan.prawna?.115:.062);
+ W.ext=A.ext+.075;W.Rz=A.Rz;W.skraj=A.skraj;
+ if(n){var lit=n.split('').slice(0,16),am=.02/Math.sqrt(lit.length),F=lit.map(function(c,i){var k=c.charCodeAt(0);return {p:3+(k+i)%7,S:'kolo',a:am*.7,f:k*.9+i}});
+  W[8]={grupa:'podpis',K:8,w:.021,m:90+6*(lit.length%9)+(n.charCodeAt(0)%5)*6,b:.18,kol:KOL.ser,lw:.75,al:1,nit:function(){return {R:R+.008,E:E.concat(F)}}};}
+ return W;
+}
+kontaktObraz=new Obraz($('#gilosz-kontakt'),function(x,W,H,f,r){if(!wzorPodpisu.W||wzorPodpisu.k!==klucz()){wzorPodpisu.k=klucz();wzorPodpisu.W=wzorPodpisu()}rozeta(wzorPodpisu.W,.98)(x,W,H,f,r)},{cel:$('#kontakt')});
+podpisz();
+function klucz(){return imie.value+JSON.stringify(stan)}
+function podpisz(){var n=imie.value.trim(),b=$('#podpis b');b.textContent=n||'Twój wzór';$('#podpis span').textContent=opisKrotki()}
+imie.addEventListener('input',function(){podpisz();kontaktObraz.brudny();kontaktObraz.pchnij(1.4)});
+
+$('#f-temat').addEventListener('change',function(e){e.target.dataset.reka='1'});
+var form=$('#formularz'),bledy=$('#bledy'),gotowe=$('#gotowe');
+form.addEventListener('submit',function(e){
+ e.preventDefault();
+ var P=[[imie,imie.value.trim(),'Wpisz imię i'+NB+'nazwisko.'],[$('#f-temat'),$('#f-temat').value,'Wybierz temat rozmowy.'],[$('#f-mail'),/^\S+@\S+\.\S+$/.test($('#f-mail').value.trim()),'Podaj adres e-mail, np.'+NB+'anna@example.com.']],zle=null;
+ P.forEach(function(p){if(p[1])p[0].removeAttribute('aria-invalid');else{p[0].setAttribute('aria-invalid','true');zle=zle||p}});
+ if(zle){bledy.textContent=zle[2];zle[0].focus();return}
+ // bez adresu odbiorcy niczego nie udajemy: zapytanie jest kompletne, a przekazuje się je przez telefon
+ if(!form.dataset.endpoint){bledy.textContent='';gotowe.hidden=false;form.classList.add('gotowy');kontaktObraz.pchnij(2.4);gotowe.focus({preventScroll:true})}
+});
+form.addEventListener('input',function(e){gotowe.hidden=true;form.classList.remove('gotowy');if(e.target.getAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');bledy.textContent=''}});
+document.addEventListener('click',function(e){
+ var a=e.target.closest('[data-licz],[data-temat],[data-polisa]');if(!a)return;
+ if(a.dataset.licz){$('#wybor input[value='+a.dataset.licz+']').checked=true;if(stan.produkt!==a.dataset.licz)zmien({produkt:a.dataset.licz})}
+ if(a.dataset.temat){$('#f-temat').value=a.dataset.temat;$('#f-temat').dataset.reka='1'}
+ if(a.hasAttribute('data-polisa'))$('#f-temat').value=stan.produkt;
+});
+
+/* ---------- pasek, menu, przewijanie ---------- */
+var menuG=$('#menu-guzik'),menu=$('#menu'),pasek=$('#pasek'),otw=$('#otwarcie'),kalk=$('#start');
+menuG.addEventListener('click',function(){var on=menu.classList.toggle('otwarte');menuG.setAttribute('aria-expanded',String(on));menuG.textContent=on?'Zamknij':'Menu';pasek.classList.add('szklo')});
+menu.addEventListener('click',function(e){if(e.target.closest('a')&&menu.classList.contains('otwarte'))menuG.click()});
+function telKlasy(){$('.tylko-tel').hidden=!tel.matches}
+var osY=0,dzienEl=$('#dzien');
+function przewin(){
+ var y=scrollY,kb=kalk.offsetTop+kalk.offsetHeight,ph=y>otw.offsetHeight*.45,pz=y>kb-innerHeight*.55;
+ pasek.classList.toggle('szklo',y>12||menu.classList.contains('otwarte'));
+ if(ph!==poHero||pz!==poza){poHero=ph;poza=pz;dolny.classList.toggle('schowany',poza);dolny.inert=poza;$('#wynik-pasek').hidden=!(dolnyKr&&poza)}
+ if(tel.matches){var p=Math.max(0,Math.min(1,(y-20)/(innerHeight*.5))),t=wTle;wTle=p>=1;if(!bezRuchu)scW.style.transform='translateY('+(-p*innerHeight*.1).toFixed(1)+'px)';scW.style.opacity=(1-p).toFixed(3);if(t&&!wTle){ciszaOd=0;zaplanuj()}}
+ else if(!bezRuchu&&widac&&mix>=1&&y<kb&&!otwarte){skok+=(y-osY)*.0016;ciszaOd=0;zaplanuj()}
+ var dz=dzienEl.getBoundingClientRect();pasek.classList.toggle('noc',dz.top<38&&dz.bottom>38&&!menu.classList.contains('otwarte'));
+ osY=y;
+}
+addEventListener('scroll',przewin,{passive:true});
+new IntersectionObserver(function(e){widac=e[0].isIntersecting;if(widac){ciszaOd=0;zaplanuj()}},{rootMargin:'100px'}).observe(scena);
+if(!bezRuchu)$('#otwarcie').addEventListener('pointermove',function(e){if(e.pointerType!=='mouse'||tel.matches||mix<1)return;var d=Math.hypot(e.clientX-cx,e.clientY-cy);if(d<R*1.05){v=Math.min(1.1,v+Math.abs(e.movementX)*.004);ciszaOd=0;zaplanuj()}});
+var szerB=0;
+function zmianaOkna(){if(innerWidth===szerB&&tel.matches)return;szerB=innerWidth;if(otwarte)zamknij();telKlasy();if(!tel.matches){scW.style.transform=scW.style.opacity='';wTle=false}uklad();przewin()}
+addEventListener('resize',zmianaOkna);
+dolny.hidden=false;odswiez();zmianaOkna();ustawWzor(wzor(stan),1700);
+if(document.fonts&&document.fonts.ready)Promise.all([document.fonts.load('580 8px "Noto Serif"','wzór ąęłż'),document.fonts.ready]).then(uklad);
+window.__wzor={stan:stan,licz:licz};
+})();
+
+</script>
+</body>
+</html>

@@ -42,6 +42,10 @@ export default {
     const url = new URL(request.url);
     let path = decodeURIComponent(url.pathname);
     if (path === '/strefa' || path === '/strefa/') path = '/strefa/logowanie.html';
+    // katalog bez końcowego ukośnika (/kierunki, /kierunki/a): przekierowanie, żeby ścieżki względne strony działały
+    if (!path.endsWith('/') && !ASSETS[path] && !ASSETS[path + '.html'] && ASSETS[path + '/index.html']) {
+      return harden(new Response(null, { status: 302, headers: { Location: path + '/' } }));
+    }
     if (path.endsWith('/')) path += 'index.html';
     let hit = ASSETS[path] || ASSETS[path + '.html'];
     if (!hit) return harden(new Response('Nie ma takiej strony w podglądzie.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }));
