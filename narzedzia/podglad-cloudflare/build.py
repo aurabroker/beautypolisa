@@ -11,8 +11,9 @@ publiczne pliku nie linkują – asercja niżej); całego katalogu (25 plików, 
 „Rozmiar paczki”. --bez-pdf: paczka bez PDF-ów.
 Propozycja nowego wyglądu strony głównej (design/v4/index.html) jest w paczce jako v4.html, obok obecnej (index.html = v3); kroje
 z design/v4/fonty/ → fonty/, wspólne zdjęcia i podstrony – z v3.
-Trzy kierunki wyglądu (design/kierunki/, 29.12.2026): kierunki/index.html (zestawienie) i kierunki/a|b|c/ z własnymi zdjęciami
-i krojami; odnośniki do Strefy (../../v3/…) prowadzą do makiet z paczki.
+Wybrany kierunek wyglądu (design/kierunki/, 00 D52): kierunki/index.html i kierunki/a-klosze/ z własnymi zdjęciami i krojami; odnośniki
+do Strefy (../../v3/…) prowadzą do makiet z paczki. Odrzucone kierunki (a/, b/, c/, zamiast-flakonow/ i ich zrzuty) zostają tylko
+w repozytorium: razem z kloszami paczka przekroczyłaby limit 10 MB po kompresji.
 Na końcu raport: złe ścieżki (repozytorium, makieta-v3.html), linki względne do plików, których nie ma w paczce, i strony
 z odnośnikiem do pliku ankiety – dokładnie STRONY_Z_WZOREM (inaczej kod 1, także gdy karta zniknie); plik ankiety w paczce to kopia
 do publikacji bez pola autora i bez XMP (narzedzia/makiety/pdf_bez_autora.py; sha256 = wpis w snippets/dokumenty-produktowe.json)."""
@@ -25,6 +26,7 @@ STRONY_Z_WZOREM = ['strefa/dam-prace.html', 'strefa/panel.html', 'strefa/szkolen
 V3 = REPO / 'docs/koncepcja/design/v3'
 V4 = REPO / 'docs/koncepcja/design/v4'
 KIERUNKI = REPO / 'docs/koncepcja/design/kierunki'
+KIERUNKI_W_PACZCE = ('index.html', 'a-klosze', 'podglad/a-klosze.webp')   # reszta katalogu tylko w repozytorium (D52)
 OUT = pathlib.Path(__file__).resolve().parent / 'public'
 Z_PDF = '--bez-pdf' not in sys.argv
 if OUT.exists(): shutil.rmtree(OUT)
@@ -70,8 +72,10 @@ s = re.sub(r'href="/"', 'href="v4.html"', s.replace('../v3/', ''))
 (OUT / 'v4.html').write_text(finish(s, ''), encoding='utf-8')
 (OUT / 'fonty').mkdir()
 for p in sorted((V4 / 'fonty').iterdir()): shutil.copy(p, OUT / 'fonty' / p.name)   # .woff2 i teksty licencji OFL
-# trzy kierunki wyglądu (propozycje, 29.12.2026): cały katalog bez zmian, tylko adresy ../../v3/ → pliki podglądu i noindex
+# wybrany kierunek wyglądu (D52): pliki bez zmian, tylko adresy ../../v3/ → pliki podglądu i noindex
+for w in KIERUNKI_W_PACZCE: assert (KIERUNKI / w).exists(), w
 for p in sorted(x for x in KIERUNKI.rglob('*') if x.is_file()):
+    if not any(p.relative_to(KIERUNKI).is_relative_to(w) for w in KIERUNKI_W_PACZCE): continue
     cel = OUT / 'kierunki' / p.relative_to(KIERUNKI)
     cel.parent.mkdir(parents=True, exist_ok=True)
     if p.suffix != '.html': shutil.copy(p, cel); continue
@@ -98,7 +102,7 @@ if Z_PDF:   # tylko PDF-y, do których prowadzą strony
                 (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(V3 / rel, OUT / rel)
 (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
-# kierunki/a|b|c leżą dwa poziomy niżej, więc ../../ jest tam poprawne – cele sprawdza lista „brak” niżej
+# kierunki/a-klosze leży dwa poziomy niżej, więc ../../ jest tam poprawne – cele sprawdza lista „brak” niżej
 bad = [(p.name, m) for p in OUT.rglob('*.html') if p.relative_to(OUT).parts[0] != 'kierunki' for m in re.findall(r'(?:src|href)="([^"]*(?:\.\./\.\./|makieta-v3)[^"]*)"', p.read_text(encoding='utf-8'))]
 bad += [('v4.html', m) for m in re.findall(r'[^\s"\'(]*\.\./v3/[^\s"\')]*', (OUT / 'v4.html').read_text(encoding='utf-8'))]
 bad += [('v4.html', u) for u in re.findall(r'url\(["\']?([^"\')]+)', (OUT / 'v4.html').read_text(encoding='utf-8'))

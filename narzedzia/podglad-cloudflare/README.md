@@ -25,9 +25,11 @@ Przed `build.py` uruchom generatory makiet, na końcu `gen_v4.py` (`narzedzia/ma
 
 ## Zawartość i rozmiar paczki
 
-- **Trzy kierunki wyglądu (dokument 18), od 29.12.2026:** https://podglad.beautypolisa.eu/kierunki/ (zestawienie i zamienniki flakonów)
-  oraz `/kierunki/a/`, `/kierunki/b/`, `/kierunki/c/`. `build.py` kopiuje cały katalog `docs/koncepcja/design/kierunki/` (strony, zdjęcia,
-  kroje, licencje) i przepina adresy `../../v3/…` na strony podglądu. Adres katalogu bez końcowego ukośnika Worker przekierowuje (302).
+- **Nowa strona główna z kloszami (00 D52, dokument 18), od 30.12.2026:** https://podglad.beautypolisa.eu/kierunki/a-klosze/,
+  wejście z odnośnikami do porównania: `/kierunki/`. Z `docs/koncepcja/design/kierunki/` `build.py` bierze tylko to, co wymienia
+  `KIERUNKI_W_PACZCE`, i kończy się błędem, gdy czegoś brakuje. Odrzucone strony `a`, `b`, `c` i zamienniki flakonów zostają
+  w repozytorium, w podglądzie ich nie ma. Adresy `../../v3/…` są przepinane na strony podglądu. Adres katalogu bez końcowego
+  ukośnika Worker przekierowuje (302).
 - **Nowa strona główna (v4), od 26.12.2026:** `v4.html` = `docs/koncepcja/design/v4/index.html`, adres
   https://podglad.beautypolisa.eu/v4. Obecna strona główna (v3) zostaje pod `/`. Logo w v4 prowadzi do `v4.html`, pozostałe linki
   do tych samych podstron co w v3, a podstrony wracają do strony głównej v3. Zdjęcia są wspólne (`img/`).
@@ -58,4 +60,6 @@ Przed `build.py` uruchom generatory makiet, na końcu `gen_v4.py` (`narzedzia/ma
 - Rozmiar 15.11.2026 (25 plików): `Total Upload: 3380.86 KiB / gzip: 1436.13 KiB` (`wrangler deploy --dry-run`).
   17.11.2026 (31 plików): `Total Upload: 3721.49 KiB / gzip: 1610.18 KiB`. 19.12.2026 (32 pliki, `build.py`: 4 063 571 B) – bez
   `wrangler --dry-run` w tym etapie. 29.12.2026 z trzema kierunkami (101 plików): `Total Upload: 8316.74 KiB / gzip: 5376.52 KiB`,
-  wdrożone bez błędu, czyli konto ma limit 10 MB. Zapas to niecała połowa, więc odrzucone kierunki usuń z paczki po wyborze.
+  wdrożone bez błędu, czyli konto ma limit 10 MB. 30.12.2026 ze stroną z kloszami i bez odrzuconych kierunków (170 plików):
+  `Total Upload: 11768.92 KiB / gzip: 8958.35 KiB`. Zostaje ok. 1 MB, więc następne strony ze zdjęciami wymagają Workers Assets albo R2,
+  albo usunięcia z paczki v4.
