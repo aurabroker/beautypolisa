@@ -98,7 +98,7 @@ Kwoty liczą `snippets/taryfa-oc-beauty.json` i `snippets/oc-skladka.js`, wklejo
 | Miejsce | Co widać |
 |---|---|
 | Pierwszy ekran | Rozwinięty narzędziownik: osiem kieszeni to osiem zawodów z ceną „od” |
-| Sześć ubezpieczeń | Wyroby jednego kaletnika: narzędziownik (OC), teczka z dokumentami (Tax Protect), portfel (Utrata dochodu), tornister (NNW dla dzieci), zawieszki z imionami (Grupowe ERGO), torba lekarska (Opieka medyczna) |
+| Sześć ubezpieczeń | Wyroby jednego kaletnika: narzędziownik (OC), teczka z dokumentami (Tax Protect), portfel (Utrata dochodu), tornister (NNW dla dzieci), skórzane zawieszki na wspólnym kółku (Grupowe ERGO), torba lekarska (Opieka medyczna) |
 | Kalkulator | Otwarta teczka: po lewej pytania, po prawej kartka polisy |
 
 **Narzędzia przypisane do zawodów (propozycja wykonawcy, do akceptacji):** Kosmetolog – pędzel do masek; Fryzjer i barber – nożyczki; Podolog – cążki; Linergistka – pen do pigmentacji; Stylistka paznokci – lakier; Tatuażysta – maszynka; Trycholog – grzebień; Masażysta – olejek.
@@ -115,5 +115,7 @@ Kwoty liczą `snippets/taryfa-oc-beauty.json` i `snippets/oc-skladka.js`, wklejo
 | Szew w kalkulatorze | odpowiedź na pytanie | każda odpowiedź dokłada odcinek; po ostatniej szew się zamyka i pojawia się składka |
 
 Do tego narzędzie wysuwa się z kieszeni po najechaniu, fokusie lub dotknięciu. Przy ograniczonym ruchu w systemie wszystko jest widoczne od razu: klapa uniesiona, szew gotowy, bez igły. Nie ma nagrywanego wideo.
+
+**Stan 30.12.2026.** Pierwsza wersja ekranów (jeszcze bez nowych ruchów) leży w [`design/kierunki/szyta-na-miare/`](design/kierunki/szyta-na-miare/index.html): pierwszy ekran, sześć ubezpieczeń, kalkulator w teczce i krótka stopka. Krój: Faculty Glyphic (licencja OFL). Wybrana z trzech układów i poprawiona po dwóch recenzjach; zrzuty wysłane zleceniodawcy tego samego dnia. Czego jeszcze nie ma: kalkulator liczy jeden zawód i nie pyta o zabiegi z ankietą (jest zdanie z warunkiem), „Poproś o polisę” pokazuje podsumowanie i telefon doradcy zamiast formularza, brakuje pytań i odpowiedzi, klauzul i zgód. Sprawdzane tylko w Chromium.
 
 **Czeka na zleceniodawcę:** przyjęcie wyglądu, zgoda na zdjęcia wygenerowane przez AI na stronie produkcyjnej, akceptacja narzędzi przypisanych do zawodów. Po przyjęciu: cała strona główna w tym kierunku, nowy `DESIGN.md`, przeniesienie pełnej treści z v3, potem podstrony i Strefa Klienta.
