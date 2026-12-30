@@ -105,4 +105,15 @@ Kwoty liczą `snippets/taryfa-oc-beauty.json` i `snippets/oc-skladka.js`, wklejo
 
 **Materiały i kolory:** granat skóry, maślany zamsz, biel papieru, jasna nić, stal. Czerwień tylko w sercu logo. Bez szkła i bez niebieskiego tła. Zdjęcia powstały w Bloom 30.12.2026.
 
+**Ruch (przyjęty przez zleceniodawcę 30.12.2026: „Dodaj wszystkie cztery”).** Zleceniodawca zapytał o animacje i dostał 17-sekundową próbę:
+
+| Ruch | Kiedy | Co robi |
+|---|---|---|
+| Światło | na wejściu i za kursorem | poranne słońce z cieniem okna przesuwa się po skórze i wydobywa fakturę (WebGL2, relief liczony ze zdjęcia; bez WebGL2 zostaje zwykłe zdjęcie) |
+| Klapa | raz, na wejściu | unosi się i odsłania osiem kieszeni z zawodami i cenami |
+| Nić | przewijanie | stalowa igła szyje kolejne ubezpieczenia, przy przewijaniu w górę szew się cofa |
+| Szew w kalkulatorze | odpowiedź na pytanie | każda odpowiedź dokłada odcinek; po ostatniej szew się zamyka i pojawia się składka |
+
+Do tego narzędzie wysuwa się z kieszeni po najechaniu, fokusie lub dotknięciu. Przy ograniczonym ruchu w systemie wszystko jest widoczne od razu: klapa uniesiona, szew gotowy, bez igły. Nie ma nagrywanego wideo.
+
 **Czeka na zleceniodawcę:** przyjęcie wyglądu, zgoda na zdjęcia wygenerowane przez AI na stronie produkcyjnej, akceptacja narzędzi przypisanych do zawodów. Po przyjęciu: cała strona główna w tym kierunku, nowy `DESIGN.md`, przeniesienie pełnej treści z v3, potem podstrony i Strefa Klienta.
