@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| Wersja | 1.2 (**wybrane: A z kloszami**, decyzja D52 w `00`) |
-| Data | 29 grudnia 2026, strona z kloszami 30 grudnia 2026 |
+| Wersja | 1.3 (**wybrane: „Ochrona szyta na miarę”**, decyzja D53 w `00`; klosze odłożone) |
+| Data | 29 grudnia 2026, strona z kloszami i nowy wybór 30 grudnia 2026 |
 | Powód | Zleceniodawca o v4: „twoje poprawki ograniczyły się do zmiany czcionki i lekkiej zmiany układu… miałbyś jeszcze jakieś propozycje?” |
-| Pliki | **`design/kierunki/a-klosze/` (rozwijana strona)**, `design/kierunki/index.html` (wejście), `design/kierunki/a/`, `b/`, `c/` i `zamiast-flakonow/` (odrzucone, zostają do wglądu w repozytorium) |
+| Pliki | `design/kierunki/a-klosze/` (pełna strona z kloszami, odłożona), `design/kierunki/index.html` (wejście), `design/kierunki/a/`, `b/`, `c/` i `zamiast-flakonow/` (odrzucone, zostają do wglądu w repozytorium) |
 | Podgląd | `/kierunki/` i `/kierunki/a-klosze/` w podglądzie Cloudflare (na hasło). Stron `a`, `b`, `c` w podglądzie już nie ma |
-| Powiązane | `10` (v3), `17` (v4), `00` D13, D14, D46 i D52 |
+| Powiązane | `10` (v3), `17` (v4), `00` D13, D14, D46, D52 i D53 |
 
-**Decyzja zleceniodawcy, 29.12.2026: „Rozwijamy A z kloszami”.** Stronę opisuje rozdział 8. Do przeniesienia pełnej treści obowiązuje v3 razem z decyzjami D13 (paleta) i D14 (szkło).
+**Decyzja zleceniodawcy, 30.12.2026: „3!!!”, czyli kierunek „Ochrona szyta na miarę” (rozdział 9).** Dzień wcześniej wybrał A z kloszami, ale po obejrzeniu gotowej strony napisał: „nie jestem przekonany do tych kloszy szklanych. co masz w zapasie?”. Stronę z kloszami opisuje rozdział 8. Do przeniesienia pełnej treści obowiązuje v3 razem z decyzjami D13 (paleta) i D14 (szkło).
 
 ## 1. Co było nie tak z v4
 
@@ -58,17 +58,11 @@ Rekomendacja: klosze. Szkło zostaje, a obraz tłumaczy, czym jest ubezpieczenie
 
 Zdjęcie flakonów, cztery zamienniki, osiem zdjęć zawodów i wszystkie zdjęcia kloszy powstały w Bloom (29–30.12.2026). Nie przedstawiają prawdziwych osób ani gabinetów. Użycie obrazów wygenerowanych na stronie produkcyjnej wymaga zgody zleceniodawcy (`10` § 7).
 
-## 7. Decyzja i co dalej
+## 7. Decyzja z 29.12.2026 (wycofana 30.12.2026)
 
 Zleceniodawca wybrał 29.12.2026 kierunek A z kloszami („Rozwijamy A z kloszami”). Wykonawca dołożył do niego wybór zawodu z kierunku C i nagłówek „Pod ochroną”, zgodnie z rekomendacją z rozdziałów 5 i 7 wersji 1.1.
 
-Do rozstrzygnięcia przez zleceniodawcę:
-
-1. Czy wygląd strony z rozdziału 8 jest przyjęty.
-2. Zgoda na zdjęcia wygenerowane przez AI na stronie produkcyjnej (rozdz. 6).
-3. Narzędzia pod kloszami ośmiu zawodów: czy pasują do pracy w tych zawodach.
-
-Po przyjęciu wyglądu: nowy `DESIGN.md`, przeniesienie pełnej treści strony głównej z v3, potem podstrony i Strefa Klienta.
+Po obejrzeniu strony klosze zostały odłożone. Pytania, które dalej czekają na zleceniodawcę, są w rozdziale 9.
 
 ## 8. Strona A z kloszami
 
@@ -94,3 +88,21 @@ Kwoty liczą `snippets/taryfa-oc-beauty.json` i `snippets/oc-skladka.js`, wklejo
 **Znane braki:** formularz niczego nie wysyła (nie ma jeszcze adresu odbiorcy); logowanie, ogłoszenia o pracę i szkolenia prowadzą do stron w v3; nie ma pytań i odpowiedzi, pełnej klauzuli ochrony prawnej, zgód, wyszukiwarki zabiegów ani promocji na otwarcie (rozdz. 3).
 
 **Skrypt a zmiany w pliku:** wybrany zawód trzyma jeden obiekt `Zawod` (`ustaw`, `sluchaj`, `skladki`, `klosz`). Nowe miejsce wyboru zawodu wystarczy oznaczyć atrybutem `data-wybierz-zawod`. Nazwy części zdjęć (`fach-…`, `mini-oc-…`, `klosz-oc-…`) składa skrypt, dlatego zwykłe wyszukiwanie pokazuje je jako nieużywane. Wysokości tacy na telefonie (`--taca-h`, `--tyt`, `--dol`) są wpisane w arkuszu i po zmianie tekstu na pierwszym ekranie trzeba je zmierzyć od nowa, inaczej układ skacze przy wczytywaniu.
+
+## 9. „Ochrona szyta na miarę”
+
+**Skąd się wziął.** Na pytanie „co masz w zapasie?” zleceniodawca dostał opis dwóch gotowych kierunków (B i C) oraz trzech nowych pomysłów bez szkła: „Podane na tacy” (srebrna taca), „Zanim otworzysz salon” (blat recepcji z góry, w świetle poranka) i „Ochrona szyta na miarę” (granatowa skóra, ręczny ścieg, tłoczone narzędzia salonu). Wybrał trzeci: „3!!!”. Dwa pozostałe nie mają zdjęć ani ekranów. Wspólną wadą flakonów, kloszy, kryształów, kluczy i klejnotów była ta sama kompozycja: sześć szklanych przedmiotów w rzędzie na niebieskim tle.
+
+**Pomysł.** Hasło „ochrona szyta na miarę” wzięte dosłownie. Skórzany narzędziownik to przedmiot z tej branży, a każda jego kieszeń jest uszyta pod jedno narzędzie.
+
+| Miejsce | Co widać |
+|---|---|
+| Pierwszy ekran | Rozwinięty narzędziownik: osiem kieszeni to osiem zawodów z ceną „od” |
+| Sześć ubezpieczeń | Wyroby jednego kaletnika: narzędziownik (OC), teczka z dokumentami (Tax Protect), portfel (Utrata dochodu), tornister (NNW dla dzieci), zawieszki z imionami (Grupowe ERGO), torba lekarska (Opieka medyczna) |
+| Kalkulator | Otwarta teczka: po lewej pytania, po prawej kartka polisy |
+
+**Narzędzia przypisane do zawodów (propozycja wykonawcy, do akceptacji):** Kosmetolog – pędzel do masek; Fryzjer i barber – nożyczki; Podolog – cążki; Linergistka – pen do pigmentacji; Stylistka paznokci – lakier; Tatuażysta – maszynka; Trycholog – grzebień; Masażysta – olejek.
+
+**Materiały i kolory:** granat skóry, maślany zamsz, biel papieru, jasna nić, stal. Czerwień tylko w sercu logo. Bez szkła i bez niebieskiego tła. Zdjęcia powstały w Bloom 30.12.2026.
+
+**Czeka na zleceniodawcę:** przyjęcie wyglądu, zgoda na zdjęcia wygenerowane przez AI na stronie produkcyjnej, akceptacja narzędzi przypisanych do zawodów. Po przyjęciu: cała strona główna w tym kierunku, nowy `DESIGN.md`, przeniesienie pełnej treści z v3, potem podstrony i Strefa Klienta.
