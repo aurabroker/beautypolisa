@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Wersja | 1.3 (**wybrane: „Ochrona szyta na miarę”**, decyzja D53 w `00`; klosze odłożone) |
-| Data | 29 grudnia 2026, strona z kloszami i nowy wybór 30 grudnia 2026 |
+| Wersja | 1.4 (**wybrane: „Ochrona szyta na miarę”**, decyzja D53 w `00`; klosze odłożone) |
+| Data | 29 grudnia 2026, strona z kloszami i nowy wybór 30 grudnia 2026, „Ochrona szyta na miarę” z czterema ruchami 31 grudnia 2026 |
 | Powód | Zleceniodawca o v4: „twoje poprawki ograniczyły się do zmiany czcionki i lekkiej zmiany układu… miałbyś jeszcze jakieś propozycje?” |
-| Pliki | `design/kierunki/a-klosze/` (pełna strona z kloszami, odłożona), `design/kierunki/index.html` (wejście), `design/kierunki/a/`, `b/`, `c/` i `zamiast-flakonow/` (odrzucone, zostają do wglądu w repozytorium) |
-| Podgląd | `/kierunki/` i `/kierunki/a-klosze/` w podglądzie Cloudflare (na hasło). Stron `a`, `b`, `c` w podglądzie już nie ma |
+| Pliki | `design/kierunki/szyta-na-miare/` (wybrany kierunek, rozdział 9), `design/kierunki/index.html` (wejście), `design/kierunki/a-klosze/` (pełna strona z kloszami, odłożona), `design/kierunki/a/`, `b/`, `c/` i `zamiast-flakonow/` (odrzucone, zostają do wglądu w repozytorium) |
+| Podgląd | `/kierunki/` i `/kierunki/szyta-na-miare/` w podglądzie Cloudflare (na hasło). Stron `a`, `a-klosze`, `b`, `c` w podglądzie już nie ma |
 | Powiązane | `10` (v3), `17` (v4), `00` D13, D14, D46, D52 i D53 |
 
 **Decyzja zleceniodawcy, 30.12.2026: „3!!!”, czyli kierunek „Ochrona szyta na miarę” (rozdział 9).** Dzień wcześniej wybrał A z kloszami, ale po obejrzeniu gotowej strony napisał: „nie jestem przekonany do tych kloszy szklanych. co masz w zapasie?”. Stronę z kloszami opisuje rozdział 8. Do przeniesienia pełnej treści obowiązuje v3 razem z decyzjami D13 (paleta) i D14 (szkło).
@@ -116,6 +116,21 @@ Kwoty liczą `snippets/taryfa-oc-beauty.json` i `snippets/oc-skladka.js`, wklejo
 
 Do tego narzędzie wysuwa się z kieszeni po najechaniu, fokusie lub dotknięciu. Przy ograniczonym ruchu w systemie wszystko jest widoczne od razu: klapa uniesiona, szew gotowy, bez igły. Nie ma nagrywanego wideo.
 
-**Stan 30.12.2026.** Pierwsza wersja ekranów (jeszcze bez nowych ruchów) leży w [`design/kierunki/szyta-na-miare/`](design/kierunki/szyta-na-miare/index.html): pierwszy ekran, sześć ubezpieczeń, kalkulator w teczce i krótka stopka. Krój: Faculty Glyphic (licencja OFL). Wybrana z trzech układów i poprawiona po dwóch recenzjach; zrzuty wysłane zleceniodawcy tego samego dnia. Czego jeszcze nie ma: kalkulator liczy jeden zawód i nie pyta o zabiegi z ankietą (jest zdanie z warunkiem), „Poproś o polisę” pokazuje podsumowanie i telefon doradcy zamiast formularza, brakuje pytań i odpowiedzi, klauzul i zgód. Sprawdzane tylko w Chromium.
+**Stan 31.12.2026.** Strona z czterema ruchami leży w [`design/kierunki/szyta-na-miare/`](design/kierunki/szyta-na-miare/index.html): pierwszy ekran, sześć ubezpieczeń, kalkulator w teczce i krótka stopka. Krój: Faculty Glyphic (licencja OFL). Całość ma 2,98 MB, w tym 82 zdjęcia (2,74 MB), bez zewnętrznych bibliotek i adresów.
+
+| Plik | Za co odpowiada |
+|---|---|
+| `wspolne.js` | jedna pętla klatek, jeden nasłuch przewijania i obserwator widoczności dla całej strony; w spoczynku nic się nie liczy |
+| `swiatlo.js`, `ruch.js` | światło okna na skórze, klapa na wejściu, narzędzia w kieszeniach |
+| `nic.js`, `szew-dane.js` | igła i nić: szew ubezpieczeń i szew kalkulatora |
+| `skrypt.js` | wybór zawodu i kalkulator |
+
+Zmiany względem próby pokazanej zleceniodawcy: panel sześciu ubezpieczeń ma falisty brzeg, po którym idzie igła, a wyroby wsuwają się pod skórę. Ponowna odpowiedź na to samo pytanie pruje tylko kilka ściegów, żeby porównywanie sum nie męczyło. Kwota pojawia się od razu, bez czekania na szycie. Szew się nie zamyka, gdy kwoty nie ma (ankieta, przychód powyżej 3 000 000 zł, brak działalności w innym zawodzie niż kosmetolog).
+
+**Sprawdzone 31.12.2026 w Chromium, na plikach z repozytorium:** 170 kombinacji kalkulatora zgodnych z taryfą; klapa otwiera się raz i do końca w 10 konfiguracjach łącza (9–60 Mb/s) i po szybkim przewinięciu w trakcie wejścia; brak przewijania w bok na 8 szerokościach od 320 do 1920 px; igła nie wchodzi na napisy, a nić na telefonie dotyka jednego odnośnika przez jedną klatkę przewijania; przy ograniczonym ruchu i bez skryptu wszystko jest widoczne, szew kompletny; w spoczynku 0 klatek; po powrocie przyciskiem „Wstecz” kwota zgadza się z zaznaczeniem. Kontrast z pikseli przy różnych położeniach światła: teksty co najmniej 4,6:1, duży nagłówek co najmniej 3,4:1 (próg 3:1).
+
+**Niesprawdzone:** Safari, Firefox, prawdziwy telefon, prawdziwa karta graficzna i czytnik ekranu. Przy starcie jest jedno długie zadanie (ok. 0,7–0,8 s w tym środowisku, z programową grafiką); ile zajmie na zwykłym sprzęcie, trzeba zmierzyć na urządzeniu.
+
+**Czego jeszcze nie ma:** kalkulator liczy jeden zawód i nie pyta o zabiegi z ankietą (jest zdanie z warunkiem), „Poproś o polisę” pokazuje podsumowanie i telefon doradcy zamiast formularza, brakuje pytań i odpowiedzi, klauzul i zgód.
 
 **Czeka na zleceniodawcę:** przyjęcie wyglądu, zgoda na zdjęcia wygenerowane przez AI na stronie produkcyjnej, akceptacja narzędzi przypisanych do zawodów. Po przyjęciu: cała strona główna w tym kierunku, nowy `DESIGN.md`, przeniesienie pełnej treści z v3, potem podstrony i Strefa Klienta.
